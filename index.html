@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blu-raythèque</title>
-<meta name="theme-color" content="#140d08">
+<meta name="theme-color" content="#0a0a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,170 +13,169 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{
-  --bg:#140d08; --bg2:#22160d; --text:#f4eadc; --muted:#a8937c; --gold:#e3b45c;
-  --blue:#1f6fd8; --line:rgba(255,235,205,.1); --card:#2a1b10; --red:#e0604e;
-  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+:root, [data-theme="dark"]{
+  --bg:#0a0a0f; --text:#f5f3f0; --muted:rgba(245,243,240,.62); --soft:rgba(245,243,240,.78);
+  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.11); --edge:rgba(255,255,255,.14);
+  --panel:rgba(22,20,26,.62); --navbg:rgba(20,20,28,.55); --shadow:0 12px 30px rgba(0,0,0,.5);
+  --segon:rgba(255,255,255,.92); --segontext:#111; --halo1:#1f5fd8; --halo2:#e3b45c; --halo3:#7a2a3a; --haloOp:.5;
+  --gold:#e3b45c; --goldtext:#e3b45c; --blue:#1f6fd8; --red:#ff7a6b; --ok:#7fdc8f;
+}
+[data-theme="light"]{
+  --bg:#eef0f5; --text:#14141a; --muted:rgba(20,20,26,.6); --soft:rgba(20,20,26,.75);
+  --glass:rgba(255,255,255,.55); --glass2:rgba(255,255,255,.7); --edge:rgba(255,255,255,.85);
+  --panel:rgba(250,250,253,.72); --navbg:rgba(255,255,255,.6); --shadow:0 12px 30px rgba(40,40,80,.18);
+  --segon:#14141a; --segontext:#fff; --halo1:#6fa3ff; --halo2:#f2c46d; --halo3:#ff9eb0; --haloOp:.55;
+  --goldtext:#8a5d0c; --red:#d23f2f; --ok:#1d8a3a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
-body{
-  min-height:100vh;
-  background:
-    radial-gradient(120% 60% at 50% -10%, #4a2e18 0%, transparent 60%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
-    var(--bg);
-  padding-bottom:calc(84px + env(safe-area-inset-bottom));
-  -webkit-user-select:none;user-select:none;
-}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:calc(110px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select,textarea{font:inherit;color:var(--text)}
+.halos{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.halos i{position:absolute;border-radius:50%;filter:blur(80px);opacity:var(--haloOp)}
+.halos i:nth-child(1){width:340px;height:340px;left:-120px;top:40px;background:var(--halo1)}
+.halos i:nth-child(2){width:300px;height:300px;right:-110px;top:45%;background:var(--halo2);opacity:calc(var(--haloOp) * .85)}
+.halos i:nth-child(3){width:240px;height:240px;left:10%;bottom:-40px;background:var(--halo3);opacity:calc(var(--haloOp) * .7)}
+.glass{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%)}
 
 /* En-tête */
-header{padding:calc(env(safe-area-inset-top) + 18px) 18px 6px}
-h1{font-family:var(--serif);font-weight:600;font-size:32px;margin:0;letter-spacing:.3px}
-h1 span{color:var(--gold)}
-.stats{color:var(--muted);font-size:14px;margin-top:4px}
-.stats b{color:var(--text);font-weight:600}
+header{padding:calc(env(safe-area-inset-top) + 20px) 18px 4px}
+.kicker{font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.8px;margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 18px 0}
+.tile{padding:11px 12px;border-radius:18px}
+.tile b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.tile span{font-size:12px;color:var(--muted)}
+.tile.bd{background:rgba(31,111,216,.2);border-color:rgba(110,165,255,.4)}
+.tile.k4{background:rgba(10,10,14,.82);border-color:rgba(227,180,92,.5);color:#f5f3f0}
+.tile.k4 b{color:var(--gold)} .tile.k4 span{color:rgba(245,230,200,.8)}
+.remind{display:block;margin:10px 18px 0;width:calc(100% - 36px);padding:11px 13px;border-radius:16px;font-size:13.5px;text-align:left;color:var(--goldtext)}
 
-/* Barre filtres / tri */
-.bar{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;
-  background:linear-gradient(var(--bg) 70%, rgba(20,13,8,0));}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 13px;border-radius:99px;background:rgba(255,235,205,.07);font-size:14px;color:var(--muted)}
-.chip.on{background:var(--gold);color:#241505;font-weight:600}
-.sortrow{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
-.sortrow button{padding:4px 9px;border-radius:7px}
-.sortrow button.on{color:var(--text);background:rgba(255,235,205,.09)}
+/* Filtres / tri */
+.bar{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 18px 8px}
+.bar::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg) 55%,transparent);opacity:.92;z-index:-1}
+.segf{display:flex;padding:4px;border-radius:16px}
+.segf button{flex:1;height:36px;border-radius:12px;font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+.segf button.on{background:var(--segon);color:var(--segontext);font-weight:650}
+.sortrow{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.sortrow button{padding:5px 10px;border-radius:9px}
+.sortrow button.on{color:var(--text);background:var(--glass2)}
 
-/* Sagas & étagères */
-.saga{margin:18px 0 8px}
-.saga-head{display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 12px;width:100%;text-align:left}
-.saga-head h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0}
-.saga-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-family:var(--sans)}
-.prog{min-width:84px;text-align:right;font-size:13px;color:var(--muted)}
-.prog b{color:var(--gold);font-size:16px}
-.progbar{height:3px;background:rgba(255,235,205,.1);border-radius:3px;margin-top:5px;overflow:hidden}
+/* Sagas */
+.saga{margin:12px 18px 0;padding:14px 0 12px;border-radius:24px}
+.saga-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 14px;text-align:left}
+.saga-head h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin:0}
+.saga-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.prog{font-size:13px;color:var(--muted);white-space:nowrap}
+.prog b{color:var(--text);font-size:17px}
+.progbar{height:3px;margin:10px 14px 12px;border-radius:3px;background:var(--glass2);overflow:hidden}
 .progbar i{display:block;height:100%;background:var(--gold)}
-.shelf{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:12px;padding:0 16px;margin-bottom:30px;position:relative;align-items:end}
-.shelf::after{content:"";position:absolute;left:6px;right:6px;bottom:-15px;height:15px;border-radius:2px;
-  background:linear-gradient(#8a5a35,#5b371d 55%,#3c2312);
-  box-shadow:0 10px 16px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,220,180,.25)}
+.row{display:flex;gap:10px;overflow-x:auto;padding:2px 14px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row .film{flex:none;width:92px;scroll-snap-align:start}
+.more{display:block;margin:8px 14px 0;font-size:12.5px;color:var(--muted);text-align:left}
+.more b{color:var(--goldtext);font-weight:600}
+.newsaga{display:block;margin:14px 18px 0;width:calc(100% - 36px);padding:13px;border-radius:18px;font-size:15px}
 
-/* Boîtiers */
-.film{position:relative;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#2b1d13;
-  box-shadow:0 6px 10px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.08) inset;transition:transform .15s}
-.film:active{transform:scale(.96)}
+/* Jaquettes */
+.film{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#2a2630;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .15s}
+.film:active{transform:scale(.95)}
 .film img{width:100%;height:100%;object-fit:cover;display:block}
-.film .case{position:absolute;inset:0;display:flex;flex-direction:column}
-.film .strip{flex:none;height:11%;display:flex;align-items:center;justify-content:center;
-  font-size:7.5px;font-weight:800;letter-spacing:1.2px;color:#fff;text-transform:uppercase;white-space:nowrap}
-.film.bd .strip{background:linear-gradient(#2b86f0,#1559b8)}
-.film.k4 .strip{background:linear-gradient(#262626,#050505);color:#f1f1f1}
-.film.both .strip{background:linear-gradient(90deg,#0a0a0a 0 55%,#1559b8 55%);}
-.film .art{flex:1;min-height:0;position:relative}
-.film.missing{background:transparent;box-shadow:none;outline:1.5px dashed rgba(255,235,205,.22);outline-offset:-1.5px}
-.film.missing img{filter:grayscale(1) brightness(.45);opacity:.75}
-.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;
-  font-family:var(--serif);font-size:12.5px;line-height:1.2;color:#e9d9c2;
-  background:linear-gradient(160deg,#4a3020,#20140b)}
-.film.missing .ph{background:rgba(255,235,205,.04);color:var(--muted)}
-.star{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#241505;
-  display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
-.more{display:block;margin:-6px 18px 10px;padding:9px 12px;border-radius:10px;width:calc(100% - 36px);
-  background:rgba(255,235,205,.05);color:var(--muted);font-size:13.5px;text-align:center}
-.remind{display:block;margin:8px 18px 0;width:calc(100% - 36px);padding:10px 12px;border-radius:11px;font-size:13.5px;
-  background:rgba(227,180,92,.12);color:var(--gold);text-align:left}
-.sheet-top{display:flex;justify-content:flex-end;margin:-4px 0 4px}
-.okbtn{padding:7px 18px;border-radius:99px;background:var(--gold);color:#241505;font-weight:700;font-size:15px}
-.res .acts{display:flex;gap:6px;flex:none}
-.res .acts button{padding:8px 9px;border-radius:9px;font-size:13px;font-weight:700;background:rgba(255,235,205,.1);color:var(--text)}
-.res .acts button.bd.on{background:var(--blue)}
-.res .acts button.k4.on{background:#000;color:var(--gold);outline:1px solid var(--gold)}
-.res .acts button.wi.on{background:var(--gold);color:#241505}
+.film .art{position:absolute;inset:0}
+.badge{position:absolute;top:6px;left:6px;padding:2px 6px;border-radius:6px;font-size:9.5px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.badge.bd{background:#1f6fd8;color:#fff}
+.badge.k4{background:#000;color:#e3b45c;border:1px solid #e3b45c}
+.badge.both{background:linear-gradient(90deg,#000 50%,#1f6fd8 50%);color:#fff;border:1px solid #e3b45c}
+.film.missing{box-shadow:none;outline:1.5px dashed var(--muted);outline-offset:-1.5px;background:var(--glass)}
+.film.missing img{filter:grayscale(1);opacity:.35}
+.ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;font-size:11px;font-weight:600;line-height:1.2;color:#fff;background:linear-gradient(160deg,#4a4058,#16141c)}
+.film.missing .ph{background:transparent;color:var(--muted)}
+.star{position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#241505;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .empty{color:var(--muted);text-align:center;padding:40px 30px;font-size:15px;line-height:1.5}
 
-/* Boutons flottants & onglets */
-.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
-  background:var(--gold);color:#241505;font-size:30px;font-weight:300;box-shadow:0 8px 20px rgba(0,0,0,.55);z-index:8}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;
-  padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:rgba(20,13,8,.92);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px 24px}
-nav button.on{color:var(--gold)}
-nav svg{width:24px;height:24px}
+/* Barre du bas */
+nav{position:fixed;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:space-around;background:var(--navbg);border:1px solid var(--edge);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);box-shadow:var(--shadow);max-width:520px;margin:0 auto}
+nav .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);min-width:70px;height:50px;justify-content:center}
+nav .tab.on{color:var(--text);font-weight:600}
+nav svg{width:22px;height:22px}
+.plus{width:54px;height:54px;border-radius:27px;background:var(--gold);color:#1a1205;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(227,180,92,.45)}
+.plus svg{width:24px;height:24px}
 
-/* Feuilles (panneaux du bas) */
-.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+/* Panneaux */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .backdrop.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:#24170e;border-radius:18px 18px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));
-  transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5);
-  -webkit-user-select:text;user-select:text}
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:21;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--panel);border:1px solid var(--edge);-webkit-backdrop-filter:blur(36px) saturate(160%);backdrop-filter:blur(36px) saturate(160%);
+  border-radius:30px;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
+  transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow);-webkit-user-select:text;user-select:text}
 .sheet.on{transform:none}
-.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,235,205,.2);margin:0 auto 12px}
-.sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 2px;font-weight:600}
-.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
-.lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 8px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,235,205,.06);border-radius:10px;padding:3px}
-.seg button{padding:9px 2px;border-radius:8px;font-size:13.5px;color:var(--muted)}
-.seg button.on{background:#3d2817;color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.seg button.on[data-v="bd"]{background:var(--blue)}
-.seg button.on[data-v="4k"],.seg button.on[data-v="both"]{background:#0b0b0b;color:var(--gold)}
-.btn{display:block;width:100%;padding:13px;border-radius:12px;background:rgba(255,235,205,.08);font-size:16px;text-align:center;margin-top:8px}
-.btn.gold{background:var(--gold);color:#241505;font-weight:600}
-.btn.danger{color:var(--red);background:transparent}
+.sheet-bg{position:absolute;left:0;right:0;top:0;height:260px;background-size:cover;background-position:center;filter:blur(40px) saturate(140%);opacity:.55;z-index:-1;pointer-events:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--muted);opacity:.5;margin:0 auto 6px}
+.sheet-top{display:flex;justify-content:flex-end}
+.okbtn{height:40px;padding:0 20px;border-radius:20px;background:var(--glass2);border:1px solid var(--edge);font-weight:700;font-size:15px}
+.sheet h3{font-size:24px;font-weight:800;letter-spacing:-.4px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--glass);border-radius:16px;padding:4px}
+.seg button{height:40px;border-radius:12px;font-size:13.5px;color:var(--soft)}
+.seg button.on{font-weight:700;background:var(--segon);color:var(--segontext)}
+.seg button.on[data-v="bd"]{background:#1f6fd8;color:#fff}
+.seg button.on[data-v="4k"],.seg button.on[data-v="both"]{background:#000;color:#e3b45c;outline:1px solid #e3b45c}
+.btn{display:block;width:100%;padding:13px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);font-size:15.5px;text-align:center;margin-top:8px}
+.btn.gold{background:var(--gold);color:#1a1205;font-weight:700;border-color:transparent}
+.btn.danger{color:var(--red);background:transparent;border-color:transparent}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.field{width:100%;padding:12px 13px;border-radius:11px;background:rgba(255,235,205,.07);border:1px solid var(--line);font-size:16px;outline:none}
+.field{width:100%;padding:12px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);font-size:16px;outline:none}
 .field:focus{border-color:var(--gold)}
 select.field{-webkit-appearance:none;appearance:none}
-.wish{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;border-radius:11px;background:rgba(255,235,205,.06);font-size:15px;text-align:left}
+.wish{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);font-size:15px;text-align:left}
 .wish .box{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
 .wish.on .box{background:var(--gold);border-color:var(--gold);color:#241505}
-.head-film{display:flex;gap:14px;align-items:flex-start}
-.head-film .film{width:92px;flex:none}
+.head-film{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:4px}
+.head-film .film{width:140px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
 .results{margin-top:12px}
-.res{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.res img,.res .noimg{width:46px;height:69px;border-radius:3px;object-fit:cover;background:#3a2716;flex:none}
+.res{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--edge)}
+.res img,.res .noimg{width:46px;height:69px;border-radius:7px;object-fit:cover;background:var(--glass2);flex:none}
 .res .t{flex:1;min-width:0}
 .res .t b{display:block;font-weight:600;font-size:15px}
 .res .t span{color:var(--muted);font-size:13px}
-.res button{padding:8px 13px;border-radius:9px;background:var(--gold);color:#241505;font-weight:600;font-size:14px}
-.res button.done{background:rgba(255,235,205,.1);color:var(--muted)}
+.res .acts{display:flex;gap:6px;flex:none}
+.res .acts button{padding:8px 9px;border-radius:10px;font-size:13px;font-weight:700;background:var(--glass2);border:1px solid var(--edge)}
+.res .acts button.bd.on{background:#1f6fd8;color:#fff}
+.res .acts button.k4.on{background:#000;color:#e3b45c;border-color:#e3b45c}
+.res .acts button.wi.on{background:var(--gold);color:#241505}
 
 /* Réglages */
 .page{padding:0 18px}
-.card{background:rgba(255,235,205,.05);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.card{border-radius:22px;padding:16px;margin-top:14px}
 .card h4{margin:0 0 6px;font-size:17px}
 .card p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
-.ok{color:#7fcf8a}.ko{color:var(--red)}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
-  background:#f4eadc;color:#1b120c;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:40;
+.ok{color:var(--ok)}.ko{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--segon);color:var(--segontext);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:40;
   opacity:0;transition:all .25s;pointer-events:none;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:0 18px;margin-top:6px}
-.legend i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav>
-  <button data-act="tab" data-v="collection" id="tab-collection">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="4" height="15" rx="1"/><rect x="8.5" y="4" width="4" height="15" rx="1"/><path d="M14.5 5.5l3.8-1 3.4 13.6-3.8 1z"/><path d="M2 21h20"/></svg>
+  <button class="tab" data-act="tab" data-v="collection" id="tab-collection">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="4" height="15" rx="1"/><rect x="9" y="4" width="4" height="15" rx="1"/><path d="M15 5.5l3.8-1 3.4 13.6-3.8 1z"/></svg>
     Collection</button>
-  <button data-act="tab" data-v="settings" id="tab-settings">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+  <button class="plus" data-act="openAdd" aria-label="Ajouter un film"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tab" data-act="tab" data-v="settings" id="tab-settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
     Réglages</button>
 </nav>
-<button class="fab" data-act="openAdd" id="fab" aria-label="Ajouter un film">+</button>
 <div class="backdrop" id="backdrop" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "1.1";
+const VERSION = "2.0";
 const KEY = "bluraytheque.v1";
 const IMG = "https://image.tmdb.org/t/p/";
 
@@ -264,13 +263,13 @@ function sagaOf(fid){ return state.sagas.find(s => s.films.includes(fid)); }
 function looseFilms(){ const inSaga = new Set(state.sagas.flatMap(s => s.films)); return Object.keys(state.films).filter(id => !inSaga.has(id)); }
 
 /* ---------- Rendu d'un boîtier ---------- */
-const STRIP = { bd: "Blu-ray", "4k": "4K Ultra HD", both: "4K UHD + Blu-ray" };
+const BADGE = { bd: "BLU-RAY", "4k": "4K", both: "4K + BD" };
 const CLS = { none: "missing", bd: "bd", "4k": "k4", both: "both" };
 function filmCase(f, act = true){
   const img = f.poster ? `<img loading="lazy" src="${IMG}w342${esc(f.poster)}" alt="">` : `<div class="ph">${esc(f.title)}</div>`;
-  const strip = owned(f) ? `<div class="strip">${STRIP[f.own]}</div>` : "";
+  const badge = owned(f) ? `<div class="badge ${CLS[f.own]}">${BADGE[f.own]}</div>` : "";
   return `<div class="film ${CLS[f.own] || "missing"}" ${act ? `data-act="openFilm" data-id="${f.id}"` : ""}>
-    <div class="case">${strip}<div class="art">${img}</div></div>${f.wish ? '<div class="star">★</div>' : ""}</div>`;
+    <div class="art">${img}</div>${badge}${f.wish ? '<div class="star">★</div>' : ""}</div>`;
 }
 
 function matches(f){
@@ -285,19 +284,12 @@ function sorted(ids){
   if (ui.sort === "title") list.sort((a,b) => a.title.localeCompare(b.title,"fr",{sensitivity:"base"}));
   return list;
 }
-function shelves(list){
-  const c = cols(); let html = "";
-  for (let i = 0; i < list.length; i += c){
-    html += `<div class="shelf" style="--cols:${c}">${list.slice(i,i+c).map(f => filmCase(f)).join("")}</div>`;
-  }
-  return html;
-}
+function shelves(list){ return `<div class="row">${list.map(f => filmCase(f)).join("")}</div>`; }
 
 /* ---------- Écrans ---------- */
 function render(){
   $("#tab-collection").classList.toggle("on", ui.tab === "collection");
   $("#tab-settings").classList.toggle("on", ui.tab === "settings");
-  $("#fab").style.display = ui.tab === "collection" ? "" : "none";
   $("#app").innerHTML = ui.tab === "collection" ? collectionView() : settingsView();
 }
 
@@ -321,53 +313,64 @@ function collectionView(){
     if (!shown.length && !mine && ui.filter !== "all") return;
     if (mine && !saga && !got) return;
     const pct = total ? Math.round(got/total*100) : 0;
-    body += `<section class="saga">
+    body += `<section class="saga glass">
       <button class="saga-head" ${saga ? `data-act="openSaga" data-id="${saga.id}"` : ""}>
         <div><h2>${esc(saga ? saga.name : "Hors saga")}</h2><small>${esc(saga ? (saga.sub || "") : "Films sans saga")}</small></div>
-        <div class="prog"><b>${got}</b> / ${total}<div class="progbar"><i style="width:${pct}%"></i></div></div>
+        <div class="prog"><b>${got}</b> / ${total}</div>
       </button>
-      ${shown.length ? shelves(shown) : (mine ? "" : `<div class="empty" style="padding:10px 18px 24px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`)}
-      ${mine && missing ? `<button class="more" data-act="toggleMissing" data-v="${key}">${expanded ? "Masquer les manquants ▲" : `Il te manque ${missing} film${missing > 1 ? "s" : ""} · Afficher ▼`}</button>` : ""}
+      <div class="progbar"><i style="width:${pct}%"></i></div>
+      ${shown.length ? shelves(shown) : (mine ? "" : `<div class="empty" style="padding:6px 14px 10px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`)}
+      ${mine && missing ? `<button class="more" data-act="toggleMissing" data-v="${key}">${expanded ? "Masquer les manquants ▲" : `Il te manque ${missing} film${missing > 1 ? "s" : ""} · <b>Afficher</b>`}</button>` : ""}
     </section>`;
   });
   if (!body) body = `<div class="empty">Rien à afficher avec ce filtre.</div>`;
   return `
   <header>
-    <h1>Blu-ray<span>thèque</span></h1>
-    <div class="stats"><b>${own}</b> disque${own > 1 ? "s" : ""} · <b>${bd}</b> Blu-ray · <b>${k4}</b> en 4K · <b>${wish}</b> souhait${wish > 1 ? "s" : ""}</div>
+    <div class="kicker">Blu-raythèque</div>
+    <h1>${{owned:"Mes disques",all:"Toute la collection",missing:"Manquants",wish:"Souhaits"}[ui.filter]}</h1>
   </header>
-  ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
-  <div class="bar">
-    <div class="chips">${F.map(([v,l]) => `<button class="chip ${ui.filter===v?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>
-    <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
+  <div class="tiles">
+    <div class="tile glass"><b>${own}</b><span>disque${own > 1 ? "s" : ""}</span></div>
+    <div class="tile glass bd"><b>${bd}</b><span>Blu-ray</span></div>
+    <div class="tile glass k4"><b>${k4}</b><span>en 4K</span></div>
   </div>
-  <div class="legend"><span><i style="background:#1f6fd8"></i>Blu-ray</span><span><i style="background:#0a0a0a;outline:1px solid #555"></i>4K</span><span><i style="background:linear-gradient(90deg,#0a0a0a 55%,#1f6fd8 55%)"></i>Les deux</span><span><i style="outline:1px dashed #777"></i>Manquant</span></div>
+  ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind glass" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
+  <div class="bar">
+    <div class="segf glass">${F.map(([v,l]) => `<button class="${ui.filter===v?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}<span style="margin-left:auto">${wish} souhait${wish > 1 ? "s" : ""}</span></div>
+  </div>
   ${body}
-  <div style="padding:0 18px 20px"><button class="btn" data-act="newSaga">＋ Nouvelle saga</button></div>`;
+  <button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
 }
 
 function settingsView(){
   const k = state.settings.tmdbKey;
-  return `<header><h1>Réglages</h1></header>
+  const T = [["auto","Auto"],["dark","Sombre"],["light","Clair"]], th = state.settings.theme || "auto";
+  return `<header><div class="kicker">Blu-raythèque</div><h1>Réglages</h1></header>
   <div class="page">
-    <div class="card">
+    <div class="card glass">
+      <h4>Apparence</h4>
+      <p>« Auto » suit le mode clair / sombre de ton iPhone.</p>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${T.map(([v,l]) => `<button class="${th===v?"on":""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div>
+    </div>
+    <div class="card glass">
       <h4>Clé TMDB (jaquettes)</h4>
       <p>Colle ici ta clé TMDB : la « Clé d'API » ou le « Jeton d'accès en lecture ». Elle reste sur ton téléphone.</p>
       <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
       <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
       <p id="keyStatus" style="margin:10px 0 0">${k ? "Clé enregistrée." : "Aucune clé pour l'instant."}</p>
     </div>
-    <div class="card">
+    <div class="card glass">
       <h4>Sauvegarde</h4>
       <p>Tes données sont sur ce téléphone. Exporte une copie de temps en temps (Fichiers, iCloud, mail…).</p>
       <div class="row2"><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none">
     </div>
-    <div class="card">
+    <div class="card glass">
       <h4>Installer sur l'iPhone</h4>
       <p>Dans Safari : bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>. L'appli s'ouvre alors en plein écran et marche hors ligne.</p>
     </div>
-    <div class="card">
+    <div class="card glass">
       <h4>Jaquettes</h4>
       <p>Si certaines jaquettes manquent ou sont fausses, relance la recherche.</p>
       <button class="btn" data-act="refetch">Rechercher à nouveau les jaquettes</button>
@@ -392,9 +395,9 @@ function filmSheet(id){
   ui.sheet = { type: "film", id };
   const s = sagaOf(id);
   const O = [["none","Manquant"],["bd","Blu-ray"],["4k","4K"],["both","Les deux"]];
-  openSheet(`
+  openSheet(`${f.poster ? `<div class="sheet-bg" style="background-image:url('${IMG}w342${esc(f.poster)}')"></div>` : ""}
     <div class="head-film">${filmCase(f,false)}
-      <div><h3>${esc(f.title)}</h3><div class="sub">${f.year || ""}${s ? " · " + esc(s.name) : ""}</div></div></div>
+      <div><h3>${esc(f.title)}</h3><div class="sub" style="margin:0">${f.year || ""}${s ? " · " + esc(s.name) : ""}</div></div></div>
     <div class="lbl">Dans ma collection</div>
     <div class="seg">${O.map(([v,l]) => `<button data-act="own" data-v="${v}" class="${f.own===v?"on":""}">${l}</button>`).join("")}</div>
     <div class="lbl">Liste de souhaits</div>
@@ -493,6 +496,7 @@ const actions = {
   openFilm: (v, el) => filmSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   openAdd: () => addSheet(),
+  theme: v => { state.settings.theme = v; save(); applyTheme(); render(); },
   toggleMissing: v => { ui.open[v] = !ui.open[v]; render(); },
   own: v => { const f = state.films[ui.sheet.id]; f.own = v; save(); refreshSheet(); render(); },
   wish: () => { const f = state.films[ui.sheet.id]; f.wish = !f.wish; save(); refreshSheet(); render(); },
@@ -613,8 +617,18 @@ document.addEventListener("change", e => {
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); } });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 
+/* ---------- Thème ---------- */
+const mq = matchMedia("(prefers-color-scheme: light)");
+function applyTheme(){
+  const t = state.settings.theme || "auto";
+  const r = t === "auto" ? (mq.matches ? "light" : "dark") : t;
+  document.documentElement.dataset.theme = r;
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", r === "light" ? "#eef0f5" : "#0a0a0f");
+}
+try { mq.addEventListener("change", applyTheme); } catch(e){}
+
 /* ---------- Démarrage ---------- */
-load(); render(); resolvePosters();
+load(); applyTheme(); render(); resolvePosters();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e){}
 }
