@@ -160,6 +160,10 @@ select.field{-webkit-appearance:none;appearance:none}
 .hbtn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 16px);width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
 .hbtn svg{width:20px;height:20px}
 header{position:relative}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:13px;color:var(--soft)}
+.chip.on{background:var(--gold);color:#241505;font-weight:600;border-color:transparent}
 /* Choix de l'affichage */
 .viewsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;margin:14px 14px 0}
 .viewsw button{height:42px;border-radius:12px;font-size:14px;font-weight:600;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:7px}
@@ -210,7 +214,7 @@ header{position:relative}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "1.4";
+const VERSION = "1.5";
 const KEY = "bluraytheque.v1";
 const IMG = "https://image.tmdb.org/t/p/";
 
@@ -369,7 +373,7 @@ function collectionBody(){
     const pct = total ? Math.round(got/total*100) : 0;
     body += `<section class="saga glass">
       <button class="saga-head" ${saga ? `data-act="openSaga" data-id="${saga.id}"` : ""}>
-        <div><h2>${esc(saga ? saga.name : "Hors saga")}</h2>${(saga && saga.sub) || !saga ? `<small>${esc(saga ? saga.sub : "Films sans saga")}</small>` : ""}</div>
+        <div><h2>${esc(saga ? saga.name : "Hors collection")}</h2>${(saga && saga.sub) || !saga ? `<small>${esc(saga ? saga.sub : "Films sans collection")}</small>` : ""}</div>
         <div class="prog"><b>${got}</b> / ${total}</div>
       </button>
       <div class="progbar"><i style="width:${pct}%"></i></div>
@@ -378,7 +382,7 @@ function collectionBody(){
     </section>`;
   });
   if (!body) body = `<div class="empty">${ui.q ? `Aucun film ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
-  return body + (ui.q ? "" : `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`);
+  return body + (ui.q ? "" : `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle collection</button>`);
 }
 
 function shelfBody(){
@@ -392,7 +396,37 @@ function shelfBody(){
   if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Aucun disque ne correspond à « ${esc(ui.q)} ».` : "Ton étagère est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
-function bodyHtml(){ return (state.settings.view || "shelf") === "shelf" ? shelfBody() : collectionBody(); }
+function groupBody(by){
+  const groups = new Map();
+  const add = (k, f) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); };
+  Object.values(state.films).forEach(f => {
+    if (by === "director") add(f.directors && f.directors.length ? f.directors.join(" & ") : (f.creditsDone ? "Réalisateur inconnu" : "En cours de recherche…"), f);
+    else if (by === "type") add(f.type === "tv" ? "Séries" : "Films", f);
+    else if (by === "decade") add(f.year ? `Années ${Math.floor(f.year / 10) * 10}` : "Année inconnue", f);
+  });
+  let keys = [...groups.keys()];
+  if (by === "decade") keys.sort((a,b) => b.localeCompare(a));
+  else if (by === "type") keys.sort();
+  else keys.sort((a,b) => groups.get(b).filter(owned).length - groups.get(a).filter(owned).length || a.localeCompare(b,"fr"));
+  let body = "";
+  keys.forEach(k => {
+    const films = groups.get(k), total = films.length, got = films.filter(owned).length;
+    const shown = sorted(films.map(f => f.id)).filter(matches);
+    if (!shown.length) return;
+    const pct = total ? Math.round(got/total*100) : 0;
+    body += `<section class="saga glass">
+      <div class="saga-head"><div><h2>${esc(k)}</h2></div><div class="prog"><b>${got}</b> / ${total}</div></div>
+      <div class="progbar"><i style="width:${pct}%"></i></div>
+      ${shelves(shown)}
+    </section>`;
+  });
+  return body || `<div class="empty">${ui.q ? `Aucun film ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
+}
+function bodyHtml(){
+  if ((state.settings.view || "shelf") === "shelf") return shelfBody();
+  const by = state.settings.groupBy || "collection";
+  return by === "collection" ? collectionBody() : groupBody(by);
+}
 
 function collectionView(){
   const all = Object.values(state.films);
@@ -401,28 +435,31 @@ function collectionView(){
   const pct = all.length ? Math.round(own / all.length * 100) : 0;
   const F = [["owned","Mes disques"],["all","Tout"],["missing","Manquants"],["wish","Souhaits"]];
   const S = [["watch","Visionnage"],["year","Année"],["title","Titre"]];
+  const G = [["collection","Collection"],["director","Réalisateur"],["type","Type"],["decade","Année"]];
   const view = state.settings.view || "shelf";
   return `
   <header>
     <div class="kicker">Blu-raythèque</div>
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher dans ma collection">${ICON.search}</button>
-    <h1>${view === "shelf" ? "Mon étagère" : {owned:"Mes disques",all:"Toute la collection",missing:"Manquants",wish:"Souhaits"}[ui.filter]}</h1>
+    <h1>${view === "shelf" ? "Mon étagère" : "Ma bibliothèque"}</h1>
     <div class="subline">${own} disque${own > 1 ? "s" : ""} · ${wish} souhait${wish > 1 ? "s" : ""}</div>
   </header>
   <div class="tiles">
     <div class="tile glass"><div class="tv">${ICON.disc}<b>${bd}</b></div><span>Blu-ray</span></div>
     <div class="tile glass"><div class="tv">${ICON.star}<b>${k4}</b></div><span>4K Ultra HD</span></div>
-    <div class="tile glass"><div class="tv">${ICON.box}<b>${state.sagas.length}</b></div><span>Sagas</span></div>
+    <div class="tile glass"><div class="tv">${ICON.box}<b>${state.sagas.length}</b></div><span>Collections</span></div>
     <div class="tile glass"><div class="tv">${ICON.shield}<b>${pct}%</b></div><span>Complétion</span></div>
   </div>
   ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind glass" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
   <div class="viewsw glass">
     <button class="${view==="shelf"?"on":""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
-    <button class="${view==="saga"?"on":""}" data-act="view" data-v="saga">${ICON.box}Par saga</button>
+    <button class="${view==="saga"?"on":""}" data-act="view" data-v="saga">${ICON.box}Classer par</button>
   </div>
   <div class="bar">
     ${ui.searchOpen ? `<label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Chercher dans ma collection" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
-    ${view === "saga" ? `<div class="segf glass">${F.map(([v,l]) => `<button class="${ui.filter===v && !ui.q ?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
+    ${view === "saga" ? `<div class="segf glass" style="margin-bottom:8px">${G.map(([v,l]) => `<button class="${(state.settings.groupBy||"collection")===v?"on":""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
+    ${view === "saga" ? `<div class="chips">${F.map(([v,l]) => `<button class="chip ${ui.filter===v && !ui.q ?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
+    ${false ? `<div class="segf glass">${F.map(([v,l]) => `<button class="${ui.filter===v && !ui.q ?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
     <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
   </div>
   <div id="cbody">${bodyHtml()}</div>`;
@@ -478,7 +515,7 @@ function refreshSheet(){ if (!ui.sheet) return; if (ui.sheet.type === "film") fi
 
 function sagaOptions(selected, withNew){
   return state.sagas.map(s => `<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.name)}</option>`).join("")
-    + `<option value="" ${!selected?"selected":""}>Hors saga</option>` + (withNew ? `<option value="__new">＋ Nouvelle saga…</option>` : "");
+    + `<option value="" ${!selected?"selected":""}>Hors collection</option>` + (withNew ? `<option value="__new">＋ Nouvelle collection…</option>` : "");
 }
 
 function filmSheet(id){
@@ -488,37 +525,39 @@ function filmSheet(id){
   const O = [["none","Manquant"],["bd","Blu-ray"],["4k","4K"],["both","Les deux"]];
   openSheet(`${f.poster ? `<div class="sheet-bg" style="background-image:url('${IMG}w342${esc(f.poster)}')"></div>` : ""}
     <div class="head-film">${filmCase(f,false,"w342")}
-      <div><h3>${esc(f.title)}</h3><div class="sub" style="margin:0">${f.year || ""}${s ? " · " + esc(s.name) : ""}</div></div></div>
+      <div><h3>${esc(f.title)}</h3><div class="sub" style="margin:0">${f.type === "tv" ? "Série · " : ""}${f.year || ""}${f.directors && f.directors.length ? " · " + esc(f.directors.join(" & ")) : ""}</div></div></div>
     <div class="lbl">Dans ma collection</div>
     <div class="seg">${O.map(([v,l]) => `<button data-act="own" data-v="${v}" class="${f.own===v?"on":""}">${l}</button>`).join("")}</div>
+    <div class="lbl">Édition</div>
+    <input class="field" id="edition" placeholder="${f.type === "tv" ? "Ex : Saison 1, Intégrale…" : "Ex : Steelbook, Coffret…"}" value="${esc(f.edition || "")}">
     <div class="lbl">Liste de souhaits</div>
     <button class="wish ${f.wish?"on":""}" data-act="wish"><span class="box">${f.wish?"★":""}</span>${f.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
     ${f.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : passer en 4K, steelbook…" value="${esc(f.note)}">` : ""}
-    <div class="lbl">Saga</div>
+    <div class="lbl">Collection</div>
     <select class="field" id="moveSaga">${sagaOptions(s ? s.id : "", true)}</select>
     ${s ? `<div class="lbl">Ordre de visionnage (${s.films.indexOf(id)+1} / ${s.films.length})</div>
     <div class="row2"><button class="btn" data-act="moveFilm" data-v="-1">← Avant</button><button class="btn" data-act="moveFilm" data-v="1">Après →</button></div>` : ""}
-    <button class="btn danger" data-act="delFilm">Retirer ce film</button>`);
+    <button class="btn danger" data-act="delFilm">Retirer ${f.type === "tv" ? "cette série" : "ce film"}</button>`);
 }
 
 function sagaSheet(id){
   const s = state.sagas.find(x => x.id === id); if (!s) return closeSheet();
   ui.sheet = { type: "saga", id };
-  openSheet(`<h3>Saga</h3><div class="sub">${s.films.length} films</div>
+  openSheet(`<h3>Collection</h3><div class="sub">${s.films.length} films</div>
     <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
     <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub||"")}" placeholder="Ex : ordre chronologique">
     <div class="lbl">Position dans la liste</div>
     <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
-    <button class="btn danger" data-act="delSaga">Supprimer la saga (les films restent)</button>`);
+    <button class="btn danger" data-act="delSaga">Supprimer la collection (les films restent)</button>`);
 }
 
 function addSheet(){
   ui.sheet = { type: "add" };
   if (ui.addSaga === null || (ui.addSaga && !state.sagas.find(s => s.id === ui.addSaga))) ui.addSaga = "";
   const noKey = !state.settings.tmdbKey;
-  openSheet(`<h3>Ajouter un film</h3>
+  openSheet(`<h3>Ajouter un film ou une série</h3>
     ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche, puis touche <b>Blu-ray</b>, <b>4K</b> ou <b>★</b> souhait</div>`}
-    <input class="field" id="q" type="search" placeholder="Ex : Dune, Interstellar…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
+    <input class="field" id="q" type="search" placeholder="Ex : Dune, Breaking Bad…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
     <div class="lbl">Ranger dans</div>
     <select class="field" id="addSaga">${sagaOptions(ui.addSaga, true)}</select>
     <div class="results" id="results"></div>`);
@@ -527,14 +566,14 @@ function addSheet(){
 }
 function renderResults(){
   const box = $("#results"); if (!box) return;
-  const byTmdb = {}; Object.values(state.films).forEach(f => { if (f.tmdbId) byTmdb[f.tmdbId] = f; });
+  const byTmdb = {}; Object.values(state.films).forEach(f => { if (f.tmdbId) byTmdb[(f.type || "movie") + f.tmdbId] = f; });
   box.innerHTML = ui.results.map(r => `<div class="res">
     ${r.poster_path ? `<img src="${IMG}w92${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
-    <div class="t"><b>${esc(r.title)}</b><span>${(r.release_date||"").slice(0,4)}</span></div>
+    <div class="t"><b>${esc(r.title)}</b><span>${r.media_type === "tv" ? "Série · " : ""}${(r.release_date||"").slice(0,4)}</span></div>
     <div class="acts">${(f => `
       <button class="bd ${f && (f.own==="bd"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="bd" data-id="${r.id}">Blu-ray</button>
       <button class="k4 ${f && (f.own==="4k"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="4k" data-id="${r.id}">4K</button>
-      <button class="wi ${f && f.wish ? "on" : ""}" data-act="addFilm" data-v="wish" data-id="${r.id}">★</button>`)(byTmdb[r.id])}</div>
+      <button class="wi ${f && f.wish ? "on" : ""}" data-act="addFilm" data-v="wish" data-id="${r.id}">★</button>`)(byTmdb[r.media_type + r.id])}</div>
   </div>`).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
 }
 
@@ -556,17 +595,39 @@ async function search(q){
   if (!q.trim()) { ui.results = []; return renderResults(); }
   search._busy = true;
   try {
-    const d = await tmdb("/search/movie", { query: q, language: "fr-FR", include_adult: "false" });
-    if (ui.query === q) { ui.results = (d.results || []).slice(0, 15); }
+    const d = await tmdb("/search/multi", { query: q, language: "fr-FR", include_adult: "false" });
+    if (ui.query === q) {
+      ui.results = (d.results || []).filter(r => r.media_type === "movie" || r.media_type === "tv").slice(0, 15)
+        .map(r => ({ ...r, title: r.title || r.name, release_date: r.release_date || r.first_air_date || "", original_title: r.original_title || r.original_name }));
+    }
   } catch(e){ toast(e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : e.message === "401" ? "Clé TMDB refusée" : "Pas de connexion à TMDB"); }
   search._busy = false; renderResults();
 }
 
+let crediting = false;
+async function resolveCredits(){
+  if (crediting || resolving || !state.settings.tmdbKey) return;
+  crediting = true;
+  for (const f of Object.values(state.films).filter(f => f.tmdbId && !f.creditsDone)){
+    try {
+      if (f.type === "tv"){
+        const d = await tmdb("/tv/" + f.tmdbId, { language: "fr-FR" });
+        f.directors = (d.created_by || []).map(c => c.name);
+      } else {
+        const d = await tmdb("/movie/" + f.tmdbId + "/credits", {});
+        f.directors = [...new Set((d.crew || []).filter(c => c.job === "Director").map(c => c.name))];
+      }
+      f.creditsDone = true; save();
+    } catch(e){ break; }
+  }
+  crediting = false;
+  if (ui.tab === "collection" && !ui.sheet) render();
+}
 let resolving = false;
 async function resolvePosters(force){
   if (resolving || !state.settings.tmdbKey) return;
   resolving = true;
-  const todo = Object.values(state.films).filter(f => force ? true : (!f.tmdbId && !f.noMatch));
+  const todo = Object.values(state.films).filter(f => f.type !== "tv" && (force ? true : (!f.tmdbId && !f.noMatch)));
   for (const f of todo){
     try {
       const d = await tmdb("/search/movie", { query: f.q || f.title, primary_release_year: f.year || "", language: "fr-FR", include_adult: "false" });
@@ -576,6 +637,7 @@ async function resolvePosters(force){
     } catch(e){ if (e.message === "401") toast("Clé TMDB refusée"); break; }
   }
   resolving = false;
+  resolveCredits();
 }
 
 /* ---------- Actions ---------- */
@@ -587,6 +649,7 @@ const actions = {
   openFilm: (v, el) => filmSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   openAdd: () => addSheet(),
+  groupBy: v => { state.settings.groupBy = v; save(); render(); if (v === "director") resolveCredits(); },
   view: v => { state.settings.view = v; save(); render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
   offline: async () => {
@@ -622,17 +685,17 @@ const actions = {
   moveSaga: v => {
     const i = state.sagas.findIndex(s => s.id === ui.sheet.id), j = i + Number(v);
     if (j < 0 || j >= state.sagas.length) return;
-    [state.sagas[i], state.sagas[j]] = [state.sagas[j], state.sagas[i]]; save(); render(); toast(Number(v) < 0 ? "Saga montée" : "Saga descendue");
+    [state.sagas[i], state.sagas[j]] = [state.sagas[j], state.sagas[i]]; save(); render(); toast(Number(v) < 0 ? "Collection montée" : "Collection descendue");
   },
   delSaga: () => {
     const s = state.sagas.find(x => x.id === ui.sheet.id);
-    if (!confirm(`Supprimer la saga « ${s.name} » ? Ses films iront dans « Hors saga ».`)) return;
+    if (!confirm(`Supprimer la collection « ${s.name} » ? Ses films iront dans « Hors collection ».`)) return;
     state.sagas = state.sagas.filter(x => x.id !== s.id); save(); closeSheet(); render();
   },
-  newSaga: () => { const id = createSaga(); if (id) { render(); toast("Saga créée"); } },
+  newSaga: () => { const id = createSaga(); if (id) { render(); toast("Collection créée"); } },
   addFilm: async (v, el) => {
     const r = ui.results.find(x => String(x.id) === el.dataset.id); if (!r) return;
-    const ex = Object.values(state.films).find(f => f.tmdbId === r.id);
+    const ex = Object.values(state.films).find(f => f.tmdbId === r.id && (f.type || "movie") === r.media_type);
     if (ex){
       if (v === "wish") ex.wish = !ex.wish;
       else {
@@ -643,10 +706,11 @@ const actions = {
       save(); render(); renderResults(); toast(`« ${ex.title} » mis à jour`); return;
     }
     const id = uid("f");
-    state.films[id] = { id, title: r.title, q: r.original_title || r.title, year: Number((r.release_date||"").slice(0,4)) || null,
+    state.films[id] = { id, type: r.media_type === "tv" ? "tv" : "movie", edition: "", title: r.title, q: r.original_title || r.title, year: Number((r.release_date||"").slice(0,4)) || null,
       own: v === "wish" ? "none" : v, wish: v === "wish", note: "", poster: r.poster_path || null, tmdbId: r.id };
     const s = state.sagas.find(x => x.id === ui.addSaga); if (s) s.films.push(id);
-    save(); render(); renderResults(); toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : v === "4k" ? " en 4K" : " en Blu-ray"}`);
+    save(); render(); renderResults(); resolveCredits();
+    toast(r.media_type === "tv" ? `« ${r.title} » ajouté — précise la saison dans sa fiche` : `« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : v === "4k" ? " en 4K" : " en Blu-ray"}`);
   },
   saveKey: async () => {
     state.settings.tmdbKey = $("#tmdbKey").value.trim(); save();
@@ -672,7 +736,7 @@ const actions = {
 };
 
 function createSaga(){
-  const name = prompt("Nom de la nouvelle saga :", "");
+  const name = prompt("Nom de la nouvelle collection :", "");
   if (!name || !name.trim()) return null;
   const s = { id: uid("s"), name: name.trim(), sub: "", films: [] };
   state.sagas.push(s); save(); return s.id;
@@ -686,6 +750,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   if (e.target.id === "cq"){ ui.q = e.target.value.trim(); $("#cbody").innerHTML = bodyHtml(); $$(".segf button").forEach(b => b.classList.toggle("on", !ui.q && b.dataset.v === ui.filter)); return; }
   if (e.target.id === "q"){ clearTimeout(search._t); const q = e.target.value; search._t = setTimeout(() => search(q), 400); }
+  if (e.target.id === "edition"){ state.films[ui.sheet.id].edition = e.target.value; save(); return; }
   if (e.target.id === "note"){ state.films[ui.sheet.id].note = e.target.value; save(); }
   if (e.target.id === "sagaName" || e.target.id === "sagaSub"){
     const s = state.sagas.find(x => x.id === ui.sheet.id);
