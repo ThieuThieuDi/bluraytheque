@@ -85,6 +85,17 @@ h1 span{color:var(--gold)}
 .film.missing .ph{background:rgba(255,235,205,.04);color:var(--muted)}
 .star{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#241505;
   display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.more{display:block;margin:-6px 18px 10px;padding:9px 12px;border-radius:10px;width:calc(100% - 36px);
+  background:rgba(255,235,205,.05);color:var(--muted);font-size:13.5px;text-align:center}
+.remind{display:block;margin:8px 18px 0;width:calc(100% - 36px);padding:10px 12px;border-radius:11px;font-size:13.5px;
+  background:rgba(227,180,92,.12);color:var(--gold);text-align:left}
+.sheet-top{display:flex;justify-content:flex-end;margin:-4px 0 4px}
+.okbtn{padding:7px 18px;border-radius:99px;background:var(--gold);color:#241505;font-weight:700;font-size:15px}
+.res .acts{display:flex;gap:6px;flex:none}
+.res .acts button{padding:8px 9px;border-radius:9px;font-size:13px;font-weight:700;background:rgba(255,235,205,.1);color:var(--text)}
+.res .acts button.bd.on{background:var(--blue)}
+.res .acts button.k4.on{background:#000;color:var(--gold);outline:1px solid var(--gold)}
+.res .acts button.wi.on{background:var(--gold);color:#241505}
 .empty{color:var(--muted);text-align:center;padding:40px 30px;font-size:15px;line-height:1.5}
 
 /* Boutons flottants & onglets */
@@ -165,7 +176,7 @@ select.field{-webkit-appearance:none;appearance:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "1.0";
+const VERSION = "1.1";
 const KEY = "bluraytheque.v1";
 const IMG = "https://image.tmdb.org/t/p/";
 
@@ -240,7 +251,7 @@ function load(){
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
 
-const ui = { tab: "collection", filter: "all", sort: "watch", sheet: null, addSaga: null, results: [], query: "" };
+const ui = { tab: "collection", filter: "owned", open: {}, sort: "watch", sheet: null, addSaga: null, results: [], query: "" };
 
 /* ---------- Utilitaires ---------- */
 const $ = s => document.querySelector(s);
@@ -293,7 +304,8 @@ function render(){
 function collectionView(){
   const all = Object.values(state.films);
   const own = all.filter(owned).length, k4 = all.filter(has4k).length, wish = all.filter(f => f.wish).length;
-  const F = [["all","Tout"],["owned","Possédés"],["missing","Manquants"],["wish","Souhaits"]];
+  const bd = all.filter(f => f.own === "bd" || f.own === "both").length;
+  const F = [["owned","Mes disques"],["all","Tout"],["missing","Manquants"],["wish","Souhaits"]];
   const S = [["watch","Visionnage"],["year","Année"],["title","Titre"]];
   let body = "";
   const groups = state.sagas.map(s => ({ saga: s, ids: s.films }));
@@ -301,23 +313,30 @@ function collectionView(){
   groups.forEach(({saga, ids}) => {
     const films = ids.map(id => state.films[id]).filter(Boolean);
     const total = films.length, got = films.filter(owned).length;
-    const shown = sorted(ids).filter(matches);
-    if (!shown.length && ui.filter !== "all") return;
+    const key = saga ? saga.id : "_loose";
+    const mine = ui.filter === "owned";
+    const expanded = mine && ui.open[key];
+    const shown = sorted(ids).filter(f => expanded ? true : matches(f));
+    const missing = total - got;
+    if (!shown.length && !mine && ui.filter !== "all") return;
+    if (mine && !saga && !got) return;
     const pct = total ? Math.round(got/total*100) : 0;
     body += `<section class="saga">
       <button class="saga-head" ${saga ? `data-act="openSaga" data-id="${saga.id}"` : ""}>
         <div><h2>${esc(saga ? saga.name : "Hors saga")}</h2><small>${esc(saga ? (saga.sub || "") : "Films sans saga")}</small></div>
         <div class="prog"><b>${got}</b> / ${total}<div class="progbar"><i style="width:${pct}%"></i></div></div>
       </button>
-      ${shown.length ? shelves(shown) : `<div class="empty" style="padding:10px 18px 24px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`}
+      ${shown.length ? shelves(shown) : (mine ? "" : `<div class="empty" style="padding:10px 18px 24px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`)}
+      ${mine && missing ? `<button class="more" data-act="toggleMissing" data-v="${key}">${expanded ? "Masquer les manquants ▲" : `Il te manque ${missing} film${missing > 1 ? "s" : ""} · Afficher ▼`}</button>` : ""}
     </section>`;
   });
   if (!body) body = `<div class="empty">Rien à afficher avec ce filtre.</div>`;
   return `
   <header>
     <h1>Blu-ray<span>thèque</span></h1>
-    <div class="stats"><b>${own}</b> possédés sur ${all.length} · <b>${k4}</b> en 4K · <b>${wish}</b> souhaits</div>
+    <div class="stats"><b>${own}</b> disque${own > 1 ? "s" : ""} · <b>${bd}</b> Blu-ray · <b>${k4}</b> en 4K · <b>${wish}</b> souhait${wish > 1 ? "s" : ""}</div>
   </header>
+  ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
   <div class="bar">
     <div class="chips">${F.map(([v,l]) => `<button class="chip ${ui.filter===v?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>
     <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
@@ -359,7 +378,7 @@ function settingsView(){
 }
 
 /* ---------- Panneaux ---------- */
-function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div>` + html; $("#sheet").classList.add("on"); $("#backdrop").classList.add("on"); }
+function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div><div class="sheet-top"><button class="okbtn" data-act="close">OK</button></div>` + html; $("#sheet").classList.add("on"); $("#backdrop").classList.add("on"); }
 function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
 function refreshSheet(){ if (!ui.sheet) return; if (ui.sheet.type === "film") filmSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); }
 
@@ -401,10 +420,10 @@ function sagaSheet(id){
 
 function addSheet(){
   ui.sheet = { type: "add" };
-  if (ui.addSaga === null || (ui.addSaga && !state.sagas.find(s => s.id === ui.addSaga))) ui.addSaga = state.sagas[0]?.id || "";
+  if (ui.addSaga === null || (ui.addSaga && !state.sagas.find(s => s.id === ui.addSaga))) ui.addSaga = "";
   const noKey = !state.settings.tmdbKey;
   openSheet(`<h3>Ajouter un film</h3>
-    ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche par titre</div>`}
+    ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche, puis touche <b>Blu-ray</b>, <b>4K</b> ou <b>★</b> souhait</div>`}
     <input class="field" id="q" type="search" placeholder="Ex : Dune, Interstellar…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
     <div class="lbl">Ranger dans</div>
     <select class="field" id="addSaga">${sagaOptions(ui.addSaga, true)}</select>
@@ -414,11 +433,14 @@ function addSheet(){
 }
 function renderResults(){
   const box = $("#results"); if (!box) return;
-  const ids = new Set(Object.values(state.films).map(f => f.tmdbId).filter(Boolean));
+  const byTmdb = {}; Object.values(state.films).forEach(f => { if (f.tmdbId) byTmdb[f.tmdbId] = f; });
   box.innerHTML = ui.results.map(r => `<div class="res">
     ${r.poster_path ? `<img src="${IMG}w154${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
     <div class="t"><b>${esc(r.title)}</b><span>${(r.release_date||"").slice(0,4)}</span></div>
-    ${ids.has(r.id) ? `<button class="done">Déjà là</button>` : `<button data-act="addFilm" data-id="${r.id}">Ajouter</button>`}
+    <div class="acts">${(f => `
+      <button class="bd ${f && (f.own==="bd"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="bd" data-id="${r.id}">Blu-ray</button>
+      <button class="k4 ${f && (f.own==="4k"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="4k" data-id="${r.id}">4K</button>
+      <button class="wi ${f && f.wish ? "on" : ""}" data-act="addFilm" data-v="wish" data-id="${r.id}">★</button>`)(byTmdb[r.id])}</div>
   </div>`).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
 }
 
@@ -471,6 +493,7 @@ const actions = {
   openFilm: (v, el) => filmSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   openAdd: () => addSheet(),
+  toggleMissing: v => { ui.open[v] = !ui.open[v]; render(); },
   own: v => { const f = state.films[ui.sheet.id]; f.own = v; save(); refreshSheet(); render(); },
   wish: () => { const f = state.films[ui.sheet.id]; f.wish = !f.wish; save(); refreshSheet(); render(); },
   moveFilm: v => {
@@ -500,11 +523,21 @@ const actions = {
   newSaga: () => { const id = createSaga(); if (id) { render(); toast("Saga créée"); } },
   addFilm: async (v, el) => {
     const r = ui.results.find(x => String(x.id) === el.dataset.id); if (!r) return;
+    const ex = Object.values(state.films).find(f => f.tmdbId === r.id);
+    if (ex){
+      if (v === "wish") ex.wish = !ex.wish;
+      else {
+        const hasBd = ex.own === "bd" || ex.own === "both", hasK = ex.own === "4k" || ex.own === "both";
+        const nb = v === "bd" ? !hasBd : hasBd, nk = v === "4k" ? !hasK : hasK;
+        ex.own = nb && nk ? "both" : nb ? "bd" : nk ? "4k" : "none";
+      }
+      save(); render(); renderResults(); toast(`« ${ex.title} » mis à jour`); return;
+    }
     const id = uid("f");
     state.films[id] = { id, title: r.title, q: r.original_title || r.title, year: Number((r.release_date||"").slice(0,4)) || null,
-      own: "none", wish: false, note: "", poster: r.poster_path || null, tmdbId: r.id };
+      own: v === "wish" ? "none" : v, wish: v === "wish", note: "", poster: r.poster_path || null, tmdbId: r.id };
     const s = state.sagas.find(x => x.id === ui.addSaga); if (s) s.films.push(id);
-    save(); render(); renderResults(); toast(`« ${r.title} » ajouté`);
+    save(); render(); renderResults(); toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : v === "4k" ? " en 4K" : " en Blu-ray"}`);
   },
   saveKey: async () => {
     state.settings.tmdbKey = $("#tmdbKey").value.trim(); save();
@@ -515,11 +548,11 @@ const actions = {
     catch(e){ st.innerHTML = `<span class="ko">✗ ${e.message === "401" ? "Clé refusée par TMDB. Vérifie le copier-coller." : "Pas de connexion à TMDB."}</span>`; }
   },
   export: async () => {
-    const data = JSON.stringify({ app: "bluraytheque", exported: new Date().toISOString(), ...state, settings: { tmdbKey: "" } }, null, 1);
+    const data = JSON.stringify({ app: "bluraytheque", exported: new Date().toISOString(), ...state, settings: {} }, null, 1);
     const name = `bluraytheque-${new Date().toISOString().slice(0,10)}.json`;
     const file = new File([data], name, { type: "application/json" });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch(e){ if (e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); state.settings.lastExport = Date.now(); save(); render(); return; } } catch(e){ if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); state.settings.lastExport = Date.now(); save(); render();
   },
   import: () => $("#importFile").click(),
   refetch: () => { if (!state.settings.tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche des jaquettes…"); resolvePosters(true); },
@@ -571,7 +604,7 @@ document.addEventListener("change", e => {
       if (!d || !d.films || !Array.isArray(d.sagas)) throw new Error();
       if (!confirm(`Remplacer ta collection actuelle par cette sauvegarde (${Object.keys(d.films).length} films) ?`)) return;
       const k = state.settings.tmdbKey;
-      state = { v: 1, films: d.films, sagas: d.sagas, settings: { tmdbKey: k } };
+      state = { v: 1, films: d.films, sagas: d.sagas, settings: { ...state.settings, tmdbKey: k } };
       save(); render(); toast("Sauvegarde importée ✓");
     }).catch(() => toast("Ce fichier n'est pas une sauvegarde valide"));
     e.target.value = "";
