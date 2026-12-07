@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blu-raythèque</title>
+<meta name="theme-color" content="#140d08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blu-raythèque">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#140d08; --bg2:#22160d; --text:#f4eadc; --muted:#a8937c; --gold:#e3b45c;
+  --blue:#1f6fd8; --line:rgba(255,235,205,.1); --card:#2a1b10; --red:#e0604e;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #4a2e18 0%, transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+    var(--bg);
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-user-select:none;user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+
+/* En-tête */
+header{padding:calc(env(safe-area-inset-top) + 18px) 18px 6px}
+h1{font-family:var(--serif);font-weight:600;font-size:32px;margin:0;letter-spacing:.3px}
+h1 span{color:var(--gold)}
+.stats{color:var(--muted);font-size:14px;margin-top:4px}
+.stats b{color:var(--text);font-weight:600}
+
+/* Barre filtres / tri */
+.bar{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;
+  background:linear-gradient(var(--bg) 70%, rgba(20,13,8,0));}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;background:rgba(255,235,205,.07);font-size:14px;color:var(--muted)}
+.chip.on{background:var(--gold);color:#241505;font-weight:600}
+.sortrow{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+.sortrow button{padding:4px 9px;border-radius:7px}
+.sortrow button.on{color:var(--text);background:rgba(255,235,205,.09)}
+
+/* Sagas & étagères */
+.saga{margin:18px 0 8px}
+.saga-head{display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 12px;width:100%;text-align:left}
+.saga-head h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0}
+.saga-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-family:var(--sans)}
+.prog{min-width:84px;text-align:right;font-size:13px;color:var(--muted)}
+.prog b{color:var(--gold);font-size:16px}
+.progbar{height:3px;background:rgba(255,235,205,.1);border-radius:3px;margin-top:5px;overflow:hidden}
+.progbar i{display:block;height:100%;background:var(--gold)}
+.shelf{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:12px;padding:0 16px;margin-bottom:30px;position:relative;align-items:end}
+.shelf::after{content:"";position:absolute;left:6px;right:6px;bottom:-15px;height:15px;border-radius:2px;
+  background:linear-gradient(#8a5a35,#5b371d 55%,#3c2312);
+  box-shadow:0 10px 16px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,220,180,.25)}
+
+/* Boîtiers */
+.film{position:relative;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#2b1d13;
+  box-shadow:0 6px 10px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.08) inset;transition:transform .15s}
+.film:active{transform:scale(.96)}
+.film img{width:100%;height:100%;object-fit:cover;display:block}
+.film .case{position:absolute;inset:0;display:flex;flex-direction:column}
+.film .strip{flex:none;height:11%;display:flex;align-items:center;justify-content:center;
+  font-size:7.5px;font-weight:800;letter-spacing:1.2px;color:#fff;text-transform:uppercase;white-space:nowrap}
+.film.bd .strip{background:linear-gradient(#2b86f0,#1559b8)}
+.film.k4 .strip{background:linear-gradient(#262626,#050505);color:#f1f1f1}
+.film.both .strip{background:linear-gradient(90deg,#0a0a0a 0 55%,#1559b8 55%);}
+.film .art{flex:1;min-height:0;position:relative}
+.film.missing{background:transparent;box-shadow:none;outline:1.5px dashed rgba(255,235,205,.22);outline-offset:-1.5px}
+.film.missing img{filter:grayscale(1) brightness(.45);opacity:.75}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;
+  font-family:var(--serif);font-size:12.5px;line-height:1.2;color:#e9d9c2;
+  background:linear-gradient(160deg,#4a3020,#20140b)}
+.film.missing .ph{background:rgba(255,235,205,.04);color:var(--muted)}
+.star{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#241505;
+  display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.empty{color:var(--muted);text-align:center;padding:40px 30px;font-size:15px;line-height:1.5}
+
+/* Boutons flottants & onglets */
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
+  background:var(--gold);color:#241505;font-size:30px;font-weight:300;box-shadow:0 8px 20px rgba(0,0,0,.55);z-index:8}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:rgba(20,13,8,.92);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px 24px}
+nav button.on{color:var(--gold)}
+nav svg{width:24px;height:24px}
+
+/* Feuilles (panneaux du bas) */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#24170e;border-radius:18px 18px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5);
+  -webkit-user-select:text;user-select:text}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,235,205,.2);margin:0 auto 12px}
+.sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 2px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,235,205,.06);border-radius:10px;padding:3px}
+.seg button{padding:9px 2px;border-radius:8px;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:#3d2817;color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.seg button.on[data-v="bd"]{background:var(--blue)}
+.seg button.on[data-v="4k"],.seg button.on[data-v="both"]{background:#0b0b0b;color:var(--gold)}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;background:rgba(255,235,205,.08);font-size:16px;text-align:center;margin-top:8px}
+.btn.gold{background:var(--gold);color:#241505;font-weight:600}
+.btn.danger{color:var(--red);background:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{width:100%;padding:12px 13px;border-radius:11px;background:rgba(255,235,205,.07);border:1px solid var(--line);font-size:16px;outline:none}
+.field:focus{border-color:var(--gold)}
+select.field{-webkit-appearance:none;appearance:none}
+.wish{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;border-radius:11px;background:rgba(255,235,205,.06);font-size:15px;text-align:left}
+.wish .box{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.wish.on .box{background:var(--gold);border-color:var(--gold);color:#241505}
+.head-film{display:flex;gap:14px;align-items:flex-start}
+.head-film .film{width:92px;flex:none}
+.results{margin-top:12px}
+.res{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.res img,.res .noimg{width:46px;height:69px;border-radius:3px;object-fit:cover;background:#3a2716;flex:none}
+.res .t{flex:1;min-width:0}
+.res .t b{display:block;font-weight:600;font-size:15px}
+.res .t span{color:var(--muted);font-size:13px}
+.res button{padding:8px 13px;border-radius:9px;background:var(--gold);color:#241505;font-weight:600;font-size:14px}
+.res button.done{background:rgba(255,235,205,.1);color:var(--muted)}
+
+/* Réglages */
+.page{padding:0 18px}
+.card{background:rgba(255,235,205,.05);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.45}
+.ok{color:#7fcf8a}.ko{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#f4eadc;color:#1b120c;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:40;
+  opacity:0;transition:all .25s;pointer-events:none;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:0 18px;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav>
+  <button data-act="tab" data-v="collection" id="tab-collection">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="4" height="15" rx="1"/><rect x="8.5" y="4" width="4" height="15" rx="1"/><path d="M14.5 5.5l3.8-1 3.4 13.6-3.8 1z"/><path d="M2 21h20"/></svg>
+    Collection</button>
+  <button data-act="tab" data-v="settings" id="tab-settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    Réglages</button>
+</nav>
+<button class="fab" data-act="openAdd" id="fab" aria-label="Ajouter un film">+</button>
+<div class="backdrop" id="backdrop" data-act="close"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VERSION = "1.0";
+const KEY = "bluraytheque.v1";
+const IMG = "https://image.tmdb.org/t/p/";
+
+/* ---------- Données de départ ---------- */
+const SEED = [
+  { name: "Acte 1 — Infinity Saga", sub: "Marvel · ordre chronologique", films: [
+    ["Captain America : First Avenger","Captain America: The First Avenger",2011],
+    ["Captain Marvel","Captain Marvel",2019],
+    ["Iron Man","Iron Man",2008],
+    ["Iron Man 2","Iron Man 2",2010],
+    ["L'Incroyable Hulk","The Incredible Hulk",2008],
+    ["Thor","Thor",2011],
+    ["Avengers","The Avengers",2012],
+    ["Iron Man 3","Iron Man 3",2013],
+    ["Thor : Le Monde des ténèbres","Thor: The Dark World",2013],
+    ["Captain America : Le Soldat de l'hiver","Captain America: The Winter Soldier",2014],
+    ["Les Gardiens de la Galaxie","Guardians of the Galaxy",2014],
+    ["Les Gardiens de la Galaxie Vol. 2","Guardians of the Galaxy Vol. 2",2017],
+    ["Avengers : L'Ère d'Ultron","Avengers: Age of Ultron",2015],
+    ["Ant-Man","Ant-Man",2015],
+    ["Captain America : Civil War","Captain America: Civil War",2016],
+    ["Black Panther","Black Panther",2018],
+    ["Spider-Man : Homecoming","Spider-Man: Homecoming",2017],
+    ["Doctor Strange","Doctor Strange",2016],
+    ["Thor : Ragnarok","Thor: Ragnarok",2017],
+    ["Ant-Man et la Guêpe","Ant-Man and the Wasp",2018],
+    ["Avengers : Infinity War","Avengers: Infinity War",2018],
+    ["Avengers : Endgame","Avengers: Endgame",2019],
+    ["Spider-Man : Far From Home","Spider-Man: Far From Home",2019]
+  ]},
+  { name: "Acte 2 — Multiverse Saga", sub: "Marvel · ordre de visionnage", films: [
+    ["Black Widow","Black Widow",2021],
+    ["Shang-Chi et la Légende des Dix Anneaux","Shang-Chi and the Legend of the Ten Rings",2021],
+    ["Les Éternels","Eternals",2021],
+    ["Spider-Man : No Way Home","Spider-Man: No Way Home",2021],
+    ["Doctor Strange in the Multiverse of Madness","Doctor Strange in the Multiverse of Madness",2022],
+    ["Thor : Love and Thunder","Thor: Love and Thunder",2022],
+    ["Black Panther : Wakanda Forever","Black Panther: Wakanda Forever",2022],
+    ["Ant-Man et la Guêpe : Quantumania","Ant-Man and the Wasp: Quantumania",2023],
+    ["Les Gardiens de la Galaxie Vol. 3","Guardians of the Galaxy Vol. 3",2023],
+    ["The Marvels","The Marvels",2023],
+    ["Deadpool & Wolverine","Deadpool & Wolverine",2024],
+    ["Captain America : Brave New World","Captain America: Brave New World",2025],
+    ["Thunderbolts*","Thunderbolts*",2025],
+    ["Les 4 Fantastiques : Premiers pas","The Fantastic Four: First Steps",2025],
+    ["Spider-Man : Brand New Day","Spider-Man: Brand New Day",2026],
+    ["Avengers : Doomsday","Avengers: Doomsday",2026]
+  ]}
+];
+
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function seedState(){
+  const s = { v: 1, films: {}, sagas: [], settings: { tmdbKey: "" } };
+  SEED.forEach(sg => {
+    const saga = { id: uid("s"), name: sg.name, sub: sg.sub, films: [] };
+    sg.films.forEach(([title, q, year]) => {
+      const id = uid("f");
+      s.films[id] = { id, title, q, year, own: "none", wish: false, note: "", poster: null, tmdbId: null };
+      saga.films.push(id);
+    });
+    s.sagas.push(saga);
+  });
+  return s;
+}
+
+/* ---------- Stockage ---------- */
+let state;
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) { state = JSON.parse(raw); return; } } catch(e){}
+  state = seedState(); save();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
+
+const ui = { tab: "collection", filter: "all", sort: "watch", sheet: null, addSaga: null, results: [], query: "" };
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const owned = f => f.own && f.own !== "none";
+const has4k = f => f.own === "4k" || f.own === "both";
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2300); }
+function cols(){ return window.innerWidth >= 900 ? 7 : window.innerWidth >= 640 ? 5 : 3; }
+function sagaOf(fid){ return state.sagas.find(s => s.films.includes(fid)); }
+function looseFilms(){ const inSaga = new Set(state.sagas.flatMap(s => s.films)); return Object.keys(state.films).filter(id => !inSaga.has(id)); }
+
+/* ---------- Rendu d'un boîtier ---------- */
+const STRIP = { bd: "Blu-ray", "4k": "4K Ultra HD", both: "4K UHD + Blu-ray" };
+const CLS = { none: "missing", bd: "bd", "4k": "k4", both: "both" };
+function filmCase(f, act = true){
+  const img = f.poster ? `<img loading="lazy" src="${IMG}w342${esc(f.poster)}" alt="">` : `<div class="ph">${esc(f.title)}</div>`;
+  const strip = owned(f) ? `<div class="strip">${STRIP[f.own]}</div>` : "";
+  return `<div class="film ${CLS[f.own] || "missing"}" ${act ? `data-act="openFilm" data-id="${f.id}"` : ""}>
+    <div class="case">${strip}<div class="art">${img}</div></div>${f.wish ? '<div class="star">★</div>' : ""}</div>`;
+}
+
+function matches(f){
+  if (ui.filter === "owned") return owned(f);
+  if (ui.filter === "missing") return !owned(f);
+  if (ui.filter === "wish") return f.wish;
+  return true;
+}
+function sorted(ids){
+  const list = ids.map(id => state.films[id]).filter(Boolean);
+  if (ui.sort === "year") list.sort((a,b) => (a.year||0)-(b.year||0) || a.title.localeCompare(b.title,"fr"));
+  if (ui.sort === "title") list.sort((a,b) => a.title.localeCompare(b.title,"fr",{sensitivity:"base"}));
+  return list;
+}
+function shelves(list){
+  const c = cols(); let html = "";
+  for (let i = 0; i < list.length; i += c){
+    html += `<div class="shelf" style="--cols:${c}">${list.slice(i,i+c).map(f => filmCase(f)).join("")}</div>`;
+  }
+  return html;
+}
+
+/* ---------- Écrans ---------- */
+function render(){
+  $("#tab-collection").classList.toggle("on", ui.tab === "collection");
+  $("#tab-settings").classList.toggle("on", ui.tab === "settings");
+  $("#fab").style.display = ui.tab === "collection" ? "" : "none";
+  $("#app").innerHTML = ui.tab === "collection" ? collectionView() : settingsView();
+}
+
+function collectionView(){
+  const all = Object.values(state.films);
+  const own = all.filter(owned).length, k4 = all.filter(has4k).length, wish = all.filter(f => f.wish).length;
+  const F = [["all","Tout"],["owned","Possédés"],["missing","Manquants"],["wish","Souhaits"]];
+  const S = [["watch","Visionnage"],["year","Année"],["title","Titre"]];
+  let body = "";
+  const groups = state.sagas.map(s => ({ saga: s, ids: s.films }));
+  const loose = looseFilms(); if (loose.length) groups.push({ saga: null, ids: loose });
+  groups.forEach(({saga, ids}) => {
+    const films = ids.map(id => state.films[id]).filter(Boolean);
+    const total = films.length, got = films.filter(owned).length;
+    const shown = sorted(ids).filter(matches);
+    if (!shown.length && ui.filter !== "all") return;
+    const pct = total ? Math.round(got/total*100) : 0;
+    body += `<section class="saga">
+      <button class="saga-head" ${saga ? `data-act="openSaga" data-id="${saga.id}"` : ""}>
+        <div><h2>${esc(saga ? saga.name : "Hors saga")}</h2><small>${esc(saga ? (saga.sub || "") : "Films sans saga")}</small></div>
+        <div class="prog"><b>${got}</b> / ${total}<div class="progbar"><i style="width:${pct}%"></i></div></div>
+      </button>
+      ${shown.length ? shelves(shown) : `<div class="empty" style="padding:10px 18px 24px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`}
+    </section>`;
+  });
+  if (!body) body = `<div class="empty">Rien à afficher avec ce filtre.</div>`;
+  return `
+  <header>
+    <h1>Blu-ray<span>thèque</span></h1>
+    <div class="stats"><b>${own}</b> possédés sur ${all.length} · <b>${k4}</b> en 4K · <b>${wish}</b> souhaits</div>
+  </header>
+  <div class="bar">
+    <div class="chips">${F.map(([v,l]) => `<button class="chip ${ui.filter===v?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
+  </div>
+  <div class="legend"><span><i style="background:#1f6fd8"></i>Blu-ray</span><span><i style="background:#0a0a0a;outline:1px solid #555"></i>4K</span><span><i style="background:linear-gradient(90deg,#0a0a0a 55%,#1f6fd8 55%)"></i>Les deux</span><span><i style="outline:1px dashed #777"></i>Manquant</span></div>
+  ${body}
+  <div style="padding:0 18px 20px"><button class="btn" data-act="newSaga">＋ Nouvelle saga</button></div>`;
+}
+
+function settingsView(){
+  const k = state.settings.tmdbKey;
+  return `<header><h1>Réglages</h1></header>
+  <div class="page">
+    <div class="card">
+      <h4>Clé TMDB (jaquettes)</h4>
+      <p>Colle ici ta clé TMDB : la « Clé d'API » ou le « Jeton d'accès en lecture ». Elle reste sur ton téléphone.</p>
+      <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
+      <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
+      <p id="keyStatus" style="margin:10px 0 0">${k ? "Clé enregistrée." : "Aucune clé pour l'instant."}</p>
+    </div>
+    <div class="card">
+      <h4>Sauvegarde</h4>
+      <p>Tes données sont sur ce téléphone. Exporte une copie de temps en temps (Fichiers, iCloud, mail…).</p>
+      <div class="row2"><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="card">
+      <h4>Installer sur l'iPhone</h4>
+      <p>Dans Safari : bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>. L'appli s'ouvre alors en plein écran et marche hors ligne.</p>
+    </div>
+    <div class="card">
+      <h4>Jaquettes</h4>
+      <p>Si certaines jaquettes manquent ou sont fausses, relance la recherche.</p>
+      <button class="btn" data-act="refetch">Rechercher à nouveau les jaquettes</button>
+    </div>
+    <button class="btn danger" data-act="reset">Tout effacer et repartir de zéro</button>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin:18px 0">Blu-raythèque v${VERSION} · Données films : TMDB</p>
+  </div>`;
+}
+
+/* ---------- Panneaux ---------- */
+function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div>` + html; $("#sheet").classList.add("on"); $("#backdrop").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
+function refreshSheet(){ if (!ui.sheet) return; if (ui.sheet.type === "film") filmSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); }
+
+function sagaOptions(selected, withNew){
+  return state.sagas.map(s => `<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.name)}</option>`).join("")
+    + `<option value="" ${!selected?"selected":""}>Hors saga</option>` + (withNew ? `<option value="__new">＋ Nouvelle saga…</option>` : "");
+}
+
+function filmSheet(id){
+  const f = state.films[id]; if (!f) return closeSheet();
+  ui.sheet = { type: "film", id };
+  const s = sagaOf(id);
+  const O = [["none","Manquant"],["bd","Blu-ray"],["4k","4K"],["both","Les deux"]];
+  openSheet(`
+    <div class="head-film">${filmCase(f,false)}
+      <div><h3>${esc(f.title)}</h3><div class="sub">${f.year || ""}${s ? " · " + esc(s.name) : ""}</div></div></div>
+    <div class="lbl">Dans ma collection</div>
+    <div class="seg">${O.map(([v,l]) => `<button data-act="own" data-v="${v}" class="${f.own===v?"on":""}">${l}</button>`).join("")}</div>
+    <div class="lbl">Liste de souhaits</div>
+    <button class="wish ${f.wish?"on":""}" data-act="wish"><span class="box">${f.wish?"★":""}</span>${f.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
+    ${f.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : passer en 4K, steelbook…" value="${esc(f.note)}">` : ""}
+    <div class="lbl">Saga</div>
+    <select class="field" id="moveSaga">${sagaOptions(s ? s.id : "", true)}</select>
+    ${s ? `<div class="lbl">Ordre de visionnage (${s.films.indexOf(id)+1} / ${s.films.length})</div>
+    <div class="row2"><button class="btn" data-act="moveFilm" data-v="-1">← Avant</button><button class="btn" data-act="moveFilm" data-v="1">Après →</button></div>` : ""}
+    <button class="btn danger" data-act="delFilm">Retirer ce film</button>`);
+}
+
+function sagaSheet(id){
+  const s = state.sagas.find(x => x.id === id); if (!s) return closeSheet();
+  ui.sheet = { type: "saga", id };
+  openSheet(`<h3>Saga</h3><div class="sub">${s.films.length} films</div>
+    <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
+    <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub||"")}" placeholder="Ex : ordre chronologique">
+    <div class="lbl">Position dans la liste</div>
+    <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
+    <button class="btn danger" data-act="delSaga">Supprimer la saga (les films restent)</button>`);
+}
+
+function addSheet(){
+  ui.sheet = { type: "add" };
+  if (ui.addSaga === null || (ui.addSaga && !state.sagas.find(s => s.id === ui.addSaga))) ui.addSaga = state.sagas[0]?.id || "";
+  const noKey = !state.settings.tmdbKey;
+  openSheet(`<h3>Ajouter un film</h3>
+    ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche par titre</div>`}
+    <input class="field" id="q" type="search" placeholder="Ex : Dune, Interstellar…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
+    <div class="lbl">Ranger dans</div>
+    <select class="field" id="addSaga">${sagaOptions(ui.addSaga, true)}</select>
+    <div class="results" id="results"></div>`);
+  renderResults();
+  setTimeout(() => $("#q")?.focus(), 250);
+}
+function renderResults(){
+  const box = $("#results"); if (!box) return;
+  const ids = new Set(Object.values(state.films).map(f => f.tmdbId).filter(Boolean));
+  box.innerHTML = ui.results.map(r => `<div class="res">
+    ${r.poster_path ? `<img src="${IMG}w154${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
+    <div class="t"><b>${esc(r.title)}</b><span>${(r.release_date||"").slice(0,4)}</span></div>
+    ${ids.has(r.id) ? `<button class="done">Déjà là</button>` : `<button data-act="addFilm" data-id="${r.id}">Ajouter</button>`}
+  </div>`).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
+}
+
+/* ---------- TMDB ---------- */
+async function tmdb(path, params = {}){
+  const k = (state.settings.tmdbKey || "").trim();
+  if (!k) throw new Error("nokey");
+  const u = new URL("https://api.themoviedb.org/3" + path);
+  Object.entries(params).forEach(([a,b]) => b !== undefined && b !== "" && u.searchParams.set(a,b));
+  const h = { accept: "application/json" };
+  if (k.startsWith("eyJ")) h.Authorization = "Bearer " + k; else u.searchParams.set("api_key", k);
+  const r = await fetch(u, { headers: h });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+async function search(q){
+  ui.query = q;
+  if (!q.trim()) { ui.results = []; return renderResults(); }
+  search._busy = true;
+  try {
+    const d = await tmdb("/search/movie", { query: q, language: "fr-FR", include_adult: "false" });
+    if (ui.query === q) { ui.results = (d.results || []).slice(0, 15); }
+  } catch(e){ toast(e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : e.message === "401" ? "Clé TMDB refusée" : "Pas de connexion à TMDB"); }
+  search._busy = false; renderResults();
+}
+
+let resolving = false;
+async function resolvePosters(force){
+  if (resolving || !state.settings.tmdbKey) return;
+  resolving = true;
+  const todo = Object.values(state.films).filter(f => force ? true : (!f.tmdbId && !f.noMatch));
+  for (const f of todo){
+    try {
+      const d = await tmdb("/search/movie", { query: f.q || f.title, primary_release_year: f.year || "", language: "fr-FR", include_adult: "false" });
+      const r = (d.results || [])[0];
+      if (r){ f.tmdbId = r.id; f.poster = r.poster_path || null; f.noMatch = false; } else f.noMatch = true;
+      save(); if (ui.tab === "collection" && !ui.sheet) render();
+    } catch(e){ if (e.message === "401") toast("Clé TMDB refusée"); break; }
+  }
+  resolving = false;
+}
+
+/* ---------- Actions ---------- */
+const actions = {
+  tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0,0); },
+  filter: v => { ui.filter = v; render(); },
+  sort: v => { ui.sort = v; render(); },
+  close: () => { closeSheet(); render(); },
+  openFilm: (v, el) => filmSheet(el.dataset.id),
+  openSaga: (v, el) => sagaSheet(el.dataset.id),
+  openAdd: () => addSheet(),
+  own: v => { const f = state.films[ui.sheet.id]; f.own = v; save(); refreshSheet(); render(); },
+  wish: () => { const f = state.films[ui.sheet.id]; f.wish = !f.wish; save(); refreshSheet(); render(); },
+  moveFilm: v => {
+    const s = sagaOf(ui.sheet.id); if (!s) return;
+    const i = s.films.indexOf(ui.sheet.id), j = i + Number(v);
+    if (j < 0 || j >= s.films.length) return;
+    [s.films[i], s.films[j]] = [s.films[j], s.films[i]];
+    if (ui.sort !== "watch"){ ui.sort = "watch"; toast("Tri repassé en ordre de visionnage"); }
+    save(); refreshSheet(); render();
+  },
+  delFilm: () => {
+    const f = state.films[ui.sheet.id];
+    if (!confirm(`Retirer « ${f.title} » de l'appli ?`)) return;
+    state.sagas.forEach(s => s.films = s.films.filter(x => x !== f.id));
+    delete state.films[f.id]; save(); closeSheet(); render();
+  },
+  moveSaga: v => {
+    const i = state.sagas.findIndex(s => s.id === ui.sheet.id), j = i + Number(v);
+    if (j < 0 || j >= state.sagas.length) return;
+    [state.sagas[i], state.sagas[j]] = [state.sagas[j], state.sagas[i]]; save(); render(); toast(Number(v) < 0 ? "Saga montée" : "Saga descendue");
+  },
+  delSaga: () => {
+    const s = state.sagas.find(x => x.id === ui.sheet.id);
+    if (!confirm(`Supprimer la saga « ${s.name} » ? Ses films iront dans « Hors saga ».`)) return;
+    state.sagas = state.sagas.filter(x => x.id !== s.id); save(); closeSheet(); render();
+  },
+  newSaga: () => { const id = createSaga(); if (id) { render(); toast("Saga créée"); } },
+  addFilm: async (v, el) => {
+    const r = ui.results.find(x => String(x.id) === el.dataset.id); if (!r) return;
+    const id = uid("f");
+    state.films[id] = { id, title: r.title, q: r.original_title || r.title, year: Number((r.release_date||"").slice(0,4)) || null,
+      own: "none", wish: false, note: "", poster: r.poster_path || null, tmdbId: r.id };
+    const s = state.sagas.find(x => x.id === ui.addSaga); if (s) s.films.push(id);
+    save(); render(); renderResults(); toast(`« ${r.title} » ajouté`);
+  },
+  saveKey: async () => {
+    state.settings.tmdbKey = $("#tmdbKey").value.trim(); save();
+    const st = $("#keyStatus");
+    if (!state.settings.tmdbKey){ st.textContent = "Clé effacée."; return; }
+    st.textContent = "Test en cours…";
+    try { await tmdb("/configuration"); st.innerHTML = `<span class="ok">✓ Clé valide — les jaquettes arrivent.</span>`; resolvePosters(); }
+    catch(e){ st.innerHTML = `<span class="ko">✗ ${e.message === "401" ? "Clé refusée par TMDB. Vérifie le copier-coller." : "Pas de connexion à TMDB."}</span>`; }
+  },
+  export: async () => {
+    const data = JSON.stringify({ app: "bluraytheque", exported: new Date().toISOString(), ...state, settings: { tmdbKey: "" } }, null, 1);
+    const name = `bluraytheque-${new Date().toISOString().slice(0,10)}.json`;
+    const file = new File([data], name, { type: "application/json" });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch(e){ if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  },
+  import: () => $("#importFile").click(),
+  refetch: () => { if (!state.settings.tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche des jaquettes…"); resolvePosters(true); },
+  reset: () => {
+    if (!confirm("Tout effacer ? Ta collection reviendra à zéro (pense à exporter avant).")) return;
+    const k = state.settings.tmdbKey; state = seedState(); state.settings.tmdbKey = k; save(); render(); resolvePosters(); toast("Remis à zéro");
+  }
+};
+
+function createSaga(){
+  const name = prompt("Nom de la nouvelle saga :", "");
+  if (!name || !name.trim()) return null;
+  const s = { id: uid("s"), name: name.trim(), sub: "", films: [] };
+  state.sagas.push(s); save(); return s.id;
+}
+
+/* ---------- Écouteurs ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const fn = actions[el.dataset.act]; if (fn) fn(el.dataset.v, el);
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q"){ clearTimeout(search._t); const q = e.target.value; search._t = setTimeout(() => search(q), 400); }
+  if (e.target.id === "note"){ state.films[ui.sheet.id].note = e.target.value; save(); }
+  if (e.target.id === "sagaName" || e.target.id === "sagaSub"){
+    const s = state.sagas.find(x => x.id === ui.sheet.id);
+    if (e.target.id === "sagaName") s.name = e.target.value || "Sans nom"; else s.sub = e.target.value;
+    save(); render();
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "moveSaga"){
+    let to = e.target.value;
+    if (to === "__new"){ to = createSaga(); if (!to) return refreshSheet(); }
+    const id = ui.sheet.id;
+    state.sagas.forEach(s => s.films = s.films.filter(x => x !== id));
+    const s = state.sagas.find(x => x.id === to); if (s) s.films.push(id);
+    save(); refreshSheet(); render();
+  }
+  if (e.target.id === "addSaga"){
+    let to = e.target.value;
+    if (to === "__new"){ ui.addSaga = createSaga() || ui.addSaga; addSheet(); render(); return; }
+    ui.addSaga = to; render();
+  }
+  if (e.target.id === "importFile"){
+    const file = e.target.files[0]; if (!file) return;
+    file.text().then(t => {
+      const d = JSON.parse(t);
+      if (!d || !d.films || !Array.isArray(d.sagas)) throw new Error();
+      if (!confirm(`Remplacer ta collection actuelle par cette sauvegarde (${Object.keys(d.films).length} films) ?`)) return;
+      const k = state.settings.tmdbKey;
+      state = { v: 1, films: d.films, sagas: d.sagas, settings: { tmdbKey: k } };
+      save(); render(); toast("Sauvegarde importée ✓");
+    }).catch(() => toast("Ce fichier n'est pas une sauvegarde valide"));
+    e.target.value = "";
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); } });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+
+/* ---------- Démarrage ---------- */
+load(); render(); resolvePosters();
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e){}
+}
+</script>
+</body>
+</html>
