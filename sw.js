@@ -1,5 +1,5 @@
 // Blu-raythèque — fonctionnement hors ligne
-const SHELL = "bt-shell-v1.2";
+const SHELL = "bt-shell-v1.3";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
 
   // Jaquettes : depuis le cache d'abord, puis Internet
-  if (url.hostname === "image.tmdb.org") {
+  if (url.hostname === "image.tmdb.org" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(e.request);
       if (hit) return hit;
