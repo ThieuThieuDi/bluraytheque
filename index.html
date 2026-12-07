@@ -214,7 +214,7 @@ header{position:relative}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION = "1.5";
+const VERSION = "1.6";
 const KEY = "bluraytheque.v1";
 const IMG = "https://image.tmdb.org/t/p/";
 
@@ -283,11 +283,61 @@ function seedState(){
 
 /* ---------- Stockage ---------- */
 let state;
-function load(){
-  try { const raw = localStorage.getItem(KEY); if (raw) { state = JSON.parse(raw); return; } } catch(e){}
-  state = seedState(); save();
+const OWN = ["none","bd","4k","both"];
+/* Vérifie et nettoie des données (stockage ou sauvegarde). Lève une erreur si inutilisable. */
+function validate(d){
+  if (!d || typeof d !== "object" || !d.films || typeof d.films !== "object" || Array.isArray(d.films) || !Array.isArray(d.sagas)) throw new Error("structure");
+  const films = {};
+  for (const [key, f] of Object.entries(d.films)){
+    if (!f || typeof f !== "object" || typeof f.title !== "string" || !f.title.trim()) continue;
+    const id = typeof f.id === "string" && f.id ? f.id : key;
+    films[id] = { ...f, id, own: OWN.includes(f.own) ? f.own : "none", wish: !!f.wish,
+      note: typeof f.note === "string" ? f.note : "", year: Number(f.year) || null, type: f.type === "tv" ? "tv" : "movie" };
+  }
+  const seen = new Set(), sagas = [];
+  for (const sg of d.sagas){
+    if (!sg || typeof sg.name !== "string" || !Array.isArray(sg.films)) continue;
+    const ids = sg.films.filter(id => films[id] && !seen.has(id)); ids.forEach(id => seen.add(id));
+    sagas.push({ id: typeof sg.id === "string" && sg.id ? sg.id : uid("s"), name: sg.name, sub: typeof sg.sub === "string" ? sg.sub : "", films: ids });
+  }
+  if (!Object.keys(films).length && Object.keys(d.films).length) throw new Error("vide");
+  return { films, sagas };
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
+let loadError = "";
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if (!raw){ state = seedState(); save(); return; }
+  try {
+    const d = JSON.parse(raw); const v = validate(d);
+    state = { v: 1, films: v.films, sagas: v.sagas, settings: d.settings && typeof d.settings === "object" ? d.settings : { tmdbKey: "" } };
+  } catch(e){
+    // Jamais d'écrasement : on garde une copie des données illisibles, puis on tente la copie automatique.
+    try { localStorage.setItem(KEY + ".illisible", raw); } catch(_){}
+    try {
+      const b = JSON.parse(localStorage.getItem(KEY + ".backup")); const v = validate(b.data);
+      state = { v: 1, films: v.films, sagas: v.sagas, settings: b.data.settings || { tmdbKey: "" } };
+      loadError = "Tes données étaient abîmées : j'ai restauré la copie automatique du " + new Date(b.at).toLocaleDateString("fr-FR") + ".";
+      save();
+    } catch(_){
+      state = seedState(); state.readonly = true;
+      loadError = "Tes données sont illisibles. Rien n'a été effacé : importe ta dernière sauvegarde dans Réglages.";
+    }
+  }
+  autoBackup();
+}
+/* Copie automatique sur le téléphone, une fois par jour (en plus de l'export manuel). */
+function autoBackup(force){
+  if (state.readonly) return;
+  try {
+    const b = JSON.parse(localStorage.getItem(KEY + ".backup") || "null");
+    if (!force && b && Date.now() - b.at < 864e5) return;
+    localStorage.setItem(KEY + ".backup", JSON.stringify({ at: Date.now(), data: state }));
+  } catch(e){}
+}
+function save(){
+  if (state.readonly){ toast("Importe d'abord ta sauvegarde (Réglages)"); return; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Impossible d'enregistrer sur cet appareil"); }
+}
 
 const ui = { tab: "collection", filter: "owned", open: {}, q: "", searchOpen: false, sort: "watch", sheet: null, addSaga: null, results: [], query: "" };
 
@@ -450,6 +500,7 @@ function collectionView(){
     <div class="tile glass"><div class="tv">${ICON.box}<b>${state.sagas.length}</b></div><span>Collections</span></div>
     <div class="tile glass"><div class="tv">${ICON.shield}<b>${pct}%</b></div><span>Complétion</span></div>
   </div>
+  ${loadError ? `<button class="remind glass" data-act="tab" data-v="settings" style="color:var(--red)">⚠️ ${esc(loadError)}</button>` : ""}
   ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind glass" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
   <div class="viewsw glass">
     <button class="${view==="shelf"?"on":""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
@@ -487,6 +538,8 @@ function settingsView(){
       <p>Tes données sont sur ce téléphone. Exporte une copie de temps en temps (Fichiers, iCloud, mail…).</p>
       <div class="row2"><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <p style="margin:12px 0 0">${(() => { try { const b = JSON.parse(localStorage.getItem(KEY + ".backup")); return `Copie automatique sur ce téléphone : ${new Date(b.at).toLocaleDateString("fr-FR")}.`; } catch(e){ return "Copie automatique : pas encore faite."; } })()}</p>
+      <button class="btn" data-act="restoreBackup">Revenir à la copie automatique</button>
     </div>
     <div class="card glass">
       <h4>Installer sur l'iPhone</h4>
@@ -606,7 +659,7 @@ async function search(q){
 
 let crediting = false;
 async function resolveCredits(){
-  if (crediting || resolving || !state.settings.tmdbKey) return;
+  if (crediting || resolving || !state.settings.tmdbKey || state.readonly) return;
   crediting = true;
   for (const f of Object.values(state.films).filter(f => f.tmdbId && !f.creditsDone)){
     try {
@@ -625,7 +678,7 @@ async function resolveCredits(){
 }
 let resolving = false;
 async function resolvePosters(force){
-  if (resolving || !state.settings.tmdbKey) return;
+  if (resolving || !state.settings.tmdbKey || state.readonly) return;
   resolving = true;
   const todo = Object.values(state.films).filter(f => f.type !== "tv" && (force ? true : (!f.tmdbId && !f.noMatch)));
   for (const f of todo){
@@ -655,14 +708,17 @@ const actions = {
   offline: async () => {
     const list = Object.values(state.films).filter(f => f.poster);
     if (!list.length) return toast("Aucune jaquette à enregistrer");
-    const st = $("#offStatus"); let done = 0, fail = 0;
-    for (const f of list){
-      for (const size of ["w185","w342"]){
-        try { await fetch(IMG + size + f.poster, { mode: "no-cors" }); } catch(e){ fail++; }
-      }
-      done++; if (st) st.textContent = `Enregistrement… ${done} / ${list.length}`;
+    const st = $("#offStatus"); let done = 0;
+    const urls = list.flatMap(f => [IMG + "w185" + f.poster, IMG + "w342" + f.poster]);
+    for (const u of urls){
+      try { await fetch(u, { mode: "no-cors" }); } catch(e){}
+      done++; if (st && done % 2 === 0) st.textContent = `Enregistrement… ${done/2} / ${list.length}`;
     }
-    if (st) st.innerHTML = fail ? `<span class="ko">${list.length - Math.ceil(fail/2)} jaquettes enregistrées, certaines ont échoué (connexion ?).</span>` : `<span class="ok">✓ ${list.length} jaquettes enregistrées : l'appli marche entièrement hors ligne.</span>`;
+    let ok = 0;
+    try { const c = await caches.open("bt-images-v1"); for (const f of list){ if (await c.match(IMG + "w185" + f.poster)) ok++; } } catch(e){}
+    if (st) st.innerHTML = ok === list.length
+      ? `<span class="ok">✓ ${ok} / ${list.length} jaquettes vérifiées sur le téléphone : l'appli marche hors ligne.</span>`
+      : `<span class="ko">${ok} / ${list.length} jaquettes enregistrées. Relance avec une bonne connexion pour les autres.</span>`;
   },
   theme: v => { state.settings.theme = v; save(); applyTheme(); render(); },
   toggleMissing: v => { ui.open[v] = !ui.open[v]; render(); },
@@ -721,13 +777,23 @@ const actions = {
     catch(e){ st.innerHTML = `<span class="ko">✗ ${e.message === "401" ? "Clé refusée par TMDB. Vérifie le copier-coller." : "Pas de connexion à TMDB."}</span>`; }
   },
   export: async () => {
-    const data = JSON.stringify({ app: "bluraytheque", exported: new Date().toISOString(), ...state, settings: {} }, null, 1);
+    const { theme, view, groupBy } = state.settings;
+    const data = JSON.stringify({ app: "bluraytheque", version: VERSION, exported: new Date().toISOString(), films: state.films, sagas: state.sagas, settings: { theme, view, groupBy } }, null, 1);
     const name = `bluraytheque-${new Date().toISOString().slice(0,10)}.json`;
     const file = new File([data], name, { type: "application/json" });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); state.settings.lastExport = Date.now(); save(); render(); return; } } catch(e){ if (e.name === "AbortError") return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); state.settings.lastExport = Date.now(); save(); render();
   },
   import: () => $("#importFile").click(),
+  restoreBackup: () => {
+    try {
+      const b = JSON.parse(localStorage.getItem(KEY + ".backup")); const v = validate(b.data);
+      if (!confirm(`Revenir à la copie automatique du ${new Date(b.at).toLocaleString("fr-FR")} (${Object.values(v.films).filter(owned).length} disques) ?`)) return;
+      const k = state.settings.tmdbKey;
+      state = { v: 1, films: v.films, sagas: v.sagas, settings: { ...(b.data.settings || {}), tmdbKey: k } };
+      loadError = ""; save(); applyTheme(); render(); toast("Copie restaurée ✓");
+    } catch(e){ toast("Aucune copie automatique disponible"); }
+  },
   refetch: () => { if (!state.settings.tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche des jaquettes…"); resolvePosters(true); },
   reset: () => {
     if (!confirm("Tout effacer ? Ta collection reviendra à zéro (pense à exporter avant).")) return;
@@ -775,12 +841,14 @@ document.addEventListener("change", e => {
   if (e.target.id === "importFile"){
     const file = e.target.files[0]; if (!file) return;
     file.text().then(t => {
-      const d = JSON.parse(t);
-      if (!d || !d.films || !Array.isArray(d.sagas)) throw new Error();
-      if (!confirm(`Remplacer ta collection actuelle par cette sauvegarde (${Object.keys(d.films).length} films) ?`)) return;
-      const k = state.settings.tmdbKey;
-      state = { v: 1, films: d.films, sagas: d.sagas, settings: { ...state.settings, tmdbKey: k } };
-      save(); render(); toast("Sauvegarde importée ✓");
+      const d = JSON.parse(t); const v = validate(d);
+      const n = Object.keys(v.films).length, got = Object.values(v.films).filter(owned).length;
+      const cur = state.readonly ? 0 : Object.values(state.films).filter(owned).length;
+      if (!confirm(`Cette sauvegarde contient ${n} films (${got} disques) et ${v.sagas.length} collections.\n\nElle remplacera ta collection actuelle (${cur} disques). Une copie de l'actuelle est gardée dans Réglages.\n\nContinuer ?`)) return;
+      if (!state.readonly) autoBackup(true);
+      const keep = { ...state.settings }; const ds = d.settings || {};
+      state = { v: 1, films: v.films, sagas: v.sagas, settings: { ...keep, theme: ds.theme || keep.theme, view: ds.view || keep.view, groupBy: ds.groupBy || keep.groupBy } };
+      loadError = ""; save(); applyTheme(); render(); toast("Sauvegarde importée ✓"); resolvePosters();
     }).catch(() => toast("Ce fichier n'est pas une sauvegarde valide"));
     e.target.value = "";
   }
