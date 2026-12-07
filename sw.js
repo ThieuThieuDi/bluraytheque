@@ -1,5 +1,5 @@
 // Blu-raythèque — fonctionnement hors ligne
-const SHELL = "bt-shell-v2.0";
+const SHELL = "bt-shell-v1.2";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
