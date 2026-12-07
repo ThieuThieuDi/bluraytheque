@@ -1,5 +1,5 @@
 // Blu-raythèque — fonctionnement hors ligne
-const SHELL = "bt-shell-v1.5";
+const SHELL = "bt-shell-v1.5b";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -31,7 +31,7 @@ self.addEventListener("fetch", e => {
 
   // Appli : Internet d'abord (pour recevoir les mises à jour), sinon la copie hors ligne
   if (url.origin === location.origin) {
-    e.respondWith(fetch(e.request).then(res => {
+    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(res => {
       const copy = res.clone();
       caches.open(SHELL).then(c => c.put(e.request, copy));
       return res;
