@@ -270,6 +270,15 @@ header{position:relative}
 .sortbtn .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .note-g{margin:10px 18px 0}
 .linkish{color:var(--goldtext);font-size:12.5px;text-decoration:underline;padding:0}
+/* v1.2.1 */
+.viewchips{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:28px}
+.toolbar{gap:6px}
+.orow{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--edge);font-size:14.5px}
+.orow:last-child{border-bottom:0}
+.onum{width:22px;color:var(--goldtext);font-weight:700;font-size:13px;flex:none}
+.otitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow button{width:36px;height:32px;border-radius:9px;background:var(--glass2);border:1px solid var(--edge);font-size:15px;flex:none}
+.orow button:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -291,7 +300,7 @@ header{position:relative}
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.2";
+const VERSION = "1.2.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -739,7 +748,7 @@ function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classL
 function refreshSheet(passive){
   if (!ui.sheet) return;
   if (passive && document.activeElement && $("#sheet").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); else if (ui.sheet.type === "group") groupSheet(ui.sheet.by, ui.sheet.id); else if (ui.sheet.type === "backups") backupsSheet(); else if (ui.sheet.type === "notifs") notifSheet(); else if (ui.sheet.type === "add" && passive) renderResults();
+  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "saga" && !(document.activeElement && /sagaName|sagaSub/.test(document.activeElement.id))) sagaSheet(ui.sheet.id); else if (ui.sheet.type === "group") groupSheet(ui.sheet.by, ui.sheet.id); else if (ui.sheet.type === "backups") backupsSheet(); else if (ui.sheet.type === "notifs") notifSheet(); else if (ui.sheet.type === "add" && passive) renderResults();
 }
 function sagaOptions(selected, withNew){
   return seriesList().map(s => `<option value="${esc(s.id)}" ${s.id === selected ? "selected" : ""}>${esc(s.name)}</option>`).join("")
@@ -767,9 +776,10 @@ function elSheet(id){
     <button class="wish ${el.wish ? "on" : ""}" data-act="wish"><span class="box">${el.wish ? "★" : ""}</span>${el.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
     ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : steelbook, édition collector…" value="${esc(el.note || "")}">` : ""}` : ""}
     <div class="lbl">Saga</div>
-    <select class="field" id="moveSaga">${sagaOptions(s ? s.id : "", true)}</select>
-    ${s ? `<div class="lbl">Ordre de visionnage (${s.items.indexOf(id) + 1} / ${s.items.length})</div>
-    <div class="row2"><button class="btn" data-act="moveEl" data-v="-1">← Avant</button><button class="btn" data-act="moveEl" data-v="1">Après →</button></div>` : ""}
+    <div class="lgroup glass" style="margin-top:0">
+      <button class="lrow" data-act="pickSaga"><span>${s ? esc(s.name) : "Aucune saga"}</span><span class="val">${s ? `n° ${s.items.indexOf(id) + 1} sur ${s.items.length}` : "choisir"}${ICON.chev}</span></button>
+      ${s ? `<button class="lrow" data-act="openGroup" data-by="collection" data-id="${esc(s.id)}"><span>Voir la saga dans l'ordre</span><span class="val">${ICON.chev}</span></button>` : ""}
+    </div>
     <button class="btn danger" data-act="delEl">Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli</button>`);
 }
 
@@ -828,12 +838,26 @@ function keySheet(){
 function sagaSheet(id){
   const s = S.series[id]; if (!s) return closeSheet();
   ui.sheet = { type: "saga", id };
-  openSheet(`<h3>Saga</h3><div class="sub">${plural((s.items || []).length, "film")}</div>
+  const items = (s.items || []).map(x => S.elements[x]).filter(Boolean);
+  openSheet(`<h3>Modifier la saga</h3>
     <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
     <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub || "")}" placeholder="Ex : ordre chronologique">
-    <div class="lbl">Position dans la liste</div>
+    <div class="lbl">Ordre de visionnage</div>
+    <div class="lgroup glass" style="margin-top:0">${items.map((el, k) => `<div class="orow"><span class="onum">${k + 1}</span><span class="otitle">${esc(el.title)}</span>
+      <button data-act="reorder" data-id="${esc(el.id)}" data-v="-1" ${k === 0 ? "disabled" : ""} aria-label="Monter">↑</button><button data-act="reorder" data-id="${esc(el.id)}" data-v="1" ${k === items.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button></div>`).join("") || `<div class="lrow static"><span>Aucun film</span></div>`}</div>
+    <div class="lbl">Place de la saga dans la liste</div>
     <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
+    <button class="btn" data-act="openGroup" data-by="collection" data-id="${esc(s.id)}">← Retour à la saga</button>
     <button class="btn danger" data-act="delSaga">Supprimer la saga (les films restent)</button>`);
+}
+function pickSagaSheet(elId){
+  const el = S.elements[elId]; if (!el) return;
+  ui.sheet = { type: "pickSaga", id: elId };
+  const cur = seriesOf(elId), opt = (v, l) => `<button class="lrow" data-act="chooseSaga" data-v="${esc(v)}"><span>${esc(l)}</span><span class="val">${(cur ? cur.id : "") === v ? "✓" : ""}</span></button>`;
+  openSheet(`<h3>Saga de « ${esc(el.title)} »</h3><div class="sub">Le film est ajouté à la fin de la saga ; change sa place dans « Modifier la saga ».</div>
+    <div class="lgroup glass">${seriesList().map(s => opt(s.id, s.name)).join("")}${opt("", "Aucune saga")}</div>
+    <button class="btn" data-act="chooseSaga" data-v="__new">＋ Nouvelle saga</button>
+    <button class="btn" data-act="openEl" data-id="${esc(elId)}">← Retour à la fiche</button>`);
 }
 
 function addSheet(){
@@ -969,6 +993,14 @@ const actions = {
   close: () => { closeSheet(); render(); },
   openEl: (v, el) => elSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
+  pickSaga: () => pickSagaSheet(ui.sheet.id),
+  chooseSaga: v => { const id = ui.sheet.id; let to = v; if (to === "__new") { to = createSaga(); if (!to) return; } setSeries(id, to); elSheet(id); },
+  reorder: (v, b) => {
+    const s = S.series[ui.sheet.id]; if (!s) return;
+    const items = [...s.items], i = items.indexOf(b.dataset.id), j = i + Number(v);
+    if (i < 0 || j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]]; put("series", { ...s, items }); sagaSheet(s.id);
+  },
   openAdd: () => addSheet(),
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
   view: v => { ui.view = v; render(); },
