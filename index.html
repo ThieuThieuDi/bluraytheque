@@ -300,6 +300,9 @@ a.btn{color:inherit;text-decoration:none}
 .c3.steel .band{background:linear-gradient(90deg,#7d838a,#eef1f4 22%,#9ba2a9 45%,#f7f9fb 68%,#80868d);color:#1b1d20;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .c3.steel{box-shadow:0 14px 14px -8px rgba(0,0,0,.8),0 0 0 1.5px #c9ced4,0 2px 4px rgba(0,0,0,.35)}
 .c3.steel .spine{background:linear-gradient(90deg,#6f757c,#e4e8ec 55%,#8a9097)}
+.c3.real .art{top:0}
+.c3.real .band{display:none}
+.c3.real .spine{opacity:.5}
 .pastebox{margin-top:8px;min-height:64px;border-radius:16px;border:1.5px dashed var(--gold);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--goldtext);font-size:15px;padding:10px;outline:none;-webkit-user-select:text;user-select:text}
 .pastebox img{max-height:60px}
 .mine{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:8px;background:rgba(127,220,143,.15);color:var(--ok);font-size:12px;font-weight:600}
@@ -325,7 +328,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="coverFile" accept="image/*" style="display:none">
 
 <script type="module">
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -639,12 +642,15 @@ function filmCase(el, act = true, size = "w185"){
   return `<div class="film ${st === "owned" ? "" : "missing"}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
     <div class="art">${imgTag(elSrc(el, size), el.title)}</div>${badgeOf(fm)}${el.wish && st !== "owned" ? '<div class="star">★</div>' : ""}${n > 1 ? `<div class="star" style="background:var(--glass2);color:var(--text)">${n}</div>` : ""}</div>`;
 }
+const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && st.d && st.src && st.src !== "tmdb"); };
 /* Une case d'étagère = un objet que je possède. Steelbook : bandeau métal. */
 function copyCase(c, size = "w185", act = true){
   const el = S.elements[c.elementId]; if (!el) return "";
   const f = FMT[c.format] || FMT.bd, steel = boxOf(c) === "steelbook";
-  const uhd = c.format === "4k" ? `<div class="uhd"><b>4K</b><small>ULTRA HD</small></div>` : "";
-  return `<div class="c3 ${f.cls}${steel ? " steel" : ""}" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}>
+  // Vraie jaquette (collée ou photo) : elle montre déjà le haut du boîtier → pas de bandeau ni de pastille ajoutés
+  const real = isRealCover(c);
+  const uhd = c.format === "4k" && !real ? `<div class="uhd"><b>4K</b><small>ULTRA HD</small></div>` : "";
+  return `<div class="c3 ${f.cls}${steel ? " steel" : ""}${real ? " real" : ""}" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}>
     <div class="art">${imgTag(copySrc(c, size), el.title)}</div><div class="band">${f.band}</div><div class="spine"></div><div class="gloss"></div>${uhd}</div>`;
 }
 function glassShelves(list){
