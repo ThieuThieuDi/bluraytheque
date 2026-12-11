@@ -300,7 +300,7 @@ header{position:relative}
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.2.2";
+const VERSION = "1.2.3";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -546,7 +546,8 @@ const AUTH_ERR = {
 };
 
 /* Boîtiers */
-const imgTag = (path, title, size) => path ? `<img loading="lazy" decoding="async" src="${IMG}${size}${esc(path)}" alt="">` : `<div class="ph">${esc(title)}</div>`;
+/* Si une image ne charge pas : le titre s'affiche à la place (jamais de boîtier noir vide) */
+const imgTag = (path, title, size) => path ? `<img loading="lazy" decoding="async" src="${IMG}${size}${esc(path)}" alt="" data-t="${esc(title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.dataset.t}))">` : `<div class="ph">${esc(title)}</div>`;
 function badgeOf(fm){ if (fm.includes("4k") && fm.includes("bd")) return `<div class="badge both">4K + BD</div>`; if (fm.length) return `<div class="badge ${FMT[fm[0]].cls}">${FMT[fm[0]].badge}</div>`; return ""; }
 function filmCase(el, act = true, size = "w185"){
   const fm = fmtsOf(el), st = state(el);
@@ -568,8 +569,10 @@ function glassShelves(list){
 const shelves = list => `<div class="row">${list.map(el => filmCase(el)).join("")}</div>`;
 
 /* Filtres et tris */
+function qMatch(el){ if (!ui.q) return true; const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)); }
+/* La recherche ET le filtre s'appliquent ensemble */
 function matches(el){
-  if (ui.q) { const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)); }
+  if (!qMatch(el)) return false;
   if (ui.filter === "owned") return owned(el);
   if (ui.filter === "missing") return state(el) === "missing";
   if (ui.filter === "wish") return !!el.wish;
@@ -603,7 +606,7 @@ function sortEls(list){ const pos = posMap(); return list.sort((a, b) => cmpEls(
 function shelfBody(){
   const pos = posMap(), E = c => S.elements[c.elementId];
   let list = Object.values(S.copies).filter(c => E(c));
-  if (ui.q) list = list.filter(c => matches(E(c)));
+  if (ui.q) list = list.filter(c => qMatch(E(c)));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
   if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
@@ -907,8 +910,15 @@ function setSeries(elId, toId){
   const t = S.series[toId]; if (t && !(t.items || []).includes(elId)) ops.push({ type: "set", col: "series", id: t.id, data: { ...t, items: [...(t.items || []), elId] } });
   if (ops.length) write(ops);
 }
-function createSaga(){
-  const name = prompt("Nom de la nouvelle saga :", ""); if (!name || !name.trim()) return null;
+/* Nouvelle saga : un vrai panneau (plus de fenêtre grise de l'iPhone). then = où revenir après. */
+function newSagaSheet(then){
+  ui.sheet = { type: "newSaga", then: then || null };
+  openSheet(`<h3>Nouvelle saga</h3><div class="sub">Ex : Star Wars, Harry Potter, Le Seigneur des anneaux…</div>
+    <input class="field" id="newSagaName" placeholder="Nom de la saga" autocomplete="off" enterkeyhint="done">
+    <button class="btn gold" data-act="createSagaOk">Créer la saga</button>`);
+  setTimeout(() => $("#newSagaName")?.focus(), 250);
+}
+function createSagaNamed(name){
   const id = uid("s"), order = Math.max(-1, ...seriesList().map(s => s.order ?? 0)) + 1;
   put("series", { id, universe: "films", name: name.trim(), sub: "", order, items: [] }); return id;
 }
@@ -995,7 +1005,15 @@ const actions = {
   openEl: (v, el) => elSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   pickSaga: () => pickSagaSheet(ui.sheet.id),
-  chooseSaga: v => { const id = ui.sheet.id; let to = v; if (to === "__new") { to = createSaga(); if (!to) return; } setSeries(id, to); elSheet(id); },
+  chooseSaga: v => { const id = ui.sheet.id; if (v === "__new") return newSagaSheet({ el: id }); setSeries(id, v); elSheet(id); },
+  createSagaOk: () => {
+    const name = ($("#newSagaName").value || "").trim(); if (!name) return toast("Donne un nom à la saga");
+    const then = ui.sheet.then, id = createSagaNamed(name);
+    if (then && then.el) { setSeries(then.el, id); elSheet(then.el); }
+    else if (then && then.add) { ui.addSaga = id; addSheet(); }
+    else { closeSheet(); render(); }
+    toast(`Saga « ${name} » créée`);
+  },
   reorder: (v, b) => {
     const s = S.series[ui.sheet.id]; if (!s) return;
     const items = [...s.items], i = items.indexOf(b.dataset.id), j = i + Number(v);
@@ -1044,7 +1062,7 @@ const actions = {
     if (!confirm(`Supprimer la saga « ${s.name} » ? Ses films iront dans « Hors saga ».`)) return;
     write([{ type: "del", col: "series", id: s.id }]); closeSheet(); render();
   },
-  newSaga: () => { if (createSaga()) { render(); toast("Saga créée"); } },
+  newSaga: () => newSagaSheet(),
   addEl: (v, b) => {
     const r = ui.results.find(x => String(x.id) === b.dataset.id); if (!r) return;
     let el = findByTmdb(r.media_type, r.id);
@@ -1154,8 +1172,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.id === "moveSaga") { let to = t.value; if (to === "__new") { to = createSaga(); if (!to) return refreshSheet(); } setSeries(ui.sheet.id, to); refreshSheet(); }
-  if (t.id === "addSaga") { let to = t.value; if (to === "__new") { ui.addSaga = createSaga() || ui.addSaga; addSheet(); return; } ui.addSaga = to; }
+  if (t.id === "addSaga") { let to = t.value; if (to === "__new") return newSagaSheet({ add: true }); ui.addSaga = to; }
   if (t.id === "importFile") {
     const file = t.files[0]; if (!file) return;
     file.text().then(async txt => {
@@ -1176,6 +1193,7 @@ document.addEventListener("keydown", e => {
   if (e.target.id === "cq") e.target.blur();
   if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
   if (e.target.id === "pw") auth("signIn");
+  if (e.target.id === "newSagaName") actions.createSagaOk();
 });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(scheduleRender, 150); });
 addEventListener("online", () => { if (user) resolvePosters(); });
