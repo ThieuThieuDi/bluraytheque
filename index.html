@@ -300,7 +300,7 @@ header{position:relative}
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -469,6 +469,7 @@ async function restoreBackup(id){
   return parseFile(JSON.parse(str)).data;
 }
 function localDailyCopy(){
+  if (DEMO) return;
   if (!Object.keys(S.elements).length) return;
   const b = local.get("backup"); if (b && Date.now() - b.at < 864e5) return;
   local.set("backup", { at: Date.now(), data: exportData() });
@@ -700,7 +701,7 @@ function collectionView(){
   <header class="hero">
     <button class="hbtn left glass" data-act="notifs" aria-label="Notifications">${ICON.bell}${hasN ? `<i class="dot"></i>` : ""}</button>
     <h1 class="brand">Précieux</h1>
-    <div class="universe">Films et séries</div>
+    <div class="universe">Films et séries${DEMO ? " · démo" : ""}</div>
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
   </header>
   ${onboardingCard()}
@@ -1213,10 +1214,27 @@ async function firebaseApi(bust = ""){
   };
 }
 
+/* ---------- Mode démo (lien ?demo) : sans compte, données en mémoire, rien n'est enregistré ---------- */
+const DEMO = new URLSearchParams(location.search).has("demo");
+async function demoApi(){
+  const d = await (await fetch("demo.json", { cache: "no-store" })).json();
+  const data = parseFile(d).data, db = { ...data, meta: { settings: { id: "settings" } }, backups: {}, backupParts: {} };
+  const L = [], copy = o => JSON.parse(JSON.stringify(o || {}));
+  const emit = c => L.filter(l => l.c === c).forEach(l => setTimeout(() => l.cb(copy(db[c]), false), 0));
+  return {
+    onAuth: cb => setTimeout(() => cb({ uid: "demo", email: "mode démo (rien n'est enregistré)" }), 0),
+    signIn: async () => {}, signUp: async () => {}, resetPw: async () => {},
+    signOut: async () => toast("Mode démo : pas de compte"),
+    listen: (u, c, cb) => { const l = { c, cb }; L.push(l); setTimeout(() => cb(copy(db[c]), false), 0); return () => L.splice(L.indexOf(l), 1); },
+    async write(u, ops){ const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
+    serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null
+  };
+}
+
 /* ---------- Démarrage ---------- */
 async function start(){
   applyTheme(); render();
-  try { api = window.__PRECIEUX_FAKE__ ? window.__PRECIEUX_FAKE__() : await firebaseApi(); }
+  try { api = window.__PRECIEUX_FAKE__ ? window.__PRECIEUX_FAKE__() : DEMO ? await demoApi() : await firebaseApi(); }
   catch(e){
     console.error(e);
     // 2e essai : on recharge la bibliothèque Firebase directement depuis Internet
