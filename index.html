@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Blu-raythèque</title>
+<title>Précieux</title>
 <meta name="theme-color" content="#0a0a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Blu-raythèque">
+<meta name="apple-mobile-web-app-title" content="Précieux">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="modulepreload" href="fb-10.14.1.js">
+<style>
 <style>
 :root, [data-theme="dark"]{
   --bg:#0a0a0f; --text:#f5f3f0; --muted:rgba(245,243,240,.62); --soft:rgba(245,243,240,.78);
@@ -195,6 +197,35 @@ header{position:relative}
   background:radial-gradient(circle at 35% 30%,#ffe7ad,#d9a64e 55%,#9c6b1f);color:#2a1a05;box-shadow:0 2px 6px rgba(0,0,0,.6);line-height:1}
 .uhd b{font-size:10px;font-weight:900}.uhd small{font-size:4.5px;font-weight:800;letter-spacing:.3px;margin-top:1px}
 .shelf-empty{color:var(--muted);text-align:center;padding:20px 30px 34px;font-size:15px;line-height:1.5}
+/* Précieux 1.0 — ajouts */
+.login{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 60px) 22px 40px}
+.login h1{margin-bottom:6px}
+.login p{color:var(--muted);font-size:14.5px;line-height:1.45;margin:0 0 18px}
+.login .field{margin-bottom:10px}
+.login .err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:20px}
+.linkbtn{display:block;margin:14px auto 0;color:var(--muted);font-size:14px;text-decoration:underline}
+.loading{display:flex;align-items:center;justify-content:center;min-height:70vh;color:var(--muted);font-size:15px;text-align:center;padding:30px;line-height:1.5}
+.transfer{margin:14px 18px 0;padding:18px 16px;border-radius:24px}
+.transfer h4{margin:0 0 6px;font-size:18px}
+.transfer p{margin:0 0 12px;color:var(--soft);font-size:14.5px;line-height:1.45}
+.transfer ul{margin:0 0 14px;padding-left:18px;color:var(--text);font-size:15px;line-height:1.6}
+.copyrow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--glass);border:1px solid var(--edge);margin-top:8px}
+.copyrow .film{width:54px;flex:none;border-radius:6px}
+.copyrow .ct{flex:1;min-width:0}
+.copyrow .ct b{display:block;font-size:15px}
+.copyrow .ct .field{margin-top:6px;padding:8px 10px;font-size:15px}
+.copyrow .pick{flex:none;padding:9px 10px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);font-size:13px;font-weight:600}
+.seg2{grid-template-columns:repeat(2,1fr)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pgrid button{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--glass2)}
+.pgrid button img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid button.on{outline:3px solid var(--gold);outline-offset:2px}
+.pgrid button small{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700}
+.cast{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.4}
+.bk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--edge);font-size:14px}
+.bk button{padding:7px 11px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge);font-size:13px;font-weight:600}
+.note-g{color:var(--muted);font-size:12.5px;margin:2px 18px 0}
+.segf.g5 button{font-size:12px}
 </style>
 </head>
 <body>
@@ -203,8 +234,8 @@ header{position:relative}
 <nav>
   <button class="tab" data-act="tab" data-v="collection" id="tab-collection">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="4" height="15" rx="1"/><rect x="9" y="4" width="4" height="15" rx="1"/><path d="M15 5.5l3.8-1 3.4 13.6-3.8 1z"/></svg>
-    Collection</button>
-  <button class="plus" data-act="openAdd" aria-label="Ajouter un film"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+    Bibliothèque</button>
+  <button class="plus" data-act="openAdd" aria-label="Ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="tab" data-act="tab" data-v="settings" id="tab-settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
     Réglages</button>
@@ -212,87 +243,90 @@ header{position:relative}
 <div class="backdrop" id="backdrop" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
-<script>
-const VERSION = "1.6";
-const KEY = "bluraytheque.v1";
+<script type="module">
+const VERSION = "1.0";
+const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
+const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
+const FB_CONFIG = {
+  apiKey: "AIzaSyBsvnMtZQeOK67J2rhHN-MmQDrWHm0JH3Y",
+  authDomain: "obsede-5a870.firebaseapp.com",
+  projectId: "obsede-5a870",
+  storageBucket: "obsede-5a870.firebasestorage.app",
+  messagingSenderId: "717176951769",
+  appId: "1:717176951769:web:386843e31cceb596e93fc8"
+};
+const COLS = ["series", "elements", "editions", "copies"];
+const FMT = {
+  bd:  { label: "Blu-ray", badge: "BLU-RAY", band: "BLU-RAY", cls: "bd" },
+  "4k": { label: "4K", badge: "4K", band: "4K ULTRA HD", cls: "k4" }
+};
+const FMTS = ["4k", "bd"];
 
-/* ---------- Données de départ ---------- */
-const SEED = [
-  { name: "Acte 1 — Infinity Saga", sub: "Marvel · ordre chronologique", films: [
-    ["Captain America : First Avenger","Captain America: The First Avenger",2011],
-    ["Captain Marvel","Captain Marvel",2019],
-    ["Iron Man","Iron Man",2008],
-    ["Iron Man 2","Iron Man 2",2010],
-    ["L'Incroyable Hulk","The Incredible Hulk",2008],
-    ["Thor","Thor",2011],
-    ["Avengers","The Avengers",2012],
-    ["Iron Man 3","Iron Man 3",2013],
-    ["Thor : Le Monde des ténèbres","Thor: The Dark World",2013],
-    ["Captain America : Le Soldat de l'hiver","Captain America: The Winter Soldier",2014],
-    ["Les Gardiens de la Galaxie","Guardians of the Galaxy",2014],
-    ["Les Gardiens de la Galaxie Vol. 2","Guardians of the Galaxy Vol. 2",2017],
-    ["Avengers : L'Ère d'Ultron","Avengers: Age of Ultron",2015],
-    ["Ant-Man","Ant-Man",2015],
-    ["Captain America : Civil War","Captain America: Civil War",2016],
-    ["Black Panther","Black Panther",2018],
-    ["Spider-Man : Homecoming","Spider-Man: Homecoming",2017],
-    ["Doctor Strange","Doctor Strange",2016],
-    ["Thor : Ragnarok","Thor: Ragnarok",2017],
-    ["Ant-Man et la Guêpe","Ant-Man and the Wasp",2018],
-    ["Avengers : Infinity War","Avengers: Infinity War",2018],
-    ["Avengers : Endgame","Avengers: Endgame",2019],
-    ["Spider-Man : Far From Home","Spider-Man: Far From Home",2019]
-  ]},
-  { name: "Acte 2 — Multiverse Saga", sub: "Marvel · ordre de visionnage", films: [
-    ["Black Widow","Black Widow",2021],
-    ["Shang-Chi et la Légende des Dix Anneaux","Shang-Chi and the Legend of the Ten Rings",2021],
-    ["Les Éternels","Eternals",2021],
-    ["Spider-Man : No Way Home","Spider-Man: No Way Home",2021],
-    ["Doctor Strange in the Multiverse of Madness","Doctor Strange in the Multiverse of Madness",2022],
-    ["Thor : Love and Thunder","Thor: Love and Thunder",2022],
-    ["Black Panther : Wakanda Forever","Black Panther: Wakanda Forever",2022],
-    ["Ant-Man et la Guêpe : Quantumania","Ant-Man and the Wasp: Quantumania",2023],
-    ["Les Gardiens de la Galaxie Vol. 3","Guardians of the Galaxy Vol. 3",2023],
-    ["The Marvels","The Marvels",2023],
-    ["Deadpool & Wolverine","Deadpool & Wolverine",2024],
-    ["Captain America : Brave New World","Captain America: Brave New World",2025],
-    ["Thunderbolts*","Thunderbolts*",2025],
-    ["Les 4 Fantastiques : Premiers pas","The Fantastic Four: First Steps",2025],
-    ["Spider-Man : Brand New Day","Spider-Man: Brand New Day",2026],
-    ["Avengers : Doomsday","Avengers: Doomsday",2026]
-  ]}
-];
+/* ---------- État ---------- */
+const S = { series: {}, elements: {}, editions: {}, copies: {}, meta: {}, backups: {} };
+const sync = { loaded: {}, server: {}, unsub: [], checked: false };
+let api = null, user = null, phase = "loading", fatal = "";
+const ui = { tab: "collection", filter: "owned", q: "", searchOpen: false, sort: "watch", sheet: null, addSaga: "", results: [], query: "",
+  authMsg: "", authBusy: false, transferDone: null, transferBusy: false, open: {} };
 
-function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clean = o => JSON.parse(JSON.stringify(o));
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const plural = (n, w, ws) => `${n} ${n > 1 ? (ws || w + "s") : w}`;
+const day = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2600); }
+function cols(){ return window.innerWidth >= 900 ? 7 : window.innerWidth >= 640 ? 5 : 3; }
+const settings = () => (S.meta.settings || {});
+const local = { get(k){ try { return JSON.parse(localStorage.getItem(LKEY + "." + k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(LKEY + "." + k, JSON.stringify(v)); } catch(e){} } };
 
-function seedState(){
-  const s = { v: 1, films: {}, sagas: [], settings: { tmdbKey: "" } };
-  SEED.forEach(sg => {
-    const saga = { id: uid("s"), name: sg.name, sub: sg.sub, films: [] };
-    sg.films.forEach(([title, q, year]) => {
-      const id = uid("f");
-      s.films[id] = { id, title, q, year, own: "none", wish: false, note: "", poster: null, tmdbId: null };
-      saga.films.push(id);
-    });
-    s.sagas.push(saga);
-  });
-  return s;
+/* ---------- Modèle : Univers → Série → Élément → Édition → Exemplaire ---------- */
+const copiesOf = elId => Object.values(S.copies).filter(c => c.elementId === elId)
+  .sort((a, b) => FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
+const owned = el => Object.values(S.copies).some(c => c.elementId === el.id);
+const fmtsOf = el => copiesOf(el.id).map(c => c.format);
+const seriesList = () => Object.values(S.series).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(b.name, "fr"));
+const seriesOf = elId => seriesList().find(s => (s.items || []).includes(elId));
+const looseIds = () => { const inS = new Set(seriesList().flatMap(s => s.items || [])); return Object.keys(S.elements).filter(id => !inS.has(id)); };
+const coverOfCopy = c => c.cover || (S.elements[c.elementId] || {}).poster || null;
+function coverOfEl(el){ const cs = copiesOf(el.id); return cs.length ? coverOfCopy(cs[0]) : el.poster; }
+function kindOf(el){ return el.animation ? "anim" : el.kind === "tv" ? "tv" : "movie"; }
+const KIND = { movie: "Film", tv: "Série", anim: "Dessin animé" };
+const KINDS = { movie: "Films", tv: "Séries", anim: "Dessins animés" };
+const state = el => owned(el) ? "owned" : el.wish ? "wish" : "missing";
+
+/* ---------- Écriture (en ligne + copie hors ligne automatique) ---------- */
+function write(ops){
+  ops.forEach(o => { if (o.type === "del") delete S[o.col][o.id]; else S[o.col][o.id] = { ...o.data, id: o.id }; });
+  if (!user) return Promise.resolve();
+  const p = api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));
+  p.catch(e => { console.error(e); toast("Pas enregistré en ligne : " + (e.code || e.message)); });
+  scheduleRender();
+  return p;
+}
+const put = (col, data) => write([{ type: "set", col, id: data.id, data }]);
+function saveSettings(patch){
+  const s = { ...settings(), ...patch, id: "settings" };
+  if (patch.theme) local.set("theme", patch.theme);
+  return put("meta", s);
 }
 
-/* ---------- Stockage ---------- */
-let state;
-const OWN = ["none","bd","4k","both"];
-/* Vérifie et nettoie des données (stockage ou sauvegarde). Lève une erreur si inutilisable. */
-function validate(d){
+/* ---------- Ancien format (Blu-raythèque) ---------- */
+const OLD_OWN = ["none", "bd", "4k", "both"];
+function validateOld(d){
   if (!d || typeof d !== "object" || !d.films || typeof d.films !== "object" || Array.isArray(d.films) || !Array.isArray(d.sagas)) throw new Error("structure");
   const films = {};
   for (const [key, f] of Object.entries(d.films)){
     if (!f || typeof f !== "object" || typeof f.title !== "string" || !f.title.trim()) continue;
     const id = typeof f.id === "string" && f.id ? f.id : key;
-    films[id] = { ...f, id, own: OWN.includes(f.own) ? f.own : "none", wish: !!f.wish,
-      note: typeof f.note === "string" ? f.note : "", year: Number(f.year) || null, type: f.type === "tv" ? "tv" : "movie" };
+    films[id] = { ...f, id, own: OLD_OWN.includes(f.own) ? f.own : "none" };
   }
   const seen = new Set(), sagas = [];
   for (const sg of d.sagas){
@@ -300,101 +334,253 @@ function validate(d){
     const ids = sg.films.filter(id => films[id] && !seen.has(id)); ids.forEach(id => seen.add(id));
     sagas.push({ id: typeof sg.id === "string" && sg.id ? sg.id : uid("s"), name: sg.name, sub: typeof sg.sub === "string" ? sg.sub : "", films: ids });
   }
-  if (!Object.keys(films).length && Object.keys(d.films).length) throw new Error("vide");
-  return { films, sagas };
+  if (!Object.keys(films).length) throw new Error("vide");
+  return { films, sagas, settings: d.settings || {} };
 }
-let loadError = "";
-function load(){
-  const raw = localStorage.getItem(KEY);
-  if (!raw){ state = seedState(); save(); return; }
-  try {
-    const d = JSON.parse(raw); const v = validate(d);
-    state = { v: 1, films: v.films, sagas: v.sagas, settings: d.settings && typeof d.settings === "object" ? d.settings : { tmdbKey: "" } };
-  } catch(e){
-    // Jamais d'écrasement : on garde une copie des données illisibles, puis on tente la copie automatique.
-    try { localStorage.setItem(KEY + ".illisible", raw); } catch(_){}
-    try {
-      const b = JSON.parse(localStorage.getItem(KEY + ".backup")); const v = validate(b.data);
-      state = { v: 1, films: v.films, sagas: v.sagas, settings: b.data.settings || { tmdbKey: "" } };
-      loadError = "Tes données étaient abîmées : j'ai restauré la copie automatique du " + new Date(b.at).toLocaleDateString("fr-FR") + ".";
-      save();
-    } catch(_){
-      state = seedState(); state.readonly = true;
-      loadError = "Tes données sont illisibles. Rien n'a été effacé : importe ta dernière sauvegarde dans Réglages.";
-    }
+/* Convertit Blu-raythèque → Précieux. Identifiants stables : refaire le transfert ne crée pas de doublon. */
+function convertOld(d){
+  const v = validateOld(d), now = Date.now();
+  const out = { series: {}, elements: {}, editions: {}, copies: {} };
+  v.sagas.forEach((sg, i) => out.series[sg.id] = { id: sg.id, universe: "films", name: sg.name, sub: sg.sub, order: i, items: sg.films });
+  Object.values(v.films).forEach(f => {
+    out.elements[f.id] = { id: f.id, universe: "films", kind: f.type === "tv" ? "tv" : "movie", title: f.title, q: f.q || f.title,
+      year: Number(f.year) || null, tmdbId: f.tmdbId || null, poster: f.poster || null, noMatch: !!f.noMatch,
+      directors: Array.isArray(f.directors) ? f.directors : [], wish: !!f.wish, note: typeof f.note === "string" ? f.note : "", createdAt: now };
+    const fm = f.own === "both" ? ["bd", "4k"] : f.own === "bd" || f.own === "4k" ? [f.own] : [];
+    fm.forEach(fmt => {
+      const eid = `e_${f.id}_${fmt}`, cid = `c_${f.id}_${fmt}`;
+      out.editions[eid] = { id: eid, elementId: f.id, format: fmt, label: typeof f.edition === "string" ? f.edition : "" };
+      out.copies[cid] = { id: cid, elementId: f.id, editionId: eid, format: fmt, cover: null, addedAt: now };
+    });
+  });
+  return { data: out, settings: v.settings };
+}
+/* Fichier : Précieux ou Blu-raythèque */
+function parseFile(d){
+  if (d && d.app === "precieux"){
+    const out = {};
+    COLS.forEach(c => { if (!d[c] || typeof d[c] !== "object" || Array.isArray(d[c])) throw new Error("structure"); out[c] = d[c]; });
+    if (!Object.keys(out.elements).length) throw new Error("vide");
+    return { data: out, settings: d.settings || {} };
   }
-  autoBackup();
+  return convertOld(d);
 }
-/* Copie automatique sur le téléphone, une fois par jour (en plus de l'export manuel). */
-function autoBackup(force){
-  if (state.readonly) return;
-  try {
-    const b = JSON.parse(localStorage.getItem(KEY + ".backup") || "null");
-    if (!force && b && Date.now() - b.at < 864e5) return;
-    localStorage.setItem(KEY + ".backup", JSON.stringify({ at: Date.now(), data: state }));
-  } catch(e){}
+function counts(data){
+  const els = Object.values(data.elements), cps = Object.values(data.copies);
+  const ownedIds = new Set(cps.map(c => c.elementId));
+  return { films: els.length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
+    k4: cps.filter(c => c.format === "4k").length, wish: els.filter(e => e.wish).length, series: Object.keys(data.series).length };
 }
-function save(){
-  if (state.readonly){ toast("Importe d'abord ta sauvegarde (Réglages)"); return; }
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Impossible d'enregistrer sur cet appareil"); }
-}
-
-const ui = { tab: "collection", filter: "owned", open: {}, q: "", searchOpen: false, sort: "watch", sheet: null, addSaga: null, results: [], query: "" };
-
-/* ---------- Utilitaires ---------- */
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const owned = f => f.own && f.own !== "none";
-const has4k = f => f.own === "4k" || f.own === "both";
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2300); }
-function cols(){ return window.innerWidth >= 900 ? 7 : window.innerWidth >= 640 ? 5 : 3; }
-function sagaOf(fid){ return state.sagas.find(s => s.films.includes(fid)); }
-function looseFilms(){ const inSaga = new Set(state.sagas.flatMap(s => s.films)); return Object.keys(state.films).filter(id => !inSaga.has(id)); }
-
-/* ---------- Rendu d'un boîtier ---------- */
-const BADGE = { bd: "BLU-RAY", "4k": "4K", both: "4K + BD" };
-const BAND = { bd: "BLU-RAY", "4k": "4K ULTRA HD", both: "4K ULTRA HD + BLU-RAY" };
-const CLS = { none: "missing", bd: "bd", "4k": "k4", both: "both" };
-const imgTag = (f, size) => f.poster ? `<img loading="lazy" decoding="async" src="${IMG}${size}${esc(f.poster)}" alt="">` : `<div class="ph">${esc(f.title)}</div>`;
-function filmCase(f, act = true, size = "w185"){
-  const badge = owned(f) ? `<div class="badge ${CLS[f.own]}">${BADGE[f.own]}</div>` : "";
-  return `<div class="film ${CLS[f.own] || "missing"}" ${act ? `data-act="openFilm" data-id="${f.id}"` : ""}>
-    <div class="art">${imgTag(f, size)}</div>${badge}${f.wish ? '<div class="star">★</div>' : ""}</div>`;
-}
-function case3d(f){
-  const uhd = has4k(f) ? `<div class="uhd"><b>4K</b><small>ULTRA HD</small></div>` : "";
-  return `<div class="c3 ${CLS[f.own]}" data-act="openFilm" data-id="${f.id}">
-    <div class="art">${imgTag(f, "w185")}</div><div class="band">${BAND[f.own]}</div><div class="spine"></div><div class="gloss"></div>${uhd}</div>`;
+const countsText = c => `${plural(c.films, "film")}, dont ${c.owned} possédé${c.owned > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}`;
+function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
+function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
+function exportData(){
+  const { theme, view, groupBy } = settings();
+  return { app: "precieux", version: VERSION, exported: new Date().toISOString(), ...snapshot(), settings: { theme, view, groupBy } };
 }
 
-const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-function matches(f){
-  if (ui.q) { const q = norm(ui.q); return norm(f.title).includes(q) || norm(f.q).includes(q); }
-  if (ui.filter === "owned") return owned(f);
-  if (ui.filter === "missing") return !owned(f);
-  if (ui.filter === "wish") return f.wish;
-  return true;
+/* Remplace toute la collection (import, restauration). Une copie de sécurité est faite avant. */
+async function replaceAll(data, why){
+  if (Object.keys(S.elements).length) await makeBackup(why || "Avant remplacement");
+  const ops = [];
+  COLS.forEach(c => {
+    Object.keys(S[c]).forEach(id => { if (!data[c][id]) ops.push({ type: "del", col: c, id }); });
+    Object.values(data[c]).forEach(o => ops.push({ type: "set", col: c, id: o.id, data: o }));
+  });
+  ops.push({ type: "set", col: "meta", id: "info", data: { ...(S.meta.info || {}), transferredAt: Date.now() } });
+  await write(ops);
 }
-function sorted(ids){
-  const list = ids.map(id => state.films[id]).filter(Boolean);
-  if (ui.sort === "year") list.sort((a,b) => (a.year||0)-(b.year||0) || a.title.localeCompare(b.title,"fr"));
-  if (ui.sort === "title") list.sort((a,b) => a.title.localeCompare(b.title,"fr",{sensitivity:"base"}));
-  return list;
-}
-function shelves(list){ return `<div class="row">${list.map(f => filmCase(f)).join("")}</div>`; }
-function glassShelves(list){
-  const c = cols(); let html = "";
-  for (let i = 0; i < list.length; i += c) html += `<div class="gshelf" style="--cols:${c}">${list.slice(i,i+c).map(case3d).join("")}</div>`;
-  return html;
+/* Vérifie en relisant depuis le serveur */
+async function verifyOnline(expected){
+  const got = {}; for (const c of COLS) got[c] = await api.serverDocs(user.uid, c);
+  const c = counts(got), e = counts(expected);
+  return { ok: c.films === e.films && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
 }
 
-/* ---------- Écrans ---------- */
+/* ---------- Copies de sécurité ---------- */
+const PART = 800000;
+async function makeBackup(label){
+  const str = JSON.stringify(exportData()), id = "b" + Date.now(), n = Math.ceil(str.length / PART) || 1;
+  const ops = [];
+  for (let i = 0; i < n; i++) ops.push({ type: "set", col: "backupParts", id: `${id}_${i}`, data: { d: str.slice(i * PART, (i + 1) * PART) } });
+  ops.push({ type: "set", col: "backups", id, data: { at: Date.now(), label: label || "Copie de la semaine", n, counts: counts(snapshot()) } });
+  const old = Object.values(S.backups).sort((a, b) => b.at - a.at).slice(5);
+  old.forEach(b => { ops.push({ type: "del", col: "backups", id: b.id }); for (let i = 0; i < (b.n || 1); i++) ops.push({ type: "del", col: "backupParts", id: `${b.id}_${i}` }); });
+  ops.filter(o => o.col === "backups").forEach(o => { if (o.type === "del") delete S.backups[o.id]; else S.backups[o.id] = { ...o.data, id: o.id }; });
+  await api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));
+  await saveSettings({ lastBackup: Date.now() });
+}
+async function restoreBackup(id){
+  const b = S.backups[id]; if (!b) return;
+  let str = ""; for (let i = 0; i < (b.n || 1); i++){ const p = await api.serverDoc(user.uid, "backupParts", `${id}_${i}`); if (!p) throw new Error("partie manquante"); str += p.d; }
+  return parseFile(JSON.parse(str)).data;
+}
+function localDailyCopy(){
+  if (!Object.keys(S.elements).length) return;
+  const b = local.get("backup"); if (b && Date.now() - b.at < 864e5) return;
+  local.set("backup", { at: Date.now(), data: exportData() });
+}
+
+/* ---------- Synchronisation ---------- */
+function startSync(uidv){
+  stopSync();
+  [...COLS, "meta", "backups"].forEach(col => {
+    sync.unsub.push(api.listen(uidv, col, (docs, fromCache, err) => {
+      if (err){ console.error(err); if (err.code === "permission-denied") { fatal = "Accès refusé par la base en ligne (règles Firestore)."; render(); } return; }
+      S[col] = {}; Object.entries(docs).forEach(([id, d]) => S[col][id] = { ...d, id });
+      sync.loaded[col] = true; if (!fromCache) sync.server[col] = true;
+      if (phase === "loading" && [...COLS, "meta"].every(c => sync.loaded[c])) { phase = "app"; applyTheme(); }
+      if (!sync.checked && [...COLS, "meta"].every(c => sync.server[c])) { sync.checked = true; afterServer(); }
+      scheduleRender();
+    }));
+  });
+}
+function stopSync(){ sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
+async function afterServer(){
+  // Reprend la clé TMDB de Blu-raythèque si le compte n'en a pas encore
+  if (!settings().tmdbKey){ try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); if (o && o.settings && o.settings.tmdbKey) await saveSettings({ tmdbKey: o.settings.tmdbKey }); } catch(e){} }
+  localDailyCopy();
+  const lb = settings().lastBackup || 0;
+  if (Object.keys(S.elements).length && Date.now() - lb > 7 * 864e5) { try { await makeBackup("Copie de la semaine"); } catch(e){ console.error(e); } }
+  resolvePosters(); scheduleRender();
+}
+const needTransfer = () => sync.checked && !Object.keys(S.elements).length && !(S.meta.info && S.meta.info.transferredAt) && !ui.transferDone;
+
+/* ---------- Rendu ---------- */
+let rq = false;
+function scheduleRender(){ if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; render(); }); }
 function render(){
+  $("nav").style.display = phase === "app" ? "" : "none";
+  applyTheme();
+  if (fatal) { $("#app").innerHTML = `<div class="loading">⚠️ ${esc(fatal)}</div>`; return; }
+  if (phase === "loading") { $("#app").innerHTML = `<div class="loading">Chargement de ta collection…</div>`; return; }
+  if (phase === "login") { if (!$("#loginForm")) $("#app").innerHTML = loginView(); else updateLogin(); return; }
   $("#tab-collection").classList.toggle("on", ui.tab === "collection");
   $("#tab-settings").classList.toggle("on", ui.tab === "settings");
-  $("#app").innerHTML = ui.tab === "collection" ? collectionView() : settingsView();
+  const y = scrollY;
+  const active = document.activeElement;
+  if (active && active.id === "cq") { $("#cbody").innerHTML = bodyHtml(); }
+  else $("#app").innerHTML = ui.tab === "collection" ? collectionView() : settingsView();
+  if (scrollY !== y) scrollTo(0, y);
+  refreshSheet(true);
 }
+
+/* Connexion */
+function loginView(){
+  return `<div class="login" id="loginForm">
+    <div class="kicker">Précieux</div><h1>Ta collection</h1>
+    <p>Connecte-toi pour retrouver ta collection sur tous tes appareils. Première fois ? Choisis un e-mail et un mot de passe, puis touche <b>Créer mon compte</b>.</p>
+    <input class="field" id="email" type="email" placeholder="E-mail" autocomplete="username" autocapitalize="off" inputmode="email">
+    <input class="field" id="pw" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+    <button class="btn gold" data-act="signIn">Se connecter</button>
+    <button class="btn" data-act="signUp">Créer mon compte</button>
+    <p class="err" id="authMsg"></p>
+    <button class="linkbtn" data-act="resetPw">Mot de passe oublié</button>
+  </div>`;
+}
+function updateLogin(){ const m = $("#authMsg"); if (m) { m.textContent = ui.authMsg; m.style.color = ui.authOk ? "var(--ok)" : ""; } $$("#loginForm .btn").forEach(b => b.disabled = ui.authBusy); }
+const AUTH_ERR = {
+  "auth/invalid-email": "Cet e-mail n'est pas valide.",
+  "auth/missing-password": "Entre ton mot de passe.",
+  "auth/weak-password": "Mot de passe trop court : 6 caractères minimum.",
+  "auth/email-already-in-use": "Ce compte existe déjà : touche « Se connecter ».",
+  "auth/invalid-credential": "E-mail ou mot de passe incorrect.",
+  "auth/wrong-password": "E-mail ou mot de passe incorrect.",
+  "auth/user-not-found": "Aucun compte avec cet e-mail : touche « Créer mon compte ».",
+  "auth/too-many-requests": "Trop d'essais. Attends quelques minutes.",
+  "auth/network-request-failed": "Pas de connexion Internet."
+};
+
+/* Boîtiers */
+const imgTag = (path, title, size) => path ? `<img loading="lazy" decoding="async" src="${IMG}${size}${esc(path)}" alt="">` : `<div class="ph">${esc(title)}</div>`;
+function badgeOf(fm){ if (fm.includes("4k") && fm.includes("bd")) return `<div class="badge both">4K + BD</div>`; if (fm.length) return `<div class="badge ${FMT[fm[0]].cls}">${FMT[fm[0]].badge}</div>`; return ""; }
+function filmCase(el, act = true, size = "w185"){
+  const fm = fmtsOf(el), st = state(el);
+  return `<div class="film ${st === "owned" ? "" : "missing"}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
+    <div class="art">${imgTag(coverOfEl(el), el.title, size)}</div>${badgeOf(fm)}${el.wish ? '<div class="star">★</div>' : ""}</div>`;
+}
+function copyCase(c){
+  const el = S.elements[c.elementId]; if (!el) return "";
+  const f = FMT[c.format] || FMT.bd;
+  const uhd = c.format === "4k" ? `<div class="uhd"><b>4K</b><small>ULTRA HD</small></div>` : "";
+  return `<div class="c3 ${f.cls}" data-act="openEl" data-id="${esc(el.id)}">
+    <div class="art">${imgTag(coverOfCopy(c), el.title, "w185")}</div><div class="band">${f.band}</div><div class="spine"></div><div class="gloss"></div>${uhd}</div>`;
+}
+function glassShelves(list){
+  const c = cols(); let html = "";
+  for (let i = 0; i < list.length; i += c) html += `<div class="gshelf" style="--cols:${c}">${list.slice(i, i + c).map(copyCase).join("")}</div>`;
+  return html;
+}
+const shelves = list => `<div class="row">${list.map(el => filmCase(el)).join("")}</div>`;
+
+/* Filtres et tris */
+function matches(el){
+  if (ui.q) { const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)); }
+  if (ui.filter === "owned") return owned(el);
+  if (ui.filter === "missing") return state(el) === "missing";
+  if (ui.filter === "wish") return !!el.wish;
+  return true;
+}
+function watchOrder(){ const o = []; seriesList().forEach(s => (s.items || []).forEach(id => o.push(id))); looseIds().forEach(id => o.push(id)); return o; }
+function sortEls(list){
+  if (ui.sort === "year") list.sort((a, b) => (a.year || 0) - (b.year || 0) || a.title.localeCompare(b.title, "fr"));
+  if (ui.sort === "title") list.sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
+  if (ui.sort === "recent") list.sort((a, b) => lastAdded(b) - lastAdded(a));
+  return list;
+}
+const lastAdded = el => Math.max(el.createdAt || 0, ...copiesOf(el.id).map(c => c.addedAt || 0));
+
+function shelfBody(){
+  const pos = {}; watchOrder().forEach((id, i) => pos[id] = i);
+  let list = Object.values(S.copies).filter(c => S.elements[c.elementId]);
+  if (ui.q) list = list.filter(c => matches(S.elements[c.elementId]));
+  const E = c => S.elements[c.elementId];
+  list.sort((a, b) => {
+    if (ui.sort === "year") return (E(a).year || 0) - (E(b).year || 0) || E(a).title.localeCompare(E(b).title, "fr");
+    if (ui.sort === "title") return E(a).title.localeCompare(E(b).title, "fr", { sensitivity: "base" }) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format);
+    if (ui.sort === "recent") return (b.addedAt || 0) - (a.addedAt || 0);
+    return (pos[a.elementId] ?? 1e9) - (pos[b.elementId] ?? 1e9) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format);
+  });
+  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
+  return `<div class="unit glass">${glassShelves(list)}</div>`;
+}
+function section(title, sub, els, act){
+  const total = els.length, got = els.filter(owned).length, shown = sortEls(els.filter(matches));
+  if (!shown.length) return "";
+  const pct = total ? Math.round(got / total * 100) : 0;
+  return `<section class="saga glass">
+    <button class="saga-head" ${act || ""}><div><h2>${esc(title)}</h2>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="prog"><b>${got}</b> / ${total}</div></button>
+    <div class="progbar"><i style="width:${pct}%"></i></div>${shelves(shown)}</section>`;
+}
+function groupBody(by){
+  let body = "";
+  if (by === "collection"){
+    seriesList().forEach(s => { body += section(s.name, s.sub, (s.items || []).map(id => S.elements[id]).filter(Boolean), `data-act="openSaga" data-id="${esc(s.id)}"`); });
+    const loose = looseIds().map(id => S.elements[id]);
+    if (loose.length) body += section("Hors saga", "Films sans saga", loose);
+    body += ui.q ? "" : `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
+    return body.startsWith("<button") || !body ? emptyMsg() + body : body;
+  }
+  const groups = new Map(), add = (k, el) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(el); };
+  const all = Object.values(S.elements);
+  all.forEach(el => {
+    if (by === "director") (el.directors && el.directors.length ? el.directors : [el.infoV ? "Réalisateur inconnu" : "En cours de recherche…"]).forEach(d => add(d, el));
+    else if (by === "actor") (el.cast || []).forEach(a => add(a, el));
+    else if (by === "type") add(KINDS[kindOf(el)], el);
+    else if (by === "decade") add(el.year ? `Années ${Math.floor(el.year / 10) * 10}` : "Année inconnue", el);
+  });
+  let keys = [...groups.keys()];
+  if (by === "actor") keys = keys.filter(k => groups.get(k).filter(matches).length >= 2);
+  if (by === "decade") keys.sort((a, b) => b.localeCompare(a));
+  else if (by === "type") keys.sort((a, b) => Object.values(KINDS).indexOf(a) - Object.values(KINDS).indexOf(b));
+  else keys.sort((a, b) => groups.get(b).filter(matches).length - groups.get(a).filter(matches).length || a.localeCompare(b, "fr"));
+  keys.forEach(k => body += section(k, "", groups.get(k)));
+  if (by === "actor" && !ui.q) body = `<p class="note-g">Acteurs présents dans au moins 2 films de cette liste.</p>` + body;
+  if (by === "actor" && !all.some(el => el.cast)) body = `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
+  return body.includes("<section") || body.includes("empty") ? body : emptyMsg();
+}
+const emptyMsg = () => `<div class="empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
+function bodyHtml(){ const s = settings(); return (s.view || "shelf") === "shelf" ? shelfBody() : groupBody(s.groupBy || "collection"); }
 
 const ICON = {
   disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
@@ -402,212 +588,188 @@ const ICON = {
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>',
   shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="4" height="11" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="11" rx="1"/><path d="M2 18h20"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
-  cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
 };
 
-function collectionBody(){
-  let body = "";
-  const groups = state.sagas.map(s => ({ saga: s, ids: s.films }));
-  const loose = looseFilms(); if (loose.length) groups.push({ saga: null, ids: loose });
-  groups.forEach(({saga, ids}) => {
-    const films = ids.map(id => state.films[id]).filter(Boolean);
-    const total = films.length, got = films.filter(owned).length;
-    const key = saga ? saga.id : "_loose";
-    const mine = ui.filter === "owned" && !ui.q;
-    const expanded = mine && ui.open[key];
-    const shown = sorted(ids).filter(f => expanded ? true : matches(f));
-    const missing = total - got;
-    if (!shown.length && (ui.q || (!mine && ui.filter !== "all"))) return;
-    if (mine && !saga && !got) return;
-    const pct = total ? Math.round(got/total*100) : 0;
-    body += `<section class="saga glass">
-      <button class="saga-head" ${saga ? `data-act="openSaga" data-id="${saga.id}"` : ""}>
-        <div><h2>${esc(saga ? saga.name : "Hors collection")}</h2>${(saga && saga.sub) || !saga ? `<small>${esc(saga ? saga.sub : "Films sans collection")}</small>` : ""}</div>
-        <div class="prog"><b>${got}</b> / ${total}</div>
-      </button>
-      <div class="progbar"><i style="width:${pct}%"></i></div>
-      ${shown.length ? shelves(shown) : (mine ? "" : `<div class="empty" style="padding:6px 14px 10px">Aucun film pour l'instant — touche <b>+</b> pour en ajouter.</div>`)}
-      ${mine && missing ? `<button class="more" data-act="toggleMissing" data-v="${key}">${expanded ? "Masquer les manquants ▲" : `Il te manque ${missing} film${missing > 1 ? "s" : ""} · <b>Afficher</b>`}</button>` : ""}
-    </section>`;
-  });
-  if (!body) body = `<div class="empty">${ui.q ? `Aucun film ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
-  return body + (ui.q ? "" : `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle collection</button>`);
-}
-
-function shelfBody(){
-  const order = [];
-  state.sagas.forEach(s => s.films.forEach(id => order.push(id)));
-  looseFilms().forEach(id => order.push(id));
-  let list = order.map(id => state.films[id]).filter(f => f && owned(f));
-  if (ui.q) list = list.filter(matches);
-  if (ui.sort === "year") list.sort((a,b) => (a.year||0)-(b.year||0) || a.title.localeCompare(b.title,"fr"));
-  if (ui.sort === "title") list.sort((a,b) => a.title.localeCompare(b.title,"fr",{sensitivity:"base"}));
-  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Aucun disque ne correspond à « ${esc(ui.q)} ».` : "Ton étagère est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
-  return `<div class="unit glass">${glassShelves(list)}</div>`;
-}
-function groupBody(by){
-  const groups = new Map();
-  const add = (k, f) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); };
-  Object.values(state.films).forEach(f => {
-    if (by === "director") add(f.directors && f.directors.length ? f.directors.join(" & ") : (f.creditsDone ? "Réalisateur inconnu" : "En cours de recherche…"), f);
-    else if (by === "type") add(f.type === "tv" ? "Séries" : "Films", f);
-    else if (by === "decade") add(f.year ? `Années ${Math.floor(f.year / 10) * 10}` : "Année inconnue", f);
-  });
-  let keys = [...groups.keys()];
-  if (by === "decade") keys.sort((a,b) => b.localeCompare(a));
-  else if (by === "type") keys.sort();
-  else keys.sort((a,b) => groups.get(b).filter(owned).length - groups.get(a).filter(owned).length || a.localeCompare(b,"fr"));
-  let body = "";
-  keys.forEach(k => {
-    const films = groups.get(k), total = films.length, got = films.filter(owned).length;
-    const shown = sorted(films.map(f => f.id)).filter(matches);
-    if (!shown.length) return;
-    const pct = total ? Math.round(got/total*100) : 0;
-    body += `<section class="saga glass">
-      <div class="saga-head"><div><h2>${esc(k)}</h2></div><div class="prog"><b>${got}</b> / ${total}</div></div>
-      <div class="progbar"><i style="width:${pct}%"></i></div>
-      ${shelves(shown)}
-    </section>`;
-  });
-  return body || `<div class="empty">${ui.q ? `Aucun film ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
-}
-function bodyHtml(){
-  if ((state.settings.view || "shelf") === "shelf") return shelfBody();
-  const by = state.settings.groupBy || "collection";
-  return by === "collection" ? collectionBody() : groupBody(by);
+function transferCard(){
+  if (!needTransfer()) return ui.transferDone ? `<div class="transfer glass"><h4>${ui.transferDone.ok ? "✓ Transfert vérifié" : "⚠️ Transfert à vérifier"}</h4>
+    <p>${ui.transferDone.ok ? `Relu en ligne : ${esc(countsText(ui.transferDone.c))}. Ta collection est enregistrée sur ton compte.` : `Relu en ligne : ${esc(countsText(ui.transferDone.c))}. Les chiffres ne correspondent pas : n'efface rien et envoie-moi une capture.`}</p>
+    <button class="btn" data-act="hideTransfer">OK</button></div>` : "";
+  const old = oldLocal();
+  if (old) return `<div class="transfer glass"><h4>J'ai retrouvé ta collection Blu-raythèque</h4>
+    <p>Elle est sur ce téléphone :</p><ul><li>${esc(countsText(counts(old.data)))}</li></ul>
+    <p>Touche le bouton pour l'enregistrer sur ton compte. L'ancienne copie reste sur le téléphone, rien n'est effacé.</p>
+    <button class="btn gold" data-act="doTransfer" ${ui.transferBusy ? "disabled" : ""}>${ui.transferBusy ? "Transfert en cours…" : "Transférer dans Précieux"}</button>
+    <button class="btn" data-act="import">Importer un fichier à la place</button></div>`;
+  return `<div class="transfer glass"><h4>Bienvenue dans Précieux</h4>
+    <p>Ton compte est vide. Importe le fichier d'export de Blu-raythèque, ou ajoute ton premier film avec <b>+</b>.</p>
+    <button class="btn gold" data-act="import">Importer un fichier</button></div>`;
 }
 
 function collectionView(){
-  const all = Object.values(state.films);
-  const own = all.filter(owned).length, k4 = all.filter(has4k).length, wish = all.filter(f => f.wish).length;
-  const bd = all.filter(f => f.own === "bd" || f.own === "both").length;
+  const s = settings(), view = s.view || "shelf", gb = s.groupBy || "collection";
+  const all = Object.values(S.elements), cps = Object.values(S.copies);
+  const own = all.filter(owned).length, wish = all.filter(e => e.wish).length;
   const pct = all.length ? Math.round(own / all.length * 100) : 0;
-  const F = [["owned","Mes disques"],["all","Tout"],["missing","Manquants"],["wish","Souhaits"]];
-  const S = [["watch","Visionnage"],["year","Année"],["title","Titre"]];
-  const G = [["collection","Collection"],["director","Réalisateur"],["type","Type"],["decade","Année"]];
-  const view = state.settings.view || "shelf";
+  const F = [["owned", "Possédés"], ["all", "Tout"], ["missing", "Manquants"], ["wish", "Souhaits"]];
+  const SO = [["watch", "Visionnage"], ["year", "Année"], ["title", "Titre"], ["recent", "Récents"]];
+  const G = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
+  const remind = own && (!s.lastExport || Date.now() - s.lastExport > 30 * 864e5);
   return `
   <header>
-    <div class="kicker">Blu-raythèque</div>
-    <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher dans ma collection">${ICON.search}</button>
-    <h1>${view === "shelf" ? "Mon étagère" : "Ma bibliothèque"}</h1>
-    <div class="subline">${own} disque${own > 1 ? "s" : ""} · ${wish} souhait${wish > 1 ? "s" : ""}</div>
+    <div class="kicker">Précieux · Films et séries</div>
+    <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
+    <h1>Ma bibliothèque</h1>
+    <div class="subline">${plural(cps.length, "exemplaire")} · ${plural(wish, "souhait")}</div>
   </header>
+  ${transferCard()}
   <div class="tiles">
-    <div class="tile glass"><div class="tv">${ICON.disc}<b>${bd}</b></div><span>Blu-ray</span></div>
-    <div class="tile glass"><div class="tv">${ICON.star}<b>${k4}</b></div><span>4K Ultra HD</span></div>
-    <div class="tile glass"><div class="tv">${ICON.box}<b>${state.sagas.length}</b></div><span>Collections</span></div>
+    <div class="tile glass"><div class="tv">${ICON.disc}<b>${cps.filter(c => c.format === "bd").length}</b></div><span>Blu-ray</span></div>
+    <div class="tile glass"><div class="tv">${ICON.star}<b>${cps.filter(c => c.format === "4k").length}</b></div><span>4K Ultra HD</span></div>
+    <div class="tile glass"><div class="tv">${ICON.box}<b>${Object.keys(S.series).length}</b></div><span>Sagas</span></div>
     <div class="tile glass"><div class="tv">${ICON.shield}<b>${pct}%</b></div><span>Complétion</span></div>
   </div>
-  ${loadError ? `<button class="remind glass" data-act="tab" data-v="settings" style="color:var(--red)">⚠️ ${esc(loadError)}</button>` : ""}
-  ${own && (!state.settings.lastExport || Date.now() - state.settings.lastExport > 30*864e5) ? `<button class="remind glass" data-act="export">💾 Pense à sauvegarder ta collection · <b>Exporter</b></button>` : ""}
+  ${remind ? `<button class="remind glass" data-act="export">💾 Pense à garder une copie sur ton téléphone · <b>Exporter</b></button>` : ""}
   <div class="viewsw glass">
-    <button class="${view==="shelf"?"on":""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
-    <button class="${view==="saga"?"on":""}" data-act="view" data-v="saga">${ICON.box}Classer par</button>
+    <button class="${view === "shelf" ? "on" : ""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
+    <button class="${view === "saga" ? "on" : ""}" data-act="view" data-v="saga">${ICON.box}Classer par</button>
   </div>
   <div class="bar">
-    ${ui.searchOpen ? `<label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Chercher dans ma collection" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
-    ${view === "saga" ? `<div class="segf glass" style="margin-bottom:8px">${G.map(([v,l]) => `<button class="${(state.settings.groupBy||"collection")===v?"on":""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-    ${view === "saga" ? `<div class="chips">${F.map(([v,l]) => `<button class="chip ${ui.filter===v && !ui.q ?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-    ${false ? `<div class="segf glass">${F.map(([v,l]) => `<button class="${ui.filter===v && !ui.q ?"on":""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-    <div class="sortrow">Trier :${S.map(([v,l]) => `<button class="${ui.sort===v?"on":""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
+    ${ui.searchOpen ? `<label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
+    ${view === "saga" ? `<div class="segf g5 glass" style="margin-bottom:8px">${G.map(([v, l]) => `<button class="${gb === v ? "on" : ""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>
+      <div class="chips">${F.map(([v, l]) => `<button class="chip ${ui.filter === v && !ui.q ? "on" : ""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
+    <div class="sortrow">Trier :${SO.map(([v, l]) => `<button class="${ui.sort === v ? "on" : ""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
   </div>
   <div id="cbody">${bodyHtml()}</div>`;
 }
 
 function settingsView(){
-  const k = state.settings.tmdbKey;
-  const T = [["auto","Auto"],["dark","Sombre"],["light","Clair"]], th = state.settings.theme || "auto";
-  return `<header><div class="kicker">Blu-raythèque</div><h1>Réglages</h1></header>
+  const s = settings(), k = s.tmdbKey || "";
+  const T = [["auto", "Auto"], ["dark", "Sombre"], ["light", "Clair"]], th = s.theme || "auto";
+  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
+  const lb = local.get("backup");
+  return `<header><div class="kicker">Précieux</div><h1>Réglages</h1></header>
   <div class="page">
+    <div class="card glass">
+      <h4>Mon compte</h4>
+      <p>Connecté avec <b>${esc(user && user.email)}</b>. Ta collection est enregistrée en ligne et reste aussi sur ce téléphone pour marcher sans réseau.</p>
+      <button class="btn" data-act="signOut">Se déconnecter</button>
+    </div>
+    <div class="card glass">
+      <h4>Copies de sécurité</h4>
+      <p>Une copie est faite automatiquement chaque semaine sur ton compte (les 6 dernières sont gardées).</p>
+      ${bks.length ? bks.map(b => `<div class="bk"><span>${day(b.at)} · ${plural((b.counts || {}).copies || 0, "exemplaire")}<br><small style="color:var(--muted)">${esc(b.label || "")}</small></span><button data-act="restore" data-id="${esc(b.id)}">Restaurer</button></div>`).join("") : `<p style="margin:0 0 10px">Pas encore de copie.</p>`}
+      <div class="row2" style="margin-top:8px"><button class="btn" data-act="backupNow">Faire une copie</button><button class="btn" data-act="export">Exporter un fichier</button></div>
+      <button class="btn" data-act="import">Importer un fichier</button>
+      <p style="margin:12px 0 0">${lb ? `Copie aussi gardée sur ce téléphone : ${day(lb.at)}.` : ""}</p>
+    </div>
     <div class="card glass">
       <h4>Apparence</h4>
       <p>« Auto » suit le mode clair / sombre de ton iPhone.</p>
-      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${T.map(([v,l]) => `<button class="${th===v?"on":""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${T.map(([v, l]) => `<button class="${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div>
     </div>
     <div class="card glass">
-      <h4>Clé TMDB (jaquettes)</h4>
-      <p>Colle ici ta clé TMDB : la « Clé d'API » ou le « Jeton d'accès en lecture ». Elle reste sur ton téléphone.</p>
+      <h4>Clé TMDB (jaquettes, acteurs)</h4>
+      <p>Ta clé TMDB, enregistrée sur ton compte (jamais dans les fichiers d'export).</p>
       <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
       <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
       <p id="keyStatus" style="margin:10px 0 0">${k ? "Clé enregistrée." : "Aucune clé pour l'instant."}</p>
     </div>
     <div class="card glass">
-      <h4>Sauvegarde</h4>
-      <p>Tes données sont sur ce téléphone. Exporte une copie de temps en temps (Fichiers, iCloud, mail…).</p>
-      <div class="row2"><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div>
-      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
-      <p style="margin:12px 0 0">${(() => { try { const b = JSON.parse(localStorage.getItem(KEY + ".backup")); return `Copie automatique sur ce téléphone : ${new Date(b.at).toLocaleDateString("fr-FR")}.`; } catch(e){ return "Copie automatique : pas encore faite."; } })()}</p>
-      <button class="btn" data-act="restoreBackup">Revenir à la copie automatique</button>
-    </div>
-    <div class="card glass">
-      <h4>Installer sur l'iPhone</h4>
-      <p>Dans Safari : bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>. L'appli s'ouvre alors en plein écran et marche hors ligne.</p>
-    </div>
-    <div class="card glass">
       <h4>Mode hors ligne</h4>
-      <p>Enregistre toutes tes jaquettes sur le téléphone, pour que l'appli marche même sans réseau.</p>
+      <p>Enregistre toutes tes images sur le téléphone, pour que l'appli marche même sans réseau.</p>
       <button class="btn gold" data-act="offline">Tout enregistrer pour le hors ligne</button>
       <p id="offStatus" style="margin:10px 0 0"></p>
     </div>
     <div class="card glass">
-      <h4>Jaquettes</h4>
-      <p>Si certaines jaquettes manquent ou sont fausses, relance la recherche.</p>
-      <button class="btn" data-act="refetch">Rechercher à nouveau les jaquettes</button>
+      <h4>Jaquettes et infos</h4>
+      <p>Si des jaquettes, réalisateurs ou acteurs manquent, relance la recherche.</p>
+      <button class="btn" data-act="refetch">Rechercher à nouveau</button>
     </div>
-    <button class="btn danger" data-act="reset">Tout effacer et repartir de zéro</button>
-    <p style="text-align:center;color:var(--muted);font-size:12px;margin:18px 0">Blu-raythèque v${VERSION} · Données films : TMDB</p>
+    <div class="card glass">
+      <h4>Installer sur l'iPhone</h4>
+      <p>Dans Safari : bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>.</p>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin:18px 0">Précieux v${VERSION} · Données films : TMDB</p>
   </div>`;
 }
 
 /* ---------- Panneaux ---------- */
-function openSheet(html){ $("#sheet").innerHTML = `<div class="grab"></div><div class="sheet-top"><button class="okbtn" data-act="close">OK</button></div>` + html; $("#sheet").classList.add("on"); $("#backdrop").classList.add("on"); }
+function openSheet(html){
+  const sh = $("#sheet"), keep = sh.classList.contains("on") ? sh.scrollTop : 0;
+  sh.innerHTML = `<div class="grab"></div><div class="sheet-top"><button class="okbtn" data-act="close">OK</button></div>` + html;
+  sh.classList.add("on"); $("#backdrop").classList.add("on"); sh.scrollTop = keep;
+}
 function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
-function refreshSheet(){ if (!ui.sheet) return; if (ui.sheet.type === "film") filmSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); }
-
+function refreshSheet(passive){
+  if (!ui.sheet) return;
+  if (passive && document.activeElement && $("#sheet").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); else if (ui.sheet.type === "add" && passive) renderResults();
+}
 function sagaOptions(selected, withNew){
-  return state.sagas.map(s => `<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.name)}</option>`).join("")
-    + `<option value="" ${!selected?"selected":""}>Hors collection</option>` + (withNew ? `<option value="__new">＋ Nouvelle collection…</option>` : "");
+  return seriesList().map(s => `<option value="${esc(s.id)}" ${s.id === selected ? "selected" : ""}>${esc(s.name)}</option>`).join("")
+    + `<option value="" ${!selected ? "selected" : ""}>Hors saga</option>` + (withNew ? `<option value="__new">＋ Nouvelle saga…</option>` : "");
 }
 
-function filmSheet(id){
-  const f = state.films[id]; if (!f) return closeSheet();
-  ui.sheet = { type: "film", id };
-  const s = sagaOf(id);
-  const O = [["none","Manquant"],["bd","Blu-ray"],["4k","4K"],["both","Les deux"]];
-  openSheet(`${f.poster ? `<div class="sheet-bg" style="background-image:url('${IMG}w342${esc(f.poster)}')"></div>` : ""}
-    <div class="head-film">${filmCase(f,false,"w342")}
-      <div><h3>${esc(f.title)}</h3><div class="sub" style="margin:0">${f.type === "tv" ? "Série · " : ""}${f.year || ""}${f.directors && f.directors.length ? " · " + esc(f.directors.join(" & ")) : ""}</div></div></div>
-    <div class="lbl">Dans ma collection</div>
-    <div class="seg">${O.map(([v,l]) => `<button data-act="own" data-v="${v}" class="${f.own===v?"on":""}">${l}</button>`).join("")}</div>
-    <div class="lbl">Édition</div>
-    <input class="field" id="edition" placeholder="${f.type === "tv" ? "Ex : Saison 1, Intégrale…" : "Ex : Steelbook, Coffret…"}" value="${esc(f.edition || "")}">
+function elSheet(id){
+  const el = S.elements[id]; if (!el) return closeSheet();
+  ui.sheet = { type: "el", id };
+  const s = seriesOf(id), cs = copiesOf(id), fm = cs.map(c => c.format), bg = coverOfEl(el);
+  const meta = [KIND[kindOf(el)], el.year, el.directors && el.directors.length ? el.directors.join(" & ") : ""].filter(Boolean).join(" · ");
+  openSheet(`${bg ? `<div class="sheet-bg" style="background-image:url('${IMG}w342${esc(bg)}')"></div>` : ""}
+    <div class="head-film">${filmCase(el, false, "w342")}
+      <div><h3>${esc(el.title)}</h3><div class="sub" style="margin:0">${esc(meta)}</div>
+      ${el.cast && el.cast.length ? `<div class="cast">Avec ${esc(el.cast.slice(0, 4).join(", "))}</div>` : ""}</div></div>
+    <div class="lbl">Mes exemplaires</div>
+    <div class="seg seg2">${["bd", "4k"].map(f => `<button data-act="fmt" data-v="${f}" class="${fm.includes(f) ? "on" : ""}">${FMT[f].label}</button>`).join("")}</div>
+    ${cs.map(c => { const ed = S.editions[c.editionId] || {}; return `<div class="copyrow">
+      <div class="film"><div class="art">${imgTag(coverOfCopy(c), el.title, "w92")}</div></div>
+      <div class="ct"><b>Exemplaire ${FMT[c.format].label}</b>
+        <input class="field" data-ed="${esc(c.editionId)}" placeholder="Édition (ex : steelbook)" value="${esc(ed.label || "")}"></div>
+      <button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Image</button></div>`; }).join("")}
+    ${!cs.length ? `<div class="sub" style="margin:8px 2px 0">Pas d'exemplaire : touche Blu-ray ou 4K si tu l'as.</div>` : ""}
     <div class="lbl">Liste de souhaits</div>
-    <button class="wish ${f.wish?"on":""}" data-act="wish"><span class="box">${f.wish?"★":""}</span>${f.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
-    ${f.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : passer en 4K, steelbook…" value="${esc(f.note)}">` : ""}
-    <div class="lbl">Collection</div>
+    <button class="wish ${el.wish ? "on" : ""}" data-act="wish"><span class="box">${el.wish ? "★" : ""}</span>${el.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
+    ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : passer en 4K, steelbook…" value="${esc(el.note || "")}">` : ""}
+    <div class="lbl">Saga</div>
     <select class="field" id="moveSaga">${sagaOptions(s ? s.id : "", true)}</select>
-    ${s ? `<div class="lbl">Ordre de visionnage (${s.films.indexOf(id)+1} / ${s.films.length})</div>
-    <div class="row2"><button class="btn" data-act="moveFilm" data-v="-1">← Avant</button><button class="btn" data-act="moveFilm" data-v="1">Après →</button></div>` : ""}
-    <button class="btn danger" data-act="delFilm">Retirer ${f.type === "tv" ? "cette série" : "ce film"}</button>`);
+    ${s ? `<div class="lbl">Ordre de visionnage (${s.items.indexOf(id) + 1} / ${s.items.length})</div>
+    <div class="row2"><button class="btn" data-act="moveEl" data-v="-1">← Avant</button><button class="btn" data-act="moveEl" data-v="1">Après →</button></div>` : ""}
+    <button class="btn danger" data-act="delEl">Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli</button>`);
+}
+
+async function coverSheet(copyId){
+  const c = S.copies[copyId], el = c && S.elements[c.elementId]; if (!el) return;
+  ui.sheet = { type: "cover", id: copyId };
+  openSheet(`<h3>Image de ton exemplaire</h3><div class="sub">${esc(el.title)} · ${FMT[c.format].label}<br>Choisis l'affiche qui ressemble le plus à ton boîtier.</div><div id="pgrid" class="pgrid"><div class="sub">Chargement des affiches…</div></div>
+    <button class="btn" data-act="coverDefault">Revenir à l'affiche par défaut</button>
+    <button class="btn" data-act="openEl" data-id="${esc(el.id)}">← Retour à la fiche</button>`);
+  if (!el.tmdbId) { $("#pgrid").innerHTML = `<div class="sub">Ce film n'est pas encore relié à TMDB.</div>`; return; }
+  try {
+    const d = await tmdb(`/${el.kind === "tv" ? "tv" : "movie"}/${el.tmdbId}/images`, { include_image_language: "fr,en,null" });
+    const L = { fr: "FR", en: "EN" };
+    const ps = (d.posters || []).sort((a, b) => (a.iso_639_1 === "fr" ? -1 : 0) - (b.iso_639_1 === "fr" ? -1 : 0) || b.vote_average - a.vote_average).slice(0, 60);
+    if (!ui.sheet || ui.sheet.id !== copyId) return;
+    const cur = coverOfCopy(c);
+    $("#pgrid").innerHTML = ps.length ? ps.map(p => `<button class="${p.file_path === cur ? "on" : ""}" data-act="setCover" data-v="${esc(p.file_path)}"><img loading="lazy" src="${IMG}w185${esc(p.file_path)}" alt="">${L[p.iso_639_1] ? `<small>${L[p.iso_639_1]}</small>` : ""}</button>`).join("") : `<div class="sub">Aucune autre affiche trouvée.</div>`;
+  } catch(e){ $("#pgrid").innerHTML = `<div class="sub ko">${e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages." : "Pas de connexion à TMDB."}</div>`; }
 }
 
 function sagaSheet(id){
-  const s = state.sagas.find(x => x.id === id); if (!s) return closeSheet();
+  const s = S.series[id]; if (!s) return closeSheet();
   ui.sheet = { type: "saga", id };
-  openSheet(`<h3>Collection</h3><div class="sub">${s.films.length} films</div>
+  openSheet(`<h3>Saga</h3><div class="sub">${plural((s.items || []).length, "film")}</div>
     <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
-    <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub||"")}" placeholder="Ex : ordre chronologique">
+    <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub || "")}" placeholder="Ex : ordre chronologique">
     <div class="lbl">Position dans la liste</div>
     <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
-    <button class="btn danger" data-act="delSaga">Supprimer la collection (les films restent)</button>`);
+    <button class="btn danger" data-act="delSaga">Supprimer la saga (les films restent)</button>`);
 }
 
 function addSheet(){
   ui.sheet = { type: "add" };
-  if (ui.addSaga === null || (ui.addSaga && !state.sagas.find(s => s.id === ui.addSaga))) ui.addSaga = "";
-  const noKey = !state.settings.tmdbKey;
+  if (ui.addSaga && !S.series[ui.addSaga]) ui.addSaga = "";
+  const noKey = !settings().tmdbKey;
   openSheet(`<h3>Ajouter un film ou une série</h3>
     ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche, puis touche <b>Blu-ray</b>, <b>4K</b> ou <b>★</b> souhait</div>`}
     <input class="field" id="q" type="search" placeholder="Ex : Dune, Breaking Bad…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
@@ -617,261 +779,333 @@ function addSheet(){
   renderResults();
   setTimeout(() => $("#q")?.focus(), 250);
 }
+function findByTmdb(type, id){ return Object.values(S.elements).find(e => e.tmdbId === id && (e.kind || "movie") === type); }
 function renderResults(){
   const box = $("#results"); if (!box) return;
-  const byTmdb = {}; Object.values(state.films).forEach(f => { if (f.tmdbId) byTmdb[(f.type || "movie") + f.tmdbId] = f; });
-  box.innerHTML = ui.results.map(r => `<div class="res">
+  box.innerHTML = ui.results.map(r => { const el = findByTmdb(r.media_type, r.id), fm = el ? fmtsOf(el) : []; return `<div class="res">
     ${r.poster_path ? `<img src="${IMG}w92${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
-    <div class="t"><b>${esc(r.title)}</b><span>${r.media_type === "tv" ? "Série · " : ""}${(r.release_date||"").slice(0,4)}</span></div>
-    <div class="acts">${(f => `
-      <button class="bd ${f && (f.own==="bd"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="bd" data-id="${r.id}">Blu-ray</button>
-      <button class="k4 ${f && (f.own==="4k"||f.own==="both") ? "on" : ""}" data-act="addFilm" data-v="4k" data-id="${r.id}">4K</button>
-      <button class="wi ${f && f.wish ? "on" : ""}" data-act="addFilm" data-v="wish" data-id="${r.id}">★</button>`)(byTmdb[r.media_type + r.id])}</div>
-  </div>`).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
+    <div class="t"><b>${esc(r.title)}</b><span>${r.media_type === "tv" ? "Série · " : ""}${(r.release_date || "").slice(0, 4)}</span></div>
+    <div class="acts">
+      <button class="bd ${fm.includes("bd") ? "on" : ""}" data-act="addEl" data-v="bd" data-id="${r.id}">Blu-ray</button>
+      <button class="k4 ${fm.includes("4k") ? "on" : ""}" data-act="addEl" data-v="4k" data-id="${r.id}">4K</button>
+      <button class="wi ${el && el.wish ? "on" : ""}" data-act="addEl" data-v="wish" data-id="${r.id}">★</button></div>
+  </div>`; }).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
 }
+
+/* ---------- Modifications de la collection ---------- */
+function setOwned(elId, fmt, on){
+  const eid = `e_${elId}_${fmt}`, cid = `c_${elId}_${fmt}`;
+  if (on){
+    if (S.copies[cid]) return;
+    const ops = [];
+    if (!S.editions[eid]) ops.push({ type: "set", col: "editions", id: eid, data: { elementId: elId, format: fmt, label: "" } });
+    ops.push({ type: "set", col: "copies", id: cid, data: { elementId: elId, editionId: eid, format: fmt, cover: null, addedAt: Date.now() } });
+    write(ops);
+  } else {
+    const c = Object.values(S.copies).find(x => x.elementId === elId && x.format === fmt); if (!c) return;
+    write([{ type: "del", col: "copies", id: c.id }, { type: "del", col: "editions", id: c.editionId }]);
+  }
+}
+function setSeries(elId, toId){
+  const ops = [];
+  seriesList().forEach(s => { if ((s.items || []).includes(elId) && s.id !== toId) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== elId) } }); });
+  const t = S.series[toId]; if (t && !(t.items || []).includes(elId)) ops.push({ type: "set", col: "series", id: t.id, data: { ...t, items: [...(t.items || []), elId] } });
+  if (ops.length) write(ops);
+}
+function createSaga(){
+  const name = prompt("Nom de la nouvelle saga :", ""); if (!name || !name.trim()) return null;
+  const id = uid("s"), order = Math.max(-1, ...seriesList().map(s => s.order ?? 0)) + 1;
+  put("series", { id, universe: "films", name: name.trim(), sub: "", order, items: [] }); return id;
+}
+const debounced = {};
+function later(key, fn, ms = 600){ clearTimeout(debounced[key]); debounced[key] = setTimeout(fn, ms); }
 
 /* ---------- TMDB ---------- */
 async function tmdb(path, params = {}){
-  const k = (state.settings.tmdbKey || "").trim();
-  if (!k) throw new Error("nokey");
+  const k = (settings().tmdbKey || "").trim(); if (!k) throw new Error("nokey");
   const u = new URL("https://api.themoviedb.org/3" + path);
-  Object.entries(params).forEach(([a,b]) => b !== undefined && b !== "" && u.searchParams.set(a,b));
+  Object.entries(params).forEach(([a, b]) => b !== undefined && b !== "" && u.searchParams.set(a, b));
   const h = { accept: "application/json" };
   if (k.startsWith("eyJ")) h.Authorization = "Bearer " + k; else u.searchParams.set("api_key", k);
-  const r = await fetch(u, { headers: h });
-  if (!r.ok) throw new Error(String(r.status));
-  return r.json();
+  const r = await fetch(u, { headers: h }); if (!r.ok) throw new Error(String(r.status)); return r.json();
 }
-
 async function search(q){
   ui.query = q;
   if (!q.trim()) { ui.results = []; return renderResults(); }
   search._busy = true;
   try {
     const d = await tmdb("/search/multi", { query: q, language: "fr-FR", include_adult: "false" });
-    if (ui.query === q) {
-      ui.results = (d.results || []).filter(r => r.media_type === "movie" || r.media_type === "tv").slice(0, 15)
-        .map(r => ({ ...r, title: r.title || r.name, release_date: r.release_date || r.first_air_date || "", original_title: r.original_title || r.original_name }));
-    }
+    if (ui.query === q) ui.results = (d.results || []).filter(r => r.media_type === "movie" || r.media_type === "tv").slice(0, 15)
+      .map(r => ({ ...r, title: r.title || r.name, release_date: r.release_date || r.first_air_date || "", original_title: r.original_title || r.original_name }));
   } catch(e){ toast(e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : e.message === "401" ? "Clé TMDB refusée" : "Pas de connexion à TMDB"); }
   search._busy = false; renderResults();
 }
-
-let crediting = false;
-async function resolveCredits(){
-  if (crediting || resolving || !state.settings.tmdbKey || state.readonly) return;
-  crediting = true;
-  for (const f of Object.values(state.films).filter(f => f.tmdbId && !f.creditsDone)){
-    try {
-      if (f.type === "tv"){
-        const d = await tmdb("/tv/" + f.tmdbId, { language: "fr-FR" });
-        f.directors = (d.created_by || []).map(c => c.name);
-      } else {
-        const d = await tmdb("/movie/" + f.tmdbId + "/credits", {});
-        f.directors = [...new Set((d.crew || []).filter(c => c.job === "Director").map(c => c.name))];
-      }
-      f.creditsDone = true; save();
-    } catch(e){ break; }
-  }
-  crediting = false;
-  if (ui.tab === "collection" && !ui.sheet) render();
-}
 let resolving = false;
 async function resolvePosters(force){
-  if (resolving || !state.settings.tmdbKey || state.readonly) return;
+  if (resolving || !settings().tmdbKey || !navigator.onLine) return;
   resolving = true;
-  const todo = Object.values(state.films).filter(f => f.type !== "tv" && (force ? true : (!f.tmdbId && !f.noMatch)));
-  for (const f of todo){
+  for (const el of Object.values(S.elements).filter(e => e.kind !== "tv" && (force || (!e.tmdbId && !e.noMatch)))){
     try {
-      const d = await tmdb("/search/movie", { query: f.q || f.title, primary_release_year: f.year || "", language: "fr-FR", include_adult: "false" });
+      const d = await tmdb("/search/movie", { query: el.q || el.title, primary_release_year: el.year || "", language: "fr-FR", include_adult: "false" });
       const r = (d.results || [])[0];
-      if (r){ f.tmdbId = r.id; f.poster = r.poster_path || null; f.noMatch = false; } else f.noMatch = true;
-      save(); if (ui.tab === "collection" && !ui.sheet) render();
+      put("elements", r ? { ...S.elements[el.id], tmdbId: r.id, poster: r.poster_path || null, noMatch: false, infoV: force ? 0 : S.elements[el.id].infoV } : { ...S.elements[el.id], noMatch: true });
     } catch(e){ if (e.message === "401") toast("Clé TMDB refusée"); break; }
   }
-  resolving = false;
-  resolveCredits();
+  resolving = false; resolveInfo(force);
+}
+let informing = false;
+/* Réalisateurs, acteurs, genre (dessin animé) */
+async function resolveInfo(force){
+  if (informing || !settings().tmdbKey) return;
+  informing = true;
+  for (const el of Object.values(S.elements).filter(e => e.tmdbId && (force || e.infoV !== 2))){
+    try {
+      let patch;
+      if (el.kind === "tv"){
+        const d = await tmdb("/tv/" + el.tmdbId, { language: "fr-FR", append_to_response: "aggregate_credits" });
+        patch = { directors: (d.created_by || []).map(c => c.name), cast: ((d.aggregate_credits || {}).cast || []).slice(0, 8).map(c => c.name), genres: (d.genres || []).map(g => g.id) };
+      } else {
+        const d = await tmdb("/movie/" + el.tmdbId, { language: "fr-FR", append_to_response: "credits" });
+        const cr = d.credits || {};
+        patch = { directors: [...new Set((cr.crew || []).filter(c => c.job === "Director").map(c => c.name))], cast: (cr.cast || []).slice(0, 8).map(c => c.name), genres: (d.genres || []).map(g => g.id) };
+      }
+      patch.animation = patch.genres.includes(16); patch.infoV = 2;
+      if (S.elements[el.id]) put("elements", { ...S.elements[el.id], ...patch });
+    } catch(e){ break; }
+  }
+  informing = false;
 }
 
 /* ---------- Actions ---------- */
 const actions = {
-  tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0,0); },
+  signIn: () => auth("signIn"), signUp: () => auth("signUp"),
+  resetPw: async () => {
+    const e = $("#email").value.trim(); if (!e) { ui.authMsg = "Entre d'abord ton e-mail."; ui.authOk = false; return updateLogin(); }
+    try { await api.resetPw(e); ui.authMsg = "E-mail envoyé : suis le lien pour choisir un nouveau mot de passe."; ui.authOk = true; }
+    catch(err){ ui.authMsg = AUTH_ERR[err.code] || "Impossible d'envoyer l'e-mail."; ui.authOk = false; }
+    updateLogin();
+  },
+  signOut: async () => { if (!confirm("Te déconnecter ? Ta collection reste enregistrée en ligne.")) return; closeSheet(); await api.signOut(); },
+  tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0, 0); },
   filter: v => { ui.filter = v; ui.q = ""; ui.searchOpen = false; render(); },
   sort: v => { ui.sort = v; render(); },
   close: () => { closeSheet(); render(); },
-  openFilm: (v, el) => filmSheet(el.dataset.id),
+  openEl: (v, el) => elSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   openAdd: () => addSheet(),
-  groupBy: v => { state.settings.groupBy = v; save(); render(); if (v === "director") resolveCredits(); },
-  view: v => { state.settings.view = v; save(); render(); },
+  groupBy: v => { saveSettings({ groupBy: v }); render(); },
+  view: v => { saveSettings({ view: v }); render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
-  offline: async () => {
-    const list = Object.values(state.films).filter(f => f.poster);
-    if (!list.length) return toast("Aucune jaquette à enregistrer");
-    const st = $("#offStatus"); let done = 0;
-    const urls = list.flatMap(f => [IMG + "w185" + f.poster, IMG + "w342" + f.poster]);
-    for (const u of urls){
-      try { await fetch(u, { mode: "no-cors" }); } catch(e){}
-      done++; if (st && done % 2 === 0) st.textContent = `Enregistrement… ${done/2} / ${list.length}`;
-    }
-    let ok = 0;
-    try { const c = await caches.open("bt-images-v1"); for (const f of list){ if (await c.match(IMG + "w185" + f.poster)) ok++; } } catch(e){}
-    if (st) st.innerHTML = ok === list.length
-      ? `<span class="ok">✓ ${ok} / ${list.length} jaquettes vérifiées sur le téléphone : l'appli marche hors ligne.</span>`
-      : `<span class="ko">${ok} / ${list.length} jaquettes enregistrées. Relance avec une bonne connexion pour les autres.</span>`;
+  theme: v => { saveSettings({ theme: v }); applyTheme(); render(); },
+  fmt: v => {
+    const id = ui.sheet.id, has = fmtsOf(S.elements[id]).includes(v);
+    if (has && !confirm(`Retirer ton exemplaire ${FMT[v].label} de « ${S.elements[id].title} » ?`)) return;
+    setOwned(id, v, !has); refreshSheet();
   },
-  theme: v => { state.settings.theme = v; save(); applyTheme(); render(); },
-  toggleMissing: v => { ui.open[v] = !ui.open[v]; render(); },
-  own: v => { const f = state.films[ui.sheet.id]; f.own = v; save(); refreshSheet(); render(); },
-  wish: () => { const f = state.films[ui.sheet.id]; f.wish = !f.wish; save(); refreshSheet(); render(); },
-  moveFilm: v => {
-    const s = sagaOf(ui.sheet.id); if (!s) return;
-    const i = s.films.indexOf(ui.sheet.id), j = i + Number(v);
-    if (j < 0 || j >= s.films.length) return;
-    [s.films[i], s.films[j]] = [s.films[j], s.films[i]];
-    if (ui.sort !== "watch"){ ui.sort = "watch"; toast("Tri repassé en ordre de visionnage"); }
-    save(); refreshSheet(); render();
+  wish: () => { const el = S.elements[ui.sheet.id]; put("elements", { ...el, wish: !el.wish }); refreshSheet(); },
+  pickCover: (v, b) => coverSheet(b.dataset.id),
+  setCover: v => { const c = S.copies[ui.sheet.id]; put("copies", { ...c, cover: v }); toast("Image choisie ✓"); elSheet(c.elementId); },
+  coverDefault: () => { const c = S.copies[ui.sheet.id]; put("copies", { ...c, cover: null }); elSheet(c.elementId); },
+  moveEl: v => {
+    const s = seriesOf(ui.sheet.id); if (!s) return;
+    const items = [...s.items], i = items.indexOf(ui.sheet.id), j = i + Number(v);
+    if (j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]];
+    put("series", { ...s, items });
+    if (ui.sort !== "watch") { ui.sort = "watch"; toast("Tri repassé en ordre de visionnage"); }
+    refreshSheet();
   },
-  delFilm: () => {
-    const f = state.films[ui.sheet.id];
-    if (!confirm(`Retirer « ${f.title} » de l'appli ?`)) return;
-    state.sagas.forEach(s => s.films = s.films.filter(x => x !== f.id));
-    delete state.films[f.id]; save(); closeSheet(); render();
+  delEl: () => {
+    const el = S.elements[ui.sheet.id];
+    if (!confirm(`Retirer « ${el.title} » de l'appli ? Ses exemplaires seront retirés aussi.`)) return;
+    const ops = [{ type: "del", col: "elements", id: el.id }];
+    copiesOf(el.id).forEach(c => { ops.push({ type: "del", col: "copies", id: c.id }); ops.push({ type: "del", col: "editions", id: c.editionId }); });
+    seriesList().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id) } }); });
+    write(ops); closeSheet(); render();
   },
   moveSaga: v => {
-    const i = state.sagas.findIndex(s => s.id === ui.sheet.id), j = i + Number(v);
-    if (j < 0 || j >= state.sagas.length) return;
-    [state.sagas[i], state.sagas[j]] = [state.sagas[j], state.sagas[i]]; save(); render(); toast(Number(v) < 0 ? "Collection montée" : "Collection descendue");
+    const list = seriesList(), i = list.findIndex(s => s.id === ui.sheet.id), j = i + Number(v);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    write(list.map((s, k) => ({ type: "set", col: "series", id: s.id, data: { ...s, order: k } })));
+    toast(Number(v) < 0 ? "Saga montée" : "Saga descendue");
   },
   delSaga: () => {
-    const s = state.sagas.find(x => x.id === ui.sheet.id);
-    if (!confirm(`Supprimer la collection « ${s.name} » ? Ses films iront dans « Hors collection ».`)) return;
-    state.sagas = state.sagas.filter(x => x.id !== s.id); save(); closeSheet(); render();
+    const s = S.series[ui.sheet.id];
+    if (!confirm(`Supprimer la saga « ${s.name} » ? Ses films iront dans « Hors saga ».`)) return;
+    write([{ type: "del", col: "series", id: s.id }]); closeSheet(); render();
   },
-  newSaga: () => { const id = createSaga(); if (id) { render(); toast("Collection créée"); } },
-  addFilm: async (v, el) => {
-    const r = ui.results.find(x => String(x.id) === el.dataset.id); if (!r) return;
-    const ex = Object.values(state.films).find(f => f.tmdbId === r.id && (f.type || "movie") === r.media_type);
-    if (ex){
-      if (v === "wish") ex.wish = !ex.wish;
-      else {
-        const hasBd = ex.own === "bd" || ex.own === "both", hasK = ex.own === "4k" || ex.own === "both";
-        const nb = v === "bd" ? !hasBd : hasBd, nk = v === "4k" ? !hasK : hasK;
-        ex.own = nb && nk ? "both" : nb ? "bd" : nk ? "4k" : "none";
-      }
-      save(); render(); renderResults(); toast(`« ${ex.title} » mis à jour`); return;
+  newSaga: () => { if (createSaga()) { render(); toast("Saga créée"); } },
+  addEl: (v, b) => {
+    const r = ui.results.find(x => String(x.id) === b.dataset.id); if (!r) return;
+    let el = findByTmdb(r.media_type, r.id);
+    if (el){
+      if (v === "wish") put("elements", { ...el, wish: !el.wish });
+      else setOwned(el.id, v, !fmtsOf(el).includes(v));
+      renderResults(); toast(`« ${el.title} » mis à jour`); return;
     }
     const id = uid("f");
-    state.films[id] = { id, type: r.media_type === "tv" ? "tv" : "movie", edition: "", title: r.title, q: r.original_title || r.title, year: Number((r.release_date||"").slice(0,4)) || null,
-      own: v === "wish" ? "none" : v, wish: v === "wish", note: "", poster: r.poster_path || null, tmdbId: r.id };
-    const s = state.sagas.find(x => x.id === ui.addSaga); if (s) s.films.push(id);
-    save(); render(); renderResults(); resolveCredits();
-    toast(r.media_type === "tv" ? `« ${r.title} » ajouté — précise la saison dans sa fiche` : `« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : v === "4k" ? " en 4K" : " en Blu-ray"}`);
+    el = { id, universe: "films", kind: r.media_type === "tv" ? "tv" : "movie", title: r.title, q: r.original_title || r.title,
+      year: Number((r.release_date || "").slice(0, 4)) || null, tmdbId: r.id, poster: r.poster_path || null, noMatch: false,
+      directors: [], wish: v === "wish", note: "", createdAt: Date.now() };
+    const ops = [{ type: "set", col: "elements", id, data: el }];
+    const s = S.series[ui.addSaga]; if (s) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: [...(s.items || []), id] } });
+    if (!S.meta.info) ops.push({ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } });
+    write(ops);
+    if (v !== "wish") setOwned(id, v, true);
+    renderResults(); resolveInfo();
+    toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : v === "4k" ? " en 4K" : " en Blu-ray"}`);
   },
   saveKey: async () => {
-    state.settings.tmdbKey = $("#tmdbKey").value.trim(); save();
+    const k = $("#tmdbKey").value.trim(); await saveSettings({ tmdbKey: k }).catch(() => {});
     const st = $("#keyStatus");
-    if (!state.settings.tmdbKey){ st.textContent = "Clé effacée."; return; }
+    if (!k) { st.textContent = "Clé effacée."; return; }
     st.textContent = "Test en cours…";
-    try { await tmdb("/configuration"); st.innerHTML = `<span class="ok">✓ Clé valide — les jaquettes arrivent.</span>`; resolvePosters(); }
+    try { await tmdb("/configuration"); st.innerHTML = `<span class="ok">✓ Clé valide — les infos arrivent.</span>`; resolvePosters(); }
     catch(e){ st.innerHTML = `<span class="ko">✗ ${e.message === "401" ? "Clé refusée par TMDB. Vérifie le copier-coller." : "Pas de connexion à TMDB."}</span>`; }
   },
   export: async () => {
-    const { theme, view, groupBy } = state.settings;
-    const data = JSON.stringify({ app: "bluraytheque", version: VERSION, exported: new Date().toISOString(), films: state.films, sagas: state.sagas, settings: { theme, view, groupBy } }, null, 1);
-    const name = `bluraytheque-${new Date().toISOString().slice(0,10)}.json`;
+    const data = JSON.stringify(exportData(), null, 1);
+    const name = `precieux-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([data], name, { type: "application/json" });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); state.settings.lastExport = Date.now(); save(); render(); return; } } catch(e){ if (e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); state.settings.lastExport = Date.now(); save(); render();
+    const done = () => { saveSettings({ lastExport: Date.now() }); render(); };
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return done(); } } catch(e){ if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
   },
   import: () => $("#importFile").click(),
-  restoreBackup: () => {
+  doTransfer: async () => {
+    const old = oldLocal(); if (!old) return toast("Aucune collection Blu-raythèque sur ce téléphone");
+    if (!navigator.onLine) return toast("Il faut du réseau pour le transfert");
+    ui.transferBusy = true; render();
     try {
-      const b = JSON.parse(localStorage.getItem(KEY + ".backup")); const v = validate(b.data);
-      if (!confirm(`Revenir à la copie automatique du ${new Date(b.at).toLocaleString("fr-FR")} (${Object.values(v.films).filter(owned).length} disques) ?`)) return;
-      const k = state.settings.tmdbKey;
-      state = { v: 1, films: v.films, sagas: v.sagas, settings: { ...(b.data.settings || {}), tmdbKey: k } };
-      loadError = ""; save(); applyTheme(); render(); toast("Copie restaurée ✓");
-    } catch(e){ toast("Aucune copie automatique disponible"); }
+      await replaceAll(old.data, "Avant transfert");
+      const ds = old.settings || {}; await saveSettings({ theme: ds.theme || settings().theme, view: "shelf", groupBy: ds.groupBy || "collection" });
+      ui.transferDone = await verifyOnline(old.data);
+      await makeBackup("Après transfert");
+      resolvePosters();
+    } catch(e){ console.error(e); toast("Transfert interrompu : rien n'est perdu, réessaie avec du réseau."); }
+    ui.transferBusy = false; render();
   },
-  refetch: () => { if (!state.settings.tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche des jaquettes…"); resolvePosters(true); },
-  reset: () => {
-    if (!confirm("Tout effacer ? Ta collection reviendra à zéro (pense à exporter avant).")) return;
-    const k = state.settings.tmdbKey; state = seedState(); state.settings.tmdbKey = k; save(); render(); resolvePosters(); toast("Remis à zéro");
-  }
+  hideTransfer: () => { ui.transferDone = null; render(); },
+  backupNow: async () => { try { await makeBackup("Copie manuelle"); toast("Copie de sécurité faite ✓"); } catch(e){ toast("Copie impossible sans réseau"); } render(); },
+  restore: async (v, b) => {
+    const bk = S.backups[b.dataset.id];
+    if (!confirm(`Revenir à la copie du ${day(bk.at)} (${plural((bk.counts || {}).copies || 0, "exemplaire")}) ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
+    try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast("Copie restaurée ✓"); }
+    catch(e){ console.error(e); toast("Restauration impossible : vérifie ta connexion"); }
+    render();
+  },
+  offline: async () => {
+    const paths = [...new Set([...Object.values(S.copies).map(coverOfCopy), ...Object.values(S.elements).map(coverOfEl)].filter(Boolean))];
+    if (!paths.length) return toast("Aucune image à enregistrer");
+    const st = $("#offStatus"); let done = 0;
+    for (const p of paths){ for (const sz of ["w185", "w342"]) { try { await fetch(IMG + sz + p, { mode: "no-cors" }); } catch(e){} } done++; if (st) st.textContent = `Enregistrement… ${done} / ${paths.length}`; }
+    let ok = 0; try { const c = await caches.open("bt-images-v1"); for (const p of paths) if (await c.match(IMG + "w185" + p)) ok++; } catch(e){}
+    if (st) st.innerHTML = ok === paths.length ? `<span class="ok">✓ ${ok} / ${paths.length} images sur le téléphone : l'appli marche hors ligne.</span>` : `<span class="ko">${ok} / ${paths.length} images enregistrées. Relance avec une bonne connexion.</span>`;
+  },
+  refetch: () => { if (!settings().tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche en cours…"); resolvePosters(true); }
 };
 
-function createSaga(){
-  const name = prompt("Nom de la nouvelle collection :", "");
-  if (!name || !name.trim()) return null;
-  const s = { id: uid("s"), name: name.trim(), sub: "", films: [] };
-  state.sagas.push(s); save(); return s.id;
+async function auth(kind){
+  const e = $("#email").value.trim(), p = $("#pw").value;
+  ui.authBusy = true; ui.authMsg = kind === "signUp" ? "Création du compte…" : "Connexion…"; ui.authOk = true; updateLogin();
+  try { await (kind === "signUp" ? api.signUp(e, p) : api.signIn(e, p)); ui.authMsg = ""; }
+  catch(err){ ui.authMsg = AUTH_ERR[err.code] || "Erreur : " + (err.code || err.message); ui.authOk = false; }
+  ui.authBusy = false; updateLogin();
 }
 
 /* ---------- Écouteurs ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-act]"); if (!el) return;
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
   const fn = actions[el.dataset.act]; if (fn) fn(el.dataset.v, el);
 });
 document.addEventListener("input", e => {
-  if (e.target.id === "cq"){ ui.q = e.target.value.trim(); $("#cbody").innerHTML = bodyHtml(); $$(".segf button").forEach(b => b.classList.toggle("on", !ui.q && b.dataset.v === ui.filter)); return; }
-  if (e.target.id === "q"){ clearTimeout(search._t); const q = e.target.value; search._t = setTimeout(() => search(q), 400); }
-  if (e.target.id === "edition"){ state.films[ui.sheet.id].edition = e.target.value; save(); return; }
-  if (e.target.id === "note"){ state.films[ui.sheet.id].note = e.target.value; save(); }
-  if (e.target.id === "sagaName" || e.target.id === "sagaSub"){
-    const s = state.sagas.find(x => x.id === ui.sheet.id);
-    if (e.target.id === "sagaName") s.name = e.target.value || "Sans nom"; else s.sub = e.target.value;
-    save(); render();
-  }
+  const t = e.target;
+  if (t.id === "cq") { ui.q = t.value.trim(); $("#cbody").innerHTML = bodyHtml(); return; }
+  if (t.id === "q") { clearTimeout(search._t); const q = t.value; search._t = setTimeout(() => search(q), 400); return; }
+  if (t.dataset.ed) { const id = t.dataset.ed, v = t.value; later("ed" + id, () => { const ed = S.editions[id]; if (ed) put("editions", { ...ed, label: v }); }); return; }
+  if (t.id === "note") { const id = ui.sheet.id, v = t.value; later("note" + id, () => { const el = S.elements[id]; if (el) put("elements", { ...el, note: v }); }); return; }
+  if (t.id === "sagaName" || t.id === "sagaSub") { const id = ui.sheet.id, f = t.id === "sagaName" ? "name" : "sub", v = t.value;
+    later("saga" + id + f, () => { const s = S.series[id]; if (s) put("series", { ...s, [f]: f === "name" ? (v || "Sans nom") : v }); }); }
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "moveSaga"){
-    let to = e.target.value;
-    if (to === "__new"){ to = createSaga(); if (!to) return refreshSheet(); }
-    const id = ui.sheet.id;
-    state.sagas.forEach(s => s.films = s.films.filter(x => x !== id));
-    const s = state.sagas.find(x => x.id === to); if (s) s.films.push(id);
-    save(); refreshSheet(); render();
-  }
-  if (e.target.id === "addSaga"){
-    let to = e.target.value;
-    if (to === "__new"){ ui.addSaga = createSaga() || ui.addSaga; addSheet(); render(); return; }
-    ui.addSaga = to; render();
-  }
-  if (e.target.id === "importFile"){
-    const file = e.target.files[0]; if (!file) return;
-    file.text().then(t => {
-      const d = JSON.parse(t); const v = validate(d);
-      const n = Object.keys(v.films).length, got = Object.values(v.films).filter(owned).length;
-      const cur = state.readonly ? 0 : Object.values(state.films).filter(owned).length;
-      if (!confirm(`Cette sauvegarde contient ${n} films (${got} disques) et ${v.sagas.length} collections.\n\nElle remplacera ta collection actuelle (${cur} disques). Une copie de l'actuelle est gardée dans Réglages.\n\nContinuer ?`)) return;
-      if (!state.readonly) autoBackup(true);
-      const keep = { ...state.settings }; const ds = d.settings || {};
-      state = { v: 1, films: v.films, sagas: v.sagas, settings: { ...keep, theme: ds.theme || keep.theme, view: ds.view || keep.view, groupBy: ds.groupBy || keep.groupBy } };
-      loadError = ""; save(); applyTheme(); render(); toast("Sauvegarde importée ✓"); resolvePosters();
-    }).catch(() => toast("Ce fichier n'est pas une sauvegarde valide"));
-    e.target.value = "";
+  const t = e.target;
+  if (t.id === "moveSaga") { let to = t.value; if (to === "__new") { to = createSaga(); if (!to) return refreshSheet(); } setSeries(ui.sheet.id, to); refreshSheet(); }
+  if (t.id === "addSaga") { let to = t.value; if (to === "__new") { ui.addSaga = createSaga() || ui.addSaga; addSheet(); return; } ui.addSaga = to; }
+  if (t.id === "importFile") {
+    const file = t.files[0]; if (!file) return;
+    file.text().then(async txt => {
+      let p; try { p = parseFile(JSON.parse(txt)); } catch(err){ return toast("Ce fichier n'est pas une sauvegarde valide"); }
+      const cur = Object.keys(S.copies).length;
+      if (!confirm(`Ce fichier contient ${countsText(counts(p.data))}.\n\nIl remplacera ta collection actuelle (${plural(cur, "exemplaire")}). Une copie de l'actuelle est faite avant.\n\nContinuer ?`)) return;
+      if (!navigator.onLine) return toast("Il faut du réseau pour importer");
+      try {
+        await replaceAll(p.data, "Avant import");
+        ui.transferDone = await verifyOnline(p.data); await makeBackup("Après import"); render(); resolvePosters();
+      } catch(err){ console.error(err); toast("Import interrompu : réessaie avec du réseau"); }
+    });
+    t.value = "";
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "cq") e.target.blur(); });
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); } });
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "cq") e.target.blur();
+  if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
+  if (e.target.id === "pw") auth("signIn");
+});
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(scheduleRender, 150); });
+addEventListener("online", () => { if (user) resolvePosters(); });
 
 /* ---------- Thème ---------- */
 const mq = matchMedia("(prefers-color-scheme: light)");
 function applyTheme(){
-  const t = state.settings.theme || "auto";
+  const t = settings().theme || local.get("theme") || "auto";
   const r = t === "auto" ? (mq.matches ? "light" : "dark") : t;
   document.documentElement.dataset.theme = r;
   document.querySelector('meta[name="theme-color"]').setAttribute("content", r === "light" ? "#eef0f5" : "#0a0a0f");
 }
 try { mq.addEventListener("change", applyTheme); } catch(e){}
 
-/* ---------- Démarrage ---------- */
-load(); applyTheme(); render(); resolvePosters();
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e){}
+/* ---------- Connexion à la base en ligne (Firebase) ---------- */
+async function firebaseApi(){
+  const fb = await import("./fb-10.14.1.js");
+  const app = fb.initializeApp(FB_CONFIG), authx = fb.getAuth(app);
+  let db; try { db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) }); }
+  catch(e){ db = fb.initializeFirestore(app, {}); }
+  const ref = (u, c, id) => fb.doc(db, "users", u, c, id);
+  const docsOf = snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); return o; };
+  return {
+    onAuth: cb => fb.onAuthStateChanged(authx, u => cb(u ? { uid: u.uid, email: u.email } : null)),
+    signIn: (e, p) => fb.signInWithEmailAndPassword(authx, e, p),
+    signUp: (e, p) => fb.createUserWithEmailAndPassword(authx, e, p),
+    resetPw: e => fb.sendPasswordResetEmail(authx, e),
+    signOut: () => fb.signOut(authx),
+    listen: (u, c, cb) => fb.onSnapshot(fb.collection(db, "users", u, c), { includeMetadataChanges: true }, s => cb(docsOf(s), s.metadata.fromCache), err => cb(null, true, err)),
+    async write(u, ops){
+      for (let i = 0; i < ops.length; i += 400){
+        const b = fb.writeBatch(db);
+        ops.slice(i, i + 400).forEach(o => o.type === "del" ? b.delete(ref(u, o.col, o.id)) : b.set(ref(u, o.col, o.id), o.data));
+        await b.commit();
+      }
+    },
+    serverDocs: async (u, c) => docsOf(await fb.getDocsFromServer(fb.collection(db, "users", u, c))),
+    serverDoc: async (u, c, id) => { const d = await fb.getDocFromServer(ref(u, c, id)); return d.exists() ? d.data() : null; }
+  };
 }
+
+/* ---------- Démarrage ---------- */
+async function start(){
+  applyTheme(); render();
+  try { api = window.__PRECIEUX_FAKE__ ? window.__PRECIEUX_FAKE__() : await firebaseApi(); }
+  catch(e){ console.error(e); fatal = "Impossible de démarrer : ouvre l'appli une première fois avec du réseau."; return render(); }
+  api.onAuth(u => {
+    user = u; closeSheet();
+    if (!u) { stopSync(); phase = "login"; $("#app").innerHTML = ""; render(); return; }
+    phase = "loading"; ui.tab = "collection"; render(); startSync(u.uid);
+  });
+}
+start();
+if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch(e){} }
 </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-// Blu-raythèque — fonctionnement hors ligne
-const SHELL = "bt-shell-v1.6";
+// Précieux — fonctionnement hors ligne
+const SHELL = "pr-shell-v1.0";
 const IMAGES = "bt-images-v1";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,8 +17,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
 
-  // Jaquettes : depuis le cache d'abord, puis Internet
-  if (url.hostname === "image.tmdb.org" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+  // Images : depuis le cache d'abord, puis Internet
+  if (url.hostname === "image.tmdb.org") {
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(e.request);
       if (hit) return hit;
@@ -26,6 +26,12 @@ self.addEventListener("fetch", e => {
       if (res.ok || res.type === "opaque") c.put(e.request, res.clone());
       return res;
     }));
+    return;
+  }
+
+  // Bibliothèque Firebase (nom versionné) : depuis le cache d'abord
+  if (url.origin === location.origin && url.pathname.endsWith("/fb-10.14.1.js")) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
     return;
   }
 
