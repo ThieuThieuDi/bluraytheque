@@ -282,7 +282,7 @@ header{position:relative}
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.1";
+const VERSION = "1.1.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -487,7 +487,7 @@ function scheduleRender(){ if (rq) return; rq = true; requestAnimationFrame(() =
 function render(){
   $("nav").style.display = phase === "app" ? "" : "none";
   applyTheme();
-  if (fatal) { $("#app").innerHTML = `<div class="loading">⚠️ ${esc(fatal)}</div>`; return; }
+  if (fatal) { const [m, d] = fatal.split("|"); $("#app").innerHTML = `<div class="loading"><div>⚠️ ${esc(m)}<br><button class="btn gold" style="margin-top:16px" onclick="location.reload()">Réessayer</button>${d ? `<p style="font-size:12px;margin-top:14px;opacity:.7">Détail : ${esc(d)}</p>` : ""}</div></div>`; return; }
   if (phase === "loading") { $("#app").innerHTML = `<div class="loading">Chargement de ta collection…</div>`; return; }
   if (phase === "login") { if (!$("#loginForm")) $("#app").innerHTML = loginView(); else updateLogin(); return; }
   $("#tab-collection").classList.toggle("on", ui.tab === "collection");
@@ -1146,8 +1146,8 @@ function applyTheme(){
 
 
 /* ---------- Connexion à la base en ligne (Firebase) ---------- */
-async function firebaseApi(){
-  const fb = await import("./fb.js");
+async function firebaseApi(bust = ""){
+  const fb = await import("./fb-10.14.1.js" + bust);
   const app = fb.initializeApp(FB_CONFIG), authx = fb.getAuth(app);
   let db; try { db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) }); }
   catch(e){ db = fb.initializeFirestore(app, {}); }
@@ -1176,7 +1176,12 @@ async function firebaseApi(){
 async function start(){
   applyTheme(); render();
   try { api = window.__PRECIEUX_FAKE__ ? window.__PRECIEUX_FAKE__() : await firebaseApi(); }
-  catch(e){ console.error(e); fatal = "Impossible de démarrer : ouvre l'appli une première fois avec du réseau."; return render(); }
+  catch(e){
+    console.error(e);
+    // 2e essai : on recharge la bibliothèque Firebase directement depuis Internet
+    try { api = await firebaseApi("?r=" + Date.now()); }
+    catch(e2){ console.error(e2); fatal = "Impossible de démarrer.|" + (e2 && (e2.code || e2.message) || e2); return render(); }
+  }
   api.onAuth(u => {
     user = u; closeSheet();
     if (!u) { stopSync(); phase = "login"; $("#app").innerHTML = ""; render(); return; }
