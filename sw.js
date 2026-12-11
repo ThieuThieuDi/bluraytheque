@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.1.1";
+const SHELL = "pr-shell-v1.2";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 

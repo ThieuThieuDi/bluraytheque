@@ -261,6 +261,15 @@ header{position:relative}
 .viewer.on{opacity:1;pointer-events:auto}
 .viewer img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .grab{width:42px;height:5px;margin:2px auto 12px}
+/* v1.2 — une seule rangée de vues */
+.toolbar{margin:16px 0 0 14px;padding-right:14px}
+.viewchips{flex:1;min-width:0;padding:2px 0}
+.viewchips .chip{display:flex;align-items:center;gap:6px;padding:9px 14px;font-size:14px}
+.viewchips .chip svg{width:16px;height:16px}
+.sortbtn{position:relative;width:44px;height:44px;border-radius:14px}
+.sortbtn .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.note-g{margin:10px 18px 0}
+.linkish{color:var(--goldtext);font-size:12.5px;text-decoration:underline;padding:0}
 </style>
 </head>
 <body>
@@ -282,7 +291,7 @@ header{position:relative}
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.1.1";
+const VERSION = "1.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -633,7 +642,7 @@ function groupBody(by){
   return body;
 }
 const emptyMsg = () => `<div class="empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
-function bodyHtml(){ return ui.view === "shelf" ? shelfBody() : groupBody(settings().groupBy || "collection"); }
+function bodyHtml(){ return ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
 
 const ICON = {
   shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="4" height="11" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="11" rx="1"/><path d="M2 18h20"/></svg>',
@@ -672,12 +681,12 @@ function onboardingCard(){
     <button class="btn gold" data-act="import">Importer un fichier</button></div>`;
 }
 
+/* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
+const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
-  const gb = settings().groupBy || "collection", cps = Object.values(S.copies);
-  const n = f => cps.filter(c => c.format === f).length;
+  const cps = Object.values(S.copies), n = f => cps.filter(c => c.format === f).length;
   const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => f !== "dvd" || n(f) > 0);
-  const F = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"]];
-  const hasN = notifs().length > 0;
+  const hasN = notifs().length > 0, custom = (ui.view !== "shelf" && ui.filter !== "all") || curSort() !== "watch";
   return `
   <header class="hero">
     <button class="hbtn left glass" data-act="notifs" aria-label="Notifications">${ICON.bell}${hasN ? `<i class="dot"></i>` : ""}</button>
@@ -688,19 +697,14 @@ function collectionView(){
   ${onboardingCard()}
   <div class="counters">${tiles.map(([f, l]) => `<div class="counter glass"><b>${n(f)}</b><span>${l}</span></div>`).join("")}</div>
   <div class="toolbar">
-    <div class="viewsw glass">
-      <button class="${ui.view === "shelf" ? "on" : ""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
-      <button class="${ui.view === "group" ? "on" : ""}" data-act="view" data-v="group">${ICON.box}Classer par</button>
-    </div>
-    <button class="sortbtn glass" data-act="openSort" aria-label="Trier">${ICON.sort}</button>
+    <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
+    <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}${custom ? `<i class="dot"></i>` : ""}</button>
   </div>
-  <div class="bar">
-    ${ui.searchOpen ? `<label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
-    ${ui.view === "group" ? `<div class="chips">${GROUPS.map(([v, l]) => `<button class="chip ${gb === v ? "on" : ""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>
-      <div class="segf glass show">${F.map(([v, l]) => `<button class="${ui.filter === v && !ui.q ? "on" : ""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-  </div>
+  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
+  ${ui.view !== "shelf" && ui.filter !== "all" ? `<p class="note-g">Affichés : ${esc(FILTERS.find(f => f[0] === ui.filter)[1].toLowerCase())} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
   <div id="cbody">${bodyHtml()}</div>`;
 }
+const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"]];
 
 function settingsView(){
   const s = settings(), bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
@@ -797,8 +801,13 @@ function groupSheet(by, key){
 }
 function sortSheet(){
   ui.sheet = { type: "sort" };
-  openSheet(`<h3>Trier</h3><div class="lgroup glass" style="margin-top:12px">${SORTS.map(([v, l]) => `<button class="lrow" data-act="setSort" data-v="${v}"><span>${l}</span><span class="val">${curSort() === v ? "✓" : ""}</span></button>`).join("")}</div>`);
+  const opt = (act, v, l, on) => `<button class="lrow" data-act="${act}" data-v="${v}"><span>${l}</span><span class="val">${on ? "✓" : ""}</span></button>`;
+  openSheet(`<h3>Affichage</h3>
+    ${ui.view !== "shelf" ? `<div class="lbl">Afficher</div><div class="lgroup glass" style="margin-top:0">${FILTERS.map(([v, l]) => opt("setFilter", v, l, ui.filter === v)).join("")}</div>` : `<div class="sub">L'étagère montre tous tes exemplaires.</div>`}
+    <div class="lbl">Trier</div><div class="lgroup glass" style="margin-top:0">${SORTS.map(([v, l]) => opt("setSort", v, l, curSort() === v)).join("")}</div>
+    ${ui.view === "collection" ? `<p class="sub" style="margin-top:10px">Dans une saga, l'ordre de visionnage est toujours gardé.</p>` : ""}`);
 }
+
 function backupsSheet(){
   ui.sheet = { type: "backups" };
   const bks = Object.values(S.backups).sort((a, b) => b.at - a.at), lb = local.get("backup");
@@ -948,9 +957,9 @@ const actions = {
   },
   signOut: async () => { if (!confirm("Te déconnecter ? Ta collection reste enregistrée en ligne.")) return; closeSheet(); await api.signOut(); },
   tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0, 0); },
-  filter: v => { ui.filter = v; ui.q = ""; ui.searchOpen = false; render(); },
+  setFilter: v => { ui.filter = v; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
   openSort: () => sortSheet(),
-  setSort: v => { saveSettings({ sort: v }); closeSheet(); render(); },
+  setSort: v => { saveSettings({ sort: v }).then(() => {}, () => {}); S.meta.settings = { ...settings(), sort: v }; sortSheet(); render(); },
   notifs: () => notifSheet(),
   openGroup: (v, b) => groupSheet(b.dataset.by, b.dataset.id),
   openBackups: () => backupsSheet(),
