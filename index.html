@@ -14,7 +14,6 @@
 <link rel="icon" href="icon-192.png">
 <link rel="modulepreload" href="fb-10.14.1.js">
 <style>
-<style>
 :root, [data-theme="dark"]{
   --bg:#0a0a0f; --text:#f5f3f0; --muted:rgba(245,243,240,.62); --soft:rgba(245,243,240,.78);
   --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.11); --edge:rgba(255,255,255,.14);
@@ -226,6 +225,42 @@ header{position:relative}
 .bk button{padding:7px 11px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge);font-size:13px;font-weight:600}
 .note-g{color:var(--muted);font-size:12.5px;margin:2px 18px 0}
 .segf.g5 button{font-size:12px}
+/* v1.1 — accueil épuré */
+.hero{position:relative;text-align:center;padding:calc(env(safe-area-inset-top) + 18px) 70px 6px}
+.brand{font-size:36px;font-weight:800;letter-spacing:-.8px;margin:0}
+.universe{font-size:13px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--goldtext);margin-top:4px}
+.hbtn.left{left:12px;right:auto}
+.hbtn .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.counters{display:flex;gap:8px;justify-content:center;padding:16px 18px 0}
+.counter{flex:1;max-width:150px;border-radius:18px;padding:10px 8px;text-align:center}
+.counter b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.counter span{font-size:11.5px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;align-items:center;margin:16px 14px 0}
+.toolbar .viewsw{flex:1;margin:0}
+.sortbtn{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.sortbtn svg{width:22px;height:22px}
+.bar .chips{margin-bottom:8px}
+.segf.show button{height:32px;font-size:12.5px}
+.chev{color:var(--muted);font-size:18px;margin-left:4px}
+.notif{padding:14px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);margin-top:12px}
+.notif b{font-size:16px}.notif p{margin:6px 0 4px;color:var(--soft);font-size:14px;line-height:1.4}
+.lgroup{border-radius:20px;margin-top:14px;overflow:hidden}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:15px 16px;font-size:16px;text-align:left;border-bottom:1px solid var(--edge)}
+.lrow:last-child{border-bottom:0}
+.lrow .val{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .val svg{width:16px;height:16px;flex:none}
+.lrow.static .val{font-size:14px}
+.lrow.danger{color:var(--red)}
+.version{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+.ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-bottom:12px}
+.gitem{position:relative;min-width:0}
+.gitem small{display:block;margin-top:5px;font-size:11.5px;line-height:1.25;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gitem .num{position:absolute;z-index:2;top:-6px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--gold);color:#241505;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.zoomable{cursor:zoom-in}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .2s}
+.viewer.on{opacity:1;pointer-events:auto}
+.viewer img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.grab{width:42px;height:5px;margin:2px auto 12px}
 </style>
 </head>
 <body>
@@ -243,10 +278,11 @@ header{position:relative}
 <div class="backdrop" id="backdrop" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
+<div class="viewer" id="viewer" data-act="closeViewer"></div>
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 
 <script type="module">
-const VERSION = "1.0";
+const VERSION = "1.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -269,7 +305,7 @@ const FMTS = ["4k", "bd"];
 const S = { series: {}, elements: {}, editions: {}, copies: {}, meta: {}, backups: {} };
 const sync = { loaded: {}, server: {}, unsub: [], checked: false };
 let api = null, user = null, phase = "loading", fatal = "";
-const ui = { tab: "collection", filter: "owned", q: "", searchOpen: false, sort: "watch", sheet: null, addSaga: "", results: [], query: "",
+const ui = { tab: "collection", view: "shelf", filter: "all", q: "", searchOpen: false, sheet: null, addSaga: "", results: [], query: "",
   authMsg: "", authBusy: false, transferDone: null, transferBusy: false, open: {} };
 
 /* ---------- Utilitaires ---------- */
@@ -314,7 +350,6 @@ function write(ops){
 const put = (col, data) => write([{ type: "set", col, id: data.id, data }]);
 function saveSettings(patch){
   const s = { ...settings(), ...patch, id: "settings" };
-  if (patch.theme) local.set("theme", patch.theme);
   return put("meta", s);
 }
 
@@ -522,189 +557,185 @@ function matches(el){
   return true;
 }
 function watchOrder(){ const o = []; seriesList().forEach(s => (s.items || []).forEach(id => o.push(id))); looseIds().forEach(id => o.push(id)); return o; }
-function sortEls(list){
-  if (ui.sort === "year") list.sort((a, b) => (a.year || 0) - (b.year || 0) || a.title.localeCompare(b.title, "fr"));
-  if (ui.sort === "title") list.sort((a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" }));
-  if (ui.sort === "recent") list.sort((a, b) => lastAdded(b) - lastAdded(a));
-  return list;
-}
 const lastAdded = el => Math.max(el.createdAt || 0, ...copiesOf(el.id).map(c => c.addedAt || 0));
+const SORTS = [
+  ["watch", "Ordre de visionnage (sagas)"], ["title", "Titre A → Z"], ["titleDesc", "Titre Z → A"],
+  ["yearDesc", "Année : récents d'abord"], ["yearAsc", "Année : anciens d'abord"], ["recent", "Derniers ajoutés"],
+  ["format", "Format : 4K d'abord"], ["director", "Réalisateur A → Z"]
+];
+const curSort = () => settings().sort || "watch";
+/* Compare deux films selon le tri choisi */
+function cmpEls(a, b, pos){
+  const t = (x, y) => x.title.localeCompare(y.title, "fr", { sensitivity: "base" });
+  switch (curSort()){
+    case "title": return t(a, b);
+    case "titleDesc": return t(b, a);
+    case "yearDesc": return (b.year || 0) - (a.year || 0) || t(a, b);
+    case "yearAsc": return (a.year || 0) - (b.year || 0) || t(a, b);
+    case "recent": return lastAdded(b) - lastAdded(a);
+    case "format": return (fmtsOf(b).includes("4k") ? 1 : 0) - (fmtsOf(a).includes("4k") ? 1 : 0) || t(a, b);
+    case "director": return String((a.directors || [])[0] || "~").localeCompare(String((b.directors || [])[0] || "~"), "fr") || (a.year || 0) - (b.year || 0);
+    default: return (pos[a.id] ?? 1e9) - (pos[b.id] ?? 1e9);
+  }
+}
+function posMap(){ const pos = {}; watchOrder().forEach((id, i) => pos[id] = i); return pos; }
+function sortEls(list){ const pos = posMap(); return list.sort((a, b) => cmpEls(a, b, pos)); }
 
 function shelfBody(){
-  const pos = {}; watchOrder().forEach((id, i) => pos[id] = i);
-  let list = Object.values(S.copies).filter(c => S.elements[c.elementId]);
-  if (ui.q) list = list.filter(c => matches(S.elements[c.elementId]));
-  const E = c => S.elements[c.elementId];
-  list.sort((a, b) => {
-    if (ui.sort === "year") return (E(a).year || 0) - (E(b).year || 0) || E(a).title.localeCompare(E(b).title, "fr");
-    if (ui.sort === "title") return E(a).title.localeCompare(E(b).title, "fr", { sensitivity: "base" }) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format);
-    if (ui.sort === "recent") return (b.addedAt || 0) - (a.addedAt || 0);
-    return (pos[a.elementId] ?? 1e9) - (pos[b.elementId] ?? 1e9) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format);
-  });
+  const pos = posMap(), E = c => S.elements[c.elementId];
+  let list = Object.values(S.copies).filter(c => E(c));
+  if (ui.q) list = list.filter(c => matches(E(c)));
+  list.sort((a, b) => cmpEls(E(a), E(b), pos) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
   if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
-function section(title, sub, els, act){
-  const total = els.length, got = els.filter(owned).length, shown = sortEls(els.filter(matches));
-  if (!shown.length) return "";
-  const pct = total ? Math.round(got / total * 100) : 0;
-  return `<section class="saga glass">
-    <button class="saga-head" ${act || ""}><div><h2>${esc(title)}</h2>${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="prog"><b>${got}</b> / ${total}</div></button>
-    <div class="progbar"><i style="width:${pct}%"></i></div>${shelves(shown)}</section>`;
-}
-function groupBody(by){
-  let body = "";
+
+/* Groupes de « Classer par » */
+const GROUPS = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
+function groupsOf(by){
+  const out = [];
   if (by === "collection"){
-    seriesList().forEach(s => { body += section(s.name, s.sub, (s.items || []).map(id => S.elements[id]).filter(Boolean), `data-act="openSaga" data-id="${esc(s.id)}"`); });
+    seriesList().forEach(s => out.push({ key: s.id, title: s.name, sub: s.sub, els: (s.items || []).map(id => S.elements[id]).filter(Boolean), saga: true }));
     const loose = looseIds().map(id => S.elements[id]);
-    if (loose.length) body += section("Hors saga", "Films sans saga", loose);
-    body += ui.q ? "" : `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
-    return body.startsWith("<button") || !body ? emptyMsg() + body : body;
+    if (loose.length) out.push({ key: "_loose", title: "Hors saga", sub: "Films et séries sans saga", els: loose });
+    return out;
   }
-  const groups = new Map(), add = (k, el) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(el); };
-  const all = Object.values(S.elements);
-  all.forEach(el => {
+  const m = new Map(), add = (k, el) => { if (!m.has(k)) m.set(k, []); m.get(k).push(el); };
+  Object.values(S.elements).forEach(el => {
     if (by === "director") (el.directors && el.directors.length ? el.directors : [el.infoV ? "Réalisateur inconnu" : "En cours de recherche…"]).forEach(d => add(d, el));
     else if (by === "actor") (el.cast || []).forEach(a => add(a, el));
     else if (by === "type") add(KINDS[kindOf(el)], el);
     else if (by === "decade") add(el.year ? `Années ${Math.floor(el.year / 10) * 10}` : "Année inconnue", el);
   });
-  let keys = [...groups.keys()];
-  if (by === "actor") keys = keys.filter(k => groups.get(k).filter(matches).length >= 2);
+  let keys = [...m.keys()];
+  if (by === "actor") keys = keys.filter(k => m.get(k).length >= 2);
   if (by === "decade") keys.sort((a, b) => b.localeCompare(a));
   else if (by === "type") keys.sort((a, b) => Object.values(KINDS).indexOf(a) - Object.values(KINDS).indexOf(b));
-  else keys.sort((a, b) => groups.get(b).filter(matches).length - groups.get(a).filter(matches).length || a.localeCompare(b, "fr"));
-  keys.forEach(k => body += section(k, "", groups.get(k)));
-  if (by === "actor" && !ui.q) body = `<p class="note-g">Acteurs présents dans au moins 2 films de cette liste.</p>` + body;
-  if (by === "actor" && !all.some(el => el.cast)) body = `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
-  return body.includes("<section") || body.includes("empty") ? body : emptyMsg();
+  else keys.sort((a, b) => m.get(b).filter(owned).length - m.get(a).filter(owned).length || m.get(b).length - m.get(a).length || a.localeCompare(b, "fr"));
+  keys.forEach(k => out.push({ key: k, title: k, els: m.get(k) }));
+  return out;
+}
+const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
+function section(by, g){
+  const total = g.els.length, got = g.els.filter(owned).length, shown = groupEls(g).filter(matches);
+  if (!shown.length) return "";
+  const pct = total ? Math.round(got / total * 100) : 0;
+  return `<section class="saga glass">
+    <button class="saga-head" data-act="openGroup" data-by="${by}" data-id="${esc(g.key)}"><div><h2>${esc(g.title)}</h2>${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</div><div class="prog"><b>${got}</b> / ${total} <span class="chev">›</span></div></button>
+    <div class="progbar"><i style="width:${pct}%"></i></div>${shelves(shown)}</section>`;
+}
+function groupBody(by){
+  const gs = groupsOf(by);
+  if (by === "actor" && !Object.values(S.elements).some(el => el.cast)) return `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
+  let body = gs.map(g => section(by, g)).join("");
+  if (!body) body = emptyMsg();
+  if (by === "collection" && !ui.q) body += `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
+  return body;
 }
 const emptyMsg = () => `<div class="empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Rien à afficher avec ce filtre."}</div>`;
-function bodyHtml(){ const s = settings(); return (s.view || "shelf") === "shelf" ? shelfBody() : groupBody(s.groupBy || "collection"); }
+function bodyHtml(){ return ui.view === "shelf" ? shelfBody() : groupBody(settings().groupBy || "collection"); }
 
 const ICON = {
-  disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
-  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
-  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>',
   shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="4" height="11" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="11" rx="1"/><path d="M2 18h20"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
+  sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 };
 
-function transferCard(){
-  if (!needTransfer()) return ui.transferDone ? `<div class="transfer glass"><h4>${ui.transferDone.ok ? "✓ Transfert vérifié" : "⚠️ Transfert à vérifier"}</h4>
-    <p>${ui.transferDone.ok ? `Relu en ligne : ${esc(countsText(ui.transferDone.c))}. Ta collection est enregistrée sur ton compte.` : `Relu en ligne : ${esc(countsText(ui.transferDone.c))}. Les chiffres ne correspondent pas : n'efface rien et envoie-moi une capture.`}</p>
-    <button class="btn" data-act="hideTransfer">OK</button></div>` : "";
+/* Notifications : une icône dédiée, jamais de bandeau dans la page */
+function notifs(){
+  const s = settings(), list = [];
+  if (ui.transferDone) list.push({ key: "transfer", title: ui.transferDone.ok ? "✓ Transfert vérifié" : "⚠️ Transfert à vérifier",
+    text: ui.transferDone.ok ? `Relu en ligne : ${countsText(ui.transferDone.c)}.` : `Relu en ligne : ${countsText(ui.transferDone.c)}. Les chiffres ne correspondent pas : n'efface rien et envoie-moi une capture.`, btn: ["hideTransfer", "OK"] });
+  if (Object.keys(S.copies).length && (!s.lastExport || Date.now() - s.lastExport > 30 * 864e5))
+    list.push({ key: "export", title: "Garde une copie sur ton téléphone", text: s.lastExport ? `Dernier fichier exporté le ${day(s.lastExport)}.` : "Tu n'as encore jamais exporté de fichier.", btn: ["export", "Exporter"] });
+  return list;
+}
+function notifSheet(){
+  ui.sheet = { type: "notifs" };
+  const list = notifs();
+  openSheet(`<h3>Notifications</h3>
+    ${list.length ? list.map(n => `<div class="notif"><b>${esc(n.title)}</b><p>${esc(n.text)}</p><button class="btn" data-act="${n.btn[0]}">${n.btn[1]}</button></div>`).join("") : `<div class="sub">Rien de nouveau.</div>`}`);
+}
+
+function onboardingCard(){
+  if (!needTransfer()) return "";
   const old = oldLocal();
   if (old) return `<div class="transfer glass"><h4>J'ai retrouvé ta collection Blu-raythèque</h4>
-    <p>Elle est sur ce téléphone :</p><ul><li>${esc(countsText(counts(old.data)))}</li></ul>
-    <p>Touche le bouton pour l'enregistrer sur ton compte. L'ancienne copie reste sur le téléphone, rien n'est effacé.</p>
+    <p>${esc(countsText(counts(old.data)))}.</p>
     <button class="btn gold" data-act="doTransfer" ${ui.transferBusy ? "disabled" : ""}>${ui.transferBusy ? "Transfert en cours…" : "Transférer dans Précieux"}</button>
     <button class="btn" data-act="import">Importer un fichier à la place</button></div>`;
   return `<div class="transfer glass"><h4>Bienvenue dans Précieux</h4>
-    <p>Ton compte est vide. Importe le fichier d'export de Blu-raythèque, ou ajoute ton premier film avec <b>+</b>.</p>
+    <p>Importe ton fichier d'export, ou ajoute ton premier film avec <b>+</b>.</p>
     <button class="btn gold" data-act="import">Importer un fichier</button></div>`;
 }
 
 function collectionView(){
-  const s = settings(), view = s.view || "shelf", gb = s.groupBy || "collection";
-  const all = Object.values(S.elements), cps = Object.values(S.copies);
-  const own = all.filter(owned).length, wish = all.filter(e => e.wish).length;
-  const pct = all.length ? Math.round(own / all.length * 100) : 0;
-  const F = [["owned", "Possédés"], ["all", "Tout"], ["missing", "Manquants"], ["wish", "Souhaits"]];
-  const SO = [["watch", "Visionnage"], ["year", "Année"], ["title", "Titre"], ["recent", "Récents"]];
-  const G = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
-  const remind = own && (!s.lastExport || Date.now() - s.lastExport > 30 * 864e5);
+  const gb = settings().groupBy || "collection", cps = Object.values(S.copies);
+  const n = f => cps.filter(c => c.format === f).length;
+  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => f !== "dvd" || n(f) > 0);
+  const F = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"]];
+  const hasN = notifs().length > 0;
   return `
-  <header>
-    <div class="kicker">Précieux · Films et séries</div>
+  <header class="hero">
+    <button class="hbtn left glass" data-act="notifs" aria-label="Notifications">${ICON.bell}${hasN ? `<i class="dot"></i>` : ""}</button>
+    <h1 class="brand">Précieux</h1>
+    <div class="universe">Films et séries</div>
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
-    <h1>Ma bibliothèque</h1>
-    <div class="subline">${plural(cps.length, "exemplaire")} · ${plural(wish, "souhait")}</div>
   </header>
-  ${transferCard()}
-  <div class="tiles">
-    <div class="tile glass"><div class="tv">${ICON.disc}<b>${cps.filter(c => c.format === "bd").length}</b></div><span>Blu-ray</span></div>
-    <div class="tile glass"><div class="tv">${ICON.star}<b>${cps.filter(c => c.format === "4k").length}</b></div><span>4K Ultra HD</span></div>
-    <div class="tile glass"><div class="tv">${ICON.box}<b>${Object.keys(S.series).length}</b></div><span>Sagas</span></div>
-    <div class="tile glass"><div class="tv">${ICON.shield}<b>${pct}%</b></div><span>Complétion</span></div>
-  </div>
-  ${remind ? `<button class="remind glass" data-act="export">💾 Pense à garder une copie sur ton téléphone · <b>Exporter</b></button>` : ""}
-  <div class="viewsw glass">
-    <button class="${view === "shelf" ? "on" : ""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
-    <button class="${view === "saga" ? "on" : ""}" data-act="view" data-v="saga">${ICON.box}Classer par</button>
+  ${onboardingCard()}
+  <div class="counters">${tiles.map(([f, l]) => `<div class="counter glass"><b>${n(f)}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="toolbar">
+    <div class="viewsw glass">
+      <button class="${ui.view === "shelf" ? "on" : ""}" data-act="view" data-v="shelf">${ICON.shelf}Étagère</button>
+      <button class="${ui.view === "group" ? "on" : ""}" data-act="view" data-v="group">${ICON.box}Classer par</button>
+    </div>
+    <button class="sortbtn glass" data-act="openSort" aria-label="Trier">${ICON.sort}</button>
   </div>
   <div class="bar">
     ${ui.searchOpen ? `<label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label>` : ""}
-    ${view === "saga" ? `<div class="segf g5 glass" style="margin-bottom:8px">${G.map(([v, l]) => `<button class="${gb === v ? "on" : ""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>
-      <div class="chips">${F.map(([v, l]) => `<button class="chip ${ui.filter === v && !ui.q ? "on" : ""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
-    <div class="sortrow">Trier :${SO.map(([v, l]) => `<button class="${ui.sort === v ? "on" : ""}" data-act="sort" data-v="${v}">${l}</button>`).join("")}</div>
+    ${ui.view === "group" ? `<div class="chips">${GROUPS.map(([v, l]) => `<button class="chip ${gb === v ? "on" : ""}" data-act="groupBy" data-v="${v}">${l}</button>`).join("")}</div>
+      <div class="segf glass show">${F.map(([v, l]) => `<button class="${ui.filter === v && !ui.q ? "on" : ""}" data-act="filter" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
   </div>
   <div id="cbody">${bodyHtml()}</div>`;
 }
 
 function settingsView(){
-  const s = settings(), k = s.tmdbKey || "";
-  const T = [["auto", "Auto"], ["dark", "Sombre"], ["light", "Clair"]], th = s.theme || "auto";
-  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
-  const lb = local.get("backup");
-  return `<header><div class="kicker">Précieux</div><h1>Réglages</h1></header>
+  const s = settings(), bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
+  const row = (act, label, val, cls) => `<button class="lrow ${cls || ""}" data-act="${act}"><span>${label}</span><span class="val">${val || ""}${ICON.chev}</span></button>`;
+  return `<header class="hero"><h1 class="brand">Réglages</h1></header>
   <div class="page">
-    <div class="card glass">
-      <h4>Mon compte</h4>
-      <p>Connecté avec <b>${esc(user && user.email)}</b>. Ta collection est enregistrée en ligne et reste aussi sur ce téléphone pour marcher sans réseau.</p>
-      <button class="btn" data-act="signOut">Se déconnecter</button>
+    <div class="lgroup glass">
+      <div class="lrow static"><span>Compte</span><span class="val">${esc(user && user.email)}</span></div>
+      ${row("signOut", "Se déconnecter", "", "danger")}
     </div>
-    <div class="card glass">
-      <h4>Copies de sécurité</h4>
-      <p>Une copie est faite automatiquement chaque semaine sur ton compte (les 6 dernières sont gardées).</p>
-      ${bks.length ? bks.map(b => `<div class="bk"><span>${day(b.at)} · ${plural((b.counts || {}).copies || 0, "exemplaire")}<br><small style="color:var(--muted)">${esc(b.label || "")}</small></span><button data-act="restore" data-id="${esc(b.id)}">Restaurer</button></div>`).join("") : `<p style="margin:0 0 10px">Pas encore de copie.</p>`}
-      <div class="row2" style="margin-top:8px"><button class="btn" data-act="backupNow">Faire une copie</button><button class="btn" data-act="export">Exporter un fichier</button></div>
-      <button class="btn" data-act="import">Importer un fichier</button>
-      <p style="margin:12px 0 0">${lb ? `Copie aussi gardée sur ce téléphone : ${day(lb.at)}.` : ""}</p>
+    <div class="lgroup glass">
+      ${row("openBackups", "Copies de sécurité", bks.length ? day(bks[0].at) : "aucune")}
+      ${row("export", "Exporter un fichier", s.lastExport ? day(s.lastExport) : "")}
+      ${row("import", "Importer un fichier")}
     </div>
-    <div class="card glass">
-      <h4>Apparence</h4>
-      <p>« Auto » suit le mode clair / sombre de ton iPhone.</p>
-      <div class="seg" style="grid-template-columns:repeat(3,1fr)">${T.map(([v, l]) => `<button class="${th === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="lgroup glass">
+      ${row("openKey", "Clé TMDB", s.tmdbKey ? "✓" : "à ajouter")}
+      ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
+      ${row("refetch", "Mettre à jour les infos des films")}
     </div>
-    <div class="card glass">
-      <h4>Clé TMDB (jaquettes, acteurs)</h4>
-      <p>Ta clé TMDB, enregistrée sur ton compte (jamais dans les fichiers d'export).</p>
-      <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
-      <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
-      <p id="keyStatus" style="margin:10px 0 0">${k ? "Clé enregistrée." : "Aucune clé pour l'instant."}</p>
-    </div>
-    <div class="card glass">
-      <h4>Mode hors ligne</h4>
-      <p>Enregistre toutes tes images sur le téléphone, pour que l'appli marche même sans réseau.</p>
-      <button class="btn gold" data-act="offline">Tout enregistrer pour le hors ligne</button>
-      <p id="offStatus" style="margin:10px 0 0"></p>
-    </div>
-    <div class="card glass">
-      <h4>Jaquettes et infos</h4>
-      <p>Si des jaquettes, réalisateurs ou acteurs manquent, relance la recherche.</p>
-      <button class="btn" data-act="refetch">Rechercher à nouveau</button>
-    </div>
-    <div class="card glass">
-      <h4>Installer sur l'iPhone</h4>
-      <p>Dans Safari : bouton <b>Partager</b> → <b>Sur l'écran d'accueil</b>.</p>
-    </div>
-    <p style="text-align:center;color:var(--muted);font-size:12px;margin:18px 0">Précieux v${VERSION} · Données films : TMDB</p>
+    <p class="version">Précieux v${VERSION} · Données films : TMDB</p>
   </div>`;
 }
 
 /* ---------- Panneaux ---------- */
 function openSheet(html){
   const sh = $("#sheet"), keep = sh.classList.contains("on") ? sh.scrollTop : 0;
-  sh.innerHTML = `<div class="grab"></div><div class="sheet-top"><button class="okbtn" data-act="close">OK</button></div>` + html;
+  sh.innerHTML = `<div class="grab"></div>` + html;
   sh.classList.add("on"); $("#backdrop").classList.add("on"); sh.scrollTop = keep;
 }
 function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
 function refreshSheet(passive){
   if (!ui.sheet) return;
   if (passive && document.activeElement && $("#sheet").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); else if (ui.sheet.type === "add" && passive) renderResults();
+  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "saga") sagaSheet(ui.sheet.id); else if (ui.sheet.type === "group") groupSheet(ui.sheet.by, ui.sheet.id); else if (ui.sheet.type === "backups") backupsSheet(); else if (ui.sheet.type === "notifs") notifSheet(); else if (ui.sheet.type === "add" && passive) renderResults();
 }
 function sagaOptions(selected, withNew){
   return seriesList().map(s => `<option value="${esc(s.id)}" ${s.id === selected ? "selected" : ""}>${esc(s.name)}</option>`).join("")
@@ -717,7 +748,7 @@ function elSheet(id){
   const s = seriesOf(id), cs = copiesOf(id), fm = cs.map(c => c.format), bg = coverOfEl(el);
   const meta = [KIND[kindOf(el)], el.year, el.directors && el.directors.length ? el.directors.join(" & ") : ""].filter(Boolean).join(" · ");
   openSheet(`${bg ? `<div class="sheet-bg" style="background-image:url('${IMG}w342${esc(bg)}')"></div>` : ""}
-    <div class="head-film">${filmCase(el, false, "w342")}
+    <div class="head-film"><div class="zoomable" ${bg ? `data-act="zoom" data-v="${esc(bg)}"` : ""}>${filmCase(el, false, "w342")}</div>
       <div><h3>${esc(el.title)}</h3><div class="sub" style="margin:0">${esc(meta)}</div>
       ${el.cast && el.cast.length ? `<div class="cast">Avec ${esc(el.cast.slice(0, 4).join(", "))}</div>` : ""}</div></div>
     <div class="lbl">Mes exemplaires</div>
@@ -727,10 +758,10 @@ function elSheet(id){
       <div class="ct"><b>Exemplaire ${FMT[c.format].label}</b>
         <input class="field" data-ed="${esc(c.editionId)}" placeholder="Édition (ex : steelbook)" value="${esc(ed.label || "")}"></div>
       <button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Image</button></div>`; }).join("")}
-    ${!cs.length ? `<div class="sub" style="margin:8px 2px 0">Pas d'exemplaire : touche Blu-ray ou 4K si tu l'as.</div>` : ""}
-    <div class="lbl">Liste de souhaits</div>
+    ${!cs.length ? `<div class="sub" style="margin:8px 2px 0">Tu ne l'as pas encore : touche Blu-ray ou 4K si tu l'as.</div>` : ""}
+    ${!cs.length ? `<div class="lbl">Liste de souhaits</div>
     <button class="wish ${el.wish ? "on" : ""}" data-act="wish"><span class="box">${el.wish ? "★" : ""}</span>${el.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
-    ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : passer en 4K, steelbook…" value="${esc(el.note || "")}">` : ""}
+    ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : steelbook, édition collector…" value="${esc(el.note || "")}">` : ""}` : ""}
     <div class="lbl">Saga</div>
     <select class="field" id="moveSaga">${sagaOptions(s ? s.id : "", true)}</select>
     ${s ? `<div class="lbl">Ordre de visionnage (${s.items.indexOf(id) + 1} / ${s.items.length})</div>
@@ -753,6 +784,36 @@ async function coverSheet(copyId){
     const cur = coverOfCopy(c);
     $("#pgrid").innerHTML = ps.length ? ps.map(p => `<button class="${p.file_path === cur ? "on" : ""}" data-act="setCover" data-v="${esc(p.file_path)}"><img loading="lazy" src="${IMG}w185${esc(p.file_path)}" alt="">${L[p.iso_639_1] ? `<small>${L[p.iso_639_1]}</small>` : ""}</button>`).join("") : `<div class="sub">Aucune autre affiche trouvée.</div>`;
   } catch(e){ $("#pgrid").innerHTML = `<div class="sub ko">${e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages." : "Pas de connexion à TMDB."}</div>`; }
+}
+
+function groupSheet(by, key){
+  const g = groupsOf(by).find(x => String(x.key) === String(key)); if (!g) return closeSheet();
+  ui.sheet = { type: "group", by, id: key };
+  const els = groupEls(g), got = els.filter(owned).length;
+  openSheet(`<h3>${esc(g.title)}</h3><div class="sub">${got} possédé${got > 1 ? "s" : ""} sur ${els.length}${g.saga ? " · ordre de visionnage" : ""}</div>
+    <div class="progbar" style="margin:0 0 14px"><i style="width:${els.length ? Math.round(got / els.length * 100) : 0}%"></i></div>
+    <div class="ggrid">${els.map((el, i) => `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}</small></div>`).join("")}</div>
+    ${g.saga ? `<button class="btn" data-act="openSaga" data-id="${esc(g.key)}">Modifier la saga</button>` : ""}`);
+}
+function sortSheet(){
+  ui.sheet = { type: "sort" };
+  openSheet(`<h3>Trier</h3><div class="lgroup glass" style="margin-top:12px">${SORTS.map(([v, l]) => `<button class="lrow" data-act="setSort" data-v="${v}"><span>${l}</span><span class="val">${curSort() === v ? "✓" : ""}</span></button>`).join("")}</div>`);
+}
+function backupsSheet(){
+  ui.sheet = { type: "backups" };
+  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at), lb = local.get("backup");
+  openSheet(`<h3>Copies de sécurité</h3><div class="sub">Une copie automatique par semaine, les 6 dernières sont gardées.</div>
+    ${bks.map(b => `<div class="bk"><span>${day(b.at)} · ${plural((b.counts || {}).copies || 0, "exemplaire")}<br><small style="color:var(--muted)">${esc(b.label || "")}</small></span><button data-act="restore" data-id="${esc(b.id)}">Restaurer</button></div>`).join("") || `<div class="sub">Pas encore de copie.</div>`}
+    <button class="btn gold" data-act="backupNow">Faire une copie maintenant</button>
+    ${lb ? `<p class="sub" style="margin-top:12px">Copie aussi gardée sur ce téléphone : ${day(lb.at)}.</p>` : ""}`);
+}
+function keySheet(){
+  ui.sheet = { type: "key" };
+  const k = settings().tmdbKey || "";
+  openSheet(`<h3>Clé TMDB</h3><div class="sub">Sert aux jaquettes, réalisateurs et acteurs.</div>
+    <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
+    <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
+    <p id="keyStatus" class="sub" style="margin-top:10px"></p>`);
 }
 
 function sagaSheet(id){
@@ -888,15 +949,21 @@ const actions = {
   signOut: async () => { if (!confirm("Te déconnecter ? Ta collection reste enregistrée en ligne.")) return; closeSheet(); await api.signOut(); },
   tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0, 0); },
   filter: v => { ui.filter = v; ui.q = ""; ui.searchOpen = false; render(); },
-  sort: v => { ui.sort = v; render(); },
+  openSort: () => sortSheet(),
+  setSort: v => { saveSettings({ sort: v }); closeSheet(); render(); },
+  notifs: () => notifSheet(),
+  openGroup: (v, b) => groupSheet(b.dataset.by, b.dataset.id),
+  openBackups: () => backupsSheet(),
+  openKey: () => keySheet(),
+  zoom: v => { const z = $("#viewer"); z.innerHTML = `<img src="${IMG}w780${esc(v)}" alt="">`; z.classList.add("on"); },
+  closeViewer: () => $("#viewer").classList.remove("on"),
   close: () => { closeSheet(); render(); },
   openEl: (v, el) => elSheet(el.dataset.id),
   openSaga: (v, el) => sagaSheet(el.dataset.id),
   openAdd: () => addSheet(),
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
-  view: v => { saveSettings({ view: v }); render(); },
+  view: v => { ui.view = v; render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
-  theme: v => { saveSettings({ theme: v }); applyTheme(); render(); },
   fmt: v => {
     const id = ui.sheet.id, has = fmtsOf(S.elements[id]).includes(v);
     if (has && !confirm(`Retirer ton exemplaire ${FMT[v].label} de « ${S.elements[id].title} » ?`)) return;
@@ -912,7 +979,7 @@ const actions = {
     if (j < 0 || j >= items.length) return;
     [items[i], items[j]] = [items[j], items[i]];
     put("series", { ...s, items });
-    if (ui.sort !== "watch") { ui.sort = "watch"; toast("Tri repassé en ordre de visionnage"); }
+    
     refreshSheet();
   },
   delEl: () => {
@@ -968,7 +1035,7 @@ const actions = {
     const data = JSON.stringify(exportData(), null, 1);
     const name = `precieux-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([data], name, { type: "application/json" });
-    const done = () => { saveSettings({ lastExport: Date.now() }); render(); };
+    const done = () => { saveSettings({ lastExport: Date.now() }); if (ui.sheet && ui.sheet.type === "notifs") closeSheet(); render(); };
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return done(); } } catch(e){ if (e.name === "AbortError") return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
   },
@@ -979,17 +1046,18 @@ const actions = {
     ui.transferBusy = true; render();
     try {
       await replaceAll(old.data, "Avant transfert");
-      const ds = old.settings || {}; await saveSettings({ theme: ds.theme || settings().theme, view: "shelf", groupBy: ds.groupBy || "collection" });
+      const ds = old.settings || {}; await saveSettings({ groupBy: ds.groupBy || "collection" });
       ui.transferDone = await verifyOnline(old.data);
       await makeBackup("Après transfert");
       resolvePosters();
     } catch(e){ console.error(e); toast("Transfert interrompu : rien n'est perdu, réessaie avec du réseau."); }
     ui.transferBusy = false; render();
   },
-  hideTransfer: () => { ui.transferDone = null; render(); },
-  backupNow: async () => { try { await makeBackup("Copie manuelle"); toast("Copie de sécurité faite ✓"); } catch(e){ toast("Copie impossible sans réseau"); } render(); },
+  hideTransfer: () => { ui.transferDone = null; closeSheet(); render(); },
+  backupNow: async () => { try { await makeBackup("Copie manuelle"); toast("Copie de sécurité faite ✓"); } catch(e){ toast("Copie impossible sans réseau"); } render(); refreshSheet(); },
   restore: async (v, b) => {
     const bk = S.backups[b.dataset.id];
+    closeSheet();
     if (!confirm(`Revenir à la copie du ${day(bk.at)} (${plural((bk.counts || {}).copies || 0, "exemplaire")}) ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
     try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast("Copie restaurée ✓"); }
     catch(e){ console.error(e); toast("Restauration impossible : vérifie ta connexion"); }
@@ -999,9 +1067,10 @@ const actions = {
     const paths = [...new Set([...Object.values(S.copies).map(coverOfCopy), ...Object.values(S.elements).map(coverOfEl)].filter(Boolean))];
     if (!paths.length) return toast("Aucune image à enregistrer");
     const st = $("#offStatus"); let done = 0;
-    for (const p of paths){ for (const sz of ["w185", "w342"]) { try { await fetch(IMG + sz + p, { mode: "no-cors" }); } catch(e){} } done++; if (st) st.textContent = `Enregistrement… ${done} / ${paths.length}`; }
+    for (const p of paths){ for (const sz of ["w185", "w342"]) { try { await fetch(IMG + sz + p, { mode: "no-cors" }); } catch(e){} } done++; if (st) st.textContent = `${done} / ${paths.length}`; }
     let ok = 0; try { const c = await caches.open("bt-images-v1"); for (const p of paths) if (await c.match(IMG + "w185" + p)) ok++; } catch(e){}
-    if (st) st.innerHTML = ok === paths.length ? `<span class="ok">✓ ${ok} / ${paths.length} images sur le téléphone : l'appli marche hors ligne.</span>` : `<span class="ko">${ok} / ${paths.length} images enregistrées. Relance avec une bonne connexion.</span>`;
+    if (st) st.innerHTML = ok === paths.length ? `<span class="ok">✓ ${ok}</span>` : `<span class="ko">${ok} / ${paths.length}</span>`;
+    toast(ok === paths.length ? "Toutes les images sont sur le téléphone ✓" : `${ok} / ${paths.length} images enregistrées : relance avec une bonne connexion`);
   },
   refetch: () => { if (!settings().tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche en cours…"); resolvePosters(true); }
 };
@@ -1013,6 +1082,19 @@ async function auth(kind){
   catch(err){ ui.authMsg = AUTH_ERR[err.code] || "Erreur : " + (err.code || err.message); ui.authOk = false; }
   ui.authBusy = false; updateLogin();
 }
+
+/* ---------- Glisser vers le bas pour fermer un panneau ---------- */
+(function(){
+  const sh = $("#sheet"); let y0 = null, dy = 0, drag = false;
+  sh.addEventListener("touchstart", e => { if (sh.scrollTop > 0 || e.target.closest("input,textarea,select")) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; drag = false; }, { passive: true });
+  sh.addEventListener("touchmove", e => {
+    if (y0 === null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 6) { drag = true; sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; e.preventDefault(); }
+    else if (dy < -6 && !drag) y0 = null;
+  }, { passive: false });
+  const end = () => { if (y0 === null) return; sh.style.transition = ""; sh.style.transform = ""; if (drag && dy > 100) { closeSheet(); render(); } y0 = null; drag = false; };
+  sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+})();
 
 /* ---------- Écouteurs ---------- */
 document.addEventListener("click", e => {
@@ -1057,18 +1139,15 @@ let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(sch
 addEventListener("online", () => { if (user) resolvePosters(); });
 
 /* ---------- Thème ---------- */
-const mq = matchMedia("(prefers-color-scheme: light)");
 function applyTheme(){
-  const t = settings().theme || local.get("theme") || "auto";
-  const r = t === "auto" ? (mq.matches ? "light" : "dark") : t;
-  document.documentElement.dataset.theme = r;
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", r === "light" ? "#eef0f5" : "#0a0a0f");
+  document.documentElement.dataset.theme = "dark";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0a0a0f");
 }
-try { mq.addEventListener("change", applyTheme); } catch(e){}
+
 
 /* ---------- Connexion à la base en ligne (Firebase) ---------- */
 async function firebaseApi(){
-  const fb = await import("./fb-10.14.1.js");
+  const fb = await import("./fb.js");
   const app = fb.initializeApp(FB_CONFIG), authx = fb.getAuth(app);
   let db; try { db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) }); }
   catch(e){ db = fb.initializeFirestore(app, {}); }
