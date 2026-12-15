@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.3.2";
+const SHELL = "pr-shell-v1.4";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -31,8 +31,20 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Bibliothèque Firebase (nom versionné) : depuis le cache d'abord
-  if (url.origin === location.origin && url.pathname.endsWith("/fb-10.14.1.js")) {
+  // Jaquettes de la Base Précieux (la clé change à chaque nouvelle image) : depuis le cache d'abord
+  if (url.hostname === "precieux-relais.mdieudegard64.workers.dev" && url.pathname.startsWith("/cover/")) {
+    e.respondWith(caches.open(IMAGES).then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      const res = await fetch(e.request);
+      if (res.ok || res.type === "opaque") c.put(e.request, res.clone());
+      return res;
+    }));
+    return;
+  }
+
+  // Fichiers à nom versionné (Firebase, lecteur de codes-barres) : depuis le cache d'abord
+  if (url.origin === location.origin && /\/(fb-10\.14\.1\.js|scan-1\.js|zxing_reader\.wasm)$/.test(url.pathname)) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
     return;
   }

@@ -303,6 +303,14 @@ a.btn{color:inherit;text-decoration:none}
 .c3.real .art{top:0}
 .c3.real .band{display:none}
 .c3.real .spine{opacity:.5}
+.scanbox{position:relative;margin-top:10px;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;left:5%;right:5%;top:20%;bottom:20%;border:2px solid var(--gold);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.scanframe::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(255,80,80,.85);box-shadow:0 0 8px rgba(255,80,80,.9)}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.row2 .btn{padding-left:22px;padding-right:22px}
+.mine.warn{background:rgba(240,190,80,.15);color:var(--goldtext)}
+.scanbtn{margin-top:4px}
 .pastebox{margin-top:8px;min-height:64px;border-radius:16px;border:1.5px dashed var(--gold);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--goldtext);font-size:15px;padding:10px;outline:none;-webkit-user-select:text;user-select:text}
 .pastebox img{max-height:60px}
 .mine{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:8px;background:rgba(127,220,143,.15);color:var(--ok);font-size:12px;font-weight:600}
@@ -326,12 +334,14 @@ a.btn{color:inherit;text-decoration:none}
 <div class="viewer" id="viewer" data-act="closeViewer"></div>
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 <input type="file" id="coverFile" accept="image/*" style="display:none">
+<input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.3.2";
+const VERSION = "1.4";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
+const RELAIS = "https://precieux-relais.mdieudegard64.workers.dev";   // Base Précieux partagée (Cloudflare)
 const FB_CONFIG = {
   apiKey: "AIzaSyBsvnMtZQeOK67J2rhHN-MmQDrWHm0JH3Y",
   authDomain: "obsede-5a870.firebaseapp.com",
@@ -381,10 +391,17 @@ const fmtsOf = el => [...new Set(copiesOf(el.id).map(c => c.format))];
 const edOf = c => S.editions[c.editionId] || {};
 const boxOf = c => BOX[edOf(c).box] ? edOf(c).box : "standard";
 /* Ligne qui décrit l'objet : « 4K · Steelbook · Édition limitée » */
-function objLine(c){ const ed = edOf(c), b = boxOf(c); return [FMT[c.format] ? (c.format === "4k" ? "4K Ultra HD" : FMT[c.format].label) : "", b !== "standard" ? BOX[b] : "", ed.label || ""].filter(Boolean).join(" · "); }
+function edLine(format, box, label){
+  const b = BOX[box] && box !== "standard" ? BOX[box] : "";
+  return [FMT[format] ? (format === "4k" ? "4K Ultra HD" : FMT[format].label) : "", b, label && norm(label) !== norm(b) ? label : ""].filter(Boolean).join(" · ");
+}
+function objLine(c){ return edLine(c.format, boxOf(c), edOf(c).label); }
 /* Adresse de l'image d'un exemplaire : la jaquette enregistrée dans la collection, sinon l'affiche TMDB */
 function copySrc(c, size = "w185"){
-  const st = c.coverRef && S.covers[c.coverRef]; if (st && st.d) return st.d;
+  const st = c.coverRef && S.covers[c.coverRef];
+  if (st && st.d && st.src && st.src !== "tmdb") return st.d;          // vraie jaquette choisie par moi
+  if (c.coverShared) return RELAIS + "/cover/" + encodeURIComponent(c.coverShared);   // jaquette de la Base Précieux
+  if (st && st.d) return st.d;
   const p = c.cover || (S.elements[c.elementId] || {}).poster; return p ? IMG + size + p : null;
 }
 function elSrc(el, size = "w185"){ const cs = copiesOf(el.id); return cs.length ? copySrc(cs[0], size) : (el.poster ? IMG + size + el.poster : null); }
@@ -575,13 +592,239 @@ let keeping = false;
 async function keepCovers(){
   if (keeping || !user || !navigator.onLine) return;
   keeping = true;
-  for (const c of Object.values(S.copies).filter(x => !(x.coverRef && S.covers[x.coverRef]))){
+  for (const c of Object.values(S.copies).filter(x => !(x.coverRef && S.covers[x.coverRef]) && !x.coverShared)){
     const p = coverOfCopy(c); if (!p) continue;
     try { const img = await toJpeg(IMG + "w500" + p); await storeCover(c.id, img, "tmdb", c.cover || null); }
     catch(e){ console.warn("jaquette non recopiée", c.id, e); break; }   // pas de réseau / image refusée : on réessaiera au prochain lancement
   }
   keeping = false;
 }
+/* ---------- Base Précieux partagée + scanner de code-barres (v1.4) ----------
+   Une fiche par code-barres, partagée par tous (Cloudflare D1 derrière le relais). Lecture libre, écriture avec le compte Précieux.
+   Le scanner lit le code avec la caméra (scan-1.js + zxing_reader.wasm, chargés seulement au besoin), ou une photo, ou le code tapé. */
+function validEan(raw){
+  const s = String(raw || "").replace(/\D/g, "");
+  if (![8, 12, 13].includes(s.length)) return null;
+  const d = s.split("").map(Number), check = d.pop();
+  let sum = 0; d.reverse().forEach((n, i) => { sum += n * (i % 2 === 0 ? 3 : 1); });
+  if ((10 - (sum % 10)) % 10 !== check) return null;
+  return s.length === 12 ? "0" + s : s;
+}
+async function baseGet(ean){
+  const r = await fetch(RELAIS + "/edition?ean=" + encodeURIComponent(ean), { cache: "no-store" });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("base " + r.status);
+  return (await r.json()).edition;
+}
+async function basePost(path, body){
+  const t = api && api.idToken ? await api.idToken() : null;
+  if (!t) throw new Error(DEMO ? "demo" : "noauth");
+  const r = await fetch(RELAIS + path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "base " + r.status);
+  return j.edition;
+}
+const BASE_LABEL = { verifiee: "Fiche vérifiée par la communauté", a_verifier: "Fiche à vérifier (proposée par un collectionneur)" };
+
+/* Caméra */
+const cam = { stream: null, timer: 0, mod: null };
+function stopCamera(){ clearTimeout(cam.timer); if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; }
+async function scanModule(){ return cam.mod || (cam.mod = await import("./scan-1.js")); }
+async function startCamera(){
+  const v = $("#scanVideo"), msg = $("#scanMsg"); if (!v) return;
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  } catch(e){ if (msg) msg.textContent = "Caméra indisponible : prends une photo du code ou tape-le en dessous."; return; }
+  if (!$("#scanVideo")) return stopCamera();
+  v.srcObject = cam.stream; try { await v.play(); } catch(e){}
+  const mod = await scanModule().catch(() => null);
+  if (!mod){ if (msg) msg.textContent = "Lecteur indisponible hors connexion : tape le code en dessous."; return; }
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
+  const tick = async () => {
+    if (!cam.stream || !$("#scanVideo")) return;
+    if (v.videoWidth){
+      const sw = v.videoWidth * .9, sh = v.videoHeight * .6, k = Math.min(1, 1280 / sw);
+      cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+      ctx.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+      const code = await mod.readEan(ctx.getImageData(0, 0, cv.width, cv.height)).catch(() => null);
+      const ean = validEan(code);
+      if (ean && cam.stream){ stopCamera(); if (navigator.vibrate) navigator.vibrate(60); return onEan(ean); }
+    }
+    cam.timer = setTimeout(tick, 120);
+  };
+  tick();
+}
+async function eanFromPhoto(file){
+  const mod = await scanModule(), url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+    const ctx = cv.getContext("2d"); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+    return validEan(await mod.readEan(ctx.getImageData(0, 0, cv.width, cv.height)));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* Écran du scanner. mode : { for: "add" } ou { for: "complete", copyId } */
+function scanSheet(mode){
+  stopCamera();
+  ui.scan = { mode: mode || { for: "add" } };
+  ui.sheet = { type: "scan" };
+  const c = ui.scan.mode.copyId && S.copies[ui.scan.mode.copyId];
+  openSheet(`<h3>Scanner un code-barres</h3><div class="sub">${c ? `Pour « ${esc((S.elements[c.elementId] || {}).title || "")} » — ` : ""}Vise le code-barres au dos du boîtier.</div>
+    <div class="scanbox"><video id="scanVideo" playsinline muted autoplay></video><div class="scanframe"></div></div>
+    <div class="sub" id="scanMsg" style="margin-top:8px">Ouverture de la caméra…</div>
+    <button class="btn" data-act="scanPhoto">Prendre une photo du code</button>
+    <div class="lbl">Ou tape les chiffres</div>
+    <div class="row2"><input class="field" id="scanCode" inputmode="numeric" placeholder="13 chiffres sous le code" autocomplete="off"><button class="btn gold" data-act="scanCodeOk" style="margin:0">OK</button></div>
+    ${c ? `<button class="btn" data-act="editCopy" data-id="${esc(c.id)}">← Retour</button>` : ""}`);
+  setTimeout(() => { const m = $("#scanMsg"); if (m && cam.stream) m.textContent = "Code-barres bien droit dans le cadre, à 10-15 cm."; }, 1500);
+  startCamera();
+}
+
+/* Un code-barres a été lu */
+async function onEan(ean){
+  const mode = (ui.scan && ui.scan.mode) || { for: "add" };
+  ui.scan = { mode, ean };
+  if (mode.for === "complete"){
+    const c = S.copies[mode.copyId]; if (!c) return closeSheet();
+    const ed = S.editions[c.editionId] || { elementId: c.elementId, format: c.format };
+    put("editions", { ...ed, id: c.editionId, barcode: ean });
+  } else {
+    const mine = Object.values(S.copies).find(c => edOf(c).barcode === ean);
+    if (mine && !confirm(`Tu as déjà cet objet (${(S.elements[mine.elementId] || {}).title || ""}).\n\nL'ajouter une deuxième fois ?`)) return copySheet(mine.id);
+  }
+  openSheet(`<h3>Code ${esc(ean)}</h3><div class="sub">Recherche dans la Base Précieux…</div>`);
+  ui.sheet = { type: "scanWait" };
+  let ed = null, offline = false;
+  try { ed = await baseGet(ean); } catch(e){ offline = true; }
+  if (!ui.scan || ui.scan.ean !== ean) return;
+  ui.scan.ed = ed;
+  if (mode.for === "complete") return ed ? completeFoundSheet() : shareSheet(offline);
+  if (ed) return foundSheet();
+  contributeSheet(offline);
+}
+
+/* Fiche trouvée (ajout) */
+function foundSheet(){
+  const ed = ui.scan.ed; ui.sheet = { type: "found" };
+  const src = ed.cover ? RELAIS + "/cover/" + encodeURIComponent(ed.cover) : null;
+  const line = edLine(ed.format, ed.box, ed.label);
+  const det = [["Éditeur", ed.publisher], ["Disques", ed.discs], ["Code-barres", ed.ean]].filter(x => String(x[1] || "").trim());
+  openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 ${(FMT[ed.format] || FMT.bd).cls}${ed.box === "steelbook" ? " steel" : ""}${src ? " real" : ""}"><div class="art">${imgTag(src, ed.title)}</div><div class="band">${(FMT[ed.format] || FMT.bd).band}</div><div class="spine"></div><div class="gloss"></div></div></div>
+      <div><h3>${esc(ed.title)}</h3><div class="objline">${esc(line)}</div><span class="mine${ed.status === "verifiee" ? "" : " warn"}">${ed.status === "verifiee" ? "✓ " : ""}${esc(BASE_LABEL[ed.status] || "")}</span></div></div>
+    ${det.length ? `<div class="lgroup glass">${det.map(([k, v]) => `<div class="lrow static"><span>${k}</span><span class="val">${esc(v)}</span></div>`).join("")}</div>` : ""}
+    <button class="btn gold" data-act="addFromBase">C'est mon édition : ajouter</button>
+    <button class="btn" data-act="contributeFix">Ce n'est pas ça : corriger</button>`);
+}
+
+/* Code inconnu (ajout) : l'utilisateur décrit son édition, elle sert ensuite à tous */
+function contributeSheet(offline){
+  const s = ui.scan; ui.sheet = { type: "contribute" };
+  s.fmt = s.fmt || ""; s.box = s.box || "standard";
+  const noKey = !settings().tmdbKey;
+  const fix = !!s.ed;
+  openSheet(`<h3>${fix ? "Corriger la fiche" : "Nouvelle édition"}</h3>
+    <div class="sub">${fix ? `Corrige ce qui ne va pas pour le code <b>${esc(s.ean)}</b> : ton objet est ajouté avec tes infos, et ta correction est envoyée à la Base pour vérification.`
+      : `${offline ? "Pas de connexion à la Base Précieux : ton objet sera ajouté chez toi, et partagé plus tard. " : `Le code <b>${esc(s.ean)}</b> n'est pas encore dans la Base Précieux. `}Décris ton édition en 30 secondes : elle servira à tous les collectionneurs.`}</div>
+    <div class="lbl">1. Le film ou la série</div>
+    ${s.film ? `<div class="copyrow"><div class="film"><div class="art">${imgTag(s.film.poster_path ? IMG + "w92" + s.film.poster_path : null, s.film.title)}</div></div>
+      <div class="ct"><b>${esc(s.film.title)}</b><span style="color:var(--muted);font-size:13px">${esc((s.film.release_date || "").slice(0, 4))}</span></div>
+      <button class="pick" data-act="scanFilmChange">Changer</button></div>`
+      : noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>`
+      : `<input class="field" id="scanQ" type="search" placeholder="Titre du film ou de la série" autocomplete="off" enterkeyhint="search" value="${esc(s.q || "")}"><div class="results" id="scanResults"></div>`}
+    <div class="lbl">2. Format</div>
+    <div class="seg seg3">${FMT_UI.map(x => `<button data-act="scanFmt" data-v="${x}" class="${s.fmt === x ? "on" : ""}">${FMT[x].label}</button>`).join("")}</div>
+    <div class="lbl">3. Boîtier</div>
+    <div class="boxes">${Object.entries(BOX).map(([k, l]) => `<button class="chip ${s.box === k ? "on" : ""}" data-act="scanBox" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="lbl">4. Détails (facultatif)</div>
+    <div class="fgrid">
+      <label class="full"><span class="flabel">Nom de l'édition</span><input class="field" id="scanLabel" value="${esc(s.label || "")}" placeholder="Ex : Édition limitée"></label>
+      <label><span class="flabel">Éditeur</span><input class="field" id="scanPublisher" value="${esc(s.publisher || "")}" placeholder="Ex : Warner"></label>
+      <label><span class="flabel">Disques</span><input class="field" id="scanDiscs" inputmode="numeric" value="${esc(s.discs || "")}" placeholder="Ex : 2"></label>
+    </div>
+    <div class="lbl">5. La jaquette (recommandé)</div>
+    ${s.cover ? `<div class="copyrow"><div class="film"><div class="art"><img src="${esc(s.cover.d)}" alt=""></div></div><div class="ct"><b>Jaquette prête</b><span style="color:var(--muted);font-size:13px">Elle sera partagée avec la fiche.</span></div><button class="pick" data-act="scanCoverClear">Retirer</button></div>`
+      : `<div class="sub" style="margin-bottom:6px">Photo de la face avant du boîtier, ou image copiée depuis Blu-ray.com.</div>
+    <div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Appui long ici → <b>Coller</b></div>
+    <button class="btn" data-act="photoCover">Prendre ou choisir une photo</button>`}
+    <button class="btn gold" data-act="scanSubmit">${offline ? "Ajouter à ma collection" : "Ajouter et partager"}</button>`);
+  if ($("#scanResults")) renderScanResults();
+}
+function renderScanResults(){
+  const box = $("#scanResults"); if (!box) return;
+  box.innerHTML = (ui.scan.results || []).slice(0, 8).map(r => `<div class="res">
+    ${r.poster_path ? `<img src="${IMG}w92${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
+    <div class="t"><b>${esc(r.title)}</b><span>${r.media_type === "tv" ? "Série · " : ""}${(r.release_date || "").slice(0, 4)}</span></div>
+    <div class="acts"><button class="k4" data-act="scanPick" data-id="${r.id}">Choisir</button></div></div>`).join("");
+}
+async function scanSearch(q){
+  ui.scan.q = q; if (!q.trim()) { ui.scan.results = []; return renderScanResults(); }
+  try {
+    const d = await tmdb("/search/multi", { query: q, language: "fr-FR", include_adult: "false" });
+    if (ui.scan.q !== q) return;
+    ui.scan.results = (d.results || []).filter(r => r.media_type === "movie" || r.media_type === "tv")
+      .map(r => ({ ...r, title: r.title || r.name, release_date: r.release_date || r.first_air_date || "", original_title: r.original_title || r.original_name }));
+    renderScanResults();
+  } catch(e){ toast(e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : "Pas de connexion à TMDB"); }
+}
+
+/* Trouve ou crée le film (élément) à partir de TMDB */
+async function ensureElement(tm, fallbackTitle){
+  if (tm && tm.id){
+    const found = findByTmdb(tm.kind === "tv" ? "tv" : "movie", tm.id); if (found) return found.id;
+  }
+  let info = tm && tm.title ? tm : null;
+  if (tm && tm.id && !info){
+    try {
+      const d = await tmdb(`/${tm.kind === "tv" ? "tv" : "movie"}/${tm.id}`, { language: "fr-FR" });
+      info = { title: d.title || d.name, original_title: d.original_title || d.original_name, release_date: d.release_date || d.first_air_date || "", poster_path: d.poster_path };
+    } catch(e){}
+  }
+  const id = uid("f");
+  const el = { id, universe: "films", kind: tm && tm.kind === "tv" ? "tv" : "movie", title: (info && info.title) || fallbackTitle || "Sans titre",
+    q: (info && (info.original_title || info.title)) || fallbackTitle || "", year: Number(((info && info.release_date) || "").slice(0, 4)) || null,
+    tmdbId: tm && tm.id ? tm.id : null, poster: (info && info.poster_path) || null, noMatch: false, directors: [], wish: false, note: "", createdAt: Date.now() };
+  const ops = [{ type: "set", col: "elements", id, data: el }];
+  if (!S.meta.info) ops.push({ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } });
+  await write(ops);
+  return id;
+}
+/* Ajoute l'objet chez moi : édition + exemplaire (rien n'est effacé) */
+async function addOwned(elId, f, ean, coverShared){
+  const eid = uid("e"), cid = uid("c");
+  await write([{ type: "set", col: "editions", id: eid, data: { elementId: elId, format: f.format, box: f.box || "standard", label: f.label || "", publisher: f.publisher || "", discs: f.discs || "", barcode: ean, note: "", base: f.status || "" } },
+    { type: "set", col: "copies", id: cid, data: { elementId: elId, editionId: eid, format: f.format, cover: null, coverShared: coverShared || null, addedAt: Date.now() } }]);
+  return cid;
+}
+async function shareBody(ean, f, tm, coverImg){
+  return { ean, title: f.title, tmdb: tm && tm.id ? [{ id: tm.id, kind: tm.kind }] : [], format: f.format, box: f.box, label: f.label, publisher: f.publisher, discs: f.discs, year: f.year, cover: coverImg || undefined };
+}
+
+/* Fiche trouvée pour un objet que j'ai déjà (compléter) */
+function completeFoundSheet(){
+  const ed = ui.scan.ed, c = S.copies[ui.scan.mode.copyId]; if (!c) return closeSheet();
+  const el = S.elements[c.elementId] || {}; ui.sheet = { type: "completeFound" };
+  const other = ed.tmdb && ed.tmdb[0] && el.tmdbId && ed.tmdb[0].id !== el.tmdbId;
+  const src = ed.cover ? RELAIS + "/cover/" + encodeURIComponent(ed.cover) : null;
+  openSheet(`<h3>Trouvé dans la Base Précieux</h3><div class="sub">${esc(ed.title)} · ${esc(edLine(ed.format, ed.box, ed.label))}</div>
+    ${other ? `<div class="sub ko">Attention : dans la Base, ce code correspond à un autre film que « ${esc(el.title || "")} ».</div>` : ""}
+    ${src ? `<div class="copyrow"><div class="film"><div class="art"><img src="${esc(src)}" alt=""></div></div><div class="ct"><b>Jaquette de la Base</b><span style="color:var(--muted);font-size:13px">${esc(BASE_LABEL[ed.status] || "")}</span></div></div>` : ""}
+    <button class="btn gold" data-act="applyBase">Utiliser cette fiche${src ? " et sa jaquette" : ""}</button>
+    <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">Garder mes infos</button>`);
+}
+/* Code inconnu pour un objet que j'ai déjà : le partager dans la Base */
+function shareSheet(offline){
+  const c = S.copies[ui.scan.mode.copyId]; if (!c) return closeSheet();
+  const el = S.elements[c.elementId] || {}; ui.sheet = { type: "share" };
+  const real = isRealCover(c) && !c.coverShared;
+  openSheet(`<h3>Code-barres enregistré ✓</h3>
+    <div class="sub">${offline ? "Pas de connexion à la Base Précieux pour l'instant." : `Ce code n'est pas encore dans la Base Précieux. Partage ton édition : les prochains collectionneurs qui la scanneront auront tout, tout de suite.`}</div>
+    <div class="lgroup glass"><div class="lrow static"><span>${esc(el.title || "")}</span><span class="val">${esc(objLine(c))}</span></div></div>
+    ${real ? `<div class="sub">Ta jaquette sera partagée aussi.</div>` : `<div class="sub">Astuce : ajoute d'abord la vraie jaquette (Modifier → Changer) pour qu'elle serve aux autres.</div>`}
+    ${offline ? "" : `<button class="btn gold" data-act="shareCopy">Partager dans la Base Précieux</button>`}
+    <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">${offline ? "← Retour" : "Plus tard"}</button>`);
+}
+
 const needTransfer = () => sync.checked && !Object.keys(S.elements).length && !(S.meta.info && S.meta.info.transferredAt) && !ui.transferDone;
 
 /* ---------- Rendu ---------- */
@@ -642,7 +885,7 @@ function filmCase(el, act = true, size = "w185"){
   return `<div class="film ${st === "owned" ? "" : "missing"}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
     <div class="art">${imgTag(elSrc(el, size), el.title)}</div>${badgeOf(fm)}${el.wish && st !== "owned" ? '<div class="star">★</div>' : ""}${n > 1 ? `<div class="star" style="background:var(--glass2);color:var(--text)">${n}</div>` : ""}</div>`;
 }
-const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && st.d && st.src && st.src !== "tmdb"); };
+const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && st.d && st.src && st.src !== "tmdb") || !!c.coverShared; };
 /* Une case d'étagère = un objet que je possède. Steelbook : bandeau métal. */
 function copyCase(c, size = "w185", act = true){
   const el = S.elements[c.elementId]; if (!el) return "";
@@ -750,6 +993,7 @@ const emptyMsg = () => `<div class="empty">${ui.q ? `Rien ne correspond à « ${
 function bodyHtml(){ return ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
 
 const ICON = {
+  scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="width:20px;height:20px;vertical-align:-4px;margin-right:6px"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>',
   shelf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="4" height="11" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="11" rx="1"/><path d="M2 18h20"/></svg>',
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
@@ -840,7 +1084,7 @@ function openSheet(html){
   sh.innerHTML = `<div class="grab"></div>` + html;
   sh.classList.add("on"); $("#backdrop").classList.add("on"); sh.scrollTop = keep;
 }
-function closeSheet(){ $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
+function closeSheet(){ stopCamera(); $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
 function refreshSheet(passive){
   if (!ui.sheet) return;
   if (passive && document.activeElement && $("#sheet").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -869,7 +1113,7 @@ function copySheet(id){
   ui.sheet = { type: "copy", id, el: el.id };
   const ed = edOf(c), src = copySrc(c, "w342"), big = copySrc(c, "w780");
   const others = copiesOf(el.id).filter(x => x.id !== id);
-  const det = [["Éditeur", ed.publisher], ["Disques", ed.discs], ["Code-barres", ed.barcode], ["Note", ed.note]].filter(x => String(x[1] || "").trim());
+  const det = [["Éditeur", ed.publisher], ["Disques", ed.discs], ["Code-barres", ed.barcode], ["Note", ed.note], ["Base Précieux", ed.base === "verifiee" ? "✓ Fiche vérifiée" : ed.base ? "Fiche partagée, à vérifier" : ""]].filter(x => String(x[1] || "").trim());
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}
     <div class="head-film"><div class="bigcase zoomable" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${copyCase(c, "w342", false)}</div>
       <div><h3>${esc(el.title)}</h3><div class="objline">${esc(objLine(c))}</div><div style="margin-top:6px">${filmInfo(el)}</div></div></div>
@@ -903,6 +1147,8 @@ function editCopySheet(id, isNew){
       ${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}
       ${f("note", "Note", "Ex : fourreau, livret…")}
     </div>
+    <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
+    ${validEan(ed.barcode) && !ed.base ? `<button class="btn" data-act="shareCopy">Partager dans la Base Précieux</button>` : ""}
     <button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">Terminé</button>
     <button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ce film</button>
     <button class="btn danger" data-act="delCopy">Retirer cet objet de ma collection</button>`);
@@ -1038,6 +1284,8 @@ function addSheet(){
   if (ui.addSaga && !S.series[ui.addSaga]) ui.addSaga = "";
   const noKey = !settings().tmdbKey;
   openSheet(`<h3>Ajouter un film ou une série</h3>
+    <button class="btn gold scanbtn" data-act="scanAdd">${ICON.scan} Scanner le code-barres</button>
+    <div class="lbl">Ou chercher par titre</div>
     ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche, puis touche le format que tu as (<b>DVD</b>, <b>BD</b>, <b>4K</b>) ou <b>★</b> souhait</div>`}
     <input class="field" id="q" type="search" placeholder="Ex : Dune, Breaking Bad…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
     <div class="lbl">Ranger dans</div>
@@ -1252,6 +1500,78 @@ const actions = {
     write([{ type: "del", col: "series", id: s.id }]); closeSheet(); render();
   },
   newSaga: () => newSagaSheet(),
+  /* ---- Scanner + Base Précieux ---- */
+  scanAdd: () => scanSheet({ for: "add" }),
+  scanComplete: () => scanSheet({ for: "complete", copyId: ui.sheet.id }),
+  scanPhoto: () => $("#scanFile").click(),
+  scanCodeOk: () => {
+    const ean = validEan(($("#scanCode") || {}).value);
+    if (!ean) return toast("Code incomplet ou faux : vérifie les chiffres");
+    stopCamera(); onEan(ean);
+  },
+  addFromBase: async () => {
+    const s = ui.scan, ed = s && s.ed; if (!ed) return;
+    try {
+      toast("Ajout…");
+      const elId = await ensureElement(ed.tmdb && ed.tmdb[0], ed.title);
+      const cid = await addOwned(elId, ed, ed.ean, ed.cover);
+      if (ed.status !== "verifiee") basePost("/confirm", { ean: ed.ean }).catch(() => {});   // « c'est bien mon édition » aide à vérifier la fiche
+      resolveInfo(); toast(`« ${ed.title} » ajouté ✓`); copySheet(cid);
+    } catch(e){ console.error(e); toast("Ajout impossible : réessaie"); }
+  },
+  contributeFix: () => {
+    const ed = ui.scan.ed;
+    Object.assign(ui.scan, { fmt: ed.format, box: ed.box || "standard", label: ed.label, publisher: ed.publisher, discs: ed.discs });
+    contributeSheet(false);
+  },
+  scanFilmChange: () => { ui.scan.film = null; contributeSheet(); setTimeout(() => $("#scanQ")?.focus(), 200); },
+  scanPick: (v, b) => { ui.scan.film = (ui.scan.results || []).find(r => String(r.id) === b.dataset.id); contributeSheet(); },
+  scanFmt: v => { ui.scan.fmt = v; contributeSheet(); },
+  scanBox: v => { ui.scan.box = v; contributeSheet(); },
+  scanCoverClear: () => { ui.scan.cover = null; contributeSheet(); },
+  scanSubmit: async () => {
+    const s = ui.scan;
+    if (!s.film) return toast("Choisis d'abord le film ou la série");
+    if (!s.fmt) return toast("Choisis le format : DVD, Blu-ray ou 4K");
+    const tm = { id: s.film.id, kind: s.film.media_type === "tv" ? "tv" : "movie", title: s.film.title, original_title: s.film.original_title, release_date: s.film.release_date, poster_path: s.film.poster_path };
+    const f = { title: s.film.title, format: s.fmt, box: s.box, label: (s.label || "").trim(), publisher: (s.publisher || "").trim(), discs: (s.discs || "").trim(), year: Number((s.film.release_date || "").slice(0, 4)) || null };
+    try {
+      toast("Ajout…");
+      const elId = await ensureElement(tm, s.film.title);
+      const cid = await addOwned(elId, f, s.ean, null);
+      let shared = null;
+      try { shared = await basePost("/edition", await shareBody(s.ean, f, tm, s.cover)); }
+      catch(e){ console.warn("partage", e); toast(e.message === "demo" ? "Mode démo : rien n'est partagé" : "Ajouté chez toi ; partage impossible pour l'instant"); }
+      const c = S.copies[cid], ed = c && S.editions[c.editionId];
+      if (shared && c){
+        await write([{ type: "set", col: "copies", id: cid, data: { ...c, coverShared: shared.cover || null } },
+          ...(ed ? [{ type: "set", col: "editions", id: c.editionId, data: { ...ed, base: shared.status } }] : [])]);
+        toast("Ajouté et partagé ✓ Merci pour la communauté !");
+      } else if (s.cover && c) await storeCover(cid, s.cover, "photo");
+      resolveInfo(); copySheet(cid);
+    } catch(e){ console.error(e); toast("Ajout impossible : réessaie"); }
+  },
+  applyBase: async () => {
+    const ed = ui.scan.ed, c = S.copies[ui.scan.mode.copyId]; if (!ed || !c) return;
+    const cur = S.editions[c.editionId] || { elementId: c.elementId };
+    await write([{ type: "set", col: "editions", id: c.editionId, data: { ...cur, format: ed.format || c.format, box: ed.box || cur.box || "standard", label: ed.label || cur.label || "", publisher: ed.publisher || cur.publisher || "", discs: ed.discs || cur.discs || "", barcode: ed.ean, base: ed.status } },
+      { type: "set", col: "copies", id: c.id, data: { ...c, format: ed.format || c.format, coverShared: ed.cover || c.coverShared || null } }]);
+    if (ed.status !== "verifiee") basePost("/confirm", { ean: ed.ean }).catch(() => {});
+    toast("Fiche de la Base appliquée ✓"); copySheet(c.id);
+  },
+  shareCopy: async () => {
+    const c = S.copies[ui.sheet && ui.sheet.type === "editCopy" ? ui.sheet.id : ui.scan && ui.scan.mode.copyId]; if (!c) return;
+    const ed = edOf(c), el = S.elements[c.elementId] || {}, ean = validEan(ed.barcode);
+    if (!ean) return toast("Ajoute d'abord le code-barres");
+    const st = c.coverRef && S.covers[c.coverRef];
+    const cover = st && st.d && st.src && st.src !== "tmdb" ? { d: st.d, w: st.w, h: st.h } : undefined;
+    const f = { title: el.title, format: c.format, box: boxOf(c), label: ed.label, publisher: ed.publisher, discs: ed.discs, year: el.year };
+    try {
+      const shared = await basePost("/edition", await shareBody(ean, f, el.tmdbId ? { id: el.tmdbId, kind: el.kind === "tv" ? "tv" : "movie" } : null, cover));
+      await write([{ type: "set", col: "editions", id: c.editionId, data: { ...(S.editions[c.editionId] || { elementId: c.elementId, format: c.format }), base: shared.status } }]);
+      toast("Partagé dans la Base Précieux ✓ Merci !"); copySheet(c.id);
+    } catch(e){ toast(e.message === "demo" ? "Mode démo : rien n'est partagé" : "Partage impossible : " + e.message); }
+  },
   addEl: (v, b) => {
     const r = ui.results.find(x => String(x.id) === b.dataset.id); if (!r) return;
     let el = findByTmdb(r.media_type, r.id);
@@ -1355,6 +1675,8 @@ document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "cq") { ui.q = t.value.trim(); $("#cbody").innerHTML = bodyHtml(); return; }
   if (t.id === "q") { clearTimeout(search._t); const q = t.value; search._t = setTimeout(() => search(q), 400); return; }
+  if (t.id === "scanQ") { clearTimeout(scanSearch._t); const q = t.value; scanSearch._t = setTimeout(() => scanSearch(q), 400); return; }
+  if (/^scan(Label|Publisher|Discs)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
   if (t.dataset.edf && ui.sheet && ui.sheet.type === "editCopy") {
     const c = S.copies[ui.sheet.id], k = t.dataset.edf, v = t.value; if (!c) return;
     later("ed" + c.editionId + k, () => { const ed = S.editions[c.editionId] || { elementId: c.elementId, format: c.format }; put("editions", { ...ed, id: c.editionId, [k]: v }); });
@@ -1366,22 +1688,34 @@ document.addEventListener("input", e => {
 });
 /* Coller une jaquette : menu « Coller » natif de l'iPhone dans le cadre (plus fiable que le presse-papiers web) */
 document.addEventListener("paste", async e => {
-  if (!e.target.closest || !e.target.closest("#pastebox") || !ui.sheet || ui.sheet.type !== "cover") return;
+  if (!e.target.closest || !e.target.closest("#pastebox") || !ui.sheet || !["cover", "contribute"].includes(ui.sheet.type)) return;
   e.preventDefault();
   const id = ui.sheet.id, dt = e.clipboardData;
+  // Nouvelle édition (scanner) : l'image est gardée pour être partagée avec la fiche
+  const keep = ui.sheet.type === "contribute" ? (src => toJpeg(src).then(img => { ui.scan.cover = img; contributeSheet(); }).catch(() => toast("Image illisible : essaie « Prendre ou choisir une photo »"))) : null;
   let file = [...(dt.files || [])].find(f => f.type.startsWith("image/"));
   if (!file) for (const it of dt.items || []) if (it.kind === "file" && it.type.startsWith("image/")) { file = it.getAsFile(); break; }
-  if (file) return saveCoverFrom(id, file, "collee");
+  if (file) return keep ? keep(file) : saveCoverFrom(id, file, "collee");
   const html = dt.getData("text/html") || "", txt = (dt.getData("text/plain") || "").trim();
   const m = html.match(/<img[^>]+src=["']([^"']+)["']/i), src = m ? m[1] : /^https?:\/\/\S+\.(jpe?g|png|webp)/i.test(txt) ? txt : "";
-  if (src) return saveCoverFrom(id, src, "collee");
+  if (src) return keep ? keep(src) : saveCoverFrom(id, src, "collee");
   toast("Pas d'image à coller : sur Blu-ray.com, appui long sur la jaquette → Copier");
   const box = $("#pastebox"); if (box) box.innerHTML = "Appui long ici → <b>Coller</b>";
 });
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "addSaga") { let to = t.value; if (to === "__new") return newSagaSheet({ add: true }); ui.addSaga = to; }
-  if (t.id === "coverFile") { const f = t.files[0]; t.value = ""; if (f && ui.sheet && ui.sheet.type === "cover") saveCoverFrom(ui.sheet.id, f, "photo"); }
+  if (t.id === "coverFile") {
+    const f = t.files[0]; t.value = "";
+    if (f && ui.sheet && ui.sheet.type === "cover") saveCoverFrom(ui.sheet.id, f, "photo");
+    else if (f && ui.sheet && ui.sheet.type === "contribute") toJpeg(f).then(img => { ui.scan.cover = img; contributeSheet(); }).catch(() => toast("Image illisible"));
+  }
+  if (t.id === "scanFile") {
+    const f = t.files[0]; t.value = ""; if (!f) return;
+    const m = $("#scanMsg"); if (m) m.textContent = "Lecture de la photo…";
+    eanFromPhoto(f).then(ean => { if (ean) { stopCamera(); onEan(ean); } else if ($("#scanMsg")) $("#scanMsg").textContent = "Code non lu sur la photo : rapproche-toi, bien net, ou tape les chiffres."; })
+      .catch(() => { if ($("#scanMsg")) $("#scanMsg").textContent = "Lecteur indisponible : tape les chiffres."; });
+  }
   if (t.id === "importFile") {
     const file = t.files[0]; if (!file) return;
     file.text().then(async txt => {
@@ -1428,6 +1762,7 @@ async function firebaseApi(bust = ""){
     signUp: (e, p) => fb.createUserWithEmailAndPassword(authx, e, p),
     resetPw: e => fb.sendPasswordResetEmail(authx, e),
     signOut: () => fb.signOut(authx),
+    idToken: () => authx.currentUser ? authx.currentUser.getIdToken() : Promise.resolve(null),   // prouve à la Base Précieux qui contribue
     listen: (u, c, cb) => fb.onSnapshot(fb.collection(db, "users", u, c), { includeMetadataChanges: true }, s => cb(docsOf(s), s.metadata.fromCache), err => cb(null, true, err)),
     async write(u, ops){
       for (let i = 0; i < ops.length; i += 400){
@@ -1452,6 +1787,7 @@ async function demoApi(){
     onAuth: cb => setTimeout(() => cb({ uid: "demo", email: "mode démo (rien n'est enregistré)" }), 0),
     signIn: async () => {}, signUp: async () => {}, resetPw: async () => {},
     signOut: async () => toast("Mode démo : pas de compte"),
+    idToken: async () => null,
     listen: (u, c, cb) => { const l = { c, cb }; L.push(l); setTimeout(() => cb(copy(db[c]), false), 0); return () => L.splice(L.indexOf(l), 1); },
     async write(u, ops){ const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
     serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null

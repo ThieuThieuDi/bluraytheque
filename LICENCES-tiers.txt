@@ -1,0 +1,5 @@
+Précieux utilise ces bibliothèques libres :
+
+- zxing-wasm 3.1.9 (lecteur de codes-barres : scan-1.js, zxing_reader.wasm) — licence MIT — https://github.com/Sec-ant/zxing-wasm
+  basé sur zxing-cpp — licence Apache 2.0 — https://github.com/zxing-cpp/zxing-cpp
+- Firebase JS SDK 10.14.1 (fb-10.14.1.js) — licence Apache 2.0 — https://github.com/firebase/firebase-js-sdk
