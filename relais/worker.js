@@ -60,7 +60,12 @@ export async function verifyToken(token, env) {
 const clean = (v, n = 120) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 function cleanTmdb(t) {
   if (!Array.isArray(t)) return [];
-  return t.slice(0, 40).map(x => ({ id: Math.floor(Number(x && x.id)), kind: x && x.kind === "tv" ? "tv" : "movie" })).filter(x => x.id > 0);
+  // s : saisons d'une série contenues dans l'édition (v1.5), ex. [1, 2, 3]
+  return t.slice(0, 40).map(x => {
+    const o = { id: Math.floor(Number(x && x.id)), kind: x && x.kind === "tv" ? "tv" : "movie" };
+    if (o.kind === "tv" && Array.isArray(x.s)) { const s = [...new Set(x.s.map(n => Math.floor(Number(n))).filter(n => n >= 0 && n < 1000))].sort((a, b) => a - b).slice(0, 100); if (s.length) o.s = s; }
+    return o;
+  }).filter(x => x.id > 0);
 }
 function pub(row) {
   if (!row) return null;
