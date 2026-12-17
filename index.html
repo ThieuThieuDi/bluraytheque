@@ -282,6 +282,10 @@ header{position:relative}
 .orow button:disabled{opacity:.3}
 /* v1.7 — sagas intelligentes, filmographies */
 .film.nophys{outline-style:dotted;opacity:.75}
+.sw-row span small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.sw{position:relative;width:50px;height:30px;border-radius:15px;background:var(--glass2);border:1px solid var(--edge);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .2s}
+.sw.on{background:var(--gold);border-color:var(--gold)}.sw.on::after{transform:translateX(20px)}
 .film .np{position:absolute;left:4px;right:4px;bottom:5px;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.65);color:#ddd;font-size:8.5px;font-weight:700;text-align:center;letter-spacing:.2px}
 .ohandle{width:36px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;flex:none;user-select:none;-webkit-user-select:none}
 .orow.drag{background:var(--glass2);box-shadow:0 8px 24px rgba(0,0,0,.45);position:relative;z-index:3;border-radius:12px}
@@ -367,7 +371,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7";
+const VERSION = "1.7.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1127,8 +1131,8 @@ const shelves = list => `<div class="row">${list.map(el => filmCase(el)).join(""
 /* Filtres et tris */
 function qMatch(el){ if (!ui.q) return true; const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)); }
 /* La recherche ET le filtre s'appliquent ensemble */
-function matches(el){
-  if (!qMatch(el)) return false;
+function matches(el, noQ){
+  if (!noQ && !qMatch(el)) return false;
   if (ui.filter === "owned") return owned(el);
   if (ui.filter === "missing") return state(el) === "missing";
   if (ui.filter === "wish") return !!el.wish;
@@ -1169,6 +1173,23 @@ function shelfBody(){
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
 
+/* v1.7.1 : chaque vue a son propre tri des groupes */
+const GSORTS = {
+  collection: [["mine", "Mon ordre"], ["name", "Nom A → Z"], ["progress", "Les plus complètes d'abord"], ["owned", "Le plus d'objets possédés"]],
+  director: [["owned", "Le plus de films possédés"], ["name", "Nom A → Z"], ["recent", "Dernier film le plus récent"], ["progress", "Les plus complets d'abord"]],
+  actor: [["owned", "Le plus de films possédés"], ["name", "Nom A → Z"], ["recent", "Dernier film le plus récent"], ["progress", "Les plus complets d'abord"]]
+};
+const gsortOf = by => (settings().gsort || {})[by] || GSORTS[by][0][0];
+function sortGroups(by, out){
+  const v = gsortOf(by), got = g => g.els.filter(owned).length, tot = g => countable(g.els).length || 1;
+  const last = g => Math.max(0, ...g.els.map(el => Number(String(relDate(el)).slice(0, 4)) || 0).filter(y => y < 9999));
+  const name = (a, b) => a.title.localeCompare(b.title, "fr", { sensitivity: "base" });
+  const f = { name, owned: (a, b) => got(b) - got(a) || b.els.length - a.els.length || name(a, b),
+    progress: (a, b) => got(b) / tot(b) - got(a) / tot(a) || got(b) - got(a) || name(a, b),
+    recent: (a, b) => last(b) - last(a) || got(b) - got(a) || name(a, b) }[v];
+  if (!f) return out;
+  const fixed = out.filter(g => g.key === "_loose"); return [...out.filter(g => g.key !== "_loose").sort(f), ...fixed];
+}
 /* Groupes de « Classer par » */
 const GROUPS = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
 function groupsOf(by){
@@ -1177,7 +1198,7 @@ function groupsOf(by){
     seriesList().forEach(s => out.push({ key: s.id, title: s.name, sub: s.sub, els: sagaEls(s), saga: true, release: s.sortBy === "release" }));
     const loose = looseIds().map(id => S.elements[id]);
     if (loose.length) out.push({ key: "_loose", title: "Hors saga", sub: "Films et séries sans saga", els: loose });
-    return out;
+    return sortGroups(by, out);
   }
   const m = new Map(), add = (k, el) => { if (!m.has(k)) m.set(k, []); m.get(k).push(el); };
   Object.values(S.elements).forEach(el => {
@@ -1192,8 +1213,11 @@ function groupsOf(by){
   else if (by === "type") keys.sort((a, b) => Object.values(KINDS).indexOf(a) - Object.values(KINDS).indexOf(b));
   else keys.sort((a, b) => m.get(b).filter(owned).length - m.get(a).filter(owned).length || m.get(b).length - m.get(a).length || a.localeCompare(b, "fr"));
   keys.forEach(k => out.push({ key: k, title: k, els: m.get(k) }));
-  return out;
+  return GSORTS[by] ? sortGroups(by, out) : out;
 }
+const isOfficial = s => !!(s && (s.tpl || s.tmdbColl));
+/* La bascule visionnage / sortie n'apparaît que si les deux ordres sont différents */
+const orderDiffers = s => { if (!s) return false; const a = sagaEls({ ...s, sortBy: "watch" }).map(e => e.id).join(), b = sagaEls({ ...s, sortBy: "release" }).map(e => e.id).join(); return a !== b; };
 /* Films d'une saga : ordre de visionnage (celui de la saga) ou ordre de sortie */
 function sagaEls(s){
   const els = (s.items || []).map(id => S.elements[id]).filter(Boolean);
@@ -1201,7 +1225,9 @@ function sagaEls(s){
 }
 const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
 function section(by, g){
-  const total = countable(g.els).length, got = g.els.filter(owned).length, shown = groupEls(g).filter(matches);
+  const byName = ui.q && (by === "director" || by === "actor") && norm(g.title).includes(norm(ui.q));
+  if (ui.q && (by === "director" || by === "actor") && !byName) return "";
+  const total = countable(g.els).length, got = g.els.filter(owned).length, shown = groupEls(g).filter(el => matches(el, byName));
   if (!shown.length) return "";
   const pct = total ? Math.round(got / total * 100) : 0;
   return `<section class="saga glass">
@@ -1213,7 +1239,7 @@ function groupBody(by){
   if (by === "actor" && !Object.values(S.elements).some(el => el.cast)) return `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
   let body = (by === "collection" && !ui.q && ui.filter === "all" ? proposalsCard() : "") + gs.map(g => section(by, g)).join("");
   if (!body) body = emptyMsg();
-  if (by === "collection") setTimeout(refreshAutoSagas, 800);
+  if (by === "collection") setTimeout(() => { refreshAutoSagas(); ensureTemplates().then(() => { if (ui.view === "collection" && !ui.sheet) render(); }); }, 800);
   if (by === "collection" && !ui.q) body += `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
   return body;
 }
@@ -1336,8 +1362,8 @@ function sagaRows(el){
       <button class="lrow" data-act="pickSaga"><span>${list.length ? "Changer de saga ou en ajouter une" : "Aucune saga"}</span><span class="val">${list.length ? "" : "choisir"}${ICON.chev}</span></button></div>`;
 }
 /* « Pas sorti en physique » (surtout des séries de plateformes) */
-const noPhysRow = el => owned(el) ? "" : `<div class="lbl">Édition physique</div>
-    <button class="wish ${el.noPhys ? "on" : ""}" data-act="noPhys"><span class="box">${el.noPhys ? "✓" : ""}</span>${el.noPhys ? "Pas sorti en physique : ne compte pas comme manquant" : "Pas sorti en physique ?"}</button>`;
+const noPhysRow = el => owned(el) ? "" : `<div class="lbl">Édition physique</div><div class="lgroup glass" style="margin-top:0">
+    <button class="lrow sw-row" data-act="noPhys" role="switch" aria-checked="${!el.noPhys}"><span>Existe en DVD / Blu-ray<small>${el.noPhys ? "Non : ne compte pas comme manquant" : "Oui : compte comme manquant tant que tu ne l'as pas"}</small></span><span class="sw ${el.noPhys ? "" : "on"}"></span></button></div>`;
 
 /* Fiche d'un OBJET que je possède : affichage seul (le boîtier, puis le film). Les réglages sont derrière « Modifier ». */
 function copySheet(id){
@@ -1541,7 +1567,7 @@ function groupSheet(by, key){
     : `${got} possédé${got > 1 ? "s" : ""} sur ${els.length}`;
   openSheet(`<h3>${esc(g.title)}</h3><div class="sub">${subTxt}</div>
     <div class="progbar" style="margin:0 0 14px"><i style="width:${total ? Math.round(got / total * 100) : 0}%"></i></div>
-    ${g.saga ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">Ordre de visionnage</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Ordre de sortie</button></div>` : ""}
+    ${g.saga && orderDiffers(S.series[g.key]) ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">Ordre de visionnage</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Ordre de sortie</button></div>` : ""}
     ${person ? `<div class="fhead"><b>Dans ta collection</b><span>${plural(els.length, "titre")}</span></div>` : ""}
     <div class="ggrid">${els.map((el, i) => `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}</small></div>`).join("")}</div>
     ${person ? filmoBlock(fl, extra) : ""}
@@ -1562,8 +1588,10 @@ function sortSheet(){
   const opt = (act, v, l, on) => `<button class="lrow" data-act="${act}" data-v="${v}"><span>${l}</span><span class="val">${on ? "✓" : ""}</span></button>`;
   openSheet(`<h3>Affichage</h3>
     ${ui.view !== "shelf" ? `<div class="lbl">Afficher</div><div class="lgroup glass" style="margin-top:0">${FILTERS.map(([v, l]) => opt("setFilter", v, l, ui.filter === v)).join("")}</div>` : `<div class="sub">L'étagère montre tous les objets que tu possèdes.</div>`}
-    <div class="lbl">Trier</div><div class="lgroup glass" style="margin-top:0">${SORTS.map(([v, l]) => opt("setSort", v, l, curSort() === v)).join("")}</div>
-    ${ui.view === "collection" ? `<p class="sub" style="margin-top:10px">Dans une saga, l'ordre de visionnage est toujours gardé.</p>` : ""}`);
+    ${GSORTS[ui.view] ? `<div class="lbl">${{ collection: "Ranger les sagas", director: "Ranger les réalisateurs", actor: "Ranger les acteurs" }[ui.view]}</div>
+      <div class="lgroup glass" style="margin-top:0">${GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, l, gsortOf(ui.view) === v)).join("")}</div>` : ""}
+    ${ui.view === "collection" ? `<p class="sub" style="margin-top:10px">Dans une saga, les films gardent leur ordre (visionnage ou sortie, au choix dans la saga).</p>`
+      : `<div class="lbl">${ui.view === "shelf" ? "Trier" : "Trier les films"}</div><div class="lgroup glass" style="margin-top:0">${SORTS.filter(([v]) => ui.view === "shelf" || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)).join("")}</div>`}`);
 }
 
 function backupsSheet(){
@@ -1591,11 +1619,11 @@ function sagaSheet(id){
     <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
     <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub || "")}" placeholder="Ex : ordre chronologique">
     <div class="lbl">Ordre de visionnage</div>
-    <div class="sub" style="margin-top:-4px">Fais glisser ≡ pour changer l'ordre.</div>
-    <div class="lgroup glass" style="margin-top:0" id="olist" data-id="${esc(s.id)}">${items.map((el, k) => `<div class="orow" data-id="${esc(el.id)}"><span class="ohandle" aria-label="Déplacer">≡</span><span class="onum">${k + 1}</span><span class="otitle">${esc(el.title)}</span>${el.kind === "tv" ? `<span class="otag">série</span>` : ""}
+    <div class="sub" style="margin-top:-4px">${isOfficial(s) ? "Ordre officiel : il ne se modifie pas." : "Fais glisser ≡ pour changer l'ordre."}</div>
+    <div class="lgroup glass" style="margin-top:0" id="olist" data-id="${esc(s.id)}">${items.map((el, k) => `<div class="orow" data-id="${esc(el.id)}">${isOfficial(s) ? "" : `<span class="ohandle" aria-label="Déplacer">≡</span>`}<span class="onum">${k + 1}</span><span class="otitle">${esc(el.title)}</span>${el.kind === "tv" ? `<span class="otag">série</span>` : ""}
       <button data-act="sagaRemove" data-id="${esc(el.id)}" aria-label="Retirer de la saga">✕</button></div>`).join("") || `<div class="lrow static"><span>Aucun film</span></div>`}</div>
     <button class="btn" data-act="sagaAddTitle" data-id="${esc(s.id)}">＋ Ajouter un film ou une série</button>
-    <button class="btn" data-act="tplList" data-id="${esc(s.id)}">Compléter avec un modèle officiel</button>
+    ${isOfficial(s) ? "" : `<button class="btn" data-act="tplList" data-id="${esc(s.id)}">Compléter avec un modèle officiel</button>`}
     <div class="lbl">Place de la saga dans la liste</div>
     <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
     <button class="btn" data-act="openGroup" data-by="collection" data-id="${esc(s.id)}">← Retour à la saga</button>
@@ -1783,16 +1811,19 @@ async function collById(id){
 /* Sagas proposées : la saga TMDB d'un film que j'ai et qui n'est rangé dans aucune saga */
 function proposals(){
   const done = new Set(seriesList().map(s => s.tmdbColl).filter(Boolean)), no = new Set(settings().noColl || []), m = new Map();
+  const inTpl = new Set(tplProposals().flatMap(p => [...p.ids]));
   Object.values(S.elements).forEach(el => {
-    const c = el.coll; if (!c || !c.id || done.has(c.id) || no.has(c.id) || !owned(el) || sagasOf(el.id).length) return;
+    const c = el.coll; if (!c || !c.id || done.has(c.id) || no.has(c.id) || !owned(el) || sagasOf(el.id).length || inTpl.has(el.id)) return;
     if (!m.has(c.id)) m.set(c.id, { id: c.id, name: collName(c.name), els: [] });
     m.get(c.id).els.push(el);
   });
   return [...m.values()].sort((a, b) => b.els.length - a.els.length || a.name.localeCompare(b.name, "fr"));
 }
 function proposalsCard(){
-  const list = proposals(); if (!list.length) return "";
-  return `<section class="proposals glass"><h2>Sagas proposées</h2><div class="sub" style="margin:0 0 4px">Tous les films de la saga, rangés par date de sortie. Les nouveaux s'ajoutent tout seuls.</div>
+  const list = proposals(), tps = tplProposals(); if (!list.length && !tps.length) return "";
+  return `<section class="proposals glass"><h2>Sagas proposées</h2><div class="sub" style="margin:0 0 4px">Complètes et dans l'ordre officiel, séries comprises. Les nouveautés s'ajoutent toutes seules.</div>
+    ${tps.map(p => `<div class="prop"><span>${esc(p.into ? p.into.name : p.t.name)}<small>${p.into ? `À compléter avec « ${esc(p.t.name)} » · ` : ""}tu en as ${p.mine.length} sur ${p.total}</small></span>
+      <button class="mini go" data-act="tplProp" data-v="${p.t.id}" data-id="${esc(p.into ? p.into.id : "")}">${p.into ? "Compléter" : "Créer"}</button><button class="mini no" data-act="tplNo" data-v="${p.t.id}" aria-label="Non merci">✕</button></div>`).join("")}
     ${list.map(p => `<div class="prop"><span>${esc(p.name)}<small>Tu as ${esc(p.els.map(e => e.title).join(", "))}</small></span>
       <button class="mini go" data-act="collCreate" data-v="${p.id}">Créer</button><button class="mini no" data-act="collNo" data-v="${p.id}" aria-label="Non merci">✕</button></div>`).join("")}</section>`;
 }
@@ -1883,32 +1914,51 @@ async function tplFind([t, q, y]){
   return r ? { ...r, media_type: type, title: r.title || r.name, release_date: r.release_date || r.first_air_date || "" } : null;
 }
 /* Applique un modèle : nouvelle saga (into vide) ou complète une saga existante sans rien perdre ni changer l'ordre choisi */
+/* v1.7.1 : les titres de chaque modèle sont retrouvés une seule fois, puis gardés dans les réglages (tplIds) */
+const tplCached = t => { const c = (settings().tplIds || {})[t.id]; return c && c.n === t.items.length ? c.list : null; };
+const tplR = x => x && { id: x[1], media_type: x[0], title: x[2], release_date: x[3] || "", poster_path: x[4] || null };
+async function resolveTpl(t, progress){
+  const cached = tplCached(t); if (cached) return cached.map(tplR);
+  const found = new Array(t.items.length); let done = 0, i = 0;
+  const worker = async () => { while (i < t.items.length){ const k = i++; try { found[k] = await tplFind(t.items[k]); } catch(e){ if (e.message === "401" || e.message === "nokey") throw e; found[k] = undefined; } done++; if (progress) progress(done); } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (!found.includes(undefined) && !DEMO){   // tout a répondu (même « introuvable ») → on garde
+    const list = found.map(r => r ? [r.media_type, r.id, r.title, r.release_date || "", r.poster_path || null] : null);
+    const ids = { ...(settings().tplIds || {}), [t.id]: { n: t.items.length, list } };
+    S.meta.settings = { ...settings(), tplIds: ids }; saveSettings({ tplIds: ids }).catch(() => {});
+  }
+  return found.map(r => r || null);
+}
+/* Place les titres du modèle (T, dans l'ordre officiel) dans une liste existante sans toucher à l'ordre de celle-ci */
+function mergeTpl(items, T, skip){
+  const res = [...items];
+  T.forEach((x, k) => {
+    if (res.includes(x) || skip.has(tmKey(S.elements[x]))) return;
+    let at = -1;
+    for (let j = k - 1; j >= 0 && at < 0; j--) if (res.includes(T[j])) at = res.indexOf(T[j]) + 1;
+    if (at < 0) for (let j = k + 1; j < T.length && at < 0; j++) if (res.includes(T[j])) at = res.indexOf(T[j]);
+    res.splice(at < 0 ? res.length : at, 0, x);
+  });
+  return res;
+}
+/* Applique un modèle : nouvelle saga (into vide) ou complète une saga existante sans rien perdre ni changer l'ordre choisi */
 async function applyTemplate(tplId, into){
   const t = TEMPLATES.find(x => x.id === tplId); if (!t || applyTemplate.busy) return;
-  if (!settings().tmdbKey) return toast("Ajoute ta clé TMDB dans Réglages");
+  if (!settings().tmdbKey && !tplCached(t)) return toast("Ajoute ta clé TMDB dans Réglages");
   applyTemplate.busy = true;
   const show = n => openSheet(`<h3>${esc(t.name)}</h3><div class="sub">Je retrouve les films et séries… ${n} / ${t.items.length}</div>
     <div class="progbar" style="margin:6px 0 14px"><i style="width:${Math.round(n / t.items.length * 100)}%"></i></div>`);
   ui.sheet = { type: "tplBusy" }; show(0);
   try {
-    const found = new Array(t.items.length); let done = 0, i = 0, miss = [];
-    const worker = async () => { while (i < t.items.length){ const k = i++; try { found[k] = await tplFind(t.items[k]); } catch(e){ if (e.message === "401" || e.message === "nokey") throw e; found[k] = null; } done++; if (ui.sheet && ui.sheet.type === "tplBusy") show(done); } };
-    await Promise.all([worker(), worker(), worker(), worker()]);
-    const ops = [], T = [];
+    const found = await resolveTpl(t, n => { if (ui.sheet && ui.sheet.type === "tplBusy") show(n); });
+    const ops = [], T = [], miss = [];
     found.forEach((r, k) => { if (!r) { miss.push(t.items[k][1]); return; } const x = elFromTm(r); ops.push(...x.ops); if (x.el) S.elements[x.id] = x.el; if (!T.includes(x.id)) T.push(x.id); });
     const cur = into && S.series[into];
     let id, name;
     // Compléter une saga existante : copie de sécurité avant (règle du projet)
     if (cur && !DEMO) await makeBackup(`Avant le modèle « ${t.name} »`).catch(() => {});
     if (cur){
-      const skip = new Set(cur.skip || []), res = [...(cur.items || [])];
-      T.forEach((x, k) => {
-        if (res.includes(x) || skip.has(tmKey(S.elements[x]))) return;
-        let at = -1;
-        for (let j = k - 1; j >= 0 && at < 0; j--) if (res.includes(T[j])) at = res.indexOf(T[j]) + 1;
-        if (at < 0) for (let j = k + 1; j < T.length && at < 0; j++) if (res.includes(T[j])) at = res.indexOf(T[j]);
-        res.splice(at < 0 ? res.length : at, 0, x);
-      });
+      const res = mergeTpl(cur.items || [], T, new Set(cur.skip || []));
       const added = res.length - (cur.items || []).length;
       // les films créés mais finalement pas ajoutés (retirés avant par moi) ne restent pas dans l'appli
       const used = new Set(res); const keepOps = ops.filter(o => o.col !== "elements" || used.has(o.id));
@@ -1927,6 +1977,38 @@ async function applyTemplate(tplId, into){
     applyTemplate.busy = false; closeSheet(); render();
     toast(e.message === "401" ? "Clé TMDB refusée" : e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : "Pas de connexion à TMDB");
   }
+}
+/* Modèles proposés tout seuls : un modèle dont je possède au moins un titre et qui n'a pas encore sa saga.
+   Si mes titres sont déjà dans une de MES sagas, on propose de la compléter ; sinon d'en créer une. */
+function tplProposals(){
+  const no = new Set(settings().noTpl || []), out = [];
+  TEMPLATES.forEach(t => {
+    const list = tplCached(t); if (!list || no.has(t.id) || seriesList().some(s => s.tpl === t.id)) return;
+    const els = list.filter(Boolean).map(x => findByTmdb(x[0], x[1])).filter(Boolean);
+    const mine = els.filter(owned); if (!mine.length) return;
+    const cnt = new Map(); els.forEach(el => sagasOf(el.id).filter(s => !isOfficial(s)).forEach(s => cnt.set(s.id, (cnt.get(s.id) || 0) + 1)));
+    const into = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0];
+    out.push({ t, mine, total: list.filter(Boolean).length, into: into ? S.series[into[0]] : null, ids: new Set(els.map(e => e.id)) });
+  });
+  return out;
+}
+/* Résout les modèles en arrière-plan (une fois), puis complète les sagas faites d'après un modèle si le modèle a grandi */
+async function ensureTemplates(){
+  if (DEMO || ensureTemplates.done || !settings().tmdbKey || !navigator.onLine) return;
+  ensureTemplates.done = true; let changed = false;
+  for (const t of TEMPLATES){
+    if (!tplCached(t)) { try { await resolveTpl(t); changed = true; } catch(e){ return; } }
+    const s = seriesList().find(x => x.tpl === t.id), list = tplCached(t); if (!s || !list) continue;
+    const ops = [], T = [];
+    list.forEach(x => { const r = tplR(x); if (!r) return; const e = elFromTm(r); ops.push(...e.ops); if (e.el) S.elements[e.id] = e.el; T.push(e.id); });
+    const res = mergeTpl(s.items || [], T, new Set(s.skip || []));
+    const used = new Set(res); ops.filter(o => o.col === "elements" && !used.has(o.id)).forEach(o => delete S.elements[o.id]);
+    if (res.length > (s.items || []).length){
+      write([...ops.filter(o => used.has(o.id)), { type: "set", col: "series", id: s.id, data: { ...s, items: res } }]);
+      toast(`Nouveau dans « ${s.name} » : ${plural(res.length - s.items.length, "titre")}`); changed = true;
+    }
+  }
+  if (changed) { resolveInfo(); render(); }
 }
 
 /* ---------- v1.7 : filmographies complètes (réalisateurs, acteurs) ---------- */
@@ -2055,6 +2137,7 @@ const actions = {
   tab: v => { ui.tab = v; closeSheet(); render(); scrollTo(0, 0); },
   setFilter: v => { ui.filter = v; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
   openSort: () => sortSheet(),
+  setGsort: v => { const g = { ...(settings().gsort || {}), [ui.view]: v }; S.meta.settings = { ...settings(), gsort: g }; saveSettings({ gsort: g }).catch(() => {}); sortSheet(); render(); },
   setSort: v => { saveSettings({ sort: v }).then(() => {}, () => {}); S.meta.settings = { ...settings(), sort: v }; sortSheet(); render(); },
   notifs: () => notifSheet(),
   openGroup: (v, b) => groupSheet(b.dataset.by, b.dataset.id),
@@ -2076,6 +2159,8 @@ const actions = {
   tplList: (v, b) => tplListSheet(b.dataset.id),
   tplApply: (v, b) => applyTemplate(v, b.dataset.id || ""),
   collCreate: v => createCollSaga(Number(v)),
+  tplProp: (v, b) => applyTemplate(v, b.dataset.id || ""),
+  tplNo: v => { const no = [...new Set([...(settings().noTpl || []), v])]; S.meta.settings = { ...settings(), noTpl: no }; saveSettings({ noTpl: no }).catch(() => {}); render(); },
   collNo: v => { const no = [...new Set([...(settings().noColl || []), Number(v)])]; S.meta.settings = { ...settings(), noColl: no }; saveSettings({ noColl: no }).catch(() => {}); render(); },
   openTm: (v, b) => tmSheet(v, b.dataset.id),
   tmHave: v => { const r = ui.sheet.r, x = elFromTm(r); write(x.ops); const cid = addCopy(x.id, v); resolveInfo(); toast(`« ${r.title} » ${FMT[v].label} ajouté ✓`); editCopySheet(cid, true); render(); },

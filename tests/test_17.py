@@ -165,7 +165,10 @@ with sync_playwright() as p:
 
     # --- Sagas proposées (Dune n'est dans aucune saga) ---
     act("view", v="shelf"); act("view", v="collection"); page.wait_for_timeout(500)
-    t = body(); ok("Sagas proposées" in t and "Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
+    page.wait_for_timeout(2500); t = body(); ok("Sagas proposées" in t and "Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
+    ok("Terre du Milieu" in t.split("Sagas proposées")[1].split("Dune")[0] and "À compléter avec « Terre du Milieu »" in t and "tu en as 1 sur 8" in t, "modèle officiel proposé tout seul : compléter ma saga Terre du Milieu")
+    ok(len(db()["meta"]["settings"].get("tplIds", {})) == 6 and db()["meta"]["settings"]["tplIds"]["tdm"]["list"][5][1] == 120, "titres des 6 modèles retrouvés une fois et gardés")
+    act("tplNo", v="tdm"); ok("À compléter" not in body(), "✕ : proposition du modèle écartée")
     ok("Seigneur" not in t.split("Sagas proposées")[1].split("Terre du Milieu")[0], "pas de proposition pour un film déjà rangé")
     act("collCreate", v="726871"); page.wait_for_timeout(1200)
     d = db(); dune = sid_by_name("Dune")
@@ -176,8 +179,8 @@ with sync_playwright() as p:
     # --- Pas sorti en physique ---
     d2 = dune["items"][1]
     page.locator(f'#cbody [data-act="openEl"][data-id="{d2}"]').first.click(); page.wait_for_timeout(400)
-    ok("Pas sorti en physique ?" in sheet(), "option « Pas sorti en physique » sur un titre manquant")
-    act("noPhys"); ok(db()["elements"][d2].get("noPhys") is True, "marqué pas en physique")
+    ok("Existe en DVD / Blu-ray" in sheet() and page.locator("#sheet .sw.on").count() == 1, "interrupteur « Existe en DVD / Blu-ray » (oui par défaut)")
+    act("noPhys"); ok(db()["elements"][d2].get("noPhys") is True and page.locator("#sheet .sw.on").count() == 0 and "ne compte pas comme manquant" in sheet(), "interrupteur sur Non : marqué pas en physique")
     act("close"); t = body()
     ok(re.search(r"Dune[^\n]*\n[^\n]*\n?\s*1\s*/\s*1", t) is not None and "Pas en physique" in t, "ne compte plus comme manquant (1 / 1), étiquette visible")
     act("openSort"); act("setFilter", v="missing"); act("close")
@@ -186,14 +189,14 @@ with sync_playwright() as p:
 
     # --- Ordre de visionnage / ordre de sortie + glisser-déposer ---
     act("openGroup", by="collection", id="s1"); s = sheet()
-    ok("Ordre de visionnage" in s and "Ordre de sortie" in s, "bascule d'ordre dans la saga")
+    ok("Ordre de sortie" not in s, "bascule cachée quand les deux ordres sont identiques")
     act("openSaga", id="s1"); ok("Fais glisser" in sheet() and page.locator("#olist .ohandle").count() == 2, "Modifier la saga : poignées de glisser-déposer")
     h = page.locator("#olist .orow").nth(0).locator(".ohandle").bounding_box(); r2 = page.locator("#olist .orow").nth(1).bounding_box()
     page.mouse.move(h["x"] + h["width"] / 2, h["y"] + h["height"] / 2); page.mouse.down()
     for k in range(1, 11): page.mouse.move(h["x"] + h["width"] / 2, h["y"] + h["height"] / 2 + (r2["y"] + r2["height"] * 0.85 - h["y"] - h["height"] / 2) * k / 10); page.wait_for_timeout(40)
     page.mouse.up(); page.wait_for_timeout(500)
     ok(db()["series"]["s1"]["items"] == ["fl2", "fl1"], f"glisser-déposer : ordre changé {db()['series']['s1']['items']}")
-    act("openGroup", by="collection", id="s1")
+    act("openGroup", by="collection", id="s1"); ok("Ordre de sortie" in sheet(), "bascule visible quand les ordres diffèrent")
     order = lambda: page.eval_on_selector("#sheet .ggrid", "g => [...g.querySelectorAll('.gitem small')].map(x => x.textContent)")
     ok("Deux Tours" in order()[0], "ordre de visionnage = ordre choisi")
     act("sagaSort", v="release"); ok("Communauté" in order()[0] and db()["series"]["s1"]["sortBy"] == "release", "ordre de sortie : par date, et gardé")
@@ -209,6 +212,14 @@ with sync_playwright() as p:
 
     # --- Filmographie complète d'un réalisateur ---
     act("view", v="director"); page.wait_for_timeout(300)
+    act("openSort"); s = sheet(); ok("Ranger les réalisateurs" in s and "Dernier film le plus récent" in s and "Trier les films" in s, "tri propre aux réalisateurs")
+    act("setGsort", v="name"); act("close")
+    heads = page.eval_on_selector_all("#cbody .saga-head h2", "h => h.map(x => x.textContent)")
+    ok(heads == sorted(heads, key=str.lower), f"réalisateurs rangés de A à Z {heads}")
+    page.click('[data-act="toggleSearch"]'); page.fill("#cq", "villeneuve"); page.wait_for_timeout(500)
+    heads = page.eval_on_selector_all("#cbody .saga-head h2", "h => h.map(x => x.textContent)")
+    ok(heads == ["Denis Villeneuve"], f"recherche d'un réalisateur par son nom {heads}")
+    page.click('[data-act="toggleSearch"]'); page.wait_for_timeout(300)
     act("openGroup", by="director", id="Peter Jackson"); page.wait_for_timeout(1200); s = sheet()
     ok(108 in PERSON_CALLS and "Le reste de sa filmographie" in s, "filmographie chargée (identifiant gardé sur les films)")
     ok("Braindead" in s and "Futur film" in s and "À venir" in s, "films manquants affichés, film à venir signalé")
@@ -239,7 +250,8 @@ with sync_playwright() as p:
     ok(d["elements"][tdm["items"][0]]["kind"] == "tv" and 777 not in tids, "séries comprises, bon résultat choisi (titre original + année)")
     ok("fl1" in tdm["items"] and "fl2" in tdm["items"] and tdm["items"].count(hob[0]["id"]) == 1, "films déjà dans l'appli réutilisés")
     ok(len(d["elements"]) == n_el + 4, f"seulement les titres absents créés ({len(d['elements']) - n_el})")
-    ok("8 titres" in sheet() or "Terre du Milieu" in sheet(), "la saga s'ouvre")
+    ok("Terre du Milieu" in sheet(), "la saga s'ouvre")
+    act("openSaga", id=tdm["id"]); ok("Ordre officiel" in sheet() and page.locator("#olist .ohandle").count() == 0 and "Compléter avec un modèle" not in sheet(), "saga officielle : ordre verrouillé, pas de poignées")
     act("close")
 
     # --- Modèle officiel : compléter MA saga sans rien perdre ---
@@ -289,7 +301,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.7" in page.inner_text("#app"), "version 1.7 affichée")
+    ok("Précieux v1.7.1" in page.inner_text("#app"), "version 1.7.1 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
