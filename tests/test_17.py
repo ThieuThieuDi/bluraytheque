@@ -313,6 +313,14 @@ with sync_playwright() as p:
     ok("de sa saga" in sheet() or "de ses sagas" in sheet(), "titre d'une saga : « Retirer … de l'appli et de sa saga »")
     act("delEl"); d = db(); ok(nb not in d["elements"] and tmkey_py(nb) in d["series"]["s1"]["skip"], "retiré de l'appli, et la saga s'en souvient (il ne reviendra pas)")
 
+    # dernier exemplaire d'un film hors saga et hors souhaits : le film quitte l'appli (pas de « manquant » orphelin)
+    ff = [e for e in db()["elements"].values() if e.get("tmdbId") == 6666][0]; cf = [c for c in db()["copies"].values() if c["elementId"] == ff["id"]][0]
+    act("close"); act("view", v="shelf"); page.locator(f'.gshelf [data-act="openCopy"][data-id="{cf["id"]}"]').click(); page.wait_for_timeout(400)
+    act("editCopy", id=cf["id"]); act("delCopy"); d = db()
+    ok(cf["id"] not in d["copies"] and ff["id"] not in d["elements"], "dernier objet d'un film hors saga retiré : le film ne traîne pas en « manquant »")
+    # point sur « Sagas » quand il y a des propositions
+    act("view", v="shelf"); ok(page.locator('#app [data-act="view"][data-v="collection"] .cdot').count() == 0, "pas de point sur « Sagas » sans proposition")
+
     # --- Données : cohérence ---
     d = db()
     ok(all(c["elementId"] in d["elements"] and c["editionId"] in d["editions"] for c in d["copies"].values()), "chaque objet pointe vers un film et une édition existants")
@@ -335,7 +343,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.7.3" in page.inner_text("#app"), "version 1.7.3 affichée")
+    ok("Précieux v1.7.4" in page.inner_text("#app"), "version 1.7.4 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

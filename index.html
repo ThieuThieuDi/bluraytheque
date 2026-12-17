@@ -292,6 +292,7 @@ header{position:relative}
 .ohandle{width:36px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;flex:none;user-select:none;-webkit-user-select:none}
 .orow.drag{background:var(--glass2);box-shadow:0 8px 24px rgba(0,0,0,.45);position:relative;z-index:3;border-radius:12px}
 .orow .otag{font-size:11px;color:var(--muted);flex:none}
+.chip .cdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px}
 .pill-saga{display:flex;align-items:center;gap:8px;margin:12px 0 2px;padding:9px 8px 9px 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge);font-size:14px}
 .pill-saga b{flex:1}.pill-saga button{width:30px;height:30px;border-radius:50%;color:var(--muted)}
 .proposals{margin:12px 18px 0;padding:14px;border-radius:24px}
@@ -377,7 +378,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.3";
+const VERSION = "1.7.4";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -662,6 +663,8 @@ async function afterServer(){
   if (!DEMO && Object.keys(S.elements).length && !settings().v13){ try { await makeBackup("Avant Précieux 1.3"); await saveSettings({ v13: Date.now() }); } catch(e){ console.error(e); } }
   resolvePosters(); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
+  // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (point sur « Sagas » s'il y a du nouveau)
+  if (!DEMO) setTimeout(() => { refreshAutoSagas(); ensureTemplates().then(scheduleRender); }, 6000);
 }
 
 /* ---------- Jaquettes enregistrées dans la collection (v1.3) ----------
@@ -867,7 +870,7 @@ function contributeSheet(offline){
     ${!coffret ? `<div class="sub" style="margin-top:8px;font-size:12.5px">Plusieurs films dans une même boîte ? Choisis <b>Coffret</b>.</div>` : ""}`}
     <div class="lbl">${manual && coffret ? 3 : 4}. Détails (facultatif)</div>
     <div class="fgrid">
-      <label class="full"><span class="flabel">Nom de l'édition</span><input class="field" id="scanLabel" value="${esc(s.label || "")}" placeholder="Ex : Édition limitée"></label>
+      <label class="full"><span class="flabel">Nom de l'édition</span><input class="field" id="scanLabel" value="${esc(s.label || "")}" placeholder="Ex : 40e anniversaire, Director's Cut…"></label>
       <label><span class="flabel">Éditeur</span><input class="field" id="scanPublisher" value="${esc(s.publisher || "")}" placeholder="Ex : Warner"></label>
       <label><span class="flabel">Disques</span><input class="field" id="scanDiscs" inputmode="numeric" value="${esc(s.discs || "")}" placeholder="Ex : 2"></label>
       ${manual ? `<label class="full"><span class="flabel">Code-barres</span><input class="field" id="scanTyped" inputmode="numeric" value="${esc(s.typed || "")}" placeholder="13 chiffres sous le code (pour le partager)"></label>` : ""}
@@ -1308,7 +1311,7 @@ function collectionView(){
   <div class="counters">${tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b><span>${l}</span></button>`).join("")}</div>
   ${ui.fmt && ui.view === "shelf" ? `<p class="note-g">Seulement : ${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   <div class="toolbar">
-    <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
+    <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}${v === "collection" && ui.view !== "collection" && hasProposals() ? `<i class="cdot" aria-label="Sagas proposées"></i>` : ""}</button>`).join("")}</div>
     <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}${custom ? `<i class="dot"></i>` : ""}</button>
   </div>
   ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur, édition…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
@@ -1428,7 +1431,7 @@ function editCopySheet(id, isNew){
     <button class="btn" data-act="boxAddSheet">＋ Ajouter un film au coffret</button>` : ""}
     <div class="lbl">Détails (facultatif)</div>
     <div class="fgrid">
-      ${f("label", "Nom de l'édition", "Ex : Édition limitée, Collector…")}
+      ${f("label", "Nom de l'édition", "Ex : 40e anniversaire, Director's Cut…")}
       ${f("publisher", "Éditeur", "Ex : Warner")}
       ${f("discs", "Disques", "Ex : 2", 'inputmode="numeric"')}
       ${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}
@@ -1837,6 +1840,7 @@ function proposals(){
   });
   return [...m.values()].sort((a, b) => b.els.length - a.els.length || a.name.localeCompare(b.name, "fr"));
 }
+const hasProposals = () => { try { return proposals().length + tplProposals().length > 0; } catch(e){ return false; } };
 function proposalsCard(){
   const list = proposals(), tps = tplProposals(); if (!list.length && !tps.length) return "";
   const n = list.length + tps.length;
@@ -2281,9 +2285,13 @@ const actions = {
   },
   delCopy: () => {
     const c = S.copies[ui.sheet.id], el = c && S.elements[c.elementId]; if (!c) return;
-    if (!confirm(isBox(c) ? `Retirer le coffret « ${titleOf(c)} » de ta collection ?\n\nSes ${itemsOf(c).length} films restent dans l'appli (dans leurs sagas, comme manquants s'ils ne sont pas ailleurs).`
-      : `Retirer « ${el.title} » (${objLine(c)}) de ta collection ?\n\nLe film reste dans l'appli (et dans sa saga, comme manquant).`)) return;
-    removeCopy(c.id); closeSheet(); render(); toast("Objet retiré");
+    const last = !isBox(c) && copiesOf(el.id).length === 1, inSaga = sagasOf(el.id).length > 0;
+    if (!confirm(isBox(c) ? `Retirer le coffret « ${titleOf(c)} » de ta collection ?\n\nSes ${itemsOf(c).length} films restent dans leurs sagas (comme manquants s'ils ne sont pas ailleurs).`
+      : `Retirer « ${el.title} » (${objLine(c)}) de ta collection ?${last ? (inSaga ? `\n\nIl reste dans ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}, comme manquant.` : el.wish ? "\n\nIl reste dans tes souhaits." : "") : ""}`)) return;
+    removeCopy(c.id);
+    // Dernier exemplaire d'un film qui n'est dans aucune saga ni dans les souhaits : il quitte l'appli (sinon il traînerait en « manquant » dans Hors saga)
+    if (last && !inSaga && !el.wish && !String(el.note || "").trim()) write([{ type: "del", col: "elements", id: el.id }]);
+    closeSheet(); render(); toast("Objet retiré");
   },
   wish: () => { const el = S.elements[ui.sheet.id]; put("elements", { ...el, wish: !el.wish }); refreshSheet(); },
   pickCover: (v, b) => coverSheet(b.dataset.id),
