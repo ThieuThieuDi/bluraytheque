@@ -29,7 +29,11 @@ window.__PRECIEUX_FAKE__ = () => {
     signIn: async () => {}, signUp: async () => {}, resetPw: async () => {}, signOut: async () => {},
     idToken: async () => "jeton-test",
     listen: (u, c, cb) => { const l = { c, cb }; L.push(l); setTimeout(() => cb(copy(db[c]), false), 0); return () => L.splice(L.indexOf(l), 1); },
-    async write(u, ops){ const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
+    async write(u, ops){
+      // comme Firestore : une liste dans une liste est refusée (invalid-argument)
+      const nested = (v, inArr) => Array.isArray(v) ? (inArr || v.some(x => nested(x, true))) : (v && typeof v === "object" ? Object.values(v).some(x => nested(x, false)) : false);
+      if (ops.some(o => o.type !== "del" && nested(o.data, false))) { window.__FAKE_REJECTS = (window.__FAKE_REJECTS || 0) + 1; throw Object.assign(new Error("invalid-argument"), { code: "invalid-argument" }); }
+      const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
     serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null
   };
 };

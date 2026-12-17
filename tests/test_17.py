@@ -167,7 +167,7 @@ with sync_playwright() as p:
     act("view", v="shelf"); act("view", v="collection"); page.wait_for_timeout(500)
     page.wait_for_timeout(2500); t = body(); ok("Sagas proposées" in t and "Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
     ok("Terre du Milieu" in t.split("Sagas proposées")[1].split("Dune")[0] and "À compléter avec « Terre du Milieu »" in t and "tu en as 1 sur 8" in t, "modèle officiel proposé tout seul : compléter ma saga Terre du Milieu")
-    ok(len(db()["meta"]["settings"].get("tplIds", {})) == 6 and db()["meta"]["settings"]["tplIds"]["tdm"]["list"][5][1] == 120, "titres des 6 modèles retrouvés une fois et gardés")
+    ok(len(db()["meta"]["settings"].get("tplIds", {})) == 6 and db()["meta"]["settings"]["tplIds"]["tdm"]["list"][5]["id"] == 120, "titres des 6 modèles retrouvés une fois et gardés")
     act("tplNo", v="tdm"); ok("À compléter" not in body(), "✕ : proposition du modèle écartée")
     ok("Seigneur" not in t.split("Sagas proposées")[1].split("Terre du Milieu")[0], "pas de proposition pour un film déjà rangé")
     act("collCreate", v="726871"); page.wait_for_timeout(1200)
@@ -286,6 +286,7 @@ with sync_playwright() as p:
     ok(all(all(i in d["elements"] for i in s["items"]) for s in d["series"].values()), "chaque saga ne contient que des titres existants")
     ok("c_fdu_bd" in d["copies"] and "c_fl1_bd" in d["copies"], "les objets de départ sont toujours là")
     ok(not errors, f"aucune erreur JavaScript {errors}")
+    ok(not page.evaluate("window.__FAKE_REJECTS || 0"), "aucune écriture refusée par la base (format Firestore)")
     ctx.close()
 
     # ---------- (3) Mode démo ----------
@@ -301,7 +302,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.7.1" in page.inner_text("#app"), "version 1.7.1 affichée")
+    ok("Précieux v1.7.2" in page.inner_text("#app"), "version 1.7.2 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

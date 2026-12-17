@@ -371,7 +371,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.1";
+const VERSION = "1.7.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -521,6 +521,7 @@ function write(ops){
 const put = (col, data) => write([{ type: "set", col, id: data.id, data }]);
 function saveSettings(patch){
   const s = { ...settings(), ...patch, id: "settings" };
+  if (s.tplIds) s.tplIds = Object.fromEntries(Object.entries(s.tplIds).filter(([, c]) => c && c.v === 2));
   return put("meta", s);
 }
 
@@ -1915,20 +1916,23 @@ async function tplFind([t, q, y]){
 }
 /* Applique un modèle : nouvelle saga (into vide) ou complète une saga existante sans rien perdre ni changer l'ordre choisi */
 /* v1.7.1 : les titres de chaque modèle sont retrouvés une seule fois, puis gardés dans les réglages (tplIds) */
-const tplCached = t => { const c = (settings().tplIds || {})[t.id]; return c && c.n === t.items.length ? c.list : null; };
-const tplR = x => x && { id: x[1], media_type: x[0], title: x[2], release_date: x[3] || "", poster_path: x[4] || null };
+/* v1.7.2 : objets (Firestore refuse les listes dans des listes) ; l'ancien format est ignoré */
+const tplCached = t => { const c = (settings().tplIds || {})[t.id]; return c && c.n === t.items.length && c.v === 2 && Array.isArray(c.list) ? c.list : null; };
+const tplR = x => x && x.id ? { id: x.id, media_type: x.t, title: x.ti, release_date: x.d || "", poster_path: x.p || null } : null;
 async function resolveTpl(t, progress){
   const cached = tplCached(t); if (cached) return cached.map(tplR);
   const found = new Array(t.items.length); let done = 0, i = 0;
   const worker = async () => { while (i < t.items.length){ const k = i++; try { found[k] = await tplFind(t.items[k]); } catch(e){ if (e.message === "401" || e.message === "nokey") throw e; found[k] = undefined; } done++; if (progress) progress(done); } };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (!found.includes(undefined) && !DEMO){   // tout a répondu (même « introuvable ») → on garde
-    const list = found.map(r => r ? [r.media_type, r.id, r.title, r.release_date || "", r.poster_path || null] : null);
-    const ids = { ...(settings().tplIds || {}), [t.id]: { n: t.items.length, list } };
+    const list = found.map(r => r ? { t: r.media_type, id: r.id, ti: r.title || "", d: r.release_date || "", p: r.poster_path || null } : null);
+    const ids = { ...tplClean(), [t.id]: { n: t.items.length, v: 2, list } };
     S.meta.settings = { ...settings(), tplIds: ids }; saveSettings({ tplIds: ids }).catch(() => {});
   }
   return found.map(r => r || null);
 }
+/* Garde seulement les modèles au bon format (efface l'ancien format refusé par Firestore) */
+function tplClean(){ const o = {}; Object.entries(settings().tplIds || {}).forEach(([k, c]) => { if (c && c.v === 2) o[k] = c; }); return o; }
 /* Place les titres du modèle (T, dans l'ordre officiel) dans une liste existante sans toucher à l'ordre de celle-ci */
 function mergeTpl(items, T, skip){
   const res = [...items];
@@ -1956,7 +1960,10 @@ async function applyTemplate(tplId, into){
     const cur = into && S.series[into];
     let id, name;
     // Compléter une saga existante : copie de sécurité avant (règle du projet)
-    if (cur && !DEMO) await makeBackup(`Avant le modèle « ${t.name} »`).catch(() => {});
+    if (cur && !DEMO){
+      openSheet(`<h3>${esc(t.name)}</h3><div class="sub">Copie de sécurité de ta collection, puis je complète « ${esc(cur.name)} »…</div>`);
+      await Promise.race([makeBackup(`Avant le modèle « ${t.name} »`).catch(() => {}), new Promise(r => setTimeout(r, 15000))]);
+    }
     if (cur){
       const res = mergeTpl(cur.items || [], T, new Set(cur.skip || []));
       const added = res.length - (cur.items || []).length;
@@ -1984,7 +1991,7 @@ function tplProposals(){
   const no = new Set(settings().noTpl || []), out = [];
   TEMPLATES.forEach(t => {
     const list = tplCached(t); if (!list || no.has(t.id) || seriesList().some(s => s.tpl === t.id)) return;
-    const els = list.filter(Boolean).map(x => findByTmdb(x[0], x[1])).filter(Boolean);
+    const els = list.filter(Boolean).map(x => findByTmdb(x.t, x.id)).filter(Boolean);
     const mine = els.filter(owned); if (!mine.length) return;
     const cnt = new Map(); els.forEach(el => sagasOf(el.id).filter(s => !isOfficial(s)).forEach(s => cnt.set(s.id, (cnt.get(s.id) || 0) + 1)));
     const into = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0];
