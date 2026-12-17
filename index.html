@@ -378,7 +378,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.4";
+const VERSION = "1.7.5";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1237,6 +1237,8 @@ const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
 function section(by, g){
   const person = by === "director" || by === "actor", byName = ui.q && person && norm(g.title).includes(norm(ui.q));
   if (ui.q && (by === "director" || by === "actor") && !byName) return "";
+  // Réalisateurs / acteurs : seulement ceux dont j'ai au moins un film (sauf filtre Souhaits / Manquants ou recherche par nom)
+  if (person && ui.filter === "all" && !byName && !g.els.some(owned)) return "";
   const total = countable(g.els).length, got = g.els.filter(owned).length, shown = groupEls(g).filter(el => matches(el, byName));
   if (!shown.length) return "";
   const pct = total ? Math.round(got / total * 100) : 0;
@@ -2458,7 +2460,7 @@ const actions = {
     if (el){
       if (v === "wish") { put("elements", { ...el, wish: !el.wish }); renderResults(); return toast(el.wish ? "Retiré des souhaits" : "Ajouté aux souhaits"); }
       if (fmtsOf(el).includes(v)) { const mine = directOf(el.id).find(c => c.format === v) || copiesOf(el.id).find(c => c.format === v); if (mine) return copySheet(mine.id); }
-      const cid = addCopy(el.id, v); toast(`« ${el.title} » ${FMT[v].label} ajouté ✓`);
+      const cid = addCopy(el.id, v); toast(`« ${el.title} » ${FMT[v].label} ajouté ✓ · retouche ${FMT[v].short || FMT[v].label} pour régler l'édition`);
       if (el.kind === "tv") return editCopySheet(cid, true);   // série : choisir la saison
       renderResults(); return;
     }
@@ -2472,7 +2474,7 @@ const actions = {
     write(ops);
     const cid = v !== "wish" ? addCopy(id, v) : null;
     resolveInfo();
-    toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : " en " + FMT[v].label}`);
+    toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : ` en ${FMT[v].label} ✓ · retouche ${FMT[v].short || FMT[v].label} pour régler l'édition`}`);
     if (cid && el.kind === "tv") return editCopySheet(cid, true);   // série : choisir la saison
     renderResults();
   },
