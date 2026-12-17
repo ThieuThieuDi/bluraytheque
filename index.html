@@ -107,7 +107,8 @@ nav svg{width:22px;height:22px}
 .sheet.on{transform:none}
 .sheet-bg{position:absolute;left:0;right:0;top:0;height:260px;background-size:cover;background-position:center;filter:blur(40px) saturate(140%);opacity:.55;z-index:-1;pointer-events:none}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--muted);opacity:.5;margin:0 auto 6px}
-.sheet-top{display:flex;justify-content:flex-end}
+.sheet-done{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom, 0px) - 2px);z-index:5;margin:14px -4px 0;padding:12px 4px calc(10px + env(safe-area-inset-bottom, 0px));background:linear-gradient(transparent, var(--bg, #0b0b10) 38%)}
+.sheet-done .btn{margin:0}
 .okbtn{height:40px;padding:0 20px;border-radius:20px;background:var(--glass2);border:1px solid var(--edge);font-weight:700;font-size:15px}
 .sheet h3{font-size:24px;font-weight:800;letter-spacing:-.4px;margin:0 0 2px}
 .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
@@ -233,7 +234,8 @@ header{position:relative}
 .hbtn.left{left:12px;right:auto}
 .hbtn .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
 .counters{display:flex;gap:8px;justify-content:center;padding:16px 18px 0}
-.counter{flex:1;max-width:150px;border-radius:18px;padding:10px 8px;text-align:center}
+.counter{flex:1;max-width:150px;border-radius:18px;padding:10px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer}
+.counter.on{outline:2px solid var(--gold);outline-offset:-2px}
 .counter b{display:block;font-size:24px;font-weight:800;line-height:1.1}
 .counter span{font-size:11.5px;color:var(--muted)}
 .toolbar{display:flex;gap:8px;align-items:center;margin:16px 14px 0}
@@ -290,8 +292,12 @@ header{position:relative}
 .ohandle{width:36px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;flex:none;user-select:none;-webkit-user-select:none}
 .orow.drag{background:var(--glass2);box-shadow:0 8px 24px rgba(0,0,0,.45);position:relative;z-index:3;border-radius:12px}
 .orow .otag{font-size:11px;color:var(--muted);flex:none}
+.pill-saga{display:flex;align-items:center;gap:8px;margin:12px 0 2px;padding:9px 8px 9px 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge);font-size:14px}
+.pill-saga b{flex:1}.pill-saga button{width:30px;height:30px;border-radius:50%;color:var(--muted)}
 .proposals{margin:12px 18px 0;padding:14px;border-radius:24px}
-.proposals h2{font-size:16px;margin:0 0 2px}
+.proposals h2{font-size:16px;margin:0 0 2px;flex:1}
+.prop-h{display:flex;align-items:center;gap:10px}
+.prop-h .mini{padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;background:var(--gold);color:#241505}
 .prop{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--edge)}
 .prop:last-child{border-bottom:0;padding-bottom:0}
 .prop span{flex:1;min-width:0;font-size:14.5px}
@@ -371,7 +377,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.2";
+const VERSION = "1.7.3";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -856,17 +862,17 @@ function contributeSheet(offline){
     ${step1}
     <div class="lbl">2. Format</div>
     <div class="seg seg3">${FMT_UI.map(x => `<button data-act="scanFmt" data-v="${x}" class="${s.fmt === x ? "on" : ""}">${FMT[x].label}</button>`).join("")}</div>
-    <div class="lbl">3. Boîtier</div>
+    ${manual && coffret ? "" : `<div class="lbl">3. Boîtier</div>
     <div class="boxes">${Object.entries(BOX).map(([k, l]) => `<button class="chip ${s.box === k ? "on" : ""}" data-act="scanBox" data-v="${k}">${l}</button>`).join("")}</div>
-    ${!coffret ? `<div class="sub" style="margin-top:8px;font-size:12.5px">Plusieurs films dans une même boîte ? Choisis <b>Coffret</b>.</div>` : ""}
-    <div class="lbl">4. Détails (facultatif)</div>
+    ${!coffret ? `<div class="sub" style="margin-top:8px;font-size:12.5px">Plusieurs films dans une même boîte ? Choisis <b>Coffret</b>.</div>` : ""}`}
+    <div class="lbl">${manual && coffret ? 3 : 4}. Détails (facultatif)</div>
     <div class="fgrid">
       <label class="full"><span class="flabel">Nom de l'édition</span><input class="field" id="scanLabel" value="${esc(s.label || "")}" placeholder="Ex : Édition limitée"></label>
       <label><span class="flabel">Éditeur</span><input class="field" id="scanPublisher" value="${esc(s.publisher || "")}" placeholder="Ex : Warner"></label>
       <label><span class="flabel">Disques</span><input class="field" id="scanDiscs" inputmode="numeric" value="${esc(s.discs || "")}" placeholder="Ex : 2"></label>
       ${manual ? `<label class="full"><span class="flabel">Code-barres</span><input class="field" id="scanTyped" inputmode="numeric" value="${esc(s.typed || "")}" placeholder="13 chiffres sous le code (pour le partager)"></label>` : ""}
     </div>
-    <div class="lbl">5. La jaquette (recommandé)</div>
+    <div class="lbl">${manual && coffret ? 4 : 5}. La jaquette (recommandé)</div>
     ${s.cover ? `<div class="copyrow"><div class="film"><div class="art"><img src="${esc(s.cover.d)}" alt=""></div></div><div class="ct"><b>Jaquette prête</b><span style="color:var(--muted);font-size:13px">Elle sera partagée avec la fiche.</span></div><button class="pick" data-act="scanCoverClear">Retirer</button></div>`
       : `<div class="sub" style="margin-bottom:6px">Photo de la face avant du boîtier, ou image copiée depuis Blu-ray.com.</div>
     <div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Appui long ici → <b>Coller</b></div>
@@ -1167,7 +1173,7 @@ function sortEls(list){ const pos = posMap(); return list.sort((a, b) => cmpEls(
 function shelfBody(){
   // Un coffret se range avec son premier film, mais se trie par son propre nom
   const pos = posMap(), E = c => { const el = S.elements[c.elementId]; return el && isBox(c) ? { ...el, title: titleOf(c) } : el; };
-  let list = Object.values(S.copies).filter(c => E(c));
+  let list = Object.values(S.copies).filter(c => E(c) && (!ui.fmt || c.format === ui.fmt));
   if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode].some(t => norm(t).includes(norm(ui.q))));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || (seasonsOf(a)[0] || 0) - (seasonsOf(b)[0] || 0) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
   if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
@@ -1226,14 +1232,14 @@ function sagaEls(s){
 }
 const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
 function section(by, g){
-  const byName = ui.q && (by === "director" || by === "actor") && norm(g.title).includes(norm(ui.q));
+  const person = by === "director" || by === "actor", byName = ui.q && person && norm(g.title).includes(norm(ui.q));
   if (ui.q && (by === "director" || by === "actor") && !byName) return "";
   const total = countable(g.els).length, got = g.els.filter(owned).length, shown = groupEls(g).filter(el => matches(el, byName));
   if (!shown.length) return "";
   const pct = total ? Math.round(got / total * 100) : 0;
   return `<section class="saga glass">
-    <button class="saga-head" data-act="openGroup" data-by="${by}" data-id="${esc(g.key)}"><div><h2>${esc(g.title)}</h2>${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</div><div class="prog"><b>${got}</b> / ${total} <span class="chev">›</span></div></button>
-    <div class="progbar"><i style="width:${pct}%"></i></div>${shelves(shown)}</section>`;
+    <button class="saga-head" data-act="openGroup" data-by="${by}" data-id="${esc(g.key)}"><div><h2>${esc(g.title)}</h2>${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</div><div class="prog">${person ? `<b>${got}</b> possédé${got > 1 ? "s" : ""}` : `<b>${got}</b> / ${total}`} <span class="chev">›</span></div></button>
+    ${person ? "" : `<div class="progbar"><i style="width:${pct}%"></i></div>`}${shelves(shown)}</section>`;
 }
 function groupBody(by){
   const gs = groupsOf(by);
@@ -1299,7 +1305,8 @@ function collectionView(){
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
   </header>
   ${onboardingCard()}
-  <div class="counters">${tiles.map(([f, l]) => `<div class="counter glass"><b>${n(f)}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="counters">${tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b><span>${l}</span></button>`).join("")}</div>
+  ${ui.fmt && ui.view === "shelf" ? `<p class="note-g">Seulement : ${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   <div class="toolbar">
     <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
     <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}${custom ? `<i class="dot"></i>` : ""}</button>
@@ -1363,7 +1370,7 @@ function sagaRows(el){
       <button class="lrow" data-act="pickSaga"><span>${list.length ? "Changer de saga ou en ajouter une" : "Aucune saga"}</span><span class="val">${list.length ? "" : "choisir"}${ICON.chev}</span></button></div>`;
 }
 /* « Pas sorti en physique » (surtout des séries de plateformes) */
-const noPhysRow = el => owned(el) ? "" : `<div class="lbl">Édition physique</div><div class="lgroup glass" style="margin-top:0">
+const noPhysRow = el => owned(el) || (el.kind !== "tv" && !el.noPhys) ? "" : `<div class="lbl">Édition physique</div><div class="lgroup glass" style="margin-top:0">
     <button class="lrow sw-row" data-act="noPhys" role="switch" aria-checked="${!el.noPhys}"><span>Existe en DVD / Blu-ray<small>${el.noPhys ? "Non : ne compte pas comme manquant" : "Oui : compte comme manquant tant que tu ne l'as pas"}</small></span><span class="sw ${el.noPhys ? "" : "on"}"></span></button></div>`;
 
 /* Fiche d'un OBJET que je possède : affichage seul (le boîtier, puis le film). Les réglages sont derrière « Modifier ». */
@@ -1382,7 +1389,8 @@ function copySheet(id){
     ${!box && el.kind === "tv" ? seasonBlock(el) : ""}
     ${box ? "" : sagaRows(el)}
     ${others.length ? `<div class="lbl">Mes autres éditions${el.kind === "tv" ? "" : " de ce film"}</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(isBox(o) ? titleOf(o) : objLine(o))}</span><span class="val">${isBox(o) ? esc(objLine(o)) : ""}${ICON.chev}</span></button>`).join("")}</div>` : ""}
-    <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">Modifier</button>`);
+    <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">Modifier</button>
+    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${el.kind === "tv" ? "cette série" : "ce film"}</button>`}`);
 }
 /* Série : les saisons que j'ai (✓, touche pour ouvrir le boîtier) et celles qui manquent (＋ pour l'ajouter) */
 function seasonBlock(el){
@@ -1404,8 +1412,7 @@ function editCopySheet(id, isNew){
   const stored = !!(c.coverRef && S.covers[c.coverRef]), tv = el.kind === "tv" && !isBox(c);
   if (tv) ensureSeasons(el.id);
   const f = (k, label, ph, extra = "") => `<label${["label", "note", "barcode", "title"].includes(k) ? ' class="full"' : ""}><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`;
-  openSheet(`<div class="sheet-top"><button class="okbtn" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>
-    <h3>${isNew ? "Nouvel objet" : "Modifier"}</h3><div class="sub">${esc(titleOf(c))}${isNew ? ` — ${tv ? "choisis la saison, " : ""}règle ce qui compte, le reste est facultatif.` : ""}</div>
+  openSheet(`<h3>${isNew ? "Nouvel objet" : "Modifier"}</h3><div class="sub">${esc(titleOf(c))}${isNew ? ` — ${tv ? "choisis la saison, " : ""}règle ce qui compte, le reste est facultatif.` : ""}</div>
     ${tv ? `<div class="lbl">Saisons dans ce boîtier</div>${seasonChips(Array.isArray(el.seasons) || !el.tmdbId || seasonAsk[el.id] === "fail" ? tvSeasons(el) : null, seasonsOf(c), "copySeason")}` : ""}
     <div class="copyrow"><div class="film"><div class="art">${imgTag(src, titleOf(c))}</div></div>
       <div class="ct"><b>Jaquette</b><span style="color:var(--muted);font-size:13px">${stored ? "✓ Enregistrée dans ta collection" : "Affiche du film"}</span></div>
@@ -1429,9 +1436,9 @@ function editCopySheet(id, isNew){
     </div>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${validEan(ed.barcode) && !ed.base ? `<button class="btn" data-act="shareCopy">Partager dans la Base Précieux</button>` : ""}
-    <button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">Terminé</button>
     ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${el.kind === "tv" ? "cette série" : "ce film"}</button>`}
-    <button class="btn danger" data-act="delCopy">Retirer cet objet de ma collection</button>`);
+    <button class="btn danger" data-act="delCopy">Retirer cet objet de ma collection</button>
+    <div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>`);
   if (box) boxCollSug(c.id);
 }
 /* Coffret : « Toute la saga X : N films de plus » d'après le premier film relié à TMDB */
@@ -1505,7 +1512,7 @@ function elSheet(id){
     ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : steelbook, édition collector…" value="${esc(el.note || "")}">` : ""}`}
     ${inBox.length ? "" : noPhysRow(el)}
     ${sagaRows(el)}
-    <button class="btn danger" data-act="delEl">Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli</button>`);
+    <button class="btn danger" data-act="delEl">${bareEl(el) || !sagasOf(el.id).length ? `Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli` : `Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli et de ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}`}</button>`);
 }
 
 /* Ajouter une autre édition d'un film déjà possédé */
@@ -1569,12 +1576,22 @@ function groupSheet(by, key){
   openSheet(`<h3>${esc(g.title)}</h3><div class="sub">${subTxt}</div>
     <div class="progbar" style="margin:0 0 14px"><i style="width:${total ? Math.round(got / total * 100) : 0}%"></i></div>
     ${g.saga && orderDiffers(S.series[g.key]) ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">Ordre de visionnage</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Ordre de sortie</button></div>` : ""}
-    ${person ? `<div class="fhead"><b>Dans ta collection</b><span>${plural(els.length, "titre")}</span></div>` : ""}
-    <div class="ggrid">${els.map((el, i) => `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}</small></div>`).join("")}</div>
-    ${person ? filmoBlock(fl, extra) : ""}
-    ${g.saga ? `<button class="btn" data-act="sagaAddTitle" data-id="${esc(g.key)}">＋ Ajouter un film ou une série</button>
-      <button class="btn" data-act="openSaga" data-id="${esc(g.key)}">Modifier la saga</button>` : ""}`);
+    ${person ? personBlocks(els, fl, extra) : `<div class="ggrid">${els.map((el, i) => `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}</small></div>`).join("")}</div>`}
+    ${g.saga && !isOfficial(S.series[g.key]) ? `<button class="btn" data-act="sagaAddTitle" data-id="${esc(g.key)}">＋ Ajouter un film ou une série</button>` : ""}
+    ${g.saga ? `<button class="btn" data-act="openSaga" data-id="${esc(g.key)}">Modifier la saga</button>` : ""}`);
   if (person && !fl) loadFilmo(by, g);
+}
+function personBlocks(els, fl, extra){
+  const mine = els.filter(owned), rest = els.filter(el => !owned(el)), today = isoToday();
+  const items = [...rest.map(el => ({ d: relDate(el), html: `<div class="gitem">${filmCase(el)}<small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small></div>` })),
+    ...extra.map(r => ({ d: r.date || "", html: `<div class="gitem"><div class="film missing" data-act="openTm" data-v="${esc(r.media_type)}" data-id="${r.id}"><div class="art">${imgTag(r.poster_path ? IMG + "w185" + r.poster_path : null, r.title)}</div></div>${r.date > today ? `<span class="soon">À venir</span>` : ""}<small>${esc(r.title)}${r.date ? ` · ${r.date.slice(0, 4)}` : ""}</small></div>` }))]
+    .sort((a, b) => b.d.localeCompare(a.d));
+  const loading = !fl || fl.loading;
+  return `<div class="fhead"><b>Possédés</b><span>${mine.length}</span></div>
+    ${mine.length ? `<div class="ggrid">${mine.map(el => `<div class="gitem">${filmCase(el)}<small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small></div>`).join("")}</div>` : `<div class="sub">Aucun pour l'instant.</div>`}
+    <div class="fhead"><b>Le reste de sa filmographie</b><span>${loading ? "chargement…" : fl.error ? "" : items.length ? plural(items.length, "titre") : "tu as tout ✓"}</span></div>
+    ${fl && fl.error ? `<div class="sub">${esc(fl.error)}</div>` : ""}
+    ${items.length ? `<div class="ggrid">${items.map(x => x.html).join("")}</div>` : ""}`;
 }
 function filmoBlock(fl, extra){
   if (!fl || fl.loading) return `<div class="fhead"><b>Toute la filmographie</b><span>chargement…</span></div>`;
@@ -1634,7 +1651,7 @@ function pickSagaSheet(elId, back){
   const el = S.elements[elId]; if (!el) return;
   ui.sheet = { type: "pickSaga", id: elId, back: back || null };
   const cur = new Set(sagasOf(elId).map(s => s.id)), opt = (v, l) => `<button class="lrow" data-act="chooseSaga" data-v="${esc(v)}"><span>${esc(l)}</span><span class="val">${cur.has(v) ? "✓" : ""}</span></button>`;
-  openSheet(`<h3>Sagas de « ${esc(el.title)} »</h3><div class="sub">Coche une ou plusieurs sagas. Le film est ajouté à la fin ; change sa place dans « Modifier la saga ».</div>
+  openSheet(`<h3>Sagas de « ${esc(el.title)} »</h3><div class="sub">Coche une ou plusieurs sagas. Dans une de tes sagas, le film arrive à la fin : change sa place dans « Modifier la saga ».</div>
     <div class="lgroup glass">${seriesList().map(s => opt(s.id, s.name)).join("") || `<div class="lrow static"><span>Aucune saga pour l'instant</span></div>`}</div>
     <button class="btn" data-act="chooseSaga" data-v="__new">＋ Nouvelle saga</button>
     ${back ? `<button class="btn" data-act="openCopy" data-id="${esc(back)}">← Retour à la fiche</button>` : `<button class="btn" data-act="openEl" data-id="${esc(elId)}">← Retour à la fiche</button>`}`);
@@ -1650,8 +1667,7 @@ function addSheet(){
     <div class="lbl">Ou chercher par titre</div>
     ${noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>` : `<div class="sub">Recherche, puis touche le format que tu as (<b>DVD</b>, <b>BD</b>, <b>4K</b>), <b>★</b> souhait${S.series[ui.addSaga] ? `, ou <b>＋</b> pour le mettre seulement dans la saga` : ""}</div>`}
     <input class="field" id="q" type="search" placeholder="Ex : Dune, Breaking Bad…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
-    <div class="lbl">Ranger dans</div>
-    <select class="field" id="addSaga">${sagaOptions(ui.addSaga, true)}</select>
+    ${S.series[ui.addSaga] ? `<div class="pill-saga">Dans la saga <b>${esc(S.series[ui.addSaga].name)}</b><button data-act="addSagaOff" aria-label="Ne plus ranger dans cette saga">✕</button></div>` : ""}
     <div class="results" id="results"></div>`);
   renderResults();
   setTimeout(() => $("#q")?.focus(), 250);
@@ -1720,7 +1736,8 @@ function newSagaSheet(then){
   openSheet(`<h3>Nouvelle saga</h3>
     ${then ? "" : `<div class="lbl">Partir d'un modèle officiel (films et séries, dans l'ordre)</div>${tplRows("")}<div class="lbl">Ou créer ma propre saga</div>`}
     <input class="field" id="newSagaName" placeholder="Nom de la saga" autocomplete="off" enterkeyhint="done">
-    <button class="btn gold" data-act="createSagaOk">Créer la saga</button>`);
+    <button class="btn gold" data-act="createSagaOk">Créer la saga</button>
+    ${!then && ((settings().noColl || []).length + (settings().noTpl || []).length) ? `<button class="btn" data-act="propReset">Revoir les sagas proposées que j'ai écartées (${(settings().noColl || []).length + (settings().noTpl || []).length})</button>` : ""}`);
   if (then) setTimeout(() => $("#newSagaName")?.focus(), 250);
 }
 const tplRows = into => `<div class="lgroup glass" style="margin-top:0">${TEMPLATES.map(t => `<button class="tpl" data-act="tplApply" data-v="${t.id}" data-id="${esc(into)}"><span>${esc(t.name)}<small>${esc(t.sub)} · ${plural(t.items.length, "titre")}</small></span>${ICON.chev}</button>`).join("")}</div>`;
@@ -1822,7 +1839,8 @@ function proposals(){
 }
 function proposalsCard(){
   const list = proposals(), tps = tplProposals(); if (!list.length && !tps.length) return "";
-  return `<section class="proposals glass"><h2>Sagas proposées</h2><div class="sub" style="margin:0 0 4px">Complètes et dans l'ordre officiel, séries comprises. Les nouveautés s'ajoutent toutes seules.</div>
+  const n = list.length + tps.length;
+  return `<section class="proposals glass"><div class="prop-h"><h2>Sagas proposées</h2>${n > 1 ? `<button class="mini go" data-act="propAll">Tout accepter</button>` : ""}</div><div class="sub" style="margin:0 0 4px">Complètes et dans l'ordre officiel, séries comprises. Les nouveautés s'ajoutent toutes seules.</div>
     ${tps.map(p => `<div class="prop"><span>${esc(p.into ? p.into.name : p.t.name)}<small>${p.into ? `À compléter avec « ${esc(p.t.name)} » · ` : ""}tu en as ${p.mine.length} sur ${p.total}</small></span>
       <button class="mini go" data-act="tplProp" data-v="${p.t.id}" data-id="${esc(p.into ? p.into.id : "")}">${p.into ? "Compléter" : "Créer"}</button><button class="mini no" data-act="tplNo" data-v="${p.t.id}" aria-label="Non merci">✕</button></div>`).join("")}
     ${list.map(p => `<div class="prop"><span>${esc(p.name)}<small>Tu as ${esc(p.els.map(e => e.title).join(", "))}</small></span>
@@ -1946,7 +1964,7 @@ function mergeTpl(items, T, skip){
   return res;
 }
 /* Applique un modèle : nouvelle saga (into vide) ou complète une saga existante sans rien perdre ni changer l'ordre choisi */
-async function applyTemplate(tplId, into){
+async function applyTemplate(tplId, into, quiet){
   const t = TEMPLATES.find(x => x.id === tplId); if (!t || applyTemplate.busy) return;
   if (!settings().tmdbKey && !tplCached(t)) return toast("Ajoute ta clé TMDB dans Réglages");
   applyTemplate.busy = true;
@@ -1979,7 +1997,7 @@ async function applyTemplate(tplId, into){
       write(ops); toast(`Saga « ${name} » créée : ${plural(T.length, "titre")}`);
     }
     if (miss.length) console.warn("Modèle : introuvable sur TMDB", miss);
-    applyTemplate.busy = false; resolveInfo(); render(); groupSheet("collection", id);
+    applyTemplate.busy = false; resolveInfo(); render(); if (!quiet) groupSheet("collection", id);
   } catch(e){
     applyTemplate.busy = false; closeSheet(); render();
     toast(e.message === "401" ? "Clé TMDB refusée" : e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : "Pas de connexion à TMDB");
@@ -2126,6 +2144,11 @@ async function resolveInfo(force){
       }
       patch.animation = patch.genres.includes(16); patch.infoV = infoWanted(el);
       if (S.elements[el.id]) put("elements", { ...S.elements[el.id], ...patch });
+      const sg = patch.coll && seriesList().find(x => x.tmdbColl === patch.coll.id);
+      if (sg && !(sg.items || []).includes(el.id) && !(sg.skip || []).includes(tmKey(el)) && S.elements[el.id]){
+        const items = [...(sg.items || []), el.id].map(id => S.elements[id]).filter(Boolean).sort((a, b) => relDate(a).localeCompare(relDate(b))).map(e => e.id);
+        put("series", { ...sg, items });
+      }
     } catch(e){ break; }
   }
   informing = false;
@@ -2166,6 +2189,14 @@ const actions = {
   tplList: (v, b) => tplListSheet(b.dataset.id),
   tplApply: (v, b) => applyTemplate(v, b.dataset.id || ""),
   collCreate: v => createCollSaga(Number(v)),
+  propReset: () => { S.meta.settings = { ...settings(), noColl: [], noTpl: [] }; saveSettings({ noColl: [], noTpl: [] }).catch(() => {}); closeSheet(); ui.view = "collection"; render(); scrollTo(0, 0); toast("Propositions remises en haut des Sagas"); },
+  propAll: async () => {
+    const tps = tplProposals(), cs = proposals();
+    toast(`Création de ${plural(tps.length + cs.length, "saga")}…`);
+    for (const p of tps) await applyTemplate(p.t.id, p.into ? p.into.id : "", true);
+    for (const c of cs) await createCollSaga(c.id);
+    closeSheet(); render(); toast("Sagas créées ✓");
+  },
   tplProp: (v, b) => applyTemplate(v, b.dataset.id || ""),
   tplNo: v => { const no = [...new Set([...(settings().noTpl || []), v])]; S.meta.settings = { ...settings(), noTpl: no }; saveSettings({ noTpl: no }).catch(() => {}); render(); },
   collNo: v => { const no = [...new Set([...(settings().noColl || []), Number(v)])]; S.meta.settings = { ...settings(), noColl: no }; saveSettings({ noColl: no }).catch(() => {}); render(); },
@@ -2188,9 +2219,11 @@ const actions = {
     if (i < 0 || j < 0 || j >= items.length) return;
     [items[i], items[j]] = [items[j], items[i]]; put("series", { ...s, items }); sagaSheet(s.id);
   },
-  openAdd: () => addSheet(),
+  fmtFilter: v => { ui.fmt = ui.fmt === v ? "" : v; ui.view = "shelf"; render(); },
+  openAdd: () => { ui.addSaga = ""; addSheet(); },
+  addSagaOff: () => { ui.addSaga = ""; addSheet(); },
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
-  view: v => { ui.view = v; render(); },
+  view: v => { ui.view = v; if (v !== "shelf") ui.fmt = ""; render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
   /* « Je l'ai » (film pas encore possédé) ou « une autre édition » : crée l'objet et ouvre sa fiche */
   haveFmt: v => { const elId = ui.sheet.id, cid = addCopy(elId, v); toast(`${FMT[v].label} ajouté ✓`); editCopySheet(cid, true); },
@@ -2276,7 +2309,8 @@ const actions = {
         if (c.elementId !== rest[0]) ops.push({ type: "set", col: "copies", id: c.id, data: { ...c, elementId: rest[0] } });
         return; }
       ops.push({ type: "del", col: "copies", id: c.id }); ops.push({ type: "del", col: "editions", id: c.editionId }); if (c.coverRef) ops.push({ type: "del", col: "covers", id: c.coverRef }); });
-    seriesList().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id) } }); });
+    seriesList().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id),
+      skip: el.tmdbId && isOfficial(s) ? [...new Set([...(s.skip || []), tmKey(el)])] : (s.skip || []) } }); });
     write(ops); closeSheet(); render();
   },
   moveSaga: v => {
@@ -2415,7 +2449,7 @@ const actions = {
     if (el && S.series[ui.addSaga]) addToSaga(el.id, ui.addSaga);
     if (el){
       if (v === "wish") { put("elements", { ...el, wish: !el.wish }); renderResults(); return toast(el.wish ? "Retiré des souhaits" : "Ajouté aux souhaits"); }
-      if (fmtsOf(el).includes(v) && !confirm(`Tu as déjà « ${el.title} » en ${FMT[v].label}.\n\nAjouter une AUTRE édition ${FMT[v].label} (ex : steelbook) ?`)) return;
+      if (fmtsOf(el).includes(v)) { const mine = directOf(el.id).find(c => c.format === v) || copiesOf(el.id).find(c => c.format === v); if (mine) return copySheet(mine.id); }
       const cid = addCopy(el.id, v); toast(`« ${el.title} » ${FMT[v].label} ajouté ✓`);
       if (el.kind === "tv") return editCopySheet(cid, true);   // série : choisir la saison
       renderResults(); return;
