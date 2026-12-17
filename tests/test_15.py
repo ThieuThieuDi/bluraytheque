@@ -1,4 +1,4 @@
-"""Précieux 1.5 (étape 2d : coffrets et séries) — tests obligatoires avant mise en ligne."""
+"""Précieux 1.6 (agent de recherche par code-barres) + 1.5 (coffrets et séries) — tests obligatoires avant mise en ligne."""
 import json, re, sys, threading, http.server, functools, base64, urllib.parse
 from playwright.sync_api import sync_playwright
 
@@ -27,6 +27,10 @@ def tmdb_reply(path, qs):
         if "seigneur" in q: res = [{"id": 120, "media_type": "movie", "title": "Le Seigneur des anneaux : La Communauté de l'anneau", "original_title": "The Fellowship of the Ring", "release_date": "2001-12-18", "poster_path": "/p120.jpg"}]
         if "breaking" in q: res = [{"id": 1396, "media_type": "tv", "name": "Breaking Bad", "original_name": "Breaking Bad", "first_air_date": "2008-01-20", "poster_path": "/bb.jpg"}]
         if "hobbit" in q: res = [{"id": 49051, "media_type": "movie", "title": "Le Hobbit : Un voyage inattendu", "release_date": "2012-12-12", "poster_path": "/hob.jpg"}]
+        if "asterix" in q.replace("é", "e"): res = [{"id": 2899, "media_type": "movie", "title": "Astérix & Obélix : Mission Cléopâtre", "original_title": "Astérix & Obélix : Mission Cléopâtre", "release_date": "2002-01-30", "poster_path": "/ast.jpg"},
+                                                   {"id": 77777, "media_type": "movie", "title": "Astérix aux Jeux olympiques", "release_date": "2008-01-30", "poster_path": "/ajo.jpg"}]
+        if q.strip() == "dune": res = [{"id": 438631, "media_type": "movie", "title": "Dune", "release_date": "2021-09-15", "poster_path": "/dune.jpg"},
+                                        {"id": 841, "media_type": "movie", "title": "Dune", "release_date": "1984-12-14", "poster_path": "/dune84.jpg"}]
         return {"results": res}
     m = re.match(r"/3/movie/(\d+)$", path)
     if m:
@@ -52,6 +56,9 @@ def tmdb_reply(path, qs):
 BASE = {"3333333333338": {"ean": "3333333333338", "title": "Le Seigneur des anneaux — La Trilogie", "tmdb": [{"id": 120, "kind": "movie"}, {"id": 121, "kind": "movie"}, {"id": 122, "kind": "movie"}],
         "format": "4k", "box": "coffret", "label": "", "publisher": "Warner", "discs": "9", "year": 2001, "cover": None, "status": "a_verifier", "source": "user", "confirms": 0}}
 POSTS = []
+LOOKUP = {"3388337129463": {"found": True, "query": "Astérix Obélix Mission Cléopâtre", "format": "4k", "box": "standard", "publisher": "PATHE RESTAURATIONS", "year": None, "src": "ebay"},
+          "5051889702955": {"found": True, "query": "Dune", "format": "4k", "box": "steelbook", "publisher": "", "year": None, "src": "ebay"}}
+LOOKUP_AUTH = []
 
 def setup_routes(page):
     def tm(route):
@@ -70,6 +77,9 @@ def setup_routes(page):
             ed = {**b, "status": "a_verifier", "cover": None, "confirms": 0}; ed.pop("cover", None); ed["cover"] = None
             return route.fulfill(status=200, content_type="application/json", body=json.dumps({"edition": ed}), headers=H)
         if u.path == "/confirm": return route.fulfill(status=200, content_type="application/json", body=json.dumps({"edition": {}}), headers=H)
+        if u.path == "/lookup":
+            ean = urllib.parse.parse_qs(u.query)["ean"][0]; LOOKUP_AUTH.append(req.headers.get("authorization"))
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps({**LOOKUP.get(ean, {"found": False}), "ean": ean}), headers=H)
         if u.path.startswith("/cover/"): return route.fulfill(status=200, content_type="image/png", body=PNG, headers=H)
         route.fulfill(status=404, body="{}", headers=H)
     page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais)
@@ -200,13 +210,37 @@ with sync_playwright() as p:
     BASE["4006381333931"] = {**POSTS[-1], "status": "a_verifier", "cover": None, "confirms": 0}
     BASE["4006381333931"]["label"] = ""
     act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "4006381333931"); act("scanCodeOk"); page.wait_for_timeout(900)
-    ok("Saison 2" in sheet(), "fiche trouvée : Saison 2")
+    ok("Saison 2" in sheet(), "fiche trouvée : Saison 2 " + sheet()[:400])
     # ancienne fiche sans « s » : saisons lues dans le nom de l'édition
     BASE["5000000000005"] = {**BASE["4006381333931"], "ean": "5000000000005", "tmdb": [{"id": 1396, "kind": "tv"}], "label": "Saisons 1 à 3"}
     act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "5000000000005"); act("scanCodeOk"); page.wait_for_timeout(900)
     act("addFromBase"); page.wait_for_timeout(1200); d = db()
     e5 = [e for e in d["editions"].values() if e.get("barcode") == "5000000000005"][0]
     ok(e5["seasons"] == [1, 2, 3], "ancienne fiche « Saisons 1 à 3 » → saisons 1, 2, 3")
+
+    # --- Agent de recherche (v1.6) : code inconnu → fiche préparée toute seule ---
+    act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "3388337129463"); act("scanCodeOk"); page.wait_for_timeout(1500)
+    s = sheet()
+    ok("Fiche préparée automatiquement" in s, "Astérix : fiche préparée automatiquement")
+    ok("Astérix & Obélix : Mission Cléopâtre" in s and "Changer" in s, "film trouvé et choisi d'office (un seul film correspond)")
+    ok(page.locator('#sheet [data-act="scanFmt"][data-v="4k"].on').count() == 1, "format 4K présélectionné")
+    ok(page.locator('#sheet [data-act="scanBox"][data-v="standard"].on').count() == 1, "boîtier standard")
+    ok(page.input_value("#scanPublisher") == "Pathe Restaurations", "éditeur repris et remis en minuscules : " + page.input_value("#scanPublisher"))
+    ok(LOOKUP_AUTH and LOOKUP_AUTH[-1] == "Bearer jeton-test", "l'agent est appelé avec le compte Précieux")
+    act("scanSubmit"); page.wait_for_timeout(1500)
+    ok(POSTS[-1]["ean"] == "3388337129463" and POSTS[-1]["format"] == "4k" and POSTS[-1]["tmdb"][0]["id"] == 2899, "validé en un geste : partagé dans la Base")
+    d = db(); ok(any(e.get("barcode") == "3388337129463" for e in d["editions"].values()), "objet Astérix ajouté")
+    # Dune : deux films du même nom → pas de choix d'office, la liste est proposée
+    act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "5051889702955"); act("scanCodeOk"); page.wait_for_timeout(1500)
+    s = sheet()
+    ok("Fiche préparée automatiquement" in s and page.input_value("#scanQ") == "Dune", "Dune : recherche préremplie")
+    ok(page.locator("#scanResults .res").count() == 2 and "Changer" not in s, "deux « Dune » : l'utilisateur choisit lui-même")
+    ok(page.locator('#sheet [data-act="scanBox"][data-v="steelbook"].on').count() == 1 and page.locator('#sheet [data-act="scanFmt"][data-v="4k"].on').count() == 1, "steelbook 4K présélectionnés")
+    act("scanPick", id="841"); act("scanFilmChange"); page.wait_for_timeout(900)
+    ok(page.input_value("#scanQ") == "Dune" and page.locator("#scanResults .res").count() == 2, "« Changer » repropose la recherche de l'agent")
+    # Code inconnu partout : écran normal
+    act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "4006381333924"); act("scanCodeOk"); page.wait_for_timeout(1200)
+    s = sheet(); ok("Décris ton édition en 30 secondes" in s and "Fiche préparée" not in s, "agent sans réponse : écran « Nouvelle édition » habituel")
 
     # --- Partager un coffret existant ---
     act("close"); act("openCopy", id=bx["id"]); act("editCopy", id=bx["id"])
@@ -242,7 +276,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.5" in page.inner_text("#app"), "version 1.5 affichée")
+    ok("Précieux v1.6" in page.inner_text("#app"), "version 1.6 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
