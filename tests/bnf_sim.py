@@ -29,7 +29,13 @@ R += [rec("9782017322320", "Astérix chez les Helvètes", "Hachette livre", "DL 
 R += [rec("9782266320542", "Dune", "Pocket", "DL 2021", p=("47267239", "Le cycle de Dune", "1"), who=(("Herbert", "Frank", "070"), ("Demuth", "Michel", "730")), orig="eng", k="z", cls="803"),
   rec("9782264056160", "Kafka sur le rivage", "10-18", "DL 2007", c225=("10-18", "4048"), who=(("Murakami", "Haruki", "070"), ("Atlan", "Corinne", "730")), orig="jpn", k="z", cls="803"),
   rec("9791026825302", "Batman silence", "Urban comics", "DL 2025", c225=("Collection DC essentiels",), who=(("Loeb", "Jeph", "070"),), k="z", size="28 cm")]
-NOCOV = {"9782012101333", "9782017322320"}; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
+def mom(id, t, label="", e="", y="1993", size="18 cm", pub="Glénat"): return {"ean": "", "parent": "", "t": t, "pub": pub, "who": "Toriyama Akira", "x": f'<srw:record><srw:recordData><mxc:record id="ark:/12148/cb{id}x">' + "".join(f'<mxc:datafield tag="{a}"><mxc:subfield code="{c}">{escape(v)}</mxc:subfield></mxc:datafield>' for a, c, v in (("200", "a", t), ("200", "e", e), ("205", "a", label), ("210", "d", y + "-"), ("215", "d", size)) if v) + "</mxc:record></srw:recordData></srw:record>"}
+TO = (("Toriyama", "Akira", "070"),); DB = {}
+for j, (pid, k, y, size) in enumerate((("34338439", 12, 1993, "18 cm"), ("38839216", 9, 2001, "18 cm"), ("47488055", 4, 2024, "21 cm"))):   # vraies éditions de Dragon Ball : d'origine, 2001, full color
+    R.append(mom(pid, "Dragon Ball", e="full color" if j == 2 else "", y=str(y), size=size))
+    for n in range(1, k + 1): DB[(j, n)] = ck(f"97827235{j}{n:03d}"); R.append(rec(DB[(j, n)], "Dragon Ball", "Glénat", str(y + n // 4), h=str(n), p=(pid, "Dragon Ball", str(n)), who=TO, orig="jpn", size=size))
+R += [rec(ck("978272359001"), "Dr Slump", "Glénat", "1995", h="1", p=("35000001", "Dr Slump", "1"), who=TO, orig="jpn"), rec(ck("978272359002"), "Dr Slump", "Glénat", "1995", h="2", p=("35000001", "Dr Slump", "2"), who=TO, orig="jpn"), rec(ck("978272359003"), "Sand land", "Glénat", "2002", who=TO, orig="jpn", cls="805")]
+NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
 import unicodedata
 fl = lambda s: " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).split())
 def bnf(route):
@@ -44,3 +50,6 @@ def bnf(route):
 def cov(route):
     e = re.search(r"EAN=(\d+)", route.request.url).group(1)
     route.fulfill(status=500, body="", headers=CORS) if e in NOCOV else route.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS)
+def olib(route):
+    e = re.search(r"isbn/(\d+)", route.request.url).group(1); OLQ.append(e)
+    route.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS) if e in OL else route.fulfill(status=404, body="", headers=CORS)

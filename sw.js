@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.13.1";
+const SHELL = "pr-shell-v1.14";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -31,8 +31,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Couvertures de la BnF : gardées seulement si elles existent (une absence répond « erreur 500 »)
-  if (url.hostname === "openapi.bnf.fr") {
+  // Couvertures de la BnF et d'Open Library : gardées seulement si elles existent (une absence répond « erreur 500 »)
+  if (url.hostname === "openapi.bnf.fr" || url.hostname === "covers.openlibrary.org") {
     if (e.request.mode === "cors") return;
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(e.request.url);
