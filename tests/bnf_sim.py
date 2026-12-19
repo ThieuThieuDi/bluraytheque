@@ -39,6 +39,15 @@ R += [rec(ck("978272359001"), "Dr Slump", "Glénat", "1995", h="1", p=("35000001
 R += [rec(ck(f"97827236{n:04d}"), "Dragon Ball", "Glénat", "2004", h=str(n), p=("39250101", "Dragon Ball", str(n)), who=TO, orig="jpn", x215="2 vol. (178, 177 p.)") for n in (1, 2, 3)]
 R += [mom("40924513", "One piece", e="color walk", y="2006", size="30 cm")] + [rec(ck(f"97827237{n:04d}"), "One piece", "Glénat", "2006", h=str(n), p=("40924513", "One piece", str(n)), orig="jpn", size="30 cm") for n in (1, 2, 3)]
 R += [rec(ck("978272380001"), "One piece", "Glénat", "2020", h="4", p=("38888890", "One piece", "4"), orig="jpn", e205="Éd. collector 20 ans")]
+# étape 4, v1.15 : comics (même nom, éditions ou auteurs différents) et romans (poche, grand format)
+KI = (("Kirkman", "Robert", "070"),); SN = (("Snyder", "Scott", "070"),); LO = (("Loeb", "Jeph", "070"),); RO = (("Rowling", "J. K.", "070"), ("Ménard", "Jean-François", "730")); WD = {}; BAT = {}; HP = {}
+def serie(D, j, pid, name, pub, nb, y, who, size, e="", lab="", **o):
+    R.append({**mom(pid, name, label=lab, e=e, y=str(y), size=size, pub=pub), "who": who[0][0] + " " + who[0][1]})
+    for n in range(1, nb + 1): D[(j, n)] = ck(f"9782{pid[-6:]}{n:02d}"); R.append(rec(D[(j, n)], name, pub, str(y + n // 3), h=str(n), p=(pid, name, str(n)), who=who, size=size, orig="eng", **o))
+serie(WD, 0, "41073139", "Walking dead", "Delcourt", 6, 2007, KI, "26 cm"); serie(WD, 1, "45173549", "Walking dead", "Delcourt", 4, 2017, KI, "30 cm", lab="Éd. prestige"); serie(WD, 2, "47363458", "Walking dead", "Delcourt", 3, 2022, KI, "26 cm", e="Clementine")
+serie(BAT, 0, "42707071", "Batman", "Urban comics", 5, 2012, SN, "27 cm"); serie(BAT, 1, "43912021", "Batman", "Urban comics", 3, 2014, LO, "27 cm")
+serie(HP, 0, "37012608", "Harry Potter", "Gallimard", 4, 1998, RO, "18 cm", k="z", cls="809", c225=("Folio junior",)); serie(HP, 1, "45694519", "Harry Potter", "Gallimard", 3, 2017, RO, "22 cm", k="z", cls="809", c225=("Grand format",))
+R += [rec(ck("978207057001"), "Harry Potter illustré", "Gallimard", "2016", who=RO, orig="eng", k="t", x215="1 vol. (247 p.)", size="28 cm")]
 NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
 import unicodedata
 fl = lambda s: " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).split())

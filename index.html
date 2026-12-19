@@ -525,7 +525,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.14";
+const VERSION = "1.15";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -2527,7 +2527,9 @@ function parseRec(r){
   const pubF = F.filter(f => f.t === "210" || f.t === "214").map(f => f.s), pubRaw = (pubF.flat().find(x => x[0] === "c" && !/impr/i.test(x[1])) || [])[1] || "";
   const dates = pubF.flat().filter(x => x[0] === "d").map(x => x[1]), yr = (dates.join(" ").match(/(19|20)\d\d/) || [])[0], dm = dates.join(" ").match(/(\d\d)\/(\d\d)\/(\d{4})/);
   const P = norm(pubRaw), coll = all("225", "a").join(" "), kind = g("105", "a").slice(4, 8), cls = g("686", "a"), orig = g("101", "c"), size = Number((g("215", "d").match(/\d+/) || [])[0]) || 0;
-  const comicLike = kind.includes("t") || ["805", "823"].includes(cls) || all("608", "a").some(x => /bandes? dessin/i.test(x)) || COMIC_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || MANGA_PUB.test(P) && !["803", "809"].includes(cls);
+  // Le catalogue marque parfois « BD » un roman illustré : beaucoup de pages, et ni scénario ni dessin dans les crédits
+  const pages = Math.max(0, ...(g("215", "a").match(/\d+(?=\s*\]?\s*(p\.|pages))/g) || []).map(Number)), novel = pages >= 150 && !/sc[ée]nar|dessin/i.test([...all("200", "f"), ...all("200", "g")].join(" ")) && !/jpn|kor|chi/.test(orig) && !MANGA_PUB.test(P);
+  const comicLike = kind.includes("t") && !novel || ["805", "823"].includes(cls) || all("608", "a").some(x => /bandes? dessin/i.test(x)) || COMIC_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || MANGA_PUB.test(P) && !["803", "809"].includes(cls);
   const manga = /jpn|kor|chi/.test(orig) || MANGA_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || (!orig && size && size <= 19);
   const btype = !comicLike ? "book" : manga ? "manga" : COMIC_PUB.test(P) || orig === "eng" ? "comic" : "album";
   const t0 = g("200", "a"), sub = g("200", "i"), h = g("200", "h"), sP = g("461", "t"), parent = (g("461", "0").match(/\d{8}/) || [""])[0], c225 = all("225", "a")[0] || "", v225 = all("225", "v")[0] || "";
@@ -2547,10 +2549,11 @@ function parseRec(r){
     else if (vols.length < 2) return { ...parseRec.base(ean, btype, pubRaw, label, yr, F), raw: [serName(name || t0), sub || (name && flat(t0) !== flat(name) ? t0 : ""), /coffret/i.test(t0) ? "" : "coffret"].filter(Boolean).join(", ") };
     if (sub && !label) label = sub;
   }
+  const nx = name.match(/^(.{2,}?)\s+[-–:]\s+(.*(?:colou?r|couleur|perfect|deluxe|luxe|ultimate|kanzenban|int[ée]grale).*)$/i); if (nx) { name = nx[1]; if (!edLab(label)) label = cap1(nx[2].trim()); }
   name = serName(name);
   const st = sub || (name && flat(serName(t0)) !== flat(name) && !parseVols((t0.match(/(tomes?|vol\S*)\s*\[?\d+.*$/i) || [""])[0]).length ? t0 : "");
   const base = parseRec.base(ean, btype, pubRaw, label, yr, F);
-  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, box, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", raw: cap1(t0), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
+  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, box, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", coll: c225 && flat(c225) !== flat(name) ? c225 : "", raw: cap1(t0.replace(/^["«\s]+([^"]*?)["»\s]+$/, "$1")), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
 }
 /* Ce que toute notice donne : code, type, éditeur, auteurs, année */
 parseRec.base = (ean, btype, pubRaw, label, yr, F) => {
@@ -2594,26 +2597,28 @@ const words = s => flat(s).split(" ").filter(w => w.length > 1 || /\d/.test(w)).
 
 /* Série d'un tome. Mangas et BD : nom + édition (v1.14 : une pile par édition ; l'édition principale n'a pas de numéro) ; comics : par la série de la BnF (beaucoup de « Batman » différents) ; romans : nom + auteur. */
 const lastWord = a => flat(a).split(" ").pop() || "";
-const bkKey = b => b.bkey ? b.bkey : !b.name ? "" : b.btype === "book" ? `b|${flat(b.name)}|${lastWord((b.authors || [])[0])}` : b.btype === "comic" && b.parent ? `c|${flat(b.name)}|${b.parent}` : `g|${flat(b.name)}${b.parent && !((b.vols || []).length > 1) ? "|" + b.parent : ""}`;
+const bkBase = b => b.btype === "book" ? `b|${flat(b.name)}|${lastWord((b.authors || [])[0])}` : `${b.btype === "comic" ? "c" : "g"}|${flat(b.name)}`;
+const bkKey = b => b.bkey ? b.bkey : !b.name ? "" : bkBase(b) + (b.parent && !((b.vols || []).length > 1) ? "|" + b.parent : "");
+/* « g|nom|n° » → [« g|nom », n° d'édition] ; les romans ont aussi l'auteur : « b|nom|auteur|n° » */
+const keyCut = k => { const p = k.split("|"), n = p[0] === "b" ? 3 : 2; return [p.slice(0, n).join("|"), p[n] || ""]; };
 const bookEls = () => uniEls("books");
 function serOfKey(key){
-  if (!key) return null; const l = seriesList("books"), s = l.find(x => x.bkey === key); if (s || key[0] === "b") return s || null;
-  const [k, n, par] = key.split("|"), same = l.filter(x => x.bkey && x.bkey[0] !== "b" && x.bkey.split("|")[1] === n);
-  if (k === "c") { const g = same.filter(x => x.bkey[0] === "g"); return same.length === 1 && g.length === 1 ? g[0] : null; }
-  const c = same.filter(x => x.bkey[0] === "c"); if (c.length) return same.length === 1 ? c[0] : null;
+  if (!key) return null; const l = seriesList("books").filter(x => x.bkey), s = l.find(x => x.bkey === key); if (s) return s;
+  const [base, par] = keyCut(key); let same = l.filter(x => keyCut(x.bkey)[0] === base);
+  // Une notice récente confond parfois BD et comics : même nom, une seule série de l'autre type
+  if (!same.length && key[0] !== "b") { const n = base.slice(1), o = l.filter(x => x.bkey[0] !== "b" && keyCut(x.bkey)[0].slice(1) === n); return o.length === 1 && !par ? o[0] : null; }
   // Le numéro BnF dit de quelle édition il s'agit ; une autre édition que les miennes : rien
-  if (par) { const own = same.find(x => (x.arks || []).includes(par)); if (own) return own; if (same.some(x => (x.others || []).includes(par))) return null; }
-  return same.find(x => x.bkey === "g|" + n) || null;
+  if (par) { const own = same.find(x => (x.arks || []).includes(par)); if (own) return own; if (key[0] !== "g" || same.some(x => (x.others || []).includes(par))) return null; }
+  return same.find(x => !x.ed) || null;
 }
 /* La série d'un livre scanné ou trouvé : même nom, et même édition (étiquette et taille comprises) */
 function serOfBook(b){
-  if ((b.vols || []).length > 1 && b.btype !== "book" && b.btype !== "comic") return serOfKey(bkKey(b));   // coffret, intégrale : compte dans l'édition principale
-  if (b.bkey && b.bkey[0] === "g") return seriesList("books").find(x => x.bkey === b.bkey) || null;
-  const s = serOfKey(bkKey(b)); if (!s || s.bkey[0] !== "g" || (s.arks || []).includes(b.parent)) return s;
-  if (b.box) return null;
-  const l = edLab(b.label), L = seriesList("books").filter(x => x.bkey && x.bkey.split("|")[1] === s.bkey.split("|")[1]);
+  if ((b.vols || []).length > 1) return serOfKey(bkKey(b));   // coffret, intégrale : compte dans l'édition principale
+  if (b.bkey) return seriesList("books").find(x => x.bkey === b.bkey) || null;
+  const s = serOfKey(bkKey(b)); if (!s || (s.arks || []).includes(b.parent)) return s; if (b.box) return null;
+  const l = edLab(b.label), L = seriesList("books").filter(x => x.bkey && keyCut(x.bkey)[0] === keyCut(s.bkey)[0]);
   if (l) return L.find(x => edLab(x.ed) === l) || null;
-  return b.size && s.size && Math.abs(b.size - s.size) >= (b.btype === "manga" ? 3 : 5) ? L.find(x => x.size && Math.abs(x.size - b.size) < 3) || null : s;
+  return b.size && s.size && Math.abs(b.size - s.size) >= (b.btype === "album" ? 5 : 3) ? L.find(x => x.size && Math.abs(x.size - b.size) < 3) || null : s;
 }
 const bookTitle = (name, vol, b) => name && vol !== null && vol !== undefined ? `${name}, tome ${vol}` : [b.raw || b.title || name, b.stitle && flat(b.stitle) !== flat(b.raw) ? b.stitle : ""].filter(Boolean).join(" : ");
 /* Ce livre est-il déjà dans l'appli ? (même code, sinon même série et même numéro, sinon même titre) */
@@ -2674,11 +2679,7 @@ const bookArt = (src, el, title) => src ? `<img loading="lazy" decoding="async" 
 /* ---------- Séries : tous les tomes, ceux que j'ai et ceux qui manquent ---------- */
 /* info : { name, btype, parent, pub, authors, bkey } → { vols: Map(n → { ean, stitle, year, pub }), max, name, authors, arks } */
 async function bookVols(info){
-  const key = info.bkey || bkKey(info);
-  if (key[0] === "g") { const c = pickEd(await editionsOf(info), info); return c ? { ...c.v, c } : { vols: new Map(), max: 0, name: info.base || info.name, authors: [], arks: [] }; }
-  const [cls, fname] = key.split("|"), arks = [...new Set([...(info.arks || []), info.parent].filter(Boolean))].slice(0, 3), recs = (await bookRecs(info, arks)).filter(r => (cls === "b") === (r.btype === "book")
-    && (arks.includes(r.parent) && cls === "c" || flat(r.name) === fname && (cls !== "c" || !r.parent || arks.includes(r.parent)) && (cls !== "b" || lastWord(r.authors[0]) === key.split("|")[2])));
-  return volsFrom(recs, info);
+  const c = pickEd(await editionsOf(info), info); return c ? { ...c.v, c } : { vols: new Map(), max: 0, name: info.base || info.name, authors: [], arks: [] };
 }
 /* Tout ce que la BnF a sous ce nom (titres déjà sortis) */
 async function bookRecs(info, arks){
@@ -2692,39 +2693,43 @@ async function bookRecs(info, arks){
 const edCache = new Map();
 /* Les éditions d'un manga ou d'une BD (gardées 20 minutes) : [{ key, ed, arks, size, year, recs, v }], la principale d'abord */
 async function editionsOf(info){
-  const n = (info.bkey || bkKey(info)).split("|")[1], k = `${n}|${info.btype}|${flat(info.pub).split(" ")[0]}`, hit = edCache.get(k); if (hit && Date.now() - hit.at < 12e5) return hit.l;
-  const arks = [...new Set([...(info.arks || []), info.parent].filter(Boolean))].slice(0, 3), all = await bookRecs({ ...info, bkey: "g|" + n }, arks);
-  const l = editions(all.filter(r => r.btype !== "book" && r.vols.length < 2 && flat(r.name) === n), all.moms, n, info.btype); edCache.set(k, { at: Date.now(), l }); return l;
+  const base = keyCut(info.bkey || bkKey(info))[0], [cls, n, au] = base.split("|"), big = flat(info.pub).split(" ")[0], k = `${base}|${cls === "b" ? "" : big}|${cls === "c" ? info.parent || "" : ""}`, hit = edCache.get(k); if (hit && Date.now() - hit.at < 12e5) return hit.l;
+  const arks = [...new Set([...(info.arks || []), info.parent].filter(Boolean))].slice(0, 3), all = await bookRecs({ ...info, bkey: base }, arks);
+  const l = editions(all.filter(r => (cls === "b") === (r.btype === "book") && r.vols.length < 2 && (flat(r.name) === n || arks.includes(r.parent)) && (cls !== "b" || !r.authors.length || lastWord(r.authors[0]) === au)), all.moms, base, info.btype); edCache.set(k, { at: Date.now(), l }); return l;
 }
-function editions(recs, moms, n, btype){
-  const M = new Map((moms || []).map(m => [m.id, m])), G = new Map(), far = btype === "manga" ? 3 : 5;
+function editions(recs, moms, base, btype){
+  const M = new Map((moms || []).map(m => [m.id, m])), G = new Map(), far = btype === "album" ? 5 : 3, many = btype === "comic" || btype === "book";
   const top = l => { const c = {}; l.filter(Boolean).forEach(x => { c[x] = (c[x] || 0) + 1; }); return (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [])[0]; };
   recs.filter(r => r.parent).forEach(r => { if (!G.has(r.parent)) G.set(r.parent, []); G.get(r.parent).push(r); });
   const g = [...G].map(([id, l]) => { const m = M.get(id) || {}, /* un seul tome « collector » ne renomme pas toute l'édition */ boxed = l.filter(r => r.box).length * 2 > l.length, kid = top(l.map(r => edLab(r.label) && r.label));
-    const lab = [boxed && "Coffrets", m.label, l.filter(r => r.label === kid).length * 2 > l.length && kid].find(x => x && (boxed || edLab(x))) || ""; return { id, arks: [id], lab, boxed, e: m.e || "", recs: l, size: Number(top(l.map(r => r.size))) || m.size || 0, year: m.year || Math.min(...l.map(r => r.year || 9999)), nums: new Set(l.flatMap(r => r.vol === null ? [] : [r.vol])) }; }).sort((a, b) => b.nums.size - a.nums.size || a.year - b.year);
+    const lab = [boxed && "Coffrets", m.label, l.filter(r => r.label === kid).length * 2 > l.length && kid].find(x => x && (boxed || edLab(x))) || ""; return { id, arks: [id], lab, boxed, e: m.e || "", au: lastWord((l.find(r => r.authors.length) || { authors: [] }).authors[0]), pub: top(l.map(r => r.pub)) || "", coll: top(l.map(r => r.coll)) || "", recs: l, size: Number(top(l.map(r => r.size))) || m.size || 0, year: m.year || Math.min(...l.map(r => r.year || 9999)), nums: new Set(l.flatMap(r => r.vol === null ? [] : [r.vol])) }; }).sort((a, b) => b.nums.size - a.nums.size || a.year - b.year);
   let main = g.find(x => !x.lab); const out = main ? [main] : [];
   g.forEach(x => {
     if (x === main) return; const l = x.boxed ? "coffrets" : edLab(x.lab), over = o => [...x.nums].filter(v => o.nums.has(v)).length;
     const join = o => { o.recs.push(...x.recs); o.arks.push(x.id); x.nums.forEach(v => o.nums.add(v)); };
     if (l || !main) { const o = out.find(y => (y.boxed ? "coffrets" : edLab(y.lab)) === l && !over(y)); return o ? join(o) : out.push(x); }
     // Même nom, sans étiquette : autre édition si la taille change, ou si c'est une autre série complète parue plus tard
+    // Comics : le même nom sert à des séries différentes (Batman de Snyder, de Loeb…) ; romans : poche, grand format, autre éditeur
+    if (btype === "comic") { if (x.nums.size && !over(main) && x.au === main.au && !x.e && Math.abs(x.year - main.year) <= 3) return join(main); return out.push(x); }
+    if (btype === "book") { const same = !(x.size && main.size && Math.abs(x.size - main.size) >= far) && flat(x.pub) === flat(main.pub) && !(x.nums.size >= 3 && over(main) >= x.nums.size * .7 && Math.abs(x.year - main.year) >= 3); if (same) return join(main); return out.push(x); }
     const other = x.size && main.size && Math.abs(x.size - main.size) >= far || btype === "manga" && x.nums.size >= 8 && [...x.nums].some(v => v <= 3) && over(main) >= x.nums.size * .7 && Math.abs(x.year - main.year) >= 3;
     if (!other || !x.nums.size) return join(main); const o = out.find(y => y !== main && !edLab(y.lab) && y.size === x.size && !over(y)); o ? join(o) : out.push(x);
   });
   // Tomes sans numéro d'édition (souvent les plus récents) : par l'étiquette, sinon par la taille
   recs.filter(r => !r.parent).forEach(r => {
-    const l = edLab(r.label); let o = l ? out.find(x => edLab(x.lab) === l) : main && (!r.size || !main.size || Math.abs(r.size - main.size) < far) ? main : out.filter(x => x !== main && !x.boxed && x.size && Math.abs(x.size - r.size) < far && !x.nums.has(r.vol) && Math.abs((x.year || 0) - (r.year || 0)) <= 5)[0];
-    if (!o) { o = { id: l ? l.replace(/ /g, "-") : "t" + r.size, arks: [], lab: r.label, recs: [], size: r.size, year: r.year || 0, nums: new Set() }; if (!main && !l) { main = o; out.unshift(o); } else out.push(o); }
+    const l = edLab(r.label); let o = l ? out.find(x => edLab(x.lab) === l) : many && r.pub && out.length && !out.some(x => flat(x.pub) === flat(r.pub)) ? null : main && (!r.size || !main.size || Math.abs(r.size - main.size) < far) ? main : out.filter(x => x !== main && !x.boxed && x.size && Math.abs(x.size - r.size) < far && !x.nums.has(r.vol) && Math.abs((x.year || 0) - (r.year || 0)) <= 5)[0];
+    if (!o) { o = { id: l ? l.replace(/ /g, "-") : (many ? flat(r.pub).replace(/ /g, "-") : "") + "t" + r.size, arks: [], au: lastWord(r.authors[0]), pub: r.pub, coll: r.coll || "", e: "", lab: r.label, recs: [], size: r.size, year: r.year || 0, nums: new Set() }; if (!main && !l) { main = o; out.unshift(o); } else out.push(o); }
     o.recs.push(r); if (r.vol !== null) o.nums.add(r.vol); if (r.year && r.year < o.year) o.year = r.year;
   });
-  const nice = x => x === main ? "" : x.boxed ? "Coffrets" : !x.lab && x.e && Math.abs(x.size - (main || x).size) >= far ? cap1(x.e) : edLab(x.lab) ? cap1(x.lab.replace(/^\s*[ée]d(ition|\.)?\s+/i, "").trim()) : `éd. ${x.year && x.year < 9999 ? x.year : x.size + " cm"}`;
+  const nice = x => x === main ? "" : x.boxed ? "Coffrets" : !x.lab && x.e && Math.abs(x.size - (main || x).size) >= far ? cap1(x.e) : edLab(x.lab) ? cap1(x.lab.replace(/^\s*[ée]d(ition|\.)?\s+/i, "").trim()) : btype === "comic" && x.e && x.e.length < 40 ? cap1(x.e) : btype === "comic" && main && x.au && x.au !== main.au ? cap1(x.au) : btype === "book" && main && x.pub && flat(x.pub) !== flat(main.pub) ? x.pub : btype === "book" && x.coll && x.coll.length < 30 && flat(x.coll) !== flat((main || {}).coll) ? x.coll : `éd. ${x.year && x.year < 9999 ? x.year : x.size + " cm"}`;
   const names = out.map(nice), all = out.flatMap(x => x.arks);
-  return out.map((x, i) => ({ key: x === main ? "g|" + n : `g|${n}|${x.id}`, ed: names.filter(y => y === names[i]).length > 1 && x !== main ? `${names[i]}, ${x.year}` : names[i], arks: x.arks, others: all.filter(a => !x.arks.includes(a)), size: x.size, year: x.year, recs: x.recs, v: volsFrom(x.recs, { parent: x.arks[0] }) }));
+  const twin = i => names.filter(y => flat(y) === flat(names[i])).length > 1 && out[i] !== main, more = i => names[i].includes(out[i].year) ? `${out[i].size} cm` : out[i].year;
+  return out.map((x, i) => ({ key: x === main && btype !== "comic" ? base : `${base}|${x.id}`, ed: twin(i) ? `${names[i]}, ${more(i)}` : names[i], arks: x.arks, others: all.filter(a => !x.arks.includes(a)), size: x.size, year: x.year, recs: x.recs, v: volsFrom(x.recs, { parent: x.arks[0] }) }));
 }
 /* L'édition d'un livre : son code-barres le dit le mieux, puis sa série BnF, son étiquette, sa taille */
 function pickEd(l, x){
   const eans = [x.ean, x.barcode].filter(Boolean), lab = edLab(x.edl || x.label), par = [x.parent, ...(x.arks || [])].filter(Boolean);
-  return l.find(c => eans.some(e => c.recs.some(r => r.ean === e))) || l.find(c => c.key === x.bkey && (c.key.split("|")[2] || x.ser)) || l.find(c => c.arks.some(a => par.includes(a))) || lab && l.find(c => edLab(c.ed) === lab) || l.find(c => !c.ed) || l[0] || null;
+  return l.find(c => eans.some(e => c.recs.some(r => r.ean === e))) || l.find(c => c.key === x.bkey && (keyCut(c.key)[1] || x.ser)) || l.find(c => c.arks.some(a => par.includes(a))) || lab && l.find(c => edLab(c.ed) === lab) || l.find(c => !c.ed) || l[0] || null;
 }
 function volsFrom(recs, info = {}){
   const vols = new Map(), names = {}, au = {}, pars = {};
@@ -2761,7 +2766,7 @@ function putBookSeries(info, v){
     S.elements[id] = el; ops.push({ type: "set", col: "elements", id, data: el }); ids.push(id);
   }
   const extra = [...((s || {}).items || []), ...bookEls().filter(e => e.bkey === key).map(e => e.id)].filter(i => S.elements[i] && !ids.includes(i));
-  const data = { ...(s || { id: uid("s"), universe: "books", sub: "", order: Math.max(-1, ...seriesList("books").map(x => x.order ?? 0)) + 1, skip: [], bkey: key, btype }), name, authors, pub: (s || {}).pub || info.pub || "", arks: c ? c.arks : [...new Set([...((s || {}).arks || []), ...v.arks])].slice(0, 4), ...(c ? { base, ed: c.ed, others: c.others, size: c.size, v: 2 } : {}), items: byVol([...ids, ...extra]), at: Date.now() };
+  const data = { ...(s || { id: uid("s"), universe: "books", sub: "", order: Math.max(-1, ...seriesList("books").map(x => x.order ?? 0)) + 1, skip: [], bkey: key, btype }), name, authors, pub: (s || {}).pub || info.pub || "", arks: c ? c.arks : [...new Set([...((s || {}).arks || []), ...v.arks])].slice(0, 4), ...(c ? { base, ed: c.ed, others: c.others, size: c.size, v: 3 } : {}), items: byVol([...ids, ...extra]), at: Date.now() };
   ops.push({ type: "set", col: "series", id: data.id, data }); write(ops); return data.id;
 }
 /* Deux fiches du même tome : mes exemplaires, mon avis et ma note passent sur la bonne */
@@ -2807,7 +2812,7 @@ async function bookSagas(){
 const bChecked = new Set();
 async function refreshBookSagas(){
   if (DEMO || refreshBookSagas.busy || !navigator.onLine) return; refreshBookSagas.busy = true;
-  try { for (const s of seriesList("books").filter(x => x.bkey && !bChecked.has(x.id) && (Date.now() - (x.at || 0) > 864e5 || x.bkey[0] === "g" && x.v !== 2))) { bChecked.add(s.id); const v = await bookVols({ ...s, ser: 1 }); if (S.series[s.id] && v.vols.size && (!v.c || v.c.key === s.bkey)) putBookSeries(S.series[s.id], v); } } catch(e){}
+  try { for (const s of seriesList("books").filter(x => x.bkey && !bChecked.has(x.id) && (Date.now() - (x.at || 0) > 864e5 || x.v !== 3))) { bChecked.add(s.id); const v = await bookVols({ ...s, ser: 1 }); if (S.series[s.id] && v.vols.size && (!v.c || v.c.key === s.bkey)) putBookSeries(S.series[s.id], v); } } catch(e){}
   refreshBookSagas.busy = false;
 }
 
@@ -2854,7 +2859,7 @@ async function openTomes(info, sid, pre){
 async function bookSearch(q, who, onPart){
   const code = isbnOf(q); if (code) { const b = await bookByEan(code); return b ? [{ one: b }] : []; }
   const m = !who && q.trim().match(/^(.+?)[\s,]+(?:tome\s*|t\.?\s*|n°\s*)?(\d{1,3})$/i), w = words(m ? m[1] : q); if (!w) return [];
-  const ask = x => (who ? `bib.author all "${x}"` : `bib.title all "${x}"`) + ` and bib.doctype any "a"`, sort = l => bookGroups(l, m ? m[1] : q, m ? Number(m[2]) : null);
+  const ask = x => (who ? `bib.author all "${x}"` : `bib.title all "${x}"`) + ` and bib.doctype any "a"`, sort = l => bookGroups(l, who ? "" : m ? m[1] : q, m ? Number(m[2]) : null);
   let l = await bnfAll(ask(w), p => onPart && onPart(sort(p)));
   if (!l.length && m) l = await bnfAll(ask(words(q)));
   return sort(l);
@@ -2862,13 +2867,15 @@ async function bookSearch(q, who, onPart){
 /* Une ligne par série ou par livre, le plus proche de ce que j'ai tapé d'abord */
 function bookGroups(recs, q, vol, all){
   const G = new Map(), k = flat(q), today = isoToday();
-  recs.filter(b => !(b.date > today)).forEach(b => { const s = b.name && (b.vols.length || b.parent), key = s ? (b.btype === "manga" || b.btype === "album" ? "g|" + flat(b.name) : bkKey(b)) : "1|" + flat(b.raw) + "|" + lastWord(b.authors[0]); if (!G.has(key)) G.set(key, { key, ser: !!s, l: [] }); G.get(key).l.push(b); });
+  recs.filter(b => !(b.date > today)).forEach(b => { const s = b.name && (b.vols.length || b.parent), key = s ? bkBase(b) : "1|" + flat(b.raw) + "|" + lastWord(b.authors[0]); if (!G.has(key)) G.set(key, { key, ser: !!s, l: [] }); G.get(key).l.push(b); });
   // Une notice sans série connue rejoint la série du même nom
   const out = [...G.values()].flatMap(g => {
-    if (!g.ser || g.key[0] !== "g") return [g]; const l = editions(g.l.filter(b => b.vols.length < 2), recs.moms, g.key.split("|")[1], g.l[0].btype), big = l.filter(c => c.v.max >= 2); return big.length ? big.map(c => ({ ...g, key: c.key, l: c.recs, c })) : [g];
+    if (!g.ser) return [g]; const l = editions(g.l.filter(b => b.vols.length < 2), recs.moms, g.key, g.l[0].btype), big = l.filter(c => c.v.max >= 2);
+    return big.length ? [...big.map(c => ({ ...g, key: c.key, l: c.recs, c })), ...l.filter(c => c.v.max < 2 && c.recs.length).slice(0, 4).map(c => ({ ...g, key: "1|" + c.key, ser: false, l: c.recs }))] : [g];
   }).map(g => { const v = g.ser ? volsFrom(g.l) : null, b = g.l.slice().sort((a, c) => c.ok - a.ok || (c.year || 0) - (a.year || 0))[0]; return { ...g, b, name: g.ser ? (v.name || b.name) + (g.c && g.c.ed ? ` (${g.c.ed})` : "") : b.raw, base: g.ser ? v.name || b.name : "", max: v ? v.max : 0, v }; });
-  const sc = g => { const n = flat(g.base || g.name); return (n === k ? 100 : n.startsWith(k) ? 40 : n.includes(k) ? 20 : 0) + Math.min(19, g.l.length / 8) - (g.b.btype === "book" ? 2 : 0); };
-  const rows = []; out.sort((a, b) => sc(b) - sc(a)).slice(0, all || 40).forEach((g, i) => {
+  const sc = g => { const n = flat(g.base || g.name); return (n === k ? 100 : n.startsWith(k) ? 40 : n.includes(k) ? 20 : 0) + Math.min(19, g.l.length / 8) - (g.b.btype === "book" ? 2 : 0) + (g.ser && g.max >= 2 ? 30 : 0); };
+  const kw = k.split(" ").filter(w => w.length > 2), near = out.filter(g => !kw.length || kw.every(w => flat(g.name + " " + (g.b.stitle || "")).includes(w)));   // le catalogue renvoie aussi des livres qui n'ont rien à voir
+  const rows = []; (near.length ? near : out).sort((a, b) => sc(b) - sc(a)).slice(0, all || 40).forEach((g, i) => {
     if (g.ser && g.max >= 2) { const r = g.v.vols.get(vol); if (vol !== null && i === 0 && r) { const b = g.l.filter(x => x.vol === vol).sort((x, y) => (y.ean === r.ean) - (x.ean === r.ean))[0]; if (b) rows.push({ one: { ...b, name: g.name, ...(g.c && g.c.ed ? { bkey: g.key } : {}) } }); } rows.push({ ser: g, b: { ...g.b, name: g.name, base: g.base, bkey: g.key, arks: g.c ? g.c.arks : undefined, parent: g.c ? g.c.arks[0] || "" : g.b.parent, max: g.max, authors: g.v.authors.length ? g.v.authors : g.b.authors } }); }
     else rows.push({ one: g.b }); });
   return rows;
