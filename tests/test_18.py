@@ -18,7 +18,7 @@ GAMES = [G(1, "Astro Bot", "2024-09-06", ["ps5"], "Team Asobi", ["Platform"]), G
   G(3, "Cyberpunk 2077", "2020-12-10", ["ps4", "xone", "pc", "ps5", "xsx"], "CD Projekt RED", ["Role-playing (RPG)", "Shooter"]), G(4, "God of War", "2018-04-20", ["ps4", "pc"], "Santa Monica Studio", ["Hack and slash/Beat 'em up"]),
   G(5, "God of War Ragnarök", "2022-11-09", ["ps4", "ps5"], "Santa Monica Studio", ["Adventure"])]
 POSTS = []; TMDB = []; DOWN = {"games": False}
-LOOK = {"5051889734512": {"found": True, "query": "astro bot", "platform": "ps5", "box": "standard", "publisher": "SONY"}, "4006381333931": {"found": False}}
+LOOK = {"5051889734512": {"found": True, "query": "PS5 : Astro Bot", "platform": "ps5", "box": "standard", "publisher": "SONY"}, "4006381333931": {"found": False}}
 BASE = {"3388337129463": {"ean": "3388337129463", "title": "God of War", "tmdb": [{"id": 4, "kind": "game"}], "format": "ps4", "box": "steelbook", "label": "", "publisher": "Sony", "discs": "", "year": 2018, "cover": None, "status": "a_verifier"},
         "5053083261320": {"ean": "5053083261320", "title": "Dune", "tmdb": [{"id": 438631, "kind": "movie"}], "format": "4k", "box": "standard", "label": "", "publisher": "", "discs": "", "year": 2021, "cover": None, "status": "verifiee"}}
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -77,6 +77,7 @@ with sync_playwright() as p:
     tap('[data-act="openAdd"]'); page.fill("#q", "cyberpunk"); w(700); tap('#results .t.tap'); ok("Xbox Series" in T("#sheet"), "fiche : consoles où le jeu est sorti"); shot("6-choix-console")
     tap('#sheet [data-act="gAdd"][data-v="ps4"]'); ok("Nouvel objet" in T("#sheet"), "objet créé, réglages ouverts"); tap('[data-act="addEdSheet"]'); tap('[data-act="haveFmt"][data-v="pc"]'); tap('#sheet .sheet-done .btn')
     ok("autres éditions de ce jeu" in T("#sheet").lower(), "même jeu sur deux consoles = deux objets"); page.evaluate("document.querySelector('#backdrop').click()"); w()
+    tap('[data-act="openAdd"]'); page.fill("#q", "god of guerre ragnarök"); w(1000); ok("Ragnarök" in page.locator("#results .res").first.inner_text(), "titre mal connu : le plus proche d'abord"); page.evaluate("document.querySelector('#backdrop').click()"); w()
     tap('[data-act="openAdd"]'); page.fill("#q", "Jeu introuvable"); w(700); tap('[data-act="gManual"]'); ok("Dreamcast" in T("#sheet"), "jeu inconnu : ajout à la main"); tap('#sheet [data-act="gAdd"][data-v="dc"]'); page.evaluate("document.querySelector('#backdrop').click()"); w()
     print("Scanner")
     def scan(code): tap('[data-act="openAdd"]'); tap('[data-act="scanAdd"]'); page.fill("#scanCode", code); tap('[data-act="scanCodeOk"]'); w(900)

@@ -352,7 +352,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.8" in page.inner_text("#app"), "version 1.8 affichée")
+    ok("Précieux v1.8.1" in page.inner_text("#app"), "version 1.8.1 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

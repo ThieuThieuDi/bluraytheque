@@ -389,7 +389,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.8";
+const VERSION = "1.8.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1788,7 +1788,17 @@ async function gameGet(qs){
   if (!r.ok) throw new Error(r.status === 429 ? "limite" : r.status === 503 || r.status === 404 ? "off" : "net");
   return (await r.json()).games || [];
 }
-const gameSearch = q => gameGet("q=" + encodeURIComponent(q.trim()));
+/* Recherche. Rien trouvé (souvent un titre français qu'IGDB connaît mal) : on réessaie avec le début du titre,
+   et les jeux qui contiennent le plus de mots tapés passent devant. */
+async function gameSearch(q){
+  const ask = x => gameGet("q=" + encodeURIComponent(x)), words = q.trim().split(/\s+/).filter(Boolean);
+  let l = await ask(words.join(" "));
+  for (const n of [2, 1]) if (!l.length && words.length > n && words.slice(0, n).join("").length > 3) l = (await ask(words.slice(0, n).join(" ")))
+    .map((g, i) => ({ g, i, s: words.filter(w => norm(g.title + " " + g.name).includes(norm(w))).length })).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.g);
+  return l;
+}
+/* Titre d'annonce sans le nom de la console (« SWITCH : Zelda » → « Zelda ») */
+const noPlat = t => String(t || "").replace(/^\s*(sony|nintendo|microsoft|sega)?\s*(playstation\s?\d?|ps\s?\d|ps\s?vita|psp|switch(\s2)?|wii(\s?u)?|xbox(\s(one|360|series(\s[xs])?))?|3ds|ds|gamecube)\s*[:|–-]\s*/i, "").trim();
 const GERR = { off: "La base de jeux n'est pas encore branchée. Tu peux ajouter ton jeu à la main.", limite: "Trop de recherches aujourd'hui : réessaie demain, ou ajoute ton jeu à la main.", net: "Pas de connexion à la base de jeux : réessaie." };
 function elFromGame(r, extra = {}){
   const ex = findGame(r.id); if (ex) return { id: ex.id, ops: [] };
@@ -1917,6 +1927,7 @@ async function gameAutoFill(ean){
   if (!(s.publisher || "").trim() && res.publisher) s.publisher = tidyName(res.publisher).slice(0, 60);
   s.auto = "found";
   if (s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return redraw();
+  res.query = noPlat(res.query) || res.query;
   const words = res.query.split(/\s+/).filter(Boolean); let list = [], q = res.query;
   for (let k = 0; k < 3 && words.length > k; k++) { q = words.slice(0, words.length - k).join(" "); try { list = await gameSearch(q); } catch(e){ s.gerr = e.message; break; } if (list.length) break; }
   if (ui.scan !== s || s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return;
