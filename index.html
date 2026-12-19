@@ -508,7 +508,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.12.2";
+const VERSION = "1.12.3";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -609,7 +609,10 @@ const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook"
 
 /* ---------- État ---------- */
 const S = { series: {}, elements: {}, editions: {}, copies: {}, covers: {}, meta: {}, backups: {} };
-const sync = { loaded: {}, server: {}, unsub: [], checked: false };
+const sync = { loaded: {}, server: {}, pend: {}, unsub: [], checked: false };
+/* Firebase garde sur le téléphone ce qui n'est pas encore parti, et l'envoie au retour du réseau */
+const syncText = () => DEMO ? "" : Object.values(sync.pend).some(Boolean) ? (navigator.onLine ? "Envoi en cours…" : "En attente du réseau") : navigator.onLine && sync.checked ? "À jour ✓" : "Hors ligne";
+["online", "offline"].forEach(n => addEventListener(n, () => scheduleRender()));
 let api = null, user = null, phase = "loading", fatal = "";
 const ui = { tab: "collection", view: "shelf", filter: "all", q: "", searchOpen: false, sheet: null, addSaga: "", results: [], query: "",
   authMsg: "", authBusy: false, transferDone: null, transferBusy: false, open: {} };
@@ -628,7 +631,7 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 function cols(){ return window.innerWidth >= 900 ? 7 : window.innerWidth >= 640 ? 5 : 3; }
 const settings = () => (S.meta.settings || {});
 const local = { get(k){ try { return JSON.parse(localStorage.getItem(LKEY + "." + k)); } catch(e){ return null; } },
-  set(k, v){ try { localStorage.setItem(LKEY + "." + k, JSON.stringify(v)); } catch(e){} } };
+  set(k, v){ try { localStorage.setItem(LKEY + "." + k, JSON.stringify(v)); return true; } catch(e){ return false; } } };
 
 /* ---------- Modèle : Univers → Série → Élément → Édition → Exemplaire ---------- */
 /* Une édition = l'objet physique (format, boîtier, éditeur…) ; un exemplaire = cet objet chez moi. Plusieurs éditions par film. */
@@ -803,6 +806,16 @@ function convertOld(d){
   });
   return { data: out, settings: v.settings };
 }
+/* v1.12.3 : un fichier abîmé ne doit jamais abîmer ma collection. Retire ce qui est illisible ou relié à rien ; renvoie combien. */
+function mend(o){
+  let bad = 0; const obj = x => x && typeof x === "object" && !Array.isArray(x);
+  COLS.forEach(c => { const m = {}; Object.entries(o[c]).forEach(([id, v]) => { if (!id || id.includes("/") || !obj(v)) { bad++; return; } m[id] = v.id === id ? v : { ...v, id }; if (c === "elements" && !(typeof v.title === "string" && v.title.trim())) { bad++; m[id] = { ...m[id], title: "Sans titre" }; } }); o[c] = m; });
+  const E = o.elements;
+  Object.values(o.editions).forEach(x => { if (Array.isArray(x.items) && x.items.some(i => !E[i])) { bad++; o.editions[x.id] = { ...x, items: x.items.filter(i => E[i]) }; } });
+  Object.values(o.copies).forEach(c => { if (!E[c.elementId]) { bad++; delete o.copies[c.id]; } else if (!o.editions[c.editionId]) { bad++; const id = c.editionId && !String(c.editionId).includes("/") ? String(c.editionId) : "e_" + c.id; o.editions[id] = { id, elementId: c.elementId, format: c.format }; if (c.editionId !== id) o.copies[c.id] = { ...c, editionId: id }; } });
+  Object.values(o.series).forEach(s => { const a = Array.isArray(s.items) ? s.items : [], n = [...new Set(a)].filter(i => E[i]); if (n.length !== a.length || !Array.isArray(s.items) || typeof s.name !== "string") { bad += Math.max(1, a.length - n.length); o.series[s.id] = { ...s, name: typeof s.name === "string" ? s.name : "Sans nom", items: n }; } });
+  return bad;
+}
 /* Fichier : Précieux ou Blu-raythèque */
 function parseFile(d){
   if (d && d.app === "precieux"){
@@ -810,9 +823,9 @@ function parseFile(d){
     COLS.forEach(c => {
       if (c === "covers" && d[c] === undefined) { out[c] = {}; return; }   // fichiers d'avant la v1.3
       if (!d[c] || typeof d[c] !== "object" || Array.isArray(d[c])) throw new Error("structure"); out[c] = d[c]; });
-    if (!Object.keys(out.elements).length) throw new Error("vide");
+    const bad = mend(out); if (!Object.keys(out.elements).length) throw new Error("vide");
     if (d.profile && typeof d.profile === "object" && !Array.isArray(d.profile)) out.profile = d.profile;
-    return { data: out, settings: d.settings || {} };
+    return { data: out, settings: d.settings || {}, bad };
   }
   return convertOld(d);
 }
@@ -825,17 +838,19 @@ function counts(data){
 const countsText = c => `${plural(c.films - (c.games || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
 function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
-function exportData(){
-  const { theme, view, groupBy } = settings();
-  return { app: "precieux", version: VERSION, exported: new Date().toISOString(), ...snapshot(), settings: { theme, view, groupBy }, ...(S.meta.profile ? { profile: clean(S.meta.profile) } : {}) };
+/* light : sans les jaquettes automatiques (TMDB, IGDB), que l'appli sait retrouver seule. Mes photos et jaquettes collées y sont toujours. */
+function exportData(light){
+  const { theme, view, groupBy } = settings(), snap = snapshot();
+  if (light) snap.covers = Object.fromEntries(Object.entries(snap.covers).filter(([, v]) => v.src !== "tmdb"));
+  return { app: "precieux", version: VERSION, exported: new Date().toISOString(), ...snap, settings: { theme, view, groupBy }, ...(S.meta.profile ? { profile: clean(S.meta.profile) } : {}) };
 }
 
 /* Remplace toute la collection (import, restauration). Une copie de sécurité est faite avant. */
 async function replaceAll(data, why){
   if (Object.keys(S.elements).length) await makeBackup(why || "Avant remplacement");
-  const ops = [];
+  const ops = [], used = new Set(Object.values(data.copies).map(c => c.coverRef).filter(Boolean));
   COLS.forEach(c => {
-    Object.keys(S[c]).forEach(id => { if (!data[c][id] && !(c === "covers" && id.startsWith("me_") && !data.profile)) ops.push({ type: "del", col: c, id }); });   // ma photo reste si le fichier n'a pas de profil
+    Object.keys(S[c]).forEach(id => { if (!data[c][id] && !(c === "covers" && (used.has(id) || id.startsWith("me_") && !data.profile))) ops.push({ type: "del", col: c, id }); });   // ma photo reste si le fichier n'a pas de profil
     Object.values(data[c]).forEach(o => ops.push({ type: "set", col: c, id: o.id, data: o }));
   });
   ops.push({ type: "set", col: "meta", id: "info", data: { ...(S.meta.info || {}), transferredAt: Date.now() } });
@@ -849,17 +864,24 @@ async function verifyOnline(expected){
   return { ok: c.films === e.films && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
 }
 
+/* Firestore refuse un envoi de plus de 10 Mo (et 500 écritures) : on découpe bien avant */
+function packs(ops, max = 6e6){
+  const out = []; let cur = [], size = 0; const enc = new TextEncoder();
+  ops.forEach(o => { const n = 200 + (o.type === "del" ? 0 : enc.encode(JSON.stringify(o.data)).length); if (cur.length && (cur.length >= 400 || size + n > max)) { out.push(cur); cur = []; size = 0; } cur.push(o); size += n; });
+  if (cur.length) out.push(cur); return out;
+}
+
 /* ---------- Copies de sécurité ---------- */
 const PART = 800000;
 async function makeBackup(label){
-  const str = JSON.stringify(exportData()), id = "b" + Date.now(), n = Math.ceil(str.length / PART) || 1;
+  const str = JSON.stringify(exportData(true)), id = "b" + Date.now(), n = Math.ceil(str.length / PART) || 1;
   const ops = [];
   for (let i = 0; i < n; i++) ops.push({ type: "set", col: "backupParts", id: `${id}_${i}`, data: { d: str.slice(i * PART, (i + 1) * PART) } });
   ops.push({ type: "set", col: "backups", id, data: { at: Date.now(), label: label || "Copie de la semaine", n, counts: counts(snapshot()) } });
   const old = Object.values(S.backups).sort((a, b) => b.at - a.at).slice(5);
   old.forEach(b => { ops.push({ type: "del", col: "backups", id: b.id }); for (let i = 0; i < (b.n || 1); i++) ops.push({ type: "del", col: "backupParts", id: `${b.id}_${i}` }); });
+  await api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));   // les morceaux d'abord, la copie n'est listée qu'une fois complète, les anciennes partent en dernier
   ops.filter(o => o.col === "backups").forEach(o => { if (o.type === "del") delete S.backups[o.id]; else S.backups[o.id] = { ...o.data, id: o.id }; });
-  await api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));
   await saveSettings({ lastBackup: Date.now() });
 }
 async function restoreBackup(id){
@@ -871,16 +893,16 @@ function localDailyCopy(){
   if (DEMO) return;
   if (!Object.keys(S.elements).length) return;
   const b = local.get("backup"); if (b && Date.now() - b.at < 864e5) return;
-  local.set("backup", { at: Date.now(), data: exportData() });
+  const d = exportData(true); if (!local.set("backup", { at: Date.now(), data: d })) local.set("backup", { at: Date.now(), data: { ...d, covers: {} } });   // plus de place : sans aucune image
 }
 
 /* ---------- Synchronisation ---------- */
 function startSync(uidv){
   stopSync();
   [...COLS, "meta", "backups"].forEach(col => {   // covers inclus
-    sync.unsub.push(api.listen(uidv, col, (docs, fromCache, err) => {
+    sync.unsub.push(api.listen(uidv, col, (docs, fromCache, err, pend) => {
       if (err){ console.error(err); if (err.code === "permission-denied") { fatal = "Accès refusé par la base en ligne (règles Firestore)."; render(); } return; }
-      S[col] = {}; Object.entries(docs).forEach(([id, d]) => S[col][id] = { ...d, id }); rev++;
+      S[col] = {}; Object.entries(docs).forEach(([id, d]) => S[col][id] = { ...d, id }); rev++; sync.pend[col] = !!pend;
       sync.loaded[col] = true; if (!fromCache) sync.server[col] = true;
       if (phase === "loading" && [...COLS, "meta"].every(c => sync.loaded[c])) { phase = "app"; applyTheme(); }
       if (!sync.checked && [...COLS, "meta"].every(c => sync.server[c])) { sync.checked = true; afterServer(); }
@@ -888,7 +910,7 @@ function startSync(uidv){
     }));
   });
 }
-function stopSync(){ rev++; troOn = false; sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
+function stopSync(){ rev++; troOn = false; sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.pend = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
 async function afterServer(){
   // Reprend la clé TMDB de Blu-raythèque si le compte n'en a pas encore
   if (!settings().tmdbKey){ try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); if (o && o.settings && o.settings.tmdbKey) await saveSettings({ tmdbKey: o.settings.tmdbKey }); } catch(e){} }
@@ -1369,7 +1391,11 @@ addEventListener("pointerdown", () => { held = true; clearTimeout(heldT); heldT 
 ["pointerup", "pointercancel"].forEach(t => addEventListener(t, () => { clearTimeout(heldT); heldT = setTimeout(letGo, 120); }, true));
 function letGo(){ held = false; if (late) { late = false; scheduleRender(); } }
 /* Ne touche à la page que si elle change vraiment */
-function paint(html){ const a = $("#app"); if (paint.last === html && a.firstChild) return; const back = keepScroll(a); a.innerHTML = html; paint.last = html; back(); }
+function paint(html){ const a = $("#app"); if (paint.last === html && a.firstChild) return; const back = keepScroll(a); a.innerHTML = html; warm(a); paint.last = html; back(); }
+/* v1.12.3 : une jaquette déjà vue se réaffiche tout de suite, sans case vide */
+const hotImg = new Set();
+document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG") { const s = t.getAttribute("src") || ""; if (!s.startsWith("data:")) hotImg.add(s); } }, true);
+function warm(a){ [...a.querySelectorAll("img")].slice(0, 60).forEach((i, n) => { const s = i.getAttribute("src") || ""; if (s.startsWith("data:") ? n < 18 : hotImg.has(s)) { i.loading = "eager"; i.decoding = "sync"; } }); }
 /* v1.11 : les rangées qui défilent (consoles, sagas, vues…) restent où je les ai laissées */
 function keepScroll(a){
   const key = e => { const s = e.closest("section"), h = s && s.querySelector("[data-id]"); return ui.tab + "|" + uni() + "|" + e.className + "|" + (h ? h.dataset.id : "") + "|" + (s ? [...s.querySelectorAll(".row")].indexOf(e) : 0); };
@@ -1718,7 +1744,7 @@ function settingsView(){
   return `<header class="hero"><button class="hbtn left glass" data-act="tab" data-v="profile" aria-label="Retour au profil">${ICON.back}</button><h1 class="brand">Réglages</h1></header>
   <div class="page">
     <div class="lgroup glass">
-      <div class="lrow static"><span>Compte</span><span class="val">${esc(user && user.email)}</span></div>
+      <div class="lrow static"><span>Compte</span><span class="val">${esc(user && user.email)}</span></div>${syncText() ? `<div class="lrow static"><span>Synchronisation</span><span class="val">${syncText()}</span></div>` : ""}
       ${row("signOut", "Se déconnecter", "", "danger")}
     </div>
     <div class="lgroup glass">
@@ -3424,7 +3450,7 @@ const actions = {
     const bk = S.backups[b.dataset.id];
     closeSheet();
     if (!confirm(`Revenir à la copie du ${day(bk.at)} (${plural((bk.counts || {}).copies || 0, "exemplaire")}) ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
-    try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast("Copie restaurée ✓"); }
+    try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast("Copie restaurée ✓"); setTimeout(keepCovers, 1500); }
     catch(e){ console.error(e); toast("Restauration impossible : vérifie ta connexion"); }
     render();
   },
@@ -3593,7 +3619,7 @@ document.addEventListener("change", e => {
     file.text().then(async txt => {
       let p; try { p = parseFile(JSON.parse(txt)); } catch(err){ return toast("Ce fichier n'est pas une sauvegarde valide"); }
       const cur = Object.keys(S.copies).length;
-      if (!confirm(`Ce fichier contient ${countsText(counts(p.data))}.\n\nIl remplacera ta collection actuelle (${plural(cur, "exemplaire")}). Une copie de l'actuelle est faite avant.\n\nContinuer ?`)) return;
+      if (!confirm(`Ce fichier contient ${countsText(counts(p.data))}.\n\n${p.bad ? `${plural(p.bad, "ligne abîmée", "lignes abîmées")} : ignorée${p.bad > 1 ? "s" : ""}.\n\n` : ""}Il remplacera ta collection actuelle (${plural(cur, "exemplaire")}). Une copie de l'actuelle est faite avant.\n\nContinuer ?`)) return;
       if (!navigator.onLine) return toast("Il faut du réseau pour importer");
       try {
         await replaceAll(p.data, "Avant import");
@@ -3634,11 +3660,11 @@ async function firebaseApi(bust = ""){
     resetPw: e => fb.sendPasswordResetEmail(authx, e),
     signOut: () => fb.signOut(authx),
     idToken: () => authx.currentUser ? authx.currentUser.getIdToken() : Promise.resolve(null),   // prouve à la Base Précieux qui contribue
-    listen: (u, c, cb) => fb.onSnapshot(fb.collection(db, "users", u, c), { includeMetadataChanges: true }, s => cb(docsOf(s), s.metadata.fromCache), err => cb(null, true, err)),
+    listen: (u, c, cb) => fb.onSnapshot(fb.collection(db, "users", u, c), { includeMetadataChanges: true }, s => cb(docsOf(s), s.metadata.fromCache, null, s.metadata.hasPendingWrites), err => cb(null, true, err)),
     async write(u, ops){
-      for (let i = 0; i < ops.length; i += 400){
+      for (const pack of packs(ops)){
         const b = fb.writeBatch(db);
-        ops.slice(i, i + 400).forEach(o => o.type === "del" ? b.delete(ref(u, o.col, o.id)) : b.set(ref(u, o.col, o.id), o.data));
+        pack.forEach(o => o.type === "del" ? b.delete(ref(u, o.col, o.id)) : b.set(ref(u, o.col, o.id), o.data));
         await b.commit();
       }
     },
