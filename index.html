@@ -2531,7 +2531,7 @@ function parseRec(r){
   const manga = /jpn|kor|chi/.test(orig) || MANGA_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || (!orig && size && size <= 19);
   const btype = !comicLike ? "book" : manga ? "manga" : COMIC_PUB.test(P) || orig === "eng" ? "comic" : "album";
   const t0 = g("200", "a"), sub = g("200", "i"), h = g("200", "h"), sP = g("461", "t"), parent = (g("461", "0").match(/\d{8}/) || [""])[0], c225 = all("225", "a")[0] || "", v225 = all("225", "v")[0] || "";
-  let name = "", vols = [], label = g("205", "a").replace(/[\[\]]/g, "");
+  let box = false, name = "", vols = [], label = g("205", "a").replace(/[\[\]]/g, "");
   if (/nouv|^[ée]dition \d|r[ée]impr|^\d/i.test(label)) label = "";
   if (sP) { name = sP; vols = parseVols(g("461", "v") || h); }
   else if (h && parseVols(h).length) { name = t0; vols = parseVols(h); }
@@ -2543,13 +2543,14 @@ function parseRec(r){
   // Coffret : la BnF le numérote dans sa propre série (« Épisode 2 »). Ses vrais tomes sont dans une note : « Réunit les volumes 13 à 23 »
   if (/^\s*([2-9]|\d\d+)\s*vol|coffret/i.test(g("215", "a")) || /coffret/i.test(g("205", "a")) || /étui|coffret/i.test(all("010", "b").join(" "))) {
     const m = all("300", "a").map(x => x.match(/(?:volumes?|tomes?)\s+(\d+(?:\s*(?:,|-|–|à|au|et|&)\s*(?:tomes?\s*)?\d+)+)/i)).find(Boolean); if (m) vols = parseVols(m[1]);
-    if (vols.length < 2) return { ...parseRec.base(ean, btype, pubRaw, label, yr, F), raw: [serName(name || t0), sub || (name && flat(t0) !== flat(name) ? t0 : ""), /coffret/i.test(t0) ? "" : "coffret"].filter(Boolean).join(", ") };
+    if (vols.length === 1 && parent && !sub) box = true;                 // coffret n° 5 d'une édition vendue en coffrets de 2 tomes
+    else if (vols.length < 2) return { ...parseRec.base(ean, btype, pubRaw, label, yr, F), raw: [serName(name || t0), sub || (name && flat(t0) !== flat(name) ? t0 : ""), /coffret/i.test(t0) ? "" : "coffret"].filter(Boolean).join(", ") };
     if (sub && !label) label = sub;
   }
   name = serName(name);
   const st = sub || (name && flat(serName(t0)) !== flat(name) && !parseVols((t0.match(/(tomes?|vol\S*)\s*\[?\d+.*$/i) || [""])[0]).length ? t0 : "");
   const base = parseRec.base(ean, btype, pubRaw, label, yr, F);
-  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", raw: cap1(t0), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
+  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, box, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", raw: cap1(t0), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
 }
 /* Ce que toute notice donne : code, type, éditeur, auteurs, année */
 parseRec.base = (ean, btype, pubRaw, label, yr, F) => {
@@ -2562,7 +2563,7 @@ function parseMom(r){
   const id = (((r.getElementsByTagNameNS("*", "record")[0] || r.firstElementChild || r).getAttribute("id") || "").match(/cb(\d{8})/) || [])[1]; if (!id) return null;
   const g = (t, c) => { for (const f of r.getElementsByTagNameNS("*", "datafield")) if (f.getAttribute("tag") === t) for (const x of f.children) if (x.getAttribute("code") === c) return x.textContent.replace(/[\u0080-\u009f]/g, "").trim(); return ""; };
   if (g("073", "a")) return null; const e = g("200", "e");
-  return { id, label: g("205", "a").replace(/[\[\]]/g, "") || (ED_RX.test(norm(e)) ? e : ""), year: Number(((g("210", "d") || g("214", "d")).match(/(19|20)\d\d/) || [])[0]) || null, size: Number((g("215", "d").match(/\d+/) || [])[0]) || 0 };
+  return { id, label: g("205", "a").replace(/[\[\]]/g, "") || (ED_RX.test(norm(e)) ? e : ""), e, year: Number(((g("210", "d") || g("214", "d")).match(/(19|20)\d\d/) || [])[0]) || null, size: Number((g("215", "d").match(/\d+/) || [])[0]) || 0 };
 }
 const ED_RX = /colou?r|couleur|perfect|luxe|ultimate|double|triple|integrale|grand|kanzenban|bunko|prestige|anniversaire|noir et blanc|\d ans|master|star edition|\bmax\b|complete/;
 /* Ce qui distingue vraiment une édition : « Éd. Hokage » → « hokage » ; « Nouvelle éd. », « édition limitée » → rien */
@@ -2609,6 +2610,7 @@ function serOfBook(b){
   if ((b.vols || []).length > 1 && b.btype !== "book" && b.btype !== "comic") return serOfKey(bkKey(b));   // coffret, intégrale : compte dans l'édition principale
   if (b.bkey && b.bkey[0] === "g") return seriesList("books").find(x => x.bkey === b.bkey) || null;
   const s = serOfKey(bkKey(b)); if (!s || s.bkey[0] !== "g" || (s.arks || []).includes(b.parent)) return s;
+  if (b.box) return null;
   const l = edLab(b.label), L = seriesList("books").filter(x => x.bkey && x.bkey.split("|")[1] === s.bkey.split("|")[1]);
   if (l) return L.find(x => edLab(x.ed) === l) || null;
   return b.size && s.size && Math.abs(b.size - s.size) >= (b.btype === "manga" ? 3 : 5) ? L.find(x => x.size && Math.abs(x.size - b.size) < 3) || null : s;
@@ -2698,23 +2700,24 @@ function editions(recs, moms, n, btype){
   const M = new Map((moms || []).map(m => [m.id, m])), G = new Map(), far = btype === "manga" ? 3 : 5;
   const top = l => { const c = {}; l.filter(Boolean).forEach(x => { c[x] = (c[x] || 0) + 1; }); return (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [])[0]; };
   recs.filter(r => r.parent).forEach(r => { if (!G.has(r.parent)) G.set(r.parent, []); G.get(r.parent).push(r); });
-  const g = [...G].map(([id, l]) => { const m = M.get(id) || {}, lab = [m.label, top(l.map(r => edLab(r.label) && r.label))].find(x => edLab(x)) || ""; return { id, arks: [id], lab, recs: l, size: Number(top(l.map(r => r.size))) || m.size || 0, year: m.year || Math.min(...l.map(r => r.year || 9999)), nums: new Set(l.flatMap(r => r.vol === null ? [] : [r.vol])) }; }).sort((a, b) => b.nums.size - a.nums.size || a.year - b.year);
-  let main = g.find(x => !edLab(x.lab)); const out = main ? [main] : [];
+  const g = [...G].map(([id, l]) => { const m = M.get(id) || {}, /* un seul tome « collector » ne renomme pas toute l'édition */ boxed = l.filter(r => r.box).length * 2 > l.length, kid = top(l.map(r => edLab(r.label) && r.label));
+    const lab = [boxed && "Coffrets", m.label, l.filter(r => r.label === kid).length * 2 > l.length && kid].find(x => x && (boxed || edLab(x))) || ""; return { id, arks: [id], lab, boxed, e: m.e || "", recs: l, size: Number(top(l.map(r => r.size))) || m.size || 0, year: m.year || Math.min(...l.map(r => r.year || 9999)), nums: new Set(l.flatMap(r => r.vol === null ? [] : [r.vol])) }; }).sort((a, b) => b.nums.size - a.nums.size || a.year - b.year);
+  let main = g.find(x => !x.lab); const out = main ? [main] : [];
   g.forEach(x => {
-    if (x === main) return; const l = edLab(x.lab), over = o => [...x.nums].filter(v => o.nums.has(v)).length;
+    if (x === main) return; const l = x.boxed ? "coffrets" : edLab(x.lab), over = o => [...x.nums].filter(v => o.nums.has(v)).length;
     const join = o => { o.recs.push(...x.recs); o.arks.push(x.id); x.nums.forEach(v => o.nums.add(v)); };
-    if (l) { const o = out.find(y => edLab(y.lab) === l && !over(y)); return o ? join(o) : out.push(x); }
+    if (l || !main) { const o = out.find(y => (y.boxed ? "coffrets" : edLab(y.lab)) === l && !over(y)); return o ? join(o) : out.push(x); }
     // Même nom, sans étiquette : autre édition si la taille change, ou si c'est une autre série complète parue plus tard
     const other = x.size && main.size && Math.abs(x.size - main.size) >= far || btype === "manga" && x.nums.size >= 8 && [...x.nums].some(v => v <= 3) && over(main) >= x.nums.size * .7 && Math.abs(x.year - main.year) >= 3;
     if (!other || !x.nums.size) return join(main); const o = out.find(y => y !== main && !edLab(y.lab) && y.size === x.size && !over(y)); o ? join(o) : out.push(x);
   });
   // Tomes sans numéro d'édition (souvent les plus récents) : par l'étiquette, sinon par la taille
   recs.filter(r => !r.parent).forEach(r => {
-    const l = edLab(r.label); let o = l ? out.find(x => edLab(x.lab) === l) : main && (!r.size || !main.size || Math.abs(r.size - main.size) < far) ? main : out.filter(x => !edLab(x.lab)).find(x => Math.abs(x.size - r.size) < far);
+    const l = edLab(r.label); let o = l ? out.find(x => edLab(x.lab) === l) : main && (!r.size || !main.size || Math.abs(r.size - main.size) < far) ? main : out.filter(x => x !== main && !x.boxed && x.size && Math.abs(x.size - r.size) < far && !x.nums.has(r.vol) && Math.abs((x.year || 0) - (r.year || 0)) <= 5)[0];
     if (!o) { o = { id: l ? l.replace(/ /g, "-") : "t" + r.size, arks: [], lab: r.label, recs: [], size: r.size, year: r.year || 0, nums: new Set() }; if (!main && !l) { main = o; out.unshift(o); } else out.push(o); }
     o.recs.push(r); if (r.vol !== null) o.nums.add(r.vol); if (r.year && r.year < o.year) o.year = r.year;
   });
-  const nice = x => x === main ? "" : edLab(x.lab) ? cap1(x.lab.replace(/^\s*[ée]d(ition|\.)?\s+/i, "").trim()) : `éd. ${x.year && x.year < 9999 ? x.year : x.size + " cm"}`;
+  const nice = x => x === main ? "" : x.boxed ? "Coffrets" : !x.lab && x.e && Math.abs(x.size - (main || x).size) >= far ? cap1(x.e) : edLab(x.lab) ? cap1(x.lab.replace(/^\s*[ée]d(ition|\.)?\s+/i, "").trim()) : `éd. ${x.year && x.year < 9999 ? x.year : x.size + " cm"}`;
   const names = out.map(nice), all = out.flatMap(x => x.arks);
   return out.map((x, i) => ({ key: x === main ? "g|" + n : `g|${n}|${x.id}`, ed: names.filter(y => y === names[i]).length > 1 && x !== main ? `${names[i]}, ${x.year}` : names[i], arks: x.arks, others: all.filter(a => !x.arks.includes(a)), size: x.size, year: x.year, recs: x.recs, v: volsFrom(x.recs, { parent: x.arks[0] }) }));
 }

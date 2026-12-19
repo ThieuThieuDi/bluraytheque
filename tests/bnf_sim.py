@@ -35,6 +35,10 @@ for j, (pid, k, y, size) in enumerate((("34338439", 12, 1993, "18 cm"), ("388392
     R.append(mom(pid, "Dragon Ball", e="full color" if j == 2 else "", y=str(y), size=size))
     for n in range(1, k + 1): DB[(j, n)] = ck(f"97827235{j}{n:03d}"); R.append(rec(DB[(j, n)], "Dragon Ball", "Glénat", str(y + n // 4), h=str(n), p=(pid, "Dragon Ball", str(n)), who=TO, orig="jpn", size=size))
 R += [rec(ck("978272359001"), "Dr Slump", "Glénat", "1995", h="1", p=("35000001", "Dr Slump", "1"), who=TO, orig="jpn"), rec(ck("978272359002"), "Dr Slump", "Glénat", "1995", h="2", p=("35000001", "Dr Slump", "2"), who=TO, orig="jpn"), rec(ck("978272359003"), "Sand land", "Glénat", "2002", who=TO, orig="jpn", cls="805")]
+# vrais pièges vus le 19 déc. (Coffrets 2004) : une édition vendue en coffrets de 2 tomes, un « color walk » plus grand, un seul tome « collector » dans la série normale
+R += [rec(ck(f"97827236{n:04d}"), "Dragon Ball", "Glénat", "2004", h=str(n), p=("39250101", "Dragon Ball", str(n)), who=TO, orig="jpn", x215="2 vol. (178, 177 p.)") for n in (1, 2, 3)]
+R += [mom("40924513", "One piece", e="color walk", y="2006", size="30 cm")] + [rec(ck(f"97827237{n:04d}"), "One piece", "Glénat", "2006", h=str(n), p=("40924513", "One piece", str(n)), orig="jpn", size="30 cm") for n in (1, 2, 3)]
+R += [rec(ck("978272380001"), "One piece", "Glénat", "2020", h="4", p=("38888890", "One piece", "4"), orig="jpn", e205="Éd. collector 20 ans")]
 NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
 import unicodedata
 fl = lambda s: " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).split())
