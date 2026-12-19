@@ -524,7 +524,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.13";
+const VERSION = "1.13.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -738,7 +738,7 @@ function copySrc(c, size = "w185"){
   if (st && st.d && st.src && st.src !== "tmdb") return st.d;          // vraie jaquette choisie par moi
   if (c.coverShared) return RELAIS + "/cover/" + encodeURIComponent(c.coverShared);   // jaquette de la Base Précieux
   if (st && st.d) return st.d;
-  const el = S.elements[c.elementId]; if (isGame(el)) return gImg(el.gcover, size); if (isBook(el)) return bSrc(size, edOf(c).barcode, isBox(c) ? null : el.ean);
+  const el = S.elements[c.elementId]; if (isGame(el)) return gImg(el.gcover, size); if (isBook(el)) return bSrc(size, edOf(c).barcode, ...(isBox(c) ? [] : [el.ean, ...(el.alt || [])]));
   const p = c.cover || (el || {}).poster; return p ? IMG + size + p : null;
 }
 /* Jaquette « automatique » (affiche TMDB), que l'appli peut remplacer : jamais une vraie jaquette collée, photographiée ou partagée */
@@ -755,7 +755,7 @@ function autoCoverOps(c, path){
 /* (une saison de série garde l'affiche de la série) */
 function elSrc(el, size = "w185"){
   if (isGame(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : gImg(el.gcover, size); }
-  if (isBook(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : bSrc(size, el.ean); }
+  if (isBook(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : bSrc(size, el.ean, ...(el.alt || [])); }
   const ds = directOf(el.id), d = ds.find(c => !seasonsOf(c).length);
   if (d) return copySrc(d, size);
   return el.poster ? IMG + size + el.poster : ds.length ? copySrc(ds[0], size) : null;
@@ -2539,13 +2539,23 @@ function parseRec(r){
     const m = t0.match(/^(.+?)[\s,:(–-]+(?:tomes?|t\.|vol(?:ume)?s?\.?|n°)\s*(\[?\d[\d\s,&à\]-]*)/i) || (btype !== "book" ? t0.match(/^(.*\p{L}.*?)\s+(\d{1,3})$/u) : null);
     if (m) { name = m[1]; vols = parseVols(m[2]); const e = m[1].match(/[-–:]\s*([ée]d(?:ition|\.).*)$/i); if (e && !label) label = cap1(e[1].trim()); }
   }
+  // Coffret : la BnF le numérote dans sa propre série (« Épisode 2 »). Ses vrais tomes sont dans une note : « Réunit les volumes 13 à 23 »
+  if (/^\s*([2-9]|\d\d+)\s*vol|coffret/i.test(g("215", "a")) || /coffret/i.test(g("205", "a")) || /étui|coffret/i.test(all("010", "b").join(" "))) {
+    const m = all("300", "a").map(x => x.match(/(?:volumes?|tomes?)\s+(\d+(?:\s*(?:,|-|–|à|au|et|&)\s*(?:tomes?\s*)?\d+)+)/i)).find(Boolean); if (m) vols = parseVols(m[1]);
+    if (vols.length < 2) return { ...parseRec.base(ean, btype, pubRaw, label, yr, F), raw: [serName(name || t0), sub || (name && flat(t0) !== flat(name) ? t0 : ""), /coffret/i.test(t0) ? "" : "coffret"].filter(Boolean).join(", ") };
+    if (sub && !label) label = sub;
+  }
   name = serName(name);
   const st = sub || (name && flat(serName(t0)) !== flat(name) && !parseVols((t0.match(/(tomes?|vol\S*)\s*\[?\d+.*$/i) || [""])[0]).length ? t0 : "");
+  const base = parseRec.base(ean, btype, pubRaw, label, yr, F);
+  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", raw: cap1(t0), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
+}
+/* Ce que toute notice donne : code, type, éditeur, auteurs, année */
+parseRec.base = (ean, btype, pubRaw, label, yr, F) => {
   const who = F.filter(f => /^70[0-2]$/.test(f.t)).map(f => { const x = c => (f.s.find(y => y[0] === c) || [])[1] || ""; return { n: `${x("b")} ${x("a")}`.replace(/\s+/g, " ").trim(), r: x("4") }; }).filter(a => a.n && a.r !== "730");
   const main = who.filter(a => ["", "070", "440", "570"].includes(a.r));
-  return { ean, btype, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, pub: pubName(pubRaw), label, year: Number(yr) || null, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "",
-    authors: [...new Set((main.length ? main : who).map(a => a.n))].slice(0, 3), raw: cap1(t0), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (who.length ? 1 : 0) };
-}
+  return { ean, btype, name: "", vols: [], vol: null, stitle: "", parent: "", date: "", raw: "", ok: 0, pub: pubName(pubRaw), label, year: Number(yr) || null, authors: [...new Set((main.length ? main : who).map(a => a.n))].slice(0, 3) };
+};
 async function bnf(query, start = 1, max = 100){
   // La BnF a parfois un long passage à vide : on coupe, on réessaie une fois, puis on rend la main
   let txt = null; const list = max > 10;   // vu le 19 déc. : 0,1 s par code en temps normal, 5 à 10 s quand le site est chargé
@@ -2610,7 +2620,7 @@ const bSrc = (size, ...eans) => { const e = eans.find(x => isIsbn(x) && !badCov.
 document.addEventListener("error", async e => {
   const t = e.target, m = t && t.tagName === "IMG" && String(t.getAttribute("src")).startsWith(BCOV) && t.getAttribute("src").slice(BCOV.length, BCOV.length + 13);
   if (!m || badCov.has(m) || badCov.get("?" + m)) return; badCov.set("?" + m, Date.now());
-  try { const r = await fetch(BCOV + m); if (r.status === 500) { badCov.set(m, Date.now()); later("nocov", () => local.set("nocov", Object.fromEntries([...badCov].filter(x => x[0][0] !== "?").slice(-1500))), 800); } } catch(x){}
+  try { const r = await fetch(BCOV + m); if (r.status === 500) { badCov.set(m, Date.now()); scheduleRender(); later("nocov", () => local.set("nocov", Object.fromEntries([...badCov].filter(x => x[0][0] !== "?").slice(-1500))), 800); } } catch(x){}
 }, true);
 /* Couverture dessinée par Précieux quand la BnF n'en a pas */
 const drawn = (el, title) => { const f = BT[el.btype] || BT.book, v = el.vol ?? null, n = v !== null && !title; return `<div class="ph bkph" style="--pf:${f.bg}"><b>${esc(n ? el.sname : title || el.title)}</b>${n ? `<i>${v}</i>` : ""}</div>`; };
@@ -2635,10 +2645,12 @@ function volsFrom(recs, info = {}){
     if (r.name) names[r.name] = (names[r.name] || 0) + 1; if (r.parent) pars[r.parent] = (pars[r.parent] || 0) + 1;
     if (r.authors.length) { const k = r.authors.join("|"); au[k] = (au[k] || 0) + 1; }
     if (r.vol === null) return;
-    const v = vols.get(r.vol) || { vol: r.vol, year: null, stitle: "", s: -1 }; vols.set(r.vol, v);
-    if (r.year && (!v.year || r.year < v.year)) v.year = r.year; if (!v.stitle && r.stitle) v.stitle = r.stitle;
-    const s = (r.parent && r.parent === info.parent ? 10000 : 0) + (badCov.has(r.ean) ? 0 : 3000) + (r.year || 0); if (s > v.s) Object.assign(v, { s, ean: r.ean, pub: r.pub });
+    const v = vols.get(r.vol) || { vol: r.vol, year: null, l: [] }; vols.set(r.vol, v); v.l.push(r);
+    if (r.year && (!v.year || r.year < v.year)) v.year = r.year;
   });
+  // La bonne édition d'abord : la même que la mienne, sinon la série la plus complète, sinon la plus récente
+  const score = r => (r.parent && r.parent === info.parent ? 1e6 : 0) + (pars[r.parent] || 0) * 1000 + (r.year || 0);
+  vols.forEach(v => { v.l.sort((a, b) => score(b) - score(a)); const e = [...new Set(v.l.map(r => r.ean))]; Object.assign(v, { ean: e[0], alt: e.slice(1, 4), pub: v.l[0].pub, stitle: (v.l.find(r => r.stitle) || {}).stitle || "" }); });
   // Un numéro isolé très au-dessus des autres est une erreur du catalogue ; un groupe de numéros plus loin, un trou du catalogue
   let max = 0; const far = [...vols.keys()].sort((a, b) => a - b); far.forEach((n, i) => { if (n - max <= 8 || n - max <= 30 && far.some((m, j) => j !== i && Math.abs(m - n) <= 2)) max = n; else vols.delete(n); });
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(x => x[0]), nm = Object.keys(names).filter(n => !info.name || flat(n) === flat(info.name)).sort((a, b) => (b.match(/\p{Lu}/gu) || []).length - (a.match(/\p{Lu}/gu) || []).length || names[b] - names[a])[0];
@@ -2653,11 +2665,11 @@ function putBookSeries(info, v){
   for (let n = v.vols.has(0) || mine.has(0) ? 0 : 1; n <= max; n++) {
     const r = v.vols.get(n) || {}, e = mine.get(n);
     if (e) {
-      const p = { ...e, sname: name, title: bookTitle(name, n, {}), q: `${name} ${n}`, ean: e.ean || r.ean || null, stitle: e.stitle || r.stitle || "", year: e.year && r.year ? Math.min(e.year, r.year) : e.year || r.year || null, directors: authors.length ? authors : e.directors || [], btype };
+      const p = { ...e, sname: name, title: bookTitle(name, n, {}), q: `${name} ${n}`, ean: e.ean || r.ean || null, alt: [r.ean, ...(r.alt || [])].filter(x => x && x !== (e.ean || r.ean)).slice(0, 3), stitle: e.stitle || r.stitle || "", year: e.year && r.year ? Math.min(e.year, r.year) : e.year || r.year || null, directors: authors.length ? authors : e.directors || [], btype };
       if (JSON.stringify(p) !== JSON.stringify(e)) { S.elements[e.id] = p; ops.push({ type: "set", col: "elements", id: e.id, data: p }); } ids.push(e.id); continue;
     }
     if (skip.has("book:" + n)) continue;
-    const id = uid("b"), el = { id, universe: "books", kind: "book", title: bookTitle(name, n, {}), q: `${name} ${n}`, btype, bkey: key, sname: name, vol: n, stitle: r.stitle || "", parent: info.parent || "", ean: r.ean || null, pub: r.pub || info.pub || "", year: r.year || null, date: r.year ? `${r.year}-01-01` : null,
+    const id = uid("b"), el = { id, universe: "books", kind: "book", title: bookTitle(name, n, {}), q: `${name} ${n}`, btype, bkey: key, sname: name, vol: n, stitle: r.stitle || "", parent: info.parent || "", ean: r.ean || null, alt: r.alt || [], pub: r.pub || info.pub || "", year: r.year || null, date: r.year ? `${r.year}-01-01` : null,
       directors: authors, poster: null, infoV: 4, wish: false, note: "", createdAt: Date.now() };
     S.elements[id] = el; ops.push({ type: "set", col: "elements", id, data: el }); ids.push(id);
   }
@@ -2807,7 +2819,7 @@ async function bookEan(ean, force){
 }
 function foundBook(){
   const b = ui.scan.b, el = findBook(b), s = serOfKey(bkKey(b)), n = s && pileNum(s); ui.sheet = { type: "found" };
-  const title = b.vols.length > 1 ? `${b.name}, ${volText(b.vols)}` : bookTitle(s ? s.name : b.name, b.vol, b), fake = { btype: b.btype, title, sname: b.name, vol: b.vol };
+  const title = b.vols.length > 1 ? `${(s || b).name}, ${volText(b.vols)}` : bookTitle(s ? s.name : b.name, b.vol, b), fake = { btype: b.btype, title, sname: b.name, vol: b.vol };
   openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 bk real"><div class="art">${bookArt(bSrc("w185", b.ean), fake)}</div><div class="spine"></div><div class="gloss"></div></div></div>
       <div><h3>${esc(title)}</h3>${b.stitle && b.vol !== null ? `<div class="sub" style="margin:0">${esc(b.stitle)}</div>` : ""}<div class="objline">${esc([BT[b.btype].label, b.pub, b.label].filter(Boolean).join(" · "))}</div>${n ? `<span class="mine warn">${n[0]} / ${n[1]} dans ta série</span>` : ""}</div></div>
     ${acts2("bookAdd", "Ajouter", !(el && owned(el)) && b.vols.length < 2)}

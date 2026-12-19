@@ -3,13 +3,14 @@ from commun import *
 from xml.sax.saxutils import escape
 def ck(b):
     d = [int(c) for c in b]; return b + str((10 - sum(n * (3 if i % 2 else 1) for i, n in enumerate(d)) % 10) % 10)
-def rec(ean, t, pub, d, h="", i="", p=None, c225=None, who=(("Oda", "Eiichirō", "070"),), orig="", k="t", cls="", e205="", size="18 cm", b="Texte imprimé", k608=""):
+def rec(ean, t, pub, d, h="", i="", p=None, c225=None, who=(("Oda", "Eiichirō", "070"),), orig="", k="t", cls="", e205="", size="18 cm", b="Texte imprimé", k608="", x215="1 vol.", x300=""):
     F = [("073", [("a", ean)]), ("101", [("a", "fre")] + ([("c", orig)] if orig else [])), ("105", [("a", f"||||{k}   00|a|")]), ("200", [("a", t), ("b", b)] + ([("h", h)] if h else []) + ([("i", i)] if i else []))]
     if e205: F.append(("205", [("a", e205)]))
-    F += [("210", [("a", "Paris"), ("c", pub), ("d", d)]), ("215", [("a", "1 vol."), ("d", size)])]
+    F += [("210", [("a", "Paris"), ("c", pub), ("d", d)]), ("215", [("a", x215), ("d", size)])]
     if c225: F.append(("225", [("a", c225[0])] + ([("v", c225[1])] if len(c225) > 1 else [])))
     if p: F.append(("461", [("0", p[0]), ("t", p[1])] + ([("v", p[2])] if len(p) > 2 else [])))
     if k608: F.append(("608", [("a", k608)]))
+    if x300: F.append(("300", [("a", x300)]))
     if cls: F.append(("686", [("a", cls)]))
     F += [("70" + ("0" if n == 0 else "2"), [("a", a), ("b", f), ("4", r)]) for n, (a, f, r) in enumerate(who)]
     return {"ean": ean, "parent": p[0] if p else "", "t": " ".join([t] + ([p[1]] if p else []) + ([c225[0]] if c225 else [])), "pub": pub, "who": " ".join(a + " " + f for a, f, _ in who), "x": "<srw:record><srw:recordData><mxc:record>" + "".join(f'<mxc:datafield tag="{t}">' + "".join(f'<mxc:subfield code="{c}">{escape(v)}</mxc:subfield>' for c, v in l) + "</mxc:datafield>" for t, l in F) + "</mxc:record></srw:recordData></srw:record>"}
@@ -20,6 +21,7 @@ R += [rec("9782344068922", "One Piece", "Glénat", "2026", h="12", c225=("Shonen
   rec(OP[20], "One Piece", "Glénat", "04/06/2099", h="13", c225=("Shonen One Piece",), k="z", k608="Bandes dessinées"), rec(OP[21], "One piece party", "Glénat", "2016", h="3", p=("45185938", "One piece party", "3"), orig="jpn"),
   rec(OP[22], "One piece", "Glénat", "2020", h="1 à 3", p=("46972617", "One piece", "1 à 3"), orig="jpn"), rec(OP[23], "One piece, strong words", "Glénat", "2011", p=("38888890", "One piece", "999"), orig="jpn"),
   rec("3701529520181", "One Piece le jeu", "Microids", "2020", b="jeu")]
+R += [rec(OP[14 + n], "One piece", "Glénat", "2023", h=f"Épisode {n}", i=t, p=("46972617", "One piece", str(n)), orig="jpn", x215="11 vol.", x300=v) for n, t, v in ((1, "East Blue", ""), (2, "Arc Alabasta", "Réunit les volumes 3 à 5 de la série One Piece"))]
 AST = [("Astérix le Gaulois", 1), ("La serpe d'or", 2), ("Astérix et les Goths", 3), ("Astérix chez les Helvètes", 16)]; GU = (("Goscinny", "René", "070"), ("Uderzo", "Albert", "440"))
 R += [rec("9782012101333" if n == 1 else ck(f"97820121{n:04d}"), t, "Hachette", "1999", p=("43388366", "Une aventure d'Astérix", str(n)), who=GU, cls="805", size="30 cm") for t, n in AST]
 R += [rec(ck(f"97820121{n:04d}"), f"Album {n}", "Hachette", "1999", p=("43388366", "Une aventure d'Astérix", str(n)), who=GU, cls="805", size="30 cm") for n in range(4, 16)]
