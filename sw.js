@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.7.7";
+const SHELL = "pr-shell-v1.8";
 const IMAGES = "bt-images-v1";
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
 
   // Images : depuis le cache d'abord, puis Internet
-  if (url.hostname === "image.tmdb.org") {
+  if (url.hostname === "image.tmdb.org" || url.hostname === "images.igdb.com") {
     // Recopie d'une jaquette dans la collection (v1.3) : demande « cors », jamais servie depuis l'ancien cache
     if (e.request.mode === "cors") { e.respondWith(fetch(e.request)); return; }
     e.respondWith(caches.open(IMAGES).then(async c => {

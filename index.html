@@ -320,6 +320,13 @@ header{position:relative}
 .gitem .soon{position:absolute;top:4px;right:4px;padding:2px 5px;border-radius:6px;background:var(--gold);color:#241505;font-size:9px;font-weight:800}
 .res .acts .sg{background:var(--glass2);color:var(--text);border:1px solid var(--edge)}
 .res .acts .sg.on{background:var(--gold);color:#241505}
+/* v1.8 — plusieurs collections */
+button.universe{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;margin:-2px 0 -6px}
+button.universe svg{width:14px;height:14px;transform:rotate(90deg)}
+.uni .lrow{padding:17px 16px}.uni .lrow svg.ui{width:24px;height:24px;margin-right:12px;vertical-align:-6px;color:var(--goldtext)}
+.res .t.tap{cursor:pointer}
+.res .acts button.gp.on{background:var(--pf,#333);color:var(--pi,#fff)}
+.c3 .band.gp{background:var(--pf,#333)!important;color:var(--pi,#fff)!important;text-shadow:none}
 /* v1.3 — l'objet possédé au centre */
 .badge.dvd{background:#2b2b31;color:#fff;border:1px solid rgba(255,255,255,.35)}
 .c3.dvd .band{background:linear-gradient(#5a5a63,#2a2a30)}
@@ -382,7 +389,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.7";
+const VERSION = "1.8";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -403,6 +410,36 @@ const FMT = {
 };
 const FMTS = ["4k", "bd", "dvd"];
 const FMT_UI = ["dvd", "bd", "4k"];
+/* ---------- Jeux vidéo (v1.8) : une console se range comme un « format » ---------- */
+/* code : [nom complet, nom court, couleur du bandeau, couleur du texte] — mêmes codes que le relais */
+const GP = Object.fromEntries(Object.entries({
+  ps5: ["PlayStation 5", "PS5", "#f2f3f5", "#111"], ps4: ["PlayStation 4", "PS4", "#1257b9"], ps3: ["PlayStation 3", "PS3", "#26262b"], ps2: ["PlayStation 2", "PS2", "#20285e"], ps1: ["PlayStation", "PS1", "#6f7680"],
+  psp: ["PSP", "PSP", "#3a3d45"], vita: ["PS Vita", "VITA", "#1a4fa3"],
+  switch2: ["Nintendo Switch 2", "SWITCH 2", "#c4161c"], switch: ["Nintendo Switch", "SWITCH", "#e0202a"], wiiu: ["Wii U", "WII U", "#0093b8"], wii: ["Wii", "WII", "#eceff1", "#333"], gc: ["GameCube", "GC", "#4b3f9b"], n64: ["Nintendo 64", "N64", "#1c7a36"],
+  snes: ["Super Nintendo", "SNES", "#5b4f8f"], nes: ["NES", "NES", "#8d1a22"], "3ds": ["Nintendo 3DS", "3DS", "#b8141b"], ds: ["Nintendo DS", "DS", "#7c828a"], gba: ["Game Boy Advance", "GBA", "#3d3a8c"], gbc: ["Game Boy Color", "GBC", "#6a2a8c"], gb: ["Game Boy", "GB", "#59645a"], vboy: ["Virtual Boy", "VB", "#8a0f14"],
+  xsx: ["Xbox Series", "SERIES", "#107c10"], xone: ["Xbox One", "ONE", "#0e6b0e"], x360: ["Xbox 360", "360", "#6f9e2b"], xbox: ["Xbox", "XBOX", "#2c5f12"], pc: ["PC", "PC", "#35383f"], mac: ["Mac", "MAC", "#777c85"],
+  dc: ["Dreamcast", "DC", "#d9661f"], saturn: ["Saturn", "SATURN", "#2b3a67"], md: ["Mega Drive", "MD", "#151515"], mcd: ["Mega-CD", "MEGA-CD", "#1d2f5c"], "32x": ["32X", "32X", "#4b2226"], sms: ["Master System", "SMS", "#a3161c"], gg: ["Game Gear", "GG", "#22376b"],
+  neogeo: ["Neo Geo", "NEO GEO", "#8f6b1d"], ngpc: ["Neo Geo Pocket", "NGP", "#5d4a86"], pce: ["PC Engine", "PCE", "#b04a1d"], ws: ["WonderSwan", "WS", "#3a6b78"], "3do": ["3DO", "3DO", "#4f4538"],
+  a2600: ["Atari 2600", "2600", "#7a4a22"], a7800: ["Atari 7800", "7800", "#5c4632"], lynx: ["Atari Lynx", "LYNX", "#59503a"], jaguar: ["Atari Jaguar", "JAGUAR", "#8c1d1d"], atarist: ["Atari ST", "ST", "#5f6672"], amiga: ["Amiga", "AMIGA", "#8c2f39"], c64: ["Commodore 64", "C64", "#6b5a43"], cpc: ["Amstrad CPC", "CPC", "#2f5d50"],
+  autre: ["Autre console", "AUTRE", "#4a4a52"]
+}).map(([k, [label, short, bg, ink]]) => [k, { label, short, badge: short, band: short, cls: "gp", bg, ink: ink || "#fff" }]));
+const GPK = Object.keys(GP);
+Object.assign(FMT, GP);
+const pfStyle = f => f && f.bg ? ` style="--pf:${f.bg};--pi:${f.ink}"` : "";
+const bandHtml = f => `<div class="band${f.bg ? " gp" : ""}"${pfStyle(f)}>${f.band}</div>`;
+const GBOX = ["standard", "steelbook", "collector"];
+const GENRES = { "Adventure": "Aventure", "Arcade": "Arcade", "Card & Board Game": "Cartes et plateau", "Fighting": "Combat", "Hack and slash/Beat 'em up": "Action, beat'em all", "Indie": "Indépendant", "MOBA": "MOBA", "Music": "Musique", "Pinball": "Flipper", "Platform": "Plateforme",
+  "Point-and-click": "Point-and-click", "Puzzle": "Réflexion", "Quiz/Trivia": "Quiz", "Racing": "Course", "Real Time Strategy (RTS)": "Stratégie en temps réel", "Role-playing (RPG)": "Jeu de rôle (RPG)", "Shooter": "Tir", "Simulator": "Simulation", "Sport": "Sport", "Strategy": "Stratégie", "Tactical": "Tactique", "Turn-based strategy (TBS)": "Stratégie au tour par tour", "Visual Novel": "Visual novel" };
+const genreFr = g => GENRES[g] || g;
+/* Image d'un jeu (IGDB) */
+const gImg = (id, size) => id ? `https://images.igdb.com/igdb/image/upload/${size === "w185" || size === "w92" ? "t_cover_big" : "t_cover_big_2x"}/${id}.jpg` : null;
+const isGame = el => !!el && el.universe === "games";
+const uni = () => settings().uni === "games" ? "games" : "films";
+const inUni = (x, u = uni()) => !!x && (x.universe === "games") === (u === "games");
+const uniEls = u => Object.values(S.elements).filter(e => inUni(e, u));
+const uniCopies = u => Object.values(S.copies).filter(c => inUni(S.elements[c.elementId], u));
+const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"]];
+
 const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook", mediabook: "Mediabook", collector: "Collector", coffret: "Coffret" };
 
 /* ---------- État ---------- */
@@ -468,7 +505,7 @@ function seasonText(list, el){
 }
 function objLine(c){
   const el = S.elements[c.elementId];
-  return [seasonText(seasonsOf(c), el), edLine(c.format, boxOf(c), edOf(c).label), isBox(c) ? plural(itemsOf(c).length, "film") : ""].filter(Boolean).join(" · ");
+  return [seasonText(seasonsOf(c), el), edLine(c.format, boxOf(c), edOf(c).label), isBox(c) ? plural(itemsOf(c).length, "film") : "", c.incomplete ? "Incomplet" : ""].filter(Boolean).join(" · ");
 }
 /* Nom de l'objet : le titre du coffret, sinon le titre du film ou de la série */
 function titleOf(c){
@@ -484,7 +521,8 @@ function copySrc(c, size = "w185"){
   if (st && st.d && st.src && st.src !== "tmdb") return st.d;          // vraie jaquette choisie par moi
   if (c.coverShared) return RELAIS + "/cover/" + encodeURIComponent(c.coverShared);   // jaquette de la Base Précieux
   if (st && st.d) return st.d;
-  const p = c.cover || (S.elements[c.elementId] || {}).poster; return p ? IMG + size + p : null;
+  const el = S.elements[c.elementId]; if (isGame(el)) return gImg(el.gcover, size);
+  const p = c.cover || (el || {}).poster; return p ? IMG + size + p : null;
 }
 /* Jaquette « automatique » (affiche TMDB), que l'appli peut remplacer : jamais une vraie jaquette collée, photographiée ou partagée */
 const isAutoCover = c => !c.coverShared && !(c.coverRef && S.covers[c.coverRef] && S.covers[c.coverRef].src && S.covers[c.coverRef].src !== "tmdb");
@@ -499,23 +537,25 @@ function autoCoverOps(c, path){
 /* Image d'un film dans les sagas : son propre boîtier si je l'ai, sinon son affiche (un coffret garde sa jaquette à lui) */
 /* (une saison de série garde l'affiche de la série) */
 function elSrc(el, size = "w185"){
+  if (isGame(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : gImg(el.gcover, size); }
   const ds = directOf(el.id), d = ds.find(c => !seasonsOf(c).length);
   if (d) return copySrc(d, size);
   return el.poster ? IMG + size + el.poster : ds.length ? copySrc(ds[0], size) : null;
 }
-const seriesList = () => Object.values(S.series).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(b.name, "fr"));
-const seriesOf = elId => seriesList().find(s => (s.items || []).includes(elId));
-const sagasOf = elId => seriesList().filter(s => (s.items || []).includes(elId));   // v1.7 : un film peut être dans plusieurs sagas
+const seriesList = u => Object.values(S.series).filter(s => inUni(s, u)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(b.name, "fr"));
+const allSeries = () => [...seriesList("films"), ...seriesList("games")];
+const seriesOf = elId => allSeries().find(s => (s.items || []).includes(elId));
+const sagasOf = elId => allSeries().filter(s => (s.items || []).includes(elId));   // v1.7 : un film peut être dans plusieurs sagas
 /* « Pas sorti en physique » : reste dans l'ordre de la saga, mais ne compte pas comme manquant */
 const countable = els => els.filter(el => owned(el) || !el.noPhys);
 const relDate = el => el.date || (el.year ? el.year + "-12-31" : "9999-12-31");
 /* Film « nu » : pas possédé, pas souhaité, sans note (créé par une saga, un modèle) → peut disparaître sans rien perdre */
 const bareEl = (el, exceptSaga) => el && !owned(el) && !el.wish && !String(el.note || "").trim() && !sagasOf(el.id).some(s => s.id !== exceptSaga);
-const tmKey = el => (el.kind === "tv" ? "tv:" : "movie:") + el.tmdbId;
-const looseIds = () => { const inS = new Set(seriesList().flatMap(s => s.items || [])); return Object.keys(S.elements).filter(id => !inS.has(id)); };
+const tmKey = el => isGame(el) ? "game:" + el.igdbId : (el.kind === "tv" ? "tv:" : "movie:") + el.tmdbId;
+const looseIds = () => { const inS = new Set(seriesList().flatMap(s => s.items || [])); return Object.keys(S.elements).filter(id => !inS.has(id) && inUni(S.elements[id])); };
 const coverOfCopy = c => c.cover || (S.elements[c.elementId] || {}).poster || null;   // chemin TMDB (pour les images hors ligne)
-function kindOf(el){ return el.animation ? "anim" : el.kind === "tv" ? "tv" : "movie"; }
-const KIND = { movie: "Film", tv: "Série", anim: "Dessin animé" };
+function kindOf(el){ return isGame(el) ? "game" : el.animation ? "anim" : el.kind === "tv" ? "tv" : "movie"; }
+const KIND = { game: "Jeu", movie: "Film", tv: "Série", anim: "Dessin animé" };
 const KINDS = { movie: "Films", tv: "Séries", anim: "Dessins animés" };
 const state = el => owned(el) ? "owned" : el.wish ? "wish" : el.noPhys ? "nophys" : "missing";
 
@@ -588,10 +628,10 @@ function parseFile(d){
 function counts(data){
   const els = Object.values(data.elements), cps = Object.values(data.copies);
   const ownedIds = new Set(cps.flatMap(c => { const it = ((data.editions || {})[c.editionId] || {}).items; return Array.isArray(it) && it.length ? it : [c.elementId]; }));
-  return { films: els.length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
+  return { films: els.length, games: els.filter(isGame).length, gcopies: cps.filter(c => isGame(data.elements[c.elementId])).length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
     k4: cps.filter(c => c.format === "4k").length, dvd: cps.filter(c => c.format === "dvd").length, wish: els.filter(e => e.wish).length, series: Object.keys(data.series).length };
 }
-const countsText = c => `${plural(c.films, "film")}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}`;
+const countsText = c => `${plural(c.films - (c.games || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
 function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
 function exportData(){
@@ -665,6 +705,7 @@ async function afterServer(){
   if (Object.keys(S.elements).length && Date.now() - lb > 7 * 864e5) { try { await makeBackup("Copie de la semaine"); } catch(e){ console.error(e); } }
   // v1.3 : une copie de sécurité avant la première ouverture avec les éditions (rien n'est effacé, on ne fait qu'ajouter)
   if (!DEMO && Object.keys(S.elements).length && !settings().v13){ try { await makeBackup("Avant Précieux 1.3"); await saveSettings({ v13: Date.now() }); } catch(e){ console.error(e); } }
+  if (!DEMO && Object.keys(S.elements).length && !settings().v18){ try { await makeBackup("Avant les jeux vidéo (1.8)"); await saveSettings({ v18: Date.now() }); } catch(e){ console.error(e); } }
   resolvePosters(); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (point sur « Sagas » s'il y a du nouveau)
@@ -702,6 +743,11 @@ async function keepCovers(){
   if (keeping || !user || !navigator.onLine) return;
   keeping = true;
   for (const c of Object.values(S.copies).filter(x => !(x.coverRef && S.covers[x.coverRef]) && !x.coverShared)){
+    const g = S.elements[c.elementId];
+    if (isGame(g)) {   // image d'IGDB, recopiée en passant par le relais (src « tmdb » = image automatique, remplaçable)
+      if (g.gcover) try { await storeCover(c.id, await toJpeg(RELAIS + "/gimg/" + g.gcover), "tmdb", null); } catch(e){ console.warn("image du jeu non recopiée", c.id); }
+      continue;
+    }
     const p = coverOfCopy(c); if (!p) continue;
     try { const img = await toJpeg(IMG + "w500" + p); await storeCover(c.id, img, "tmdb", c.cover || null); }
     catch(e){ console.warn("jaquette non recopiée", c.id, e); break; }   // pas de réseau / image refusée : on réessaiera au prochain lancement
@@ -735,9 +781,9 @@ async function basePost(path, body){
 }
 /* Agent de recherche (v1.6) : pour un code inconnu de la Base, le relais cherche les annonces eBay qui portent ce code
    et en déduit le titre à chercher, le format et le boîtier. Sans compte (mode démo) : limité à 20 recherches par jour. */
-async function baseLookup(ean){
+async function baseLookup(ean, game){
   const t = api && api.idToken ? await api.idToken().catch(() => null) : null;
-  const r = await fetch(RELAIS + "/lookup?ean=" + encodeURIComponent(ean), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
+  const r = await fetch(RELAIS + "/lookup?ean=" + encodeURIComponent(ean) + (game ? "&t=game" : ""), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
   if (!r.ok) return null;
   return r.json();
 }
@@ -817,6 +863,7 @@ async function onEan(ean){
   try { ed = await baseGet(ean); } catch(e){ offline = true; }
   if (!ui.scan || ui.scan.ean !== ean) return;
   ui.scan.ed = ed;
+  if (mode.for === "add" && ed) setUni((ed.tmdb || []).some(t => t.kind === "game") ? "games" : "films", true);
   if (mode.for === "complete") return ed ? completeFoundSheet() : shareSheet(offline);
   if (ed) return foundSheet();
   ui.scan.auto = offline ? "" : "wait";
@@ -831,7 +878,7 @@ function foundSheet(){
   const n = (ed.tmdb || []).length, tvEl = (ed.tmdb || [])[0] && ed.tmdb[0].kind === "tv" ? findByTmdb("tv", ed.tmdb[0].id) : null;
   const line = [seasonText(baseSeasons(ed), tvEl), edLine(ed.format, ed.box, ed.label), n > 1 ? plural(n, "film") : ""].filter(Boolean).join(" · ");
   const det = [["Éditeur", ed.publisher], ["Disques", ed.discs], ["Code-barres", ed.ean]].filter(x => String(x[1] || "").trim());
-  openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 ${(FMT[ed.format] || FMT.bd).cls}${ed.box === "steelbook" ? " steel" : ""}${src ? " real" : ""}"><div class="art">${imgTag(src, ed.title)}</div><div class="band">${(FMT[ed.format] || FMT.bd).band}</div><div class="spine"></div><div class="gloss"></div></div></div>
+  openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 ${(FMT[ed.format] || FMT.bd).cls}${ed.box === "steelbook" ? " steel" : ""}${src ? " real" : ""}"><div class="art">${imgTag(src, ed.title)}</div>${bandHtml(FMT[ed.format] || FMT.bd)}<div class="spine"></div><div class="gloss"></div></div></div>
       <div><h3>${esc(ed.title)}</h3><div class="objline">${esc(line)}</div><span class="mine${ed.status === "verifiee" ? "" : " warn"}">${ed.status === "verifiee" ? "✓ " : ""}${esc(BASE_LABEL[ed.status] || "")}</span></div></div>
     ${det.length ? `<div class="lgroup glass">${det.map(([k, v]) => `<div class="lrow static"><span>${k}</span><span class="val">${esc(v)}</span></div>`).join("")}</div>` : ""}
     <button class="btn gold" data-act="addFromBase">C'est mon édition : ajouter</button>
@@ -843,6 +890,7 @@ function foundSheet(){
 function contributeSheet(offline){
   const s = ui.scan; ui.sheet = { type: "contribute" };
   if (offline !== undefined) s.offline = !!offline;
+  if (uni() === "games") return gameContribSheet();
   s.fmt = s.fmt || ""; s.box = s.box || "standard"; s.films = s.films || []; s.seasons = s.seasons || [];
   const noKey = !settings().tmdbKey, fix = !!s.ed, manual = !s.ean, coffret = s.box === "coffret";
   const one = s.films[0], tv = !coffret && one && one.media_type === "tv";
@@ -917,9 +965,12 @@ async function scanSearch(q){
    On ne touche jamais à ce que l'utilisateur a déjà choisi. Le film n'est choisi d'office que s'il n'y a aucun doute. */
 async function autoFill(ean){
   const s = ui.scan;
+  if (uni() === "games") return gameAutoFill(ean);
   const res = await baseLookup(ean).catch(() => null);
   if (ui.scan !== s || s.ean !== ean) return;
   const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
+  // C'est un jeu : on passe tout seul dans « Jeux vidéo »
+  if (res && res.platform && !res.format && !s.films.length && !s.fmt && ui.sheet && ui.sheet.type === "contribute") { setUni("games", true); toast("C'est un jeu : je passe dans « Jeux vidéo »"); contributeSheet(); return gameAutoFill(ean); }
   if (!res || !res.found || !res.query) { s.auto = "none"; return redraw(); }
   if (!s.fmt && FMT_UI.includes(res.format)) s.fmt = res.format;
   if ((!s.box || s.box === "standard") && BOX[res.box]) s.box = res.box;
@@ -950,6 +1001,11 @@ async function autoFill(ean){
 
 /* Trouve ou crée le film (élément) à partir de TMDB */
 async function ensureElement(tm, fallbackTitle){
+  if (tm && tm.kind === "game") {
+    const have = findGame(tm.id); if (have) return have.id;
+    const g = (await gameGet("id=" + tm.id).catch(() => []))[0] || { id: tm.id, title: fallbackTitle || "Sans titre", platforms: [] };
+    const x = elFromGame(g); await write(x.ops); return x.id;
+  }
   if (tm && tm.id){
     const found = findByTmdb(tm.kind === "tv" ? "tv" : "movie", tm.id); if (found) return found.id;
   }
@@ -993,7 +1049,7 @@ async function addOwned(elId, f, ean, coverShared, more = {}){
 async function shareBody(ean, f, tms, coverImg, seasons){
   const list = (Array.isArray(tms) ? tms : [tms]).filter(t => t && t.id);
   const s = Array.isArray(seasons) && seasons.length ? seasons : null;
-  return { ean, title: f.title, tmdb: list.map(t => ({ id: t.id, kind: t.kind === "tv" ? "tv" : "movie", ...(t.kind === "tv" && s ? { s } : {}) })),
+  return { ean, title: f.title, tmdb: list.map(t => ({ id: t.id, kind: ["tv", "game"].includes(t.kind) ? t.kind : "movie", ...(t.kind === "tv" && s ? { s } : {}) })),
     format: f.format, box: f.box, label: f.label, publisher: f.publisher, discs: f.discs, year: f.year, cover: coverImg || undefined };
 }
 /* Saisons d'une fiche de la Base : champ « s » de la série, sinon lues dans le nom de l'édition (« Saison 2 », « Saisons 1 à 3 ») */
@@ -1116,6 +1172,8 @@ const AUTH_ERR = {
 /* Si une image ne charge pas : le titre s'affiche à la place (jamais de boîtier noir vide) */
 const imgTag = (src, title) => src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" data-t="${esc(title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.dataset.t}))">` : `<div class="ph">${esc(title)}</div>`;
 function badgeOf(fm){
+  const gp = GPK.filter(f => fm.includes(f));
+  if (gp.length) return `<div class="badge" style="background:${GP[gp[0]].bg};color:${GP[gp[0]].ink}">${gp.slice(0, 2).map(f => GP[f].short).join(" + ")}${gp.length > 2 ? " +" : ""}</div>`;
   const u = FMTS.filter(f => fm.includes(f));
   if (u.length > 1) return `<div class="badge both">${u.map(f => FMT[f].short).join(" + ")}</div>`;
   if (u.length) return `<div class="badge ${FMT[u[0]].cls}">${FMT[u[0]].badge}</div>`; return "";
@@ -1134,7 +1192,7 @@ function copyCase(c, size = "w185", act = true){
   const real = isRealCover(c);
   const uhd = c.format === "4k" && !real ? `<div class="uhd"><b>4K</b><small>ULTRA HD</small></div>` : "";
   return `<div class="c3 ${f.cls}${steel ? " steel" : ""}${real ? " real" : ""}" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}>
-    <div class="art">${imgTag(copySrc(c, size), titleOf(c))}</div><div class="band">${f.band}</div><div class="spine"></div><div class="gloss"></div>${uhd}</div>`;
+    <div class="art">${imgTag(copySrc(c, size), titleOf(c))}</div>${bandHtml(f)}<div class="spine"></div><div class="gloss"></div>${uhd}</div>`;
 }
 function glassShelves(list){
   const c = cols(); let html = "";
@@ -1170,7 +1228,7 @@ function cmpEls(a, b, pos){
     case "yearDesc": return (b.year || 0) - (a.year || 0) || t(a, b);
     case "yearAsc": return (a.year || 0) - (b.year || 0) || t(a, b);
     case "recent": return lastAdded(b) - lastAdded(a);
-    case "format": return (fmtsOf(b).includes("4k") ? 1 : 0) - (fmtsOf(a).includes("4k") ? 1 : 0) || t(a, b);
+    case "format": if (isGame(a)) { const k = el => { const i = GPK.findIndex(f => fmtsOf(el).includes(f)); return i < 0 ? 99 : i; }; return k(a) - k(b) || t(a, b); } return (fmtsOf(b).includes("4k") ? 1 : 0) - (fmtsOf(a).includes("4k") ? 1 : 0) || t(a, b);
     case "director": return String((a.directors || [])[0] || "~").localeCompare(String((b.directors || [])[0] || "~"), "fr") || (a.year || 0) - (b.year || 0);
     default: return (pos[a.id] ?? 1e9) - (pos[b.id] ?? 1e9);
   }
@@ -1181,10 +1239,10 @@ function sortEls(list){ const pos = posMap(); return list.sort((a, b) => cmpEls(
 function shelfBody(){
   // Un coffret se range avec son premier film, mais se trie par son propre nom
   const pos = posMap(), E = c => { const el = S.elements[c.elementId]; return el && isBox(c) ? { ...el, title: titleOf(c) } : el; };
-  let list = Object.values(S.copies).filter(c => E(c) && (!ui.fmt || c.format === ui.fmt));
+  let list = uniCopies().filter(c => E(c) && (!ui.fmt || c.format === ui.fmt));
   if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode].some(t => norm(t).includes(norm(ui.q))));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || (seasonsOf(a)[0] || 0) - (seasonsOf(b)[0] || 0) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
-  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : "Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier disque."}</div></div>`;
+  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">${ui.q ? `Rien ne correspond à « ${esc(ui.q)} ».` : `Ta bibliothèque est vide.<br>Touche <b>+</b> pour ajouter ton premier ${uni() === "games" ? "jeu" : "disque"}.`}</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
 
@@ -1206,18 +1264,22 @@ function sortGroups(by, out){
   const fixed = out.filter(g => g.key === "_loose"); return [...out.filter(g => g.key !== "_loose").sort(f), ...fixed];
 }
 /* Groupes de « Classer par » */
+const VIEWS_G = [["shelf", "Étagère"], ["collection", "Sagas"], ["platform", "Consoles"], ["director", "Développeurs"], ["genre", "Genres"], ["decade", "Années"]];
 const GROUPS = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
 function groupsOf(by){
   const out = [];
   if (by === "collection"){
     seriesList().forEach(s => out.push({ key: s.id, title: s.name, sub: s.sub, els: sagaEls(s), saga: true, release: s.sortBy === "release" }));
     const loose = looseIds().map(id => S.elements[id]);
-    if (loose.length) out.push({ key: "_loose", title: "Hors saga", sub: "Films et séries sans saga", els: loose });
+    if (loose.length) out.push({ key: "_loose", title: "Hors saga", sub: uni() === "games" ? "Jeux sans saga" : "Films et séries sans saga", els: loose });
     return sortGroups(by, out);
   }
   const m = new Map(), add = (k, el) => { if (!m.has(k)) m.set(k, []); m.get(k).push(el); };
-  Object.values(S.elements).forEach(el => {
-    if (by === "director") (el.directors && el.directors.length ? el.directors : [el.infoV ? "Réalisateur inconnu" : "En cours de recherche…"]).forEach(d => add(d, el));
+  uniEls().forEach(el => {
+    if (by === "platform") (owned(el) ? fmtsOf(el).map(f => (FMT[f] || GP.autre).label) : ["Pas encore possédés"]).forEach(k => add(k, el));
+    else if (by === "genre") (el.gnames && el.gnames.length ? el.gnames.map(genreFr) : ["Genre inconnu"]).forEach(k => add(k, el));
+    else if (by === "director" && isGame(el)) (el.directors && el.directors.length ? el.directors : ["Développeur inconnu"]).forEach(d => add(d, el));
+    else if (by === "director") (el.directors && el.directors.length ? el.directors : [el.infoV ? "Réalisateur inconnu" : "En cours de recherche…"]).forEach(d => add(d, el));
     else if (by === "actor") (el.cast || []).forEach(a => add(a, el));
     else if (by === "type") add(KINDS[kindOf(el)], el);
     else if (by === "decade") add(el.year ? `Années ${Math.floor(el.year / 10) * 10}` : "Année inconnue", el);
@@ -1240,8 +1302,8 @@ function sagaEls(s){
 }
 const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
 function section(by, g){
-  const person = by === "director" || by === "actor", byName = ui.q && person && norm(g.title).includes(norm(ui.q));
-  if (ui.q && (by === "director" || by === "actor") && !byName) return "";
+  const person = by !== "collection" && (uni() === "games" || by === "director" || by === "actor"), byName = ui.q && person && norm(g.title).includes(norm(ui.q));
+  if (ui.q && uni() === "films" && person && !byName) return "";
   // Réalisateurs / acteurs : seulement ceux dont j'ai au moins un film (sauf filtre Souhaits / Manquants ou recherche par nom)
   if (person && ui.filter === "all" && !byName && !g.els.some(owned)) return "";
   const total = countable(g.els).length, got = g.els.filter(owned).length, shown = groupEls(g).filter(el => matches(el, byName));
@@ -1254,10 +1316,10 @@ function section(by, g){
 function groupBody(by){
   const gs = groupsOf(by);
   if (by === "actor" && !Object.values(S.elements).some(el => el.cast)) return `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
-  const np = by === "collection" && !ui.q && ui.filter === "all" ? proposals().length + tplProposals().length : 0;
+  const films = uni() === "films", np = films && by === "collection" && !ui.q && ui.filter === "all" ? proposals().length + tplProposals().length : 0;
   let body = (np ? `<button class="sugbtn glass" data-act="sugOpen">✨ ${plural(np, "saga proposée", "sagas proposées")}<span>Voir ›</span></button>` : "") + gs.map(g => section(by, g)).join("");
   if (!body) body = emptyMsg();
-  if (by === "collection") setTimeout(() => { refreshAutoSagas(); ensureTemplates().then(() => { if (ui.view === "collection" && !ui.sheet) render(); }); }, 800);
+  if (films && by === "collection") setTimeout(() => { refreshAutoSagas(); ensureTemplates().then(() => { if (ui.view === "collection" && !ui.sheet) render(); }); }, 800);
   if (by === "collection" && !ui.q) body += `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
   return body;
 }
@@ -1298,31 +1360,31 @@ function onboardingCard(){
     <button class="btn gold" data-act="doTransfer" ${ui.transferBusy ? "disabled" : ""}>${ui.transferBusy ? "Transfert en cours…" : "Transférer dans Précieux"}</button>
     <button class="btn" data-act="import">Importer un fichier à la place</button></div>`;
   return `<div class="transfer glass"><h4>Bienvenue dans Précieux</h4>
-    <p>Importe ton fichier d'export, ou ajoute ton premier film avec <b>+</b>.</p>
+    <p>Importe ton fichier d'export, ou ajoute ton premier objet avec <b>+</b>.</p>
     <button class="btn gold" data-act="import">Importer un fichier</button></div>`;
 }
 
 /* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
-  const cps = Object.values(S.copies), n = f => cps.filter(c => c.format === f).length;
-  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
+  const games = uni() === "games", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
+  const tiles = games ? GPK.filter(n).sort((a, b) => (b === ui.fmt) - (a === ui.fmt) || n(b) - n(a)).slice(0, 3).map(f => [f, GP[f].label]) : [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
   const hasN = notifs().length > 0, custom = (ui.view !== "shelf" && ui.filter !== "all") || curSort() !== "watch";
   return `
   <header class="hero">
     <button class="hbtn left glass" data-act="notifs" aria-label="Notifications">${ICON.bell}${hasN ? `<i class="dot"></i>` : ""}</button>
     <h1 class="brand">Précieux</h1>
-    <div class="universe">Films et séries${DEMO ? " · démo" : ""}</div>
+    <button class="universe" data-act="uniSheet" aria-label="Changer de collection">${games ? "Jeux vidéo" : "Films et séries"}${DEMO ? " · démo" : ""}${ICON.chev}</button>
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
   </header>
-  ${onboardingCard()}
+  ${uni() === "films" ? onboardingCard() : ""}
   <div class="counters">${tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b><span>${l}</span></button>`).join("")}</div>
   ${ui.fmt && ui.view === "shelf" ? `<p class="note-g">Seulement : ${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   <div class="toolbar">
-    <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}${v === "collection" && ui.view !== "collection" && hasProposals() ? `<i class="cdot" aria-label="Sagas proposées"></i>` : ""}</button>`).join("")}</div>
+    <div class="chips viewchips">${(games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}${v === "collection" && !games && ui.view !== "collection" && hasProposals() ? `<i class="cdot" aria-label="Sagas proposées"></i>` : ""}</button>`).join("")}</div>
     <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>
   </div>
-  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur, édition…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
+  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${games ? "Titre, développeur, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
   ${ui.view !== "shelf" && ui.filter !== "all" ? `<p class="note-g">Affichés : ${esc(FILTERS.find(f => f[0] === ui.filter)[1].toLowerCase())} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
   <div id="cbody">${bodyHtml()}</div>`;
 }
@@ -1347,7 +1409,7 @@ function settingsView(){
       ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
       ${row("refetch", "Mettre à jour les infos des films")}
     </div>
-    <p class="version">Précieux v${VERSION} · Données films : TMDB</p>
+    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux : IGDB.com</p>
   </div>`;
 }
 
@@ -1399,9 +1461,9 @@ function copySheet(id){
       return `<button class="lrow" data-act="openEl" data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="val">${esc([e.year, sg && sg.name].filter(Boolean).join(" · "))}${ICON.chev}</span></button>`; }).join("")}</div>` : ""}
     ${!box && el.kind === "tv" ? seasonBlock(el) : ""}
     ${box ? "" : sagaRows(el)}
-    ${others.length ? `<div class="lbl">Mes autres éditions${el.kind === "tv" ? "" : " de ce film"}</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(isBox(o) ? titleOf(o) : objLine(o))}</span><span class="val">${isBox(o) ? esc(objLine(o)) : ""}${ICON.chev}</span></button>`).join("")}</div>` : ""}
+    ${others.length ? `<div class="lbl">Mes autres éditions${isGame(el) ? " de ce jeu" : el.kind === "tv" ? "" : " de ce film"}</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(isBox(o) ? titleOf(o) : objLine(o))}</span><span class="val">${isBox(o) ? esc(objLine(o)) : ""}${ICON.chev}</span></button>`).join("")}</div>` : ""}
     <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">Modifier</button>
-    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${el.kind === "tv" ? "cette série" : "ce film"}</button>`}`);
+    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${isGame(el) ? "ce jeu" : el.kind === "tv" ? "cette série" : "ce film"}</button>`}`);
 }
 /* Série : les saisons que j'ai (✓, touche pour ouvrir le boîtier) et celles qui manquent (＋ pour l'ajouter) */
 function seasonBlock(el){
@@ -1419,6 +1481,7 @@ function seasonBlock(el){
 function editCopySheet(id, isNew){
   const c = S.copies[id], el = c && S.elements[c.elementId]; if (!el) return closeSheet();
   ui.sheet = { type: "editCopy", id, el: el.id, isNew: !!isNew };
+  if (isGame(el)) return gameEditSheet(c, el, isNew);
   const ed = edOf(c), b = boxOf(c), src = copySrc(c, "w185"), box = b === "coffret" || isBox(c);
   const stored = !!(c.coverRef && S.covers[c.coverRef]), tv = el.kind === "tv" && !isBox(c);
   if (tv) ensureSeasons(el.id);
@@ -1447,7 +1510,7 @@ function editCopySheet(id, isNew){
     </div>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${validEan(ed.barcode) && !ed.base ? `<button class="btn" data-act="shareCopy">Partager dans la Base Précieux</button>` : ""}
-    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${el.kind === "tv" ? "cette série" : "ce film"}</button>`}
+    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ${isGame(el) ? "ce jeu" : el.kind === "tv" ? "cette série" : "ce film"}</button>`}
     <button class="btn danger" data-act="delCopy">Retirer cet objet de ma collection</button>
     <div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>`);
   if (box) boxCollSug(c.id);
@@ -1517,21 +1580,21 @@ function elSheet(id){
       <div><h3>${esc(el.title)}</h3>${filmInfo(el)}</div></div>
     ${inBox.length ? `<div class="lbl">Je l'ai dans</div><div class="lgroup glass" style="margin-top:0">${inBox.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(titleOf(o))}</span><span class="val">${esc(objLine(o))}${ICON.chev}</span></button>`).join("")}</div>` : ""}
     <div class="lbl">${inBox.length ? "J'ai aussi une édition à part" : "Je l'ai"}</div>
-    <div class="seg seg3">${FMT_UI.map(x => `<button data-act="haveFmt" data-v="${x}">${FMT[x].label}</button>`).join("")}</div>
+    ${isGame(el) ? platChips(el, "haveFmt") : `<div class="seg seg3">${FMT_UI.map(x => `<button data-act="haveFmt" data-v="${x}">${FMT[x].label}</button>`).join("")}</div>`}
     ${inBox.length ? "" : `<div class="lbl">Liste de souhaits</div>
     <button class="wish ${el.wish ? "on" : ""}" data-act="wish"><span class="box">${el.wish ? "★" : ""}</span>${el.wish ? "Dans mes souhaits" : "Ajouter à mes souhaits"}</button>
     ${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : steelbook, édition collector…" value="${esc(el.note || "")}">` : ""}`}
     ${inBox.length ? "" : noPhysRow(el)}
     ${sagaRows(el)}
-    <button class="btn danger" data-act="delEl">${bareEl(el) || !sagasOf(el.id).length ? `Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli` : `Retirer ${el.kind === "tv" ? "cette série" : "ce film"} de l'appli et de ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}`}</button>`);
+    <button class="btn danger" data-act="delEl">${bareEl(el) || !sagasOf(el.id).length ? `Retirer ${isGame(el) ? "ce jeu" : el.kind === "tv" ? "cette série" : "ce film"} de l'appli` : `Retirer ${isGame(el) ? "ce jeu" : el.kind === "tv" ? "cette série" : "ce film"} de l'appli et de ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}`}</button>`);
 }
 
 /* Ajouter une autre édition d'un film déjà possédé */
 function addEdSheet(elId){
   const el = S.elements[elId]; if (!el) return;
   ui.sheet = { type: "addEd", id: elId };
-  openSheet(`<h3>Une autre édition</h3><div class="sub">${esc(el.title)} — choisis le format, puis tu régleras le boîtier (steelbook…) et la jaquette.</div>
-    <div class="seg seg3">${FMT_UI.map(x => `<button data-act="haveFmt" data-v="${x}">${FMT[x].label}</button>`).join("")}</div>
+  openSheet(`<h3>Une autre édition</h3><div class="sub">${esc(el.title)} — choisis ${isGame(el) ? "la console" : "le format"}, puis tu régleras le boîtier (steelbook…) et la jaquette.</div>
+    ${isGame(el) ? platChips(el, "haveFmt") : `<div class="seg seg3">${FMT_UI.map(x => `<button data-act="haveFmt" data-v="${x}">${FMT[x].label}</button>`).join("")}</div>`}
     <button class="btn" data-act="openEl" data-id="${esc(elId)}">← Retour</button>`);
 }
 
@@ -1539,6 +1602,7 @@ function addEdSheet(elId){
 async function coverSheet(copyId){
   const c = S.copies[copyId], el = c && S.elements[c.elementId]; if (!el) return;
   ui.sheet = { type: "cover", id: copyId };
+  if (isGame(el)) return gameCoverSheet(c, el);
   const sec = c.format === "dvd" ? "dvdmovies" : "bluraymovies";
   const bluray = `https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=FR&section=${sec}&quicksearch_keyword=${encodeURIComponent(el.q || el.title)}`;
   openSheet(`<h3>Jaquette de ton objet</h3><div class="sub">${esc(el.title)} · ${esc(objLine(c))}</div>
@@ -1577,7 +1641,7 @@ function groupSheet(by, key){
   const g = groupsOf(by).find(x => String(x.key) === String(key)); if (!g) return closeSheet();
   ui.sheet = { type: "group", by, id: key };
   const els = groupEls(g), got = els.filter(owned).length, np = els.length - countable(els).length;
-  const person = by === "director" || by === "actor", fl = person ? filmo(by, g) : null;
+  const person = uni() === "films" && (by === "director" || by === "actor"), fl = person ? filmo(by, g) : null;
   // Filmographie complète : les films de TMDB que l'appli ne connaît pas encore
   const extra = fl && fl.list ? fl.list.filter(r => !findByTmdb(r.media_type, r.id)) : [];
   const total = countable(els).length + extra.length;
@@ -1586,9 +1650,9 @@ function groupSheet(by, key){
     : `${got} possédé${got > 1 ? "s" : ""} sur ${els.length}`;
   openSheet(`<h3>${esc(g.title)}</h3><div class="sub">${subTxt}</div>
     <div class="progbar" style="margin:0 0 14px"><i style="width:${total ? Math.round(got / total * 100) : 0}%"></i></div>
-    ${g.saga && orderDiffers(S.series[g.key]) ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">Ordre de visionnage</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Ordre de sortie</button></div>` : ""}
+    ${g.saga && orderDiffers(S.series[g.key]) ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">${uni() === "games" ? "Mon ordre" : "Ordre de visionnage"}</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Ordre de sortie</button></div>` : ""}
     ${person ? personBlocks(els, fl, extra) : `<div class="ggrid">${els.map((el, i) => `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}</small></div>`).join("")}</div>`}
-    ${g.saga && !isOfficial(S.series[g.key]) ? `<button class="btn" data-act="sagaAddTitle" data-id="${esc(g.key)}">＋ Ajouter un film ou une série</button>` : ""}
+    ${g.saga && !isOfficial(S.series[g.key]) ? `<button class="btn" data-act="sagaAddTitle" data-id="${esc(g.key)}">＋ ${uni() === "games" ? "Ajouter un jeu" : "Ajouter un film ou une série"}</button>` : ""}
     ${g.saga ? `<button class="btn" data-act="openSaga" data-id="${esc(g.key)}">Modifier la saga</button>` : ""}`);
   if (person && !fl) loadFilmo(by, g);
 }
@@ -1617,10 +1681,10 @@ function sortSheet(){
   const opt = (act, v, l, on) => `<button class="lrow" data-act="${act}" data-v="${v}"><span>${l}</span><span class="val">${on ? "✓" : ""}</span></button>`;
   openSheet(`<h3>Affichage</h3>
     ${ui.view !== "shelf" ? `<div class="lbl">Afficher</div><div class="lgroup glass" style="margin-top:0">${FILTERS.map(([v, l]) => opt("setFilter", v, l, ui.filter === v)).join("")}</div>` : `<div class="sub">L'étagère montre tous les objets que tu possèdes.</div>`}
-    ${GSORTS[ui.view] ? `<div class="lbl">${{ collection: "Ranger les sagas", director: "Ranger les réalisateurs", actor: "Ranger les acteurs" }[ui.view]}</div>
-      <div class="lgroup glass" style="margin-top:0">${GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, l, gsortOf(ui.view) === v)).join("")}</div>` : ""}
-    ${ui.view === "collection" ? `<p class="sub" style="margin-top:10px">Dans une saga, les films gardent leur ordre (visionnage ou sortie, au choix dans la saga).</p>`
-      : `<div class="lbl">${ui.view === "shelf" ? "Trier" : "Trier les films"}</div><div class="lgroup glass" style="margin-top:0">${SORTS.filter(([v]) => ui.view === "shelf" || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)).join("")}</div>`}`);
+    ${GSORTS[ui.view] ? `<div class="lbl">${{ dev: "Ranger les développeurs", collection: "Ranger les sagas", director: "Ranger les réalisateurs", actor: "Ranger les acteurs" }[uni() === "games" && ui.view === "director" ? "dev" : ui.view]}</div>
+      <div class="lgroup glass" style="margin-top:0">${GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, uni() === "games" ? l.replace("films possédés", "jeux possédés").replace("Dernier film", "Dernier jeu") : l, gsortOf(ui.view) === v)).join("")}</div>` : ""}
+    ${ui.view === "collection" ? `<p class="sub" style="margin-top:10px">Dans une saga, les titres gardent leur ordre.</p>`
+      : `<div class="lbl">${ui.view === "shelf" ? "Trier" : uni() === "games" ? "Trier les jeux" : "Trier les films"}</div><div class="lgroup glass" style="margin-top:0">${(uni() === "games" ? SORTS.map(([v, l]) => [v, { watch: "Ordre des sagas", format: "Console", director: "Développeur A → Z" }[v] || l]) : SORTS).filter(([v]) => ui.view === "shelf" || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)).join("")}</div>`}`);
 }
 
 function backupsSheet(){
@@ -1647,12 +1711,12 @@ function sagaSheet(id){
   openSheet(`<h3>Modifier la saga</h3>
     <div class="lbl">Nom</div><input class="field" id="sagaName" value="${esc(s.name)}">
     <div class="lbl">Sous-titre</div><input class="field" id="sagaSub" value="${esc(s.sub || "")}" placeholder="Ex : ordre chronologique">
-    <div class="lbl">Ordre de visionnage</div>
+    <div class="lbl">${uni() === "games" ? "Ordre des jeux" : "Ordre de visionnage"}</div>
     <div class="sub" style="margin-top:-4px">${isOfficial(s) ? "Ordre officiel : il ne se modifie pas." : "Fais glisser ≡ pour changer l'ordre."}</div>
     <div class="lgroup glass" style="margin-top:0" id="olist" data-id="${esc(s.id)}">${items.map((el, k) => `<div class="orow" data-id="${esc(el.id)}">${isOfficial(s) ? "" : `<span class="ohandle" aria-label="Déplacer">≡</span>`}<span class="onum">${k + 1}</span><span class="otitle">${esc(el.title)}</span>${el.kind === "tv" ? `<span class="otag">série</span>` : ""}
-      <button data-act="sagaRemove" data-id="${esc(el.id)}" aria-label="Retirer de la saga">✕</button></div>`).join("") || `<div class="lrow static"><span>Aucun film</span></div>`}</div>
-    <button class="btn" data-act="sagaAddTitle" data-id="${esc(s.id)}">＋ Ajouter un film ou une série</button>
-    ${isOfficial(s) ? "" : `<button class="btn" data-act="tplList" data-id="${esc(s.id)}">Compléter avec un modèle officiel</button>`}
+      <button data-act="sagaRemove" data-id="${esc(el.id)}" aria-label="Retirer de la saga">✕</button></div>`).join("") || `<div class="lrow static"><span>${uni() === "games" ? "Aucun jeu" : "Aucun film"}</span></div>`}</div>
+    <button class="btn" data-act="sagaAddTitle" data-id="${esc(s.id)}">＋ ${uni() === "games" ? "Ajouter un jeu" : "Ajouter un film ou une série"}</button>
+    ${isOfficial(s) || uni() === "games" ? "" : `<button class="btn" data-act="tplList" data-id="${esc(s.id)}">Compléter avec un modèle officiel</button>`}
     <div class="lbl">Place de la saga dans la liste</div>
     <div class="row2"><button class="btn" data-act="moveSaga" data-v="-1">↑ Monter</button><button class="btn" data-act="moveSaga" data-v="1">↓ Descendre</button></div>
     <button class="btn" data-act="openGroup" data-by="collection" data-id="${esc(s.id)}">← Retour à la saga</button>
@@ -1662,7 +1726,7 @@ function pickSagaSheet(elId, back){
   const el = S.elements[elId]; if (!el) return;
   ui.sheet = { type: "pickSaga", id: elId, back: back || null };
   const cur = new Set(sagasOf(elId).map(s => s.id)), opt = (v, l) => `<button class="lrow" data-act="chooseSaga" data-v="${esc(v)}"><span>${esc(l)}</span><span class="val">${cur.has(v) ? "✓" : ""}</span></button>`;
-  openSheet(`<h3>Sagas de « ${esc(el.title)} »</h3><div class="sub">Coche une ou plusieurs sagas. Dans une de tes sagas, le film arrive à la fin : change sa place dans « Modifier la saga ».</div>
+  openSheet(`<h3>Sagas de « ${esc(el.title)} »</h3><div class="sub">Coche une ou plusieurs sagas. Dans une de tes sagas, ${isGame(el) ? "le jeu" : "le film"} arrive à la fin : change sa place dans « Modifier la saga ».</div>
     <div class="lgroup glass">${seriesList().map(s => opt(s.id, s.name)).join("") || `<div class="lrow static"><span>Aucune saga pour l'instant</span></div>`}</div>
     <button class="btn" data-act="chooseSaga" data-v="__new">＋ Nouvelle saga</button>
     ${back ? `<button class="btn" data-act="openCopy" data-id="${esc(back)}">← Retour à la fiche</button>` : `<button class="btn" data-act="openEl" data-id="${esc(elId)}">← Retour à la fiche</button>`}`);
@@ -1671,6 +1735,7 @@ function pickSagaSheet(elId, back){
 function addSheet(){
   ui.sheet = { type: "add" };
   if (ui.addSaga && !S.series[ui.addSaga]) ui.addSaga = "";
+  if (uni() === "games") return gameAddSheet();
   const noKey = !settings().tmdbKey;
   openSheet(`<h3>Ajouter un film ou une série</h3>
     <button class="btn gold scanbtn" data-act="scanAdd">${ICON.scan} Scanner le code-barres</button>
@@ -1686,6 +1751,7 @@ function addSheet(){
 function findByTmdb(type, id){ return Object.values(S.elements).find(e => e.tmdbId === id && (e.kind || "movie") === type); }
 function renderResults(){
   const box = $("#results"); if (!box) return;
+  if (uni() === "games") return renderGames(box);
   box.innerHTML = ui.results.map(r => { const el = findByTmdb(r.media_type, r.id), fm = el ? fmtsOf(el) : []; return `<div class="res">
     ${r.poster_path ? `<img src="${IMG}w92${esc(r.poster_path)}" alt="">` : `<div class="noimg"></div>`}
     <div class="t"><b>${esc(r.title)}</b><span>${r.media_type === "tv" ? "Série · " : ""}${(r.release_date || "").slice(0, 4)}</span></div>
@@ -1696,6 +1762,186 @@ function renderResults(){
       <button class="wi ${el && el.wish ? "on" : ""}" data-act="addEl" data-v="wish" data-id="${r.id}">★</button>
       ${S.series[ui.addSaga] ? `<button class="sg ${el && (S.series[ui.addSaga].items || []).includes(el.id) ? "on" : ""}" data-act="addEl" data-v="saga" data-id="${r.id}" aria-label="Seulement dans la saga">＋</button>` : ""}</div>
   </div>`; }).join("") || (ui.query && !search._busy ? `<div class="empty" style="padding:20px">Aucun résultat.</div>` : "");
+}
+
+/* ---------- v1.8 : collections (films, jeux) ---------- */
+/* Change de collection ; l'appli rouvre sur la dernière utilisée (gardé dans les réglages) */
+function setUni(v, quiet){
+  if (v === uni()) return;
+  Object.assign(ui, { view: "shelf", filter: "all", fmt: "", q: "", searchOpen: false, query: "", results: [], addSaga: "", allPlat: false, gerr: "" });
+  S.meta.settings = { ...settings(), uni: v }; saveSettings({ uni: v }).catch(() => {});
+  if (quiet) scheduleRender();
+}
+function uniSheet(){
+  ui.sheet = { type: "uni" };
+  const ic = { films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/>', games: '<path d="M7 8h10a5 5 0 014.8 6.4l-.5 1.7a2.3 2.3 0 01-4 .8L15.500 15h-7l-1.800 1.900a2.300 2.300 0 01-4-.8l-.5-1.700A5 5 0 017 8z"/><path d="M8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"/>' };
+  openSheet(`<h3>Mes collections</h3><div class="lgroup glass uni">${UNIS.map(([k, l]) => { const n = uniCopies(k).length;
+    return `<button class="lrow" data-act="setUni" data-v="${k}"><span><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic[k]}</svg>${l}</span><span class="val">${plural(n, "objet")}${uni() === k ? " ✓" : ""}</span></button>`; }).join("")}</div>
+    <div class="sub">Mangas, livres et cartes arriveront ici.</div>`);
+}
+
+/* ---------- v1.8 : jeux vidéo (fiches IGDB, demandées au relais) ---------- */
+const findGame = id => id ? Object.values(S.elements).find(e => isGame(e) && e.igdbId === Number(id)) : null;
+async function gameGet(qs){
+  const t = api && api.idToken ? await api.idToken().catch(() => null) : null;
+  const r = await fetch(RELAIS + "/games?" + qs, { headers: t ? { Authorization: "Bearer " + t } : {} }).catch(() => { throw new Error("net"); });
+  if (!r.ok) throw new Error(r.status === 429 ? "limite" : r.status === 503 || r.status === 404 ? "off" : "net");
+  return (await r.json()).games || [];
+}
+const gameSearch = q => gameGet("q=" + encodeURIComponent(q.trim()));
+const GERR = { off: "La base de jeux n'est pas encore branchée. Tu peux ajouter ton jeu à la main.", limite: "Trop de recherches aujourd'hui : réessaie demain, ou ajoute ton jeu à la main.", net: "Pas de connexion à la base de jeux : réessaie." };
+function elFromGame(r, extra = {}){
+  const ex = findGame(r.id); if (ex) return { id: ex.id, ops: [] };
+  const id = uid("g");
+  const el = { id, universe: "games", kind: "game", title: r.title || "", q: r.name || r.title || "", year: Number(String(r.date || "").slice(0, 4)) || null, date: r.date || null, igdbId: r.id ? Number(r.id) : null,
+    gcover: r.cover || null, poster: null, platforms: (r.platforms || []).filter(k => GP[k]), directors: r.devs || [], pubs: r.pubs || [], gnames: r.genres || [], gcoll: r.coll || null, infoV: 4, wish: false, note: "", createdAt: Date.now(), ...extra };
+  return { id, ops: [{ type: "set", col: "elements", id, data: el }], el };
+}
+/* Consoles d'un jeu : mes consoles les plus utilisées d'abord, puis l'ordre de la liste (PS5, PS4…) */
+function platSort(list){
+  const n = {}; uniCopies("games").forEach(c => { n[c.format] = (n[c.format] || 0) + 1; });
+  return [...new Set(list)].filter(k => GP[k]).sort((a, b) => (n[b] || 0) - (n[a] || 0) || GPK.indexOf(a) - GPK.indexOf(b));
+}
+/* Puces des consoles : celles où le jeu est sorti ; « Autre console » montre toute la liste */
+function platChips(g, act, cur){
+  const own = platSort([...(g.platforms || []), ...(cur ? [cur] : [])]), all = ui.allPlat || !own.length;
+  const list = all ? [...own, ...GPK.filter(k => !own.includes(k))] : own;
+  return `<div class="boxes">${list.map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="${act}" data-v="${k}">${esc(GP[k].label)}</button>`).join("")}${own.length ? `<button class="chip" data-act="morePlat">${all ? "Moins" : "Autre console…"}</button>` : ""}</div>`;
+}
+const boxChips = (cur, act) => `<div class="boxes">${GBOX.map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="${act}" data-v="${k}">${BOX[k]}</button>`).join("")}</div>`;
+
+/* + dans les jeux */
+function gameAddSheet(){
+  ui.sheet = { type: "add" }; ui.allPlat = false;
+  const sg = S.series[ui.addSaga];
+  openSheet(`<h3>Ajouter un jeu</h3>
+    <button class="btn gold scanbtn" data-act="scanAdd">${ICON.scan} Scanner le code-barres</button>
+    <div class="lbl">Ou chercher par titre</div>
+    <div class="sub">Touche la console que tu as, <b>…</b> pour les autres, <b>★</b> souhait${sg ? `, ou <b>＋</b> seulement dans la saga` : ""}.</div>
+    <input class="field" id="q" type="search" placeholder="Ex : Astro Bot, Zelda…" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
+    ${sg ? `<div class="pill-saga">Dans la saga <b>${esc(sg.name)}</b><button data-act="addSagaOff" aria-label="Ne plus ranger dans cette saga">✕</button></div>` : ""}
+    <div class="results" id="results"></div>`);
+  renderResults();
+  setTimeout(() => $("#q")?.focus(), 250);
+}
+const gameLine = r => [String(r.date || "").slice(0, 4), platSort(r.platforms || []).slice(0, 4).map(k => GP[k].short).join(", ")].filter(Boolean).join(" · ");
+function renderGames(box){
+  const sg = S.series[ui.addSaga], q = ui.query.trim();
+  const rows = ui.results.map(r => { const el = findGame(r.id), fm = el ? fmtsOf(el) : [], pl = platSort([...fm, ...(r.platforms || [])]).sort((a, b) => fm.includes(b) - fm.includes(a)).slice(0, 2);
+    return `<div class="res">${r.cover ? `<img src="${gImg(r.cover, "w92")}" alt="">` : `<div class="noimg"></div>`}
+    <div class="t tap" data-act="gOpen" data-id="${r.id}"><b>${esc(r.title)}</b><span>${esc(gameLine(r))}</span></div>
+    <div class="acts">${pl.map(k => `<button class="gp ${fm.includes(k) ? "on" : ""}"${pfStyle(GP[k])} data-act="gAdd" data-v="${k}" data-id="${r.id}">${GP[k].short}</button>`).join("")}
+      <button data-act="gOpen" data-id="${r.id}" aria-label="Autres consoles">…</button>
+      <button class="wi ${el && el.wish ? "on" : ""}" data-act="gAdd" data-v="wish" data-id="${r.id}" aria-label="Souhait">★</button>
+      ${sg ? `<button class="sg ${el && (sg.items || []).includes(el.id) ? "on" : ""}" data-act="gAdd" data-v="saga" data-id="${r.id}" aria-label="Seulement dans la saga">＋</button>` : ""}</div></div>`; }).join("");
+  box.innerHTML = rows + (q && !search._busy ? `${ui.gerr ? `<div class="sub" style="margin-top:12px">${GERR[ui.gerr] || GERR.net}</div>` : rows ? "" : `<div class="empty" style="padding:20px">Aucun résultat.</div>`}<button class="btn" data-act="gManual">Je ne le trouve pas : ajouter « ${esc(q)} »</button>` : "");
+}
+/* Un jeu pas encore dans la collection : je choisis la console */
+function gameSheet(r){
+  ui.sheet = { type: "game", r };
+  const bg = gImg(r.cover, "w342");
+  openSheet(`${bg ? `<div class="sheet-bg" style="background-image:url('${esc(bg)}')"></div>` : ""}
+    <div class="head-film"><div class="film missing"><div class="art">${imgTag(bg, r.title)}</div></div>
+      <div><h3>${esc(r.title)}</h3><div class="sub" style="margin:0">${esc(["Jeu", String(r.date || "").slice(0, 4), (r.devs || []).join(" & ")].filter(Boolean).join(" · "))}</div></div></div>
+    <div class="lbl">Je l'ai sur</div>${platChips(r, "gAdd")}
+    <div class="lbl">Liste de souhaits</div>
+    <button class="wish" data-act="gAdd" data-v="wish"><span class="box"></span>Ajouter à mes souhaits</button>
+    <button class="btn" data-act="gBack">← Retour à la recherche</button>`);
+}
+/* Modifier un jeu (aussi ouvert juste après un ajout) : console, boîtier, complet ou non, le reste est facultatif */
+function gameEditSheet(c, el, isNew){
+  const ed = edOf(c), stored = !!(c.coverRef && S.covers[c.coverRef]) || !!c.coverShared;
+  const f = (k, label, ph, extra = "", full) => `<label${full ? ' class="full"' : ""}><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`;
+  openSheet(`<h3>${isNew ? "Nouvel objet" : "Modifier"}</h3><div class="sub">${esc(el.title)}${isNew ? " — règle ce qui compte, le reste est facultatif." : ""}</div>
+    <div class="copyrow"><div class="film"><div class="art">${imgTag(copySrc(c, "w185"), el.title)}</div></div>
+      <div class="ct"><b>Jaquette</b><span style="color:var(--muted);font-size:13px">${stored ? "✓ Enregistrée dans ta collection" : "Image du jeu"}</span></div>
+      <button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
+    <div class="lbl">Console</div>${platChips(el, "copyFmt", c.format)}
+    <div class="lbl">Boîtier</div>${boxChips(boxOf(c), "setBox")}
+    <div class="lgroup glass" style="margin-top:14px"><button class="lrow sw-row" data-act="incomplete" role="switch" aria-checked="${!c.incomplete}"><span>Complet<small>${c.incomplete ? "Non : il manque quelque chose (boîte, notice…)" : "Boîte, jeu et notice"}</small></span><span class="sw ${c.incomplete ? "" : "on"}"></span></button></div>
+    <div class="lbl">Détails (facultatif)</div>
+    <div class="fgrid">${f("label", "Nom de l'édition", "Ex : Day One, Game of the Year…", "", true)}${f("publisher", "Éditeur", "Ex : Sony")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Note", "Ex : notice manquante…", "", true)}</div>
+    <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
+    ${validEan(ed.barcode) && !ed.base ? `<button class="btn" data-act="shareCopy">Partager dans la Base Précieux</button>` : ""}
+    <button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition de ce jeu</button>
+    <button class="btn danger" data-act="delCopy">Retirer cet objet de ma collection</button>
+    <div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>`);
+}
+function gameCoverSheet(c, el){
+  const q = `https://www.google.com/search?udm=2&q=${encodeURIComponent(`${el.title} ${(GP[c.format] || {}).label || ""} jaquette`)}`;
+  openSheet(`<h3>Jaquette de ton objet</h3><div class="sub">${esc(el.title)} · ${esc(objLine(c))}</div>
+    <div class="lbl">La vraie jaquette de ton édition</div>
+    <div class="sub" style="margin-bottom:8px">Appui long sur une image → <b>Copier</b>, puis reviens ici : appui long dans le cadre → <b>Coller</b>.</div>
+    <a class="btn" href="${esc(q)}" target="_blank" rel="noopener">Chercher une image ↗</a>
+    <div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Appui long ici → <b>Coller</b></div>
+    <button class="btn" data-act="photoCover">Ou choisir dans mes photos</button>
+    ${el.gcover && isRealCover(c) ? `<button class="btn" data-act="gCoverReset">Remettre l'image d'origine du jeu</button>` : ""}
+    <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">← Retour</button>`);
+}
+/* Code-barres inconnu : fiche du jeu, préremplie par l'agent */
+function gameContribSheet(){
+  const s = ui.scan, g = s.game, fix = !!s.ed; s.box = GBOX.includes(s.box) ? s.box : "standard";
+  openSheet(`<h3>${fix ? "Corriger la fiche" : "Nouveau jeu"}</h3>
+    <div class="sub">${s.auto === "wait" ? `<span class="autoline">🔎 Je cherche ce jeu…</span>` : s.auto === "found" ? `<span class="autoline ok">✨ Fiche préparée automatiquement.</span> Vérifie le jeu et la console, puis valide.` : `Code <b>${esc(s.ean)}</b> : ${fix ? "corrige ce qui ne va pas." : "pas encore dans la Base. Choisis le jeu et la console."}`}</div>
+    <div class="lbl">1. Le jeu</div>
+    ${g ? `<div class="copyrow"><div class="film"><div class="art">${imgTag(gImg(g.cover, "w185"), g.title)}</div></div><div class="ct"><b>${esc(g.title)}</b><span style="color:var(--muted);font-size:13px">${esc(gameLine(g))}</span></div><button class="pick" data-act="gScanChange">Changer</button></div>`
+      : `<input class="field" id="gscanQ" type="search" placeholder="Titre du jeu" autocomplete="off" enterkeyhint="search" value="${esc(s.q || "")}"><div class="results" id="gscanRes"></div>`}
+    <div class="lbl">2. Console</div>${platChips(g || {}, "scanFmt", s.fmt)}
+    <div class="lbl">3. Boîtier</div>${boxChips(s.box, "scanBox")}
+    <div class="lbl">4. Détails (facultatif)</div>
+    <div class="fgrid"><label class="full"><span class="flabel">Nom de l'édition</span><input class="field" id="scanLabel" value="${esc(s.label || "")}" placeholder="Ex : Day One, Game of the Year…"></label>
+      <label class="full"><span class="flabel">Éditeur</span><input class="field" id="scanPublisher" value="${esc(s.publisher || "")}" placeholder="Ex : Sony"></label></div>
+    <button class="btn gold" data-act="scanSubmit">${s.offline ? "Ajouter à ma collection" : "Ajouter et partager"}</button>`);
+  renderGameScan();
+}
+function renderGameScan(){
+  const box = $("#gscanRes"), s = ui.scan; if (!box) return;
+  box.innerHTML = (s.results || []).slice(0, 8).map(r => `<div class="res">${r.cover ? `<img src="${gImg(r.cover, "w92")}" alt="">` : `<div class="noimg"></div>`}<div class="t"><b>${esc(r.title)}</b><span>${esc(gameLine(r))}</span></div><div class="acts"><button class="k4" data-act="gScanPick" data-id="${r.id}">Choisir</button></div></div>`).join("")
+    + (s.gerr ? `<div class="sub" style="margin-top:10px">${GERR[s.gerr] || GERR.net}</div>` : "") + ((s.q || "").trim() && s.asked ? `<button class="btn" data-act="gScanManual">Je ne le trouve pas : garder ce titre</button>` : "");
+}
+async function gameScanSearch(q){
+  const s = ui.scan; s.q = q; s.gerr = ""; if (!q.trim()) { s.results = []; s.asked = false; return renderGameScan(); }
+  let l = []; try { l = await gameSearch(q); } catch(e){ if (s.q === q) s.gerr = e.message; }
+  if (ui.scan !== s || s.q !== q) return;
+  s.results = l; s.asked = true; renderGameScan();
+}
+/* L'agent : titre et console d'après le code ; le jeu n'est choisi d'office que s'il n'y a aucun doute */
+async function gameAutoFill(ean){
+  const s = ui.scan; s.auto = "wait";
+  const res = await baseLookup(ean, true).catch(() => null);
+  if (ui.scan !== s || s.ean !== ean) return;
+  const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
+  if (!res || !res.found || !res.query) { s.auto = "none"; return redraw(); }
+  if (!s.fmt && GP[res.platform]) s.fmt = res.platform;
+  if ((!s.box || s.box === "standard") && GBOX.includes(res.box)) s.box = res.box;
+  if (!(s.publisher || "").trim() && res.publisher) s.publisher = tidyName(res.publisher).slice(0, 60);
+  s.auto = "found";
+  if (s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return redraw();
+  const words = res.query.split(/\s+/).filter(Boolean); let list = [], q = res.query;
+  for (let k = 0; k < 3 && words.length > k; k++) { q = words.slice(0, words.length - k).join(" "); try { list = await gameSearch(q); } catch(e){ s.gerr = e.message; break; } if (list.length) break; }
+  if (ui.scan !== s || s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return;
+  s.q = s.autoQ = q; s.asked = true;
+  const on = r => !s.fmt || !r.platforms.length || r.platforms.includes(s.fmt), key = t => norm(t).replace(/[^a-z0-9]+/g, "");
+  list = [...list.filter(on), ...list.filter(r => !on(r))]; s.results = list;
+  const ok = list.filter(on), same = ok.filter(r => [r.title, r.name].some(t => key(t) === key(res.query)));
+  const one = same.length === 1 ? same[0] : !same.length && ok.length === 1 ? ok[0] : null;
+  if (one) { s.game = one; s.q = ""; s.results = []; }
+  redraw();
+}
+async function gameSubmit(){
+  const s = ui.scan, g = s.game; if (!g) return toast("Choisis d'abord le jeu");
+  if (!GP[s.fmt]) return toast("Choisis la console");
+  const f = { title: g.title, format: s.fmt, box: s.box, label: (s.label || "").trim(), publisher: (s.publisher || "").trim(), discs: "", year: Number(String(g.date || "").slice(0, 4)) || null };
+  try {
+    toast("Ajout…");
+    const x = elFromGame(g); if (x.ops.length) await write(x.ops);
+    const cid = await addOwned(x.id, f, s.ean, null);
+    let shared = null;
+    if (g.id) try { shared = await basePost("/edition", await shareBody(s.ean, f, { id: g.id, kind: "game" })); } catch(e){ console.warn("partage", e); toast(e.message === "demo" ? "Mode démo : rien n'est partagé" : "Ajouté chez toi ; partage impossible pour l'instant"); }
+    const c = S.copies[cid], ed = c && S.editions[c.editionId];
+    if (shared && ed) { await write([{ type: "set", col: "editions", id: c.editionId, data: { ...ed, base: shared.status } }]); toast("Ajouté et partagé ✓ Merci pour la communauté !"); }
+    render(); copySheet(cid);
+  } catch(e){ console.error(e); toast("Ajout impossible : réessaie"); }
 }
 
 /* ---------- Modifications de la collection ---------- */
@@ -1745,10 +1991,10 @@ function elFromTm(r, extra = {}){
 function newSagaSheet(then){
   ui.sheet = { type: "newSaga", then: then || null };
   openSheet(`<h3>Nouvelle saga</h3>
-    ${then ? "" : `<div class="lbl">Partir d'un modèle officiel (films et séries, dans l'ordre)</div>${tplRows("")}<div class="lbl">Ou créer ma propre saga</div>`}
+    ${then || uni() === "games" ? "" : `<div class="lbl">Partir d'un modèle officiel (films et séries, dans l'ordre)</div>${tplRows("")}<div class="lbl">Ou créer ma propre saga</div>`}
     <input class="field" id="newSagaName" placeholder="Nom de la saga" autocomplete="off" enterkeyhint="done">
     <button class="btn gold" data-act="createSagaOk">Créer la saga</button>
-    ${!then && ((settings().noColl || []).length + (settings().noTpl || []).length) ? `<button class="btn" data-act="propReset">Revoir les sagas proposées que j'ai écartées (${(settings().noColl || []).length + (settings().noTpl || []).length})</button>` : ""}`);
+    ${!then && uni() === "films" && ((settings().noColl || []).length + (settings().noTpl || []).length) ? `<button class="btn" data-act="propReset">Revoir les sagas proposées que j'ai écartées (${(settings().noColl || []).length + (settings().noTpl || []).length})</button>` : ""}`);
   if (then) setTimeout(() => $("#newSagaName")?.focus(), 250);
 }
 const tplRows = into => `<div class="lgroup glass" style="margin-top:0">${TEMPLATES.map(t => `<button class="tpl" data-act="tplApply" data-v="${t.id}" data-id="${esc(into)}"><span>${esc(t.name)}<small>${esc(t.sub)} · ${plural(t.items.length, "titre")}</small></span>${ICON.chev}</button>`).join("")}</div>`;
@@ -1760,7 +2006,7 @@ function tplListSheet(sid){
 }
 function createSagaNamed(name){
   const id = uid("s"), order = Math.max(-1, ...seriesList().map(s => s.order ?? 0)) + 1;
-  put("series", { id, universe: "films", name: name.trim(), sub: "", order, items: [] }); return id;
+  put("series", { id, universe: uni(), name: name.trim(), sub: "", order, items: [] }); return id;
 }
 const debounced = {};
 function later(key, fn, ms = 600){ clearTimeout(debounced[key]); debounced[key] = setTimeout(fn, ms); }
@@ -1778,6 +2024,11 @@ async function search(q){
   ui.query = q;
   if (!q.trim()) { ui.results = []; return renderResults(); }
   search._busy = true;
+  if (uni() === "games") {
+    ui.gerr = "";
+    try { const l = await gameSearch(q); if (ui.query === q) ui.results = l; } catch(e){ if (ui.query === q) { ui.results = []; ui.gerr = e.message; } }
+    search._busy = false; return renderResults();
+  }
   try {
     const d = await tmdb("/search/multi", { query: q, language: "fr-FR", include_adult: "false" });
     if (ui.query === q) ui.results = (d.results || []).filter(r => r.media_type === "movie" || r.media_type === "tv").slice(0, 15)
@@ -1789,7 +2040,7 @@ let resolving = false;
 async function resolvePosters(force){
   if (resolving || !settings().tmdbKey || !navigator.onLine) return;
   resolving = true;
-  for (const el of Object.values(S.elements).filter(e => e.kind !== "tv" && (force || (!e.tmdbId && !e.noMatch)))){
+  for (const el of Object.values(S.elements).filter(e => !isGame(e) && e.kind !== "tv" && (force || (!e.tmdbId && !e.noMatch)))){
     try {
       const d = await tmdb("/search/movie", { query: el.q || el.title, primary_release_year: el.year || "", language: "fr-FR", include_adult: "false" });
       const r = (d.results || [])[0];
@@ -1839,7 +2090,7 @@ async function collById(id){
 /* ---------- v1.7 : sagas intelligentes ---------- */
 /* Sagas proposées : la saga TMDB d'un film que j'ai et qui n'est rangé dans aucune saga */
 function proposals(){
-  const done = new Set(seriesList().map(s => s.tmdbColl).filter(Boolean)), no = new Set(settings().noColl || []), m = new Map();
+  const done = new Set(seriesList("films").map(s => s.tmdbColl).filter(Boolean)), no = new Set(settings().noColl || []), m = new Map();
   const inTpl = new Set(tplProposals().flatMap(p => [...p.ids]));
   Object.values(S.elements).forEach(el => {
     const c = el.coll; if (!c || !c.id || done.has(c.id) || no.has(c.id) || !owned(el) || sagasOf(el.id).length || inTpl.has(el.id)) return;
@@ -1879,7 +2130,7 @@ async function createCollSaga(collId){
     const c = await collById(collId); if (!c.parts.length) return toast("Saga vide sur TMDB");
     const ops = [], items = [];
     c.parts.forEach(p => { const r = elFromTm(p); ops.push(...r.ops); if (r.el) S.elements[r.id] = r.el; items.push(r.id); });
-    const id = uid("s"), order = Math.max(-1, ...seriesList().map(s => s.order ?? 0)) + 1;
+    const id = uid("s"), order = Math.max(-1, ...seriesList("films").map(s => s.order ?? 0)) + 1;
     ops.push({ type: "set", col: "series", id, data: { id, universe: "films", name: c.name, sub: "Saga officielle · ordre de sortie", order, items: [...new Set(items)], tmdbColl: c.id, skip: [] } });
     write(ops); resolveInfo(); render(); toast(`Saga « ${c.name} » créée : ${plural(items.length, "film")}`);
   } catch(e){ toast(e.message === "nokey" ? "Ajoute ta clé TMDB dans Réglages" : "Pas de connexion à TMDB"); }
@@ -1889,7 +2140,7 @@ async function createCollSaga(collId){
 const autoChecked = new Set();
 async function refreshAutoSagas(){
   if (DEMO || refreshAutoSagas.busy || !settings().tmdbKey || !navigator.onLine) return;
-  const todo = seriesList().filter(s => s.tmdbColl && !autoChecked.has(s.id)); if (!todo.length) return;
+  const todo = seriesList("films").filter(s => s.tmdbColl && !autoChecked.has(s.id)); if (!todo.length) return;
   refreshAutoSagas.busy = true;
   for (const s of todo){
     autoChecked.add(s.id);
@@ -2018,7 +2269,7 @@ async function applyTemplate(tplId, into, quiet){
       write(keepOps); id = cur.id; name = cur.name;
       toast(added ? `${plural(added, "titre ajouté", "titres ajoutés")} à « ${name} »` : `« ${name} » était déjà complète ✓`);
     } else {
-      id = uid("s"); name = t.name; const order = Math.max(-1, ...seriesList().map(s => s.order ?? 0)) + 1;
+      id = uid("s"); name = t.name; const order = Math.max(-1, ...seriesList("films").map(s => s.order ?? 0)) + 1;
       ops.push({ type: "set", col: "series", id, data: { id, universe: "films", name, sub: t.sub, order, items: T, tpl: t.id, skip: [] } });
       write(ops); toast(`Saga « ${name} » créée : ${plural(T.length, "titre")}`);
     }
@@ -2034,7 +2285,7 @@ async function applyTemplate(tplId, into, quiet){
 function tplProposals(){
   const no = new Set(settings().noTpl || []), out = [];
   TEMPLATES.forEach(t => {
-    const list = tplCached(t); if (!list || no.has(t.id) || seriesList().some(s => s.tpl === t.id)) return;
+    const list = tplCached(t); if (!list || no.has(t.id) || seriesList("films").some(s => s.tpl === t.id)) return;
     const els = list.filter(Boolean).map(x => findByTmdb(x.t, x.id)).filter(Boolean);
     const mine = els.filter(owned); if (!mine.length) return;
     const cnt = new Map(); els.forEach(el => sagasOf(el.id).filter(s => !isOfficial(s)).forEach(s => cnt.set(s.id, (cnt.get(s.id) || 0) + 1)));
@@ -2049,7 +2300,7 @@ async function ensureTemplates(){
   ensureTemplates.done = true; let changed = false;
   for (const t of TEMPLATES){
     if (!tplCached(t)) { try { await resolveTpl(t); changed = true; } catch(e){ return; } }
-    const s = seriesList().find(x => x.tpl === t.id), list = tplCached(t); if (!s || !list) continue;
+    const s = seriesList("films").find(x => x.tpl === t.id), list = tplCached(t); if (!s || !list) continue;
     const ops = [], T = [];
     list.forEach(x => { const r = tplR(x); if (!r) return; const e = elFromTm(r); ops.push(...e.ops); if (e.el) S.elements[e.id] = e.el; T.push(e.id); });
     const res = mergeTpl(s.items || [], T, new Set(s.skip || []));
@@ -2170,7 +2421,7 @@ async function resolveInfo(force){
       }
       patch.animation = patch.genres.includes(16); patch.infoV = infoWanted(el);
       if (S.elements[el.id]) put("elements", { ...S.elements[el.id], ...patch });
-      const sg = patch.coll && seriesList().find(x => x.tmdbColl === patch.coll.id);
+      const sg = patch.coll && seriesList("films").find(x => x.tmdbColl === patch.coll.id);
       if (sg && !(sg.items || []).includes(el.id) && !(sg.skip || []).includes(tmKey(el)) && S.elements[el.id]){
         const items = [...(sg.items || []), el.id].map(id => S.elements[id]).filter(Boolean).sort((a, b) => relDate(a).localeCompare(relDate(b))).map(e => e.id);
         put("series", { ...sg, items });
@@ -2247,6 +2498,37 @@ const actions = {
     [items[i], items[j]] = [items[j], items[i]]; put("series", { ...s, items }); sagaSheet(s.id);
   },
   fmtFilter: v => { ui.fmt = ui.fmt === v ? "" : v; ui.view = "shelf"; render(); },
+  /* ---- Collections et jeux vidéo (v1.8) ---- */
+  uniSheet: () => uniSheet(),
+  setUni: v => { setUni(v); closeSheet(); render(); scrollTo(0, 0); },
+  morePlat: () => { ui.allPlat = !ui.allPlat; const t = ui.sheet; if (t.type === "game") gameSheet(t.r); else if (t.type === "addEd") addEdSheet(t.id); else if (t.type === "contribute") contributeSheet(); else refreshSheet(); },
+  incomplete: () => { const c = S.copies[ui.sheet.id]; if (!c) return; put("copies", { ...c, incomplete: !c.incomplete }); editCopySheet(c.id, ui.sheet.isNew); },
+  gOpen: (v, b) => { const r = ui.results.find(x => String(x.id) === b.dataset.id); if (!r) return; const el = findGame(r.id); el ? elSheet(el.id) : gameSheet(r); },
+  gManual: () => gameSheet({ id: null, title: ui.query.trim(), platforms: [] }),
+  gBack: () => gameAddSheet(),
+  gAdd: (v, b) => {
+    const row = b.dataset.id, r = row ? ui.results.find(x => String(x.id) === row) : ui.sheet.r; if (!r) return;
+    const ex = r.id ? findGame(r.id) : null;
+    if (ex && GP[v]) { const mine = directOf(ex.id).find(c => c.format === v); if (mine) return copySheet(mine.id); }
+    if (ex && v === "saga" && S.series[ui.addSaga] && (S.series[ui.addSaga].items || []).includes(ex.id)) { removeFromSaga(ui.addSaga, ex.id); renderResults(); return toast("Retiré de la saga"); }
+    const x = elFromGame(r); if (x.ops.length) write([...x.ops, ...(S.meta.info ? [] : [{ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } }])]);
+    if (S.series[ui.addSaga]) addToSaga(x.id, ui.addSaga);
+    let cid = null;
+    if (v === "wish") { const el = S.elements[x.id]; put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré des souhaits" : `« ${r.title} » ajouté aux souhaits`); }
+    else if (v === "saga") toast(`« ${r.title} » ajouté à la saga`);
+    else { cid = addCopy(x.id, v); toast(`« ${r.title} » ${GP[v].label} ajouté ✓${row ? ` · retouche ${GP[v].short} pour régler l'édition` : ""}`); }
+    if (row) renderResults(); else if (cid) editCopySheet(cid, true); else gameAddSheet();
+    render();
+  },
+  gScanPick: (v, b) => { const s = ui.scan, r = (s.results || []).find(x => String(x.id) === b.dataset.id); if (!r) return; s.game = r; s.q = ""; s.results = []; if (!s.fmt && r.platforms.length === 1) s.fmt = r.platforms[0]; contributeSheet(); },
+  gScanManual: () => { const s = ui.scan, t = (s.q || "").trim(); if (!t) return; s.game = { id: null, title: t, platforms: [] }; s.results = []; contributeSheet(); },
+  gScanChange: () => { const s = ui.scan; s.game = null; if (s.autoQ && !s.q) s.q = s.autoQ; contributeSheet(); if (s.q) gameScanSearch(s.q); },
+  gCoverReset: async () => {
+    const c = S.copies[ui.sheet.id]; if (!c) return;
+    const ops = [{ type: "set", col: "copies", id: c.id, data: { ...c, coverRef: null, coverShared: null } }];
+    if (c.coverRef && S.covers[c.coverRef]) ops.push({ type: "del", col: "covers", id: c.coverRef });
+    await write(ops); if (!DEMO) setTimeout(keepCovers, 1500); editCopySheet(c.id);
+  },
   openAdd: () => { ui.addSaga = ""; addSheet(); },
   addSagaOff: () => { ui.addSaga = ""; addSheet(); },
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
@@ -2340,7 +2622,7 @@ const actions = {
         if (c.elementId !== rest[0]) ops.push({ type: "set", col: "copies", id: c.id, data: { ...c, elementId: rest[0] } });
         return; }
       ops.push({ type: "del", col: "copies", id: c.id }); ops.push({ type: "del", col: "editions", id: c.editionId }); if (c.coverRef) ops.push({ type: "del", col: "covers", id: c.coverRef }); });
-    seriesList().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id),
+    allSeries().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id),
       skip: el.tmdbId && isOfficial(s) ? [...new Set([...(s.skip || []), tmKey(el)])] : (s.skip || []) } }); });
     write(ops); closeSheet(); render();
   },
@@ -2355,7 +2637,7 @@ const actions = {
     const s = S.series[ui.sheet.id];
     // Les films que je n'ai pas (ni souhaités, ni dans une autre saga) partent avec la saga ; les autres restent
     const bare = (s.items || []).map(x => S.elements[x]).filter(el => bareEl(el, s.id)), keep = (s.items || []).length - bare.length;
-    if (!confirm(`Supprimer la saga « ${s.name} » ?${keep ? `\n\nTes ${plural(keep, "film")} possédés ou souhaités restent dans l'appli.` : ""}${bare.length ? `\n\n${plural(bare.length, "titre")} que tu n'as pas ${bare.length > 1 ? "seront retirés" : "sera retiré"}.` : ""}`)) return;
+    if (!confirm(`Supprimer la saga « ${s.name} » ?${keep ? `\n\nTes ${plural(keep, uni() === "games" ? "jeu" : "film", uni() === "games" ? "jeux" : "films")} possédés ou souhaités restent dans l'appli.` : ""}${bare.length ? `\n\n${plural(bare.length, "titre")} que tu n'as pas ${bare.length > 1 ? "seront retirés" : "sera retiré"}.` : ""}`)) return;
     write([{ type: "del", col: "series", id: s.id }, ...bare.map(el => ({ type: "del", col: "elements", id: el.id }))]); closeSheet(); render();
   },
   newSaga: () => newSagaSheet(),
@@ -2380,6 +2662,12 @@ const actions = {
   },
   contributeFix: async () => {
     const s = ui.scan, ed = s.ed;
+    if (uni() === "games") {
+      Object.assign(s, { fmt: ed.format, box: GBOX.includes(ed.box) ? ed.box : "standard", label: ed.label, publisher: ed.publisher, game: null }); contributeSheet(false);
+      const t = (ed.tmdb || [])[0], g = t && (await gameGet("id=" + t.id).catch(() => []))[0];
+      if (g && ui.scan === s && !s.game) { s.game = g; if (ui.sheet && ui.sheet.type === "contribute") contributeSheet(); }
+      return;
+    }
     Object.assign(s, { fmt: ed.format, box: ed.box || "standard", label: ed.label, publisher: ed.publisher, discs: ed.discs, title: (ed.tmdb || []).length > 1 ? ed.title : "", seasons: baseSeasons(ed), films: [] });
     contributeSheet(false);
     // Reprend les films de la fiche (TMDB) pour n'avoir qu'à corriger
@@ -2411,6 +2699,7 @@ const actions = {
   scanBox: v => { ui.scan.box = v; contributeSheet(); },
   scanCoverClear: () => { ui.scan.cover = null; contributeSheet(); },
   scanSubmit: async () => {
+    if (uni() === "games") return gameSubmit();
     const s = ui.scan, coffret = s.box === "coffret", films = coffret ? s.films : s.films.slice(0, 1);
     if (!films.length) return toast(coffret ? "Ajoute au moins un film au coffret" : "Choisis d'abord le film ou la série");
     if (!s.fmt) return toast("Choisis le format : DVD, Blu-ray ou 4K");
@@ -2461,7 +2750,7 @@ const actions = {
     const st = c.coverRef && S.covers[c.coverRef];
     const cover = st && st.d && st.src && st.src !== "tmdb" ? { d: st.d, w: st.w, h: st.h } : undefined;
     const f = { title: titleOf(c), format: c.format, box: boxOf(c), label: ed.label, publisher: ed.publisher, discs: ed.discs, year: el.year };
-    const tms = contentsOf(c).filter(e => e.tmdbId).map(e => ({ id: e.tmdbId, kind: e.kind === "tv" ? "tv" : "movie" }));
+    const tms = contentsOf(c).filter(e => e.tmdbId || e.igdbId).map(e => isGame(e) ? { id: e.igdbId, kind: "game" } : { id: e.tmdbId, kind: e.kind === "tv" ? "tv" : "movie" });
     try {
       const shared = await basePost("/edition", await shareBody(ean, f, tms, cover, seasonsOf(c)));
       await write([{ type: "set", col: "editions", id: c.editionId, data: { ...(S.editions[c.editionId] || { elementId: c.elementId, format: c.format }), base: shared.status } }]);
@@ -2598,6 +2887,7 @@ document.addEventListener("input", e => {
   if (t.id === "q") { clearTimeout(search._t); const q = t.value; search._t = setTimeout(() => search(q), 400); return; }
   if (t.id === "scanQ") { clearTimeout(scanSearch._t); const q = t.value; scanSearch._t = setTimeout(() => scanSearch(q), 400); return; }
   if (/^scan(Label|Publisher|Discs|Title|Typed)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
+  if (t.id === "gscanQ" && ui.scan) { const s = ui.scan, q = t.value; s.q = q; clearTimeout(s.t); s.t = setTimeout(() => gameScanSearch(q), 400); return; }
   if (t.id === "boxQ" && ui.boxq) { const q = t.value; ui.boxq.q = q; clearTimeout(ui.boxq.t); ui.boxq.t = setTimeout(async () => {
       if (!q.trim()) { ui.boxq.results = []; return renderBoxResults(); }
       try { const res = await tmSearch(q); if (ui.boxq.q === q) { ui.boxq.results = res; renderBoxResults(); } }
