@@ -525,7 +525,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.15";
+const VERSION = "1.15.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -2529,7 +2529,9 @@ function parseRec(r){
   const P = norm(pubRaw), coll = all("225", "a").join(" "), kind = g("105", "a").slice(4, 8), cls = g("686", "a"), orig = g("101", "c"), size = Number((g("215", "d").match(/\d+/) || [])[0]) || 0;
   // Le catalogue marque parfois « BD » un roman illustré : beaucoup de pages, et ni scénario ni dessin dans les crédits
   const pages = Math.max(0, ...(g("215", "a").match(/\d+(?=\s*\]?\s*(p\.|pages))/g) || []).map(Number)), novel = pages >= 150 && !/sc[ée]nar|dessin/i.test([...all("200", "f"), ...all("200", "g")].join(" ")) && !/jpn|kor|chi/.test(orig) && !MANGA_PUB.test(P);
-  const comicLike = kind.includes("t") && !novel || ["805", "823"].includes(cls) || all("608", "a").some(x => /bandes? dessin/i.test(x)) || COMIC_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || MANGA_PUB.test(P) && !["803", "809"].includes(cls);
+  // Code 823 = jeunesse : des BD, mais aussi de vrais romans (Harry Potter 1998-2002), au genre « Romans »
+  const roman = all("608", "a").some(x => /^romans?\b(?!.*(graphique|dessin))/i.test(x)) && !kind.includes("t") || novel && !kind.includes("t");
+  const comicLike = kind.includes("t") && !novel || cls === "805" || cls === "823" && !roman || all("608", "a").some(x => /bandes? dessin/i.test(x)) || COMIC_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || MANGA_PUB.test(P) && !["803", "809"].includes(cls);
   const manga = /jpn|kor|chi/.test(orig) || MANGA_PUB.test(P) || /manga|sh[oôō]nen|sh[oôō]jo|seinen|josei/i.test(coll) || (!orig && size && size <= 19);
   const btype = !comicLike ? "book" : manga ? "manga" : COMIC_PUB.test(P) || orig === "eng" ? "comic" : "album";
   const t0 = g("200", "a"), sub = g("200", "i"), h = g("200", "h"), sP = g("461", "t"), parent = (g("461", "0").match(/\d{8}/) || [""])[0], c225 = all("225", "a")[0] || "", v225 = all("225", "v")[0] || "";

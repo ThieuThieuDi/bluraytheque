@@ -46,7 +46,7 @@ def serie(D, j, pid, name, pub, nb, y, who, size, e="", lab="", **o):
     for n in range(1, nb + 1): D[(j, n)] = ck(f"9782{pid[-6:]}{n:02d}"); R.append(rec(D[(j, n)], name, pub, str(y + n // 3), h=str(n), p=(pid, name, str(n)), who=who, size=size, orig="eng", **o))
 serie(WD, 0, "41073139", "Walking dead", "Delcourt", 6, 2007, KI, "26 cm"); serie(WD, 1, "45173549", "Walking dead", "Delcourt", 4, 2017, KI, "30 cm", lab="Éd. prestige"); serie(WD, 2, "47363458", "Walking dead", "Delcourt", 3, 2022, KI, "26 cm", e="Clementine")
 serie(BAT, 0, "42707071", "Batman", "Urban comics", 5, 2012, SN, "27 cm"); serie(BAT, 1, "43912021", "Batman", "Urban comics", 3, 2014, LO, "27 cm")
-serie(HP, 0, "37012608", "Harry Potter", "Gallimard", 4, 1998, RO, "18 cm", k="z", cls="809", c225=("Folio junior",)); serie(HP, 1, "45694519", "Harry Potter", "Gallimard", 3, 2017, RO, "22 cm", k="z", cls="809", c225=("Grand format",))
+serie(HP, 0, "37012608", "Harry Potter", "Gallimard", 4, 1998, RO, "18 cm", k="z", cls="823", k608="Romans", x215="275 p.", c225=("Folio junior",)); serie(HP, 1, "45694519", "Harry Potter", "Gallimard", 3, 2017, RO, "22 cm", k="z", cls="809", c225=("Grand format",))
 R += [rec(ck("978207057001"), "Harry Potter illustré", "Gallimard", "2016", who=RO, orig="eng", k="t", x215="1 vol. (247 p.)", size="28 cm")]
 NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
 import unicodedata
