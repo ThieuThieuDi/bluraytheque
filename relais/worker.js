@@ -7,6 +7,11 @@ const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken
 const MAX_PER_DAY = 200;
 const MAX_COVER = 400000;
 const FORMATS = ["dvd", "bd", "4k"];
+// Jeux vidéo (v1.8) : numéro de la plateforme chez IGDB → code de la console dans Précieux
+const PLAT = { 7: "ps1", 8: "ps2", 9: "ps3", 48: "ps4", 167: "ps5", 38: "psp", 46: "vita", 165: "ps4", 390: "ps5", 130: "switch", 508: "switch2", 41: "wiiu", 5: "wii", 21: "gc", 4: "n64",
+  19: "snes", 58: "snes", 18: "nes", 99: "nes", 37: "3ds", 137: "3ds", 20: "ds", 159: "ds", 24: "gba", 22: "gbc", 33: "gb", 87: "vboy", 169: "xsx", 49: "xone", 12: "x360", 11: "xbox", 6: "pc", 13: "pc", 14: "mac",
+  23: "dc", 32: "saturn", 29: "md", 64: "sms", 35: "gg", 78: "mcd", 30: "32x", 80: "neogeo", 79: "neogeo", 120: "ngpc", 119: "ngpc", 59: "a2600", 60: "a7800", 61: "lynx", 62: "jaguar", 86: "pce", 50: "3do", 57: "ws", 123: "ws", 16: "amiga", 63: "atarist", 15: "c64", 25: "cpc" };
+const GAME_FORMATS = [...new Set(Object.values(PLAT)), "autre"];
 const BOXES = ["standard", "steelbook", "digibook", "mediabook", "collector", "coffret"];
 
 const SCHEMA = [
@@ -65,7 +70,7 @@ function cleanTmdb(t) {
   if (!Array.isArray(t)) return [];
   // s : saisons d'une série contenues dans l'édition (v1.5), ex. [1, 2, 3]
   return t.slice(0, 40).map(x => {
-    const o = { id: Math.floor(Number(x && x.id)), kind: x && x.kind === "tv" ? "tv" : "movie" };
+    const o = { id: Math.floor(Number(x && x.id)), kind: x && ["tv", "game"].includes(x.kind) ? x.kind : "movie" };
     if (o.kind === "tv" && Array.isArray(x.s)) { const s = [...new Set(x.s.map(n => Math.floor(Number(n))).filter(n => n >= 0 && n < 1000))].sort((a, b) => a - b).slice(0, 100); if (s.length) o.s = s; }
     return o;
   }).filter(x => x.id > 0);
@@ -97,7 +102,7 @@ const log = (db, ean, uid, action, data) => db.prepare("INSERT INTO history (ean
 
 async function postEdition(db, uid, b) {
   const ean = validEan(b.ean); if (!ean) return err("Code-barres invalide", 400);
-  const f = { title: clean(b.title, 200), tmdb: JSON.stringify(cleanTmdb(b.tmdb)), format: FORMATS.includes(b.format) ? b.format : "",
+  const f = { title: clean(b.title, 200), tmdb: JSON.stringify(cleanTmdb(b.tmdb)), format: FORMATS.includes(b.format) || GAME_FORMATS.includes(b.format) ? b.format : "",
     box: BOXES.includes(b.box) ? b.box : "standard", label: clean(b.label), publisher: clean(b.publisher, 80), discs: clean(b.discs, 4), year: Math.floor(Number(b.year)) || null };
   if (!f.title || !f.format) return err("Titre et format obligatoires", 400);
   const now = Date.now(), cur = await getEd(db, ean);
@@ -203,7 +208,7 @@ async function ebayGet(env, path, mkt) {
   if (r.status === 401) { ebayTok = null; }
   return r.ok ? r.json() : null;
 }
-export async function ebayLookup(env, ean) {
+export async function ebayLookup(env, ean, game) {
   for (const mkt of EBAY_MKTS) {
     let items = ((await ebayGet(env, "/item_summary/search?q=" + ean + "&limit=50", mkt)) || {}).itemSummaries || [];
     if (!items.length) items = ((await ebayGet(env, "/item_summary/search?gtin=" + ean + "&limit=50", mkt)) || {}).itemSummaries || [];
@@ -214,26 +219,128 @@ export async function ebayLookup(env, ean) {
       if (d && Array.isArray(d.localizedAspects)) aspects.push(...d.localizedAspects);
     }
     const titles = items.map(i => i.title);
+    const v = guessGame(titles, aspects);
+    if (game) return { found: !!v.query, query: v.query, format: "", platform: v.platform, box: v.box, publisher: v.publisher, n: items.length, mkt, titles: titles.slice(0, 5) };
     const g = guess(titles, aspects);
+    // Un jeu scanné depuis les films : l'appli passe toute seule dans « Jeux vidéo »
+    if (!g.format && v.share >= .5) g.platform = v.platform;
     return { found: !!g.query, ...g, n: items.length, mkt, titles: titles.slice(0, 5) };
   }
   return { found: false };
 }
-async function lookup(db, env, uid, ean) {
-  const row = await db.prepare("SELECT data, at FROM lookups WHERE ean = ?").bind(ean).first();
+/* Limite par jour et par personne (« * » = tout le monde) ; renvoie false si elle est atteinte */
+async function quota(db, who, max) {
+  const day = new Date().toISOString().slice(0, 10), c = await db.prepare("SELECT * FROM lookup_users WHERE uid = ?").bind(who).first();
+  if (c && c.day === day && c.n >= max) return false;
+  await db.prepare("INSERT OR REPLACE INTO lookup_users (uid, day, n) VALUES (?, ?, ?)").bind(who, day, c && c.day === day ? c.n + 1 : 1).run();
+  return true;
+}
+/* Jeux : la console et le titre, d'après les annonces */
+const PLAT_RX = [["ps5", /ps\s?5|play\s?station\s?5/], ["ps4", /ps\s?4|play\s?station\s?4/], ["ps3", /ps\s?3|play\s?station\s?3/], ["ps2", /ps\s?2|play\s?station\s?2/], ["vita", /(ps|play\s?station)\s?vita/], ["psp", /psp/],
+  ["switch2", /switch\s?2/], ["switch", /switch/], ["wiiu", /wii\s?u/], ["wii", /wii/], ["gc", /game\s?cube|ngc/], ["n64", /nintendo\s?64|n64/], ["snes", /super\s?nintendo|super\s?nes|snes/], ["3ds", /(new\s)?(nintendo\s)?[23]ds(\s?xl)?/], ["ds", /nintendo\s?dsi?|nds|ds/],
+  ["gba", /game\s?boy\s?advance|gba/], ["gbc", /game\s?boy\s?color|gbc/], ["gb", /game\s?boy/], ["nes", /nes/], ["xsx", /xbox\s?series(\s?x)?(\s?[|/&-]?\s?s)?/], ["xone", /xbox\s?one/], ["x360", /xbox\s?360/], ["xbox", /xbox/],
+  ["dc", /dreamcast/], ["saturn", /saturn/], ["md", /mega\s?drive|megadrive|genesis/], ["sms", /master\s?system/], ["gg", /game\s?gear/], ["ps1", /ps\s?1|psx|ps\s?one|play\s?station(\s?1)?/], ["pc", /pc(\s?(dvd|cd)(\s?-?\s?rom)?)?/]]
+  .map(([k, rx]) => [k, new RegExp("(^|[^a-z0-9])(" + rx.source + ")(?![a-z0-9])", "g")]);
+const GAME_NOISE = new Set(("neuf neuve new sealed scelle scellee blister sous emballe etat tbe bon tres comme occasion used vf vostfr version francais francaise french import pal ntsc euro eur fr fra " +
+  "edition editions collector limitee limited steelbook standard day jeu jeux video videos game games spiel sony nintendo microsoft sega playstation ps xbox console complet complete cib notice boite boitier sans avec et and the der die das fur für " +
+  "lot livraison gratuite offert rapide envoi suivi rare officiel officielle fnac amazon leclerc neu ovp deutsch englisch uk english usk pegi cd dvd disque cartouche le la les de du des").split(" "));
+const platsIn = t => { let s = " " + norm(t) + " "; const out = []; for (const [k, rx] of PLAT_RX) { rx.lastIndex = 0; if (rx.test(s)) { out.push(k); rx.lastIndex = 0; s = s.replace(rx, " "); } } return { out, rest: s }; };
+export function guessGame(titles, aspects) {
+  const T = (titles || []).filter(Boolean).slice(0, 50), n = T.length, A = {};
+  (aspects || []).forEach(a => { if (a && a.name && a.value && !A[norm(a.name)]) A[norm(a.name)] = String(a.value); });
+  const asp = rx => { const k = Object.keys(A).find(k => rx.test(k)); return k ? A[k] : ""; };
+  const P = T.map(platsIn), votes = {};
+  P.forEach(p => p.out.forEach(k => { votes[k] = (votes[k] || 0) + 1; }));
+  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+  const ap = platsIn(asp(/^(plateforme|platform|plattform|piattaforma)/)).out[0];
+  const share = n ? P.filter(p => p.out.length).length / n : 0;
+  const platform = best && best[1] / n >= .3 ? best[0] : ap || "";
+  const at = asp(/^(nom du jeu|titre du jeu|game name|spielname|jeu$|nome del gioco)/);
+  const words = s => s.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/[^a-z0-9]+/).filter(w => w && !GAME_NOISE.has(w));
+  let query = "";
+  if (at && words(platsIn(at).rest).length) query = at.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+  else if (n) {
+    const L = P.map(p => words(p.rest)), df = {};
+    L.forEach(l => new Set(l).forEach(w => { df[w] = (df[w] || 0) + 1; }));
+    const need = Math.max(1, Math.ceil(n * (n >= 3 ? .4 : .5)));
+    const top = L.map(l => ({ l, s: l.length ? l.reduce((a, w) => a + df[w], 0) / l.length : 0 })).sort((a, b) => b.s - a.s)[0];
+    query = top ? [...new Set(top.l.filter(w => df[w] >= need))].join(" ") : "";
+  }
+  const box = n && vote(T, /steel\s?book/i) / n >= .3 ? "steelbook" : n && vote(T, /collector/i) / n >= .5 ? "collector" : "standard";
+  return { query: query.slice(0, 120), platform, share, box, publisher: asp(/^(editeur|publisher|herausgeber)/).slice(0, 80) };
+}
+
+/* ---------- IGDB (v1.8) : la base des jeux vidéo. Clés IGDB_ID / IGDB_SECRET, 4 appels par seconde au plus ---------- */
+let igTok = null, igExp = 0;
+async function igToken(env) {
+  if (igTok && Date.now() < igExp) return igTok;
+  const r = await fetch("https://id.twitch.tv/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials&client_id=" + encodeURIComponent(String(env.IGDB_ID).trim()) + "&client_secret=" + encodeURIComponent(String(env.IGDB_SECRET).trim()) });
+  if (!r.ok) throw new Error("jeton Twitch " + r.status);
+  const j = await r.json(); igTok = j.access_token; igExp = Date.now() + Math.max(60, (j.expires_in || 3600) - 600) * 1000;
+  return igTok;
+}
+async function igdb(env, what, body) {
+  for (let k = 0; ; k++) {
+    const r = await fetch("https://api.igdb.com/v4/" + what, { method: "POST", headers: { "Client-ID": String(env.IGDB_ID).trim(), Authorization: "Bearer " + await igToken(env), Accept: "application/json" }, body });
+    if (r.ok) return r.json();
+    if (r.status === 401) igTok = null;
+    if (k < 2 && (r.status === 429 || r.status === 401)) { await new Promise(f => setTimeout(f, 400 * (k + 1))); continue; }
+    throw new Error("IGDB " + r.status + " " + (await r.text()).slice(0, 200));
+  }
+}
+const IG_FIELDS = "fields name,first_release_date,cover.image_id,platforms,game_type,total_rating_count,genres.name,collections.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,alternative_names.name,alternative_names.comment;";
+// Jeux principaux, compilations, extensions autonomes, remakes, remasters, versions enrichies, portages (pas les DLC, mods, saisons…)
+const IG_TYPES = [0, 3, 4, 8, 9, 10, 11];
+export function cleanGame(g) {
+  const ic = g.involved_companies || [], co = k => [...new Set(ic.filter(c => c[k] && c.company).map(c => c.company.name))].slice(0, 3);
+  const fr = (g.alternative_names || []).find(a => /french|fran[cç]ais/i.test(a.comment || "") && /[a-z]/i.test(a.name || ""));
+  const c = (g.collections || [])[0];
+  return { id: g.id, title: fr ? fr.name : g.name, name: g.name, date: g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().slice(0, 10) : "",
+    cover: (g.cover && g.cover.image_id) || null, platforms: [...new Set((g.platforms || []).map(p => PLAT[typeof p === "object" ? p.id : p]).filter(Boolean))],
+    devs: co("developer"), pubs: co("publisher"), genres: (g.genres || []).map(x => x.name).slice(0, 4), coll: c ? { id: c.id, name: c.name } : null, type: g.game_type || 0, pop: g.total_rating_count || 0 };
+}
+const gameCache = new Map();
+async function searchGames(env, q) {
+  const key = norm(q); if (gameCache.has(key)) return gameCache.get(key);
+  const safe = q.replace(/["\\;]/g, " ").replace(/\s+/g, " ").trim(); if (!safe) return [];
+  const ok = " & game_type = (" + IG_TYPES.join(",") + ")";
+  let list = await igdb(env, "games", "search \"" + safe + "\"; " + IG_FIELDS + " where version_parent = null" + ok + "; limit 40;");
+  // Peu de résultats : on cherche aussi dans les autres noms du jeu (titres français…)
+  if (list.length < 5) {
+    const more = await igdb(env, "games", IG_FIELDS + " where (name ~ *\"" + safe + "\"* | alternative_names.name ~ *\"" + safe + "\"*) & version_parent = null" + ok + "; sort total_rating_count desc; limit 20;").catch(() => []);
+    list = list.concat(more.filter(m => !list.some(g => g.id === m.id)));
+  }
+  const flat = s => norm(s).replace(/[^a-z0-9]+/g, " ").trim(), w = flat(safe);
+  const score = g => { const names = [g.name, g.title].map(flat); return (names.includes(w) ? 4 : names.some(n => n.startsWith(w)) ? 2 : names.some(n => n.includes(w)) ? 1 : 0) + Math.min(1.9, Math.log10(1 + g.pop) * .7) + (g.platforms.length ? .5 : 0) + (g.cover ? .3 : 0); };
+  const out = list.map(cleanGame).map((g, i) => ({ g, s: score(g) - i * .01 })).sort((a, b) => b.s - a.s).map(x => x.g).slice(0, 25);
+  if (gameCache.size > 300) gameCache.clear();
+  gameCache.set(key, out); return out;
+}
+async function games(db, env, uid, u) {
+  if (!env.IGDB_ID || !env.IGDB_SECRET) return json({ error: "Recherche de jeux pas encore branchée", off: true }, 503);
+  const ids = (u.searchParams.get("id") || "").split(",").map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 50), q = clean(u.searchParams.get("q"), 100);
+  if (!ids.length && !q) return json({ games: [] });
+  if (!await quota(db, "g:" + uid, uid.startsWith("ip:") ? 150 : 1500)) return err("Limite de recherches du jour atteinte", 429);
+  try {
+    if (ids.length) return json({ games: (await igdb(env, "games", IG_FIELDS + " where id = (" + ids.join(",") + "); limit 50;")).map(cleanGame) });
+    return json({ games: await searchGames(env, q) });
+  } catch (e) { return json({ error: "Base de jeux indisponible", why: String(e && e.message) }, 502); }
+}
+
+async function lookup(db, env, uid, ean, game) {
+  const key = game ? "g:" + ean : ean;
+  const row = await db.prepare("SELECT data, at FROM lookups WHERE ean = ?").bind(key).first();
   if (row) { const d = JSON.parse(row.data); if (Date.now() - row.at < (d.found ? LOOKUP_TTL : LOOKUP_TTL_NONE)) return json({ ...d, ean, cached: true }); }
   if (!env.EBAY_ID || !env.EBAY_SECRET) return json({ found: false, ean, off: true });
   // Limites par jour : compte Précieux, visiteur (mode démo, par adresse IP), et total (« * ») pour ménager le quota eBay
-  const day = new Date().toISOString().slice(0, 10);
-  for (const [who, max] of [[uid, uid.startsWith("ip:") ? LOOKUP_PER_DAY_ANON : LOOKUP_PER_DAY], ["*", LOOKUP_PER_DAY_ALL]]) {
-    const c = await db.prepare("SELECT * FROM lookup_users WHERE uid = ?").bind(who).first();
-    if (c && c.day === day && c.n >= max) return err("Limite de recherches du jour atteinte", 429);
-    await db.prepare("INSERT OR REPLACE INTO lookup_users (uid, day, n) VALUES (?, ?, ?)").bind(who, day, c && c.day === day ? c.n + 1 : 1).run();
-  }
+  for (const [who, max] of [[uid, uid.startsWith("ip:") ? LOOKUP_PER_DAY_ANON : LOOKUP_PER_DAY], ["*", LOOKUP_PER_DAY_ALL]])
+    if (!await quota(db, who, max)) return err("Limite de recherches du jour atteinte", 429);
   let res;
-  try { res = await ebayLookup(env, ean); } catch (e) { return json({ found: false, ean, error: "eBay indisponible", why: String(e && e.message) }, 502); }
+  try { res = await ebayLookup(env, ean, game); } catch (e) { return json({ found: false, ean, error: "eBay indisponible", why: String(e && e.message) }, 502); }
   const keep = { found: res.found, query: res.query || "", format: res.format || "", box: res.box || "", publisher: res.publisher || "", year: res.year || null, src: "ebay" };
-  await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(ean, JSON.stringify(keep), Date.now()).run();
+  if (res.platform) keep.platform = res.platform;
+  await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run();
   return json({ ...keep, ean, n: res.n || 0, mkt: res.mkt || "", titles: res.titles || [] });
 }
 
@@ -263,13 +370,24 @@ export default {
       const r = await db.prepare("SELECT COUNT(*) AS editions, SUM(CASE WHEN status = 'verifiee' THEN 1 ELSE 0 END) AS verifiees FROM editions").first();
       return json({ editions: r.editions || 0, verifiees: r.verifiees || 0 });
     }
+    // Image d'un jeu (IGDB), seulement pour la recopier dans la collection de l'utilisateur
+    if (req.method === "GET" && path.startsWith("/gimg/")) {
+      const id = path.slice(6); if (!/^[a-z0-9]{3,20}$/.test(id)) return err("Image inconnue", 400);
+      const r = await fetch("https://images.igdb.com/igdb/image/upload/t_cover_big_2x/" + id + ".jpg");
+      if (!r.ok) return err("Image introuvable", 404);
+      return new Response(r.body, { headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+    }
+    if (req.method === "GET" && path === "/games") {
+      const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      return games(db, env, (auth && await verifyToken(auth, env)) || "ip:" + (req.headers.get("CF-Connecting-IP") || "?"), u);
+    }
     if (req.method === "GET" && path === "/lookup") {
       // Avec un compte Précieux : 150 recherches / jour ; sans (mode démo) : 20 par adresse IP
       const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const uid = (auth && await verifyToken(auth, env)) || "ip:" + (req.headers.get("CF-Connecting-IP") || "?");
       const ean = validEan(u.searchParams.get("ean"));
       if (!ean) return err("Code-barres invalide", 400);
-      return lookup(db, env, uid, ean);
+      return lookup(db, env, uid, ean, u.searchParams.get("t") === "game");
     }
     if (req.method === "POST" && (path === "/edition" || path === "/confirm")) {
       const uid = await verifyToken((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env);

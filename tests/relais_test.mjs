@@ -74,4 +74,46 @@ if (g) {
   globalThis.fetch = realFetch;
 }
 
+// ---------- Jeux vidéo (v1.8) ----------
+{
+  const gg = mod.guessGame;
+  if (gg) {
+    let x = gg(["Astro Bot PS5 NEUF sous blister", "Jeu Astro Bot - PlayStation 5 - Neuf", "ASTRO BOT PS5 VF"]);
+    ok(x.query === "astro bot" && x.platform === "ps5" && x.box === "standard", "Astro Bot " + JSON.stringify(x));
+    x = gg(["Cyberpunk 2077 PS4 Edition Day One", "Cyberpunk 2077 - Sony PlayStation 4", "Cyberpunk 2077 ps4 complet"]);
+    ok(x.query === "cyberpunk 2077" && x.platform === "ps4", "Cyberpunk " + JSON.stringify(x));
+    x = gg(["Final Fantasy X PS2 complet", "Final Fantasy X Playstation 2 PAL FR", "Final Fantasy X - PS2"]);
+    ok(x.query === "final fantasy x" && x.platform === "ps2", "FF X " + JSON.stringify(x));
+    x = gg(["The Legend of Zelda Tears of the Kingdom Nintendo Switch", "Zelda Tears of the Kingdom Switch neuf", "Zelda : Tears of the Kingdom - Switch"]);
+    ok(/zelda tears of kingdom/.test(x.query) && x.platform === "switch", "Zelda " + JSON.stringify(x));
+    x = gg(["One Piece Odyssey Xbox Series X", "One Piece Odyssey Xbox Series X|S"]); ok(x.query === "one piece odyssey" && x.platform === "xsx", "One Piece " + JSON.stringify(x));
+    x = gg(["Crash Bandicoot PlayStation 1 PS1", "Crash Bandicoot Playstation"]); ok(x.platform === "ps1" && x.query === "crash bandicoot", "Crash " + JSON.stringify(x));
+    x = gg(["Pokemon Version Platine Nintendo DS", "Pokémon Platine DS"]); ok(x.platform === "ds", "DS " + JSON.stringify(x));
+  }
+  const real = globalThis.fetch; let seen = [];
+  globalThis.fetch = async (url, o) => { url = String(url); seen.push([url, o && o.body]);
+    if (url.includes("id.twitch.tv")) return new Response(JSON.stringify({ access_token: "TW", expires_in: 5000000 }));
+    if (url.includes("api.igdb.com")) { if (o.headers["Client-ID"] !== "tid" || o.headers.Authorization !== "Bearer TW") return new Response("no", { status: 403 });
+      return new Response(JSON.stringify([{ id: 2, name: "Astro Bot Rescue Mission", platforms: [165], first_release_date: 1538438400 },
+        { id: 1, name: "Astro Bot", platforms: [167, 99999], cover: { image_id: "co8abc" }, first_release_date: 1725580800, game_type: 0, genres: [{ name: "Platform" }], collections: [{ id: 9, name: "Astro" }],
+          involved_companies: [{ developer: true, publisher: false, company: { name: "Team Asobi" } }, { publisher: true, company: { name: "Sony" } }], alternative_names: [{ name: "Robot Astro", comment: "French title" }] }])); }
+    if (url.includes("images.igdb.com")) return new Response("IMG");
+    return new Response(JSON.stringify({ itemSummaries: url.includes("5051889734512") ? [{ title: "Astro Bot PS5" }, { title: "Astro Bot - PlayStation 5" }] : [], access_token: "T", expires_in: 7200 })); };
+  const env3 = { DB: fakeD1(), TEST_JWKS: [jwk], IGDB_ID: "tid", IGDB_SECRET: "s", EBAY_ID: "a", EBAY_SECRET: "b" };
+  const get = async (path, e) => worker.fetch(new Request(R + path, { headers: { Origin: O, Authorization: "Bearer " + await token("u1") } }), e || env3, {});
+  let j = await (await get("/games?q=" + encodeURIComponent('astro "bot";'))).json();
+  ok(j.games.length === 2 && j.games[0].id === 1, "le titre exact d'abord " + JSON.stringify(j));
+  ok(j.games[0].title === "Robot Astro" && j.games[0].platforms.join() === "ps5" && j.games[0].devs[0] === "Team Asobi" && j.games[0].date === "2024-09-06" && j.games[0].coll.id === 9, "fiche du jeu " + JSON.stringify(j.games[0]));
+  ok(!seen.some(x => /astro "bot"/.test(x[1] || "")), "guillemets retirés de la requête");
+  ok((await (await get("/games?id=1,2,x")).json()).games.length === 2 && seen.at(-1)[1].includes("where id = (1,2)"), "jeux par numéro");
+  ok((await get("/games?q=x", { DB: fakeD1(), TEST_JWKS: [jwk] })).status === 503, "sans clés IGDB : message propre");
+  ok((await get("/gimg/co8abc")).headers.get("Access-Control-Allow-Origin") === O && (await get("/gimg/..%2Fx")).status === 400, "image d'un jeu");
+  j = await (await get("/lookup?t=game&ean=5051889734512")).json(); ok(j.found && j.query === "astro bot" && j.platform === "ps5", "scan d'un jeu " + JSON.stringify(j));
+  j = await (await get("/lookup?ean=5051889734512")).json(); ok(j.platform === "ps5" && !j.cached, "jeu scanné depuis les films : reconnu " + JSON.stringify(j));
+  globalThis.fetch = real;
+  let r8 = await call("/edition", { ean: "4006381333948", title: "Astro Bot", tmdb: [{ id: 1, kind: "game" }], format: "ps5", box: "standard" });
+  ok(r8.status === 200, "fiche d'un jeu acceptée");
+  r8 = await (await call("/edition?ean=4006381333948")).json(); ok(r8.edition.tmdb[0].kind === "game" && r8.edition.format === "ps5", "fiche d'un jeu relue");
+}
+
 console.log("relais OK :", file.split("/").pop(), n, "vérifications");
