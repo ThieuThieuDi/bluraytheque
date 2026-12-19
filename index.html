@@ -508,7 +508,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.12";
+const VERSION = "1.12.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -3477,7 +3477,11 @@ async function auth(kind){
   document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(".crop"); if (!b || !ui.crop || P.size > 1) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { b.setPointerCapture(e.pointerId); } catch(_){} if (document.activeElement && document.activeElement.id === "cropZ") document.activeElement.blur(); });
   document.addEventListener("pointermove", e => {
     if (!P.has(e.pointerId) || !ui.crop) return; const c = ui.crop, box = $("#crop"), a = mid(); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!box) return; const b = mid(), iw = c.im.naturalWidth, ih = c.im.naturalHeight;
-    c.x -= (b.x - a.x) / (iw * c.s); c.y -= (b.y - a.y) / (ih * c.s);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    // v1.12.1 : image sans marge dans le sens du doigt (bannière large → haut / bas) : elle grossit juste assez pour suivre
+    if (!a.d) { const v = Math.abs(dy) > Math.abs(dx) * 1.2, F = v ? box.clientHeight : box.clientWidth, d = Math.abs(v ? dy : dx), free = (v ? ih : iw) * c.s - F, want = Math.min(.3 * F, free + 2 * d);
+      if ((v || Math.abs(dx) > Math.abs(dy) * 1.2) && free < want) { const k = Math.min(4 / c.z, (F + want) / (F + free)); c.z *= k; c.s *= k; } }
+    c.x -= dx / (iw * c.s); c.y -= dy / (ih * c.s);
     if (a.d && b.d) { const r = box.getBoundingClientRect(), ox = b.x - r.left - r.width / 2, oy = b.y - r.top - r.height / 2, z = Math.min(4, Math.max(1, c.z * b.d / a.d)), s2 = c.s * z / c.z; c.x += ox / iw * (1 / c.s - 1 / s2); c.y += oy / ih * (1 / c.s - 1 / s2); c.z = z; }   // le point entre les doigts ne bouge pas
     cropFit(); });
   ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => P.delete(e.pointerId)));
