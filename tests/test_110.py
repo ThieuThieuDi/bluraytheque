@@ -51,11 +51,13 @@ with sync_playwright() as p:
     def tap(s, ms=350, i=0): page.locator(s).nth(i).click(timeout=8000); w(ms)
     def shot(n):
         if SHOTS: w(300); page.screenshot(path=f"{SHOTS}/{n}.png")
+    def rate(v):
+        b = page.locator("#sheet .stars").bounding_box(); page.mouse.click(b["x"] + b["width"] * (v / 5 - .05), b["y"] + b["height"] / 2); w(800)
     def long(s, i=0):
         b = page.locator(s).nth(i).bounding_box(); page.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); page.mouse.down(); w(560); page.mouse.up(); w(300)
 
     print("Sagas : la vraie collection se range toute seule"); w(9000); d = db(); by = {s["name"]: s for s in d["series"].values()}
-    a1 = by.get("Marvel — Infinity Saga"); a2 = by.get("Marvel — Multiverse Saga")
+    a1 = by.get("La Saga de l'Infini"); a2 = by.get("La Saga du Multivers")
     ok(a1 and a1["tpl"] == "mcu1" and a1["was"]["name"] == "Acte 1 — Infinity Saga" and len(a1["items"]) == 23, "Acte 1 → saga officielle, 23 titres")
     ok(a2 and a2["tpl"] == "mcu2" and len(a2["items"]) == 32 and set(a2["was"]["items"]) <= set(a2["items"]), f"Acte 2 → saga officielle complétée (séries comprises), rien de perdu {len(a2['items']) if a2 else 0}")
     ok(d["copies"].keys() == BASE["copies"].keys() and set(BASE["elements"]) <= set(d["elements"]) and all(d["elements"][k].get("wish") == v.get("wish") and d["elements"][k].get("rating") == v.get("rating") for k, v in BASE["elements"].items()), "objets, films, souhaits et notes : intacts")
@@ -67,12 +69,12 @@ with sync_playwright() as p:
 
     print("Appui long, œil et notes"); close()
     long(".gshelf .c3"); ok(page.locator("#sheet.on .quick").count() == 1 and page.locator("#sheet .ic").count() == 1, "appui long : petit panneau, pas la fiche"); shot("110-appui-long")
-    tap('#sheet [data-act="rate"][data-v="4"]', 800); ok(page.locator("#sheet.on").count() == 0, "noter referme le panneau"); c0 = page.locator(".gshelf .c3").first; el0 = db()["elements"][db()["copies"][c0.get_attribute("data-id")]["elementId"]]
+    rate(4); ok(page.locator("#sheet.on").count() == 0, "noter referme le panneau"); c0 = page.locator(".gshelf .c3").first; el0 = db()["elements"][db()["copies"][c0.get_attribute("data-id")]["elementId"]]
     ok(el0["rating"] == 4 and el0["done"] and "★ 4" in c0.inner_text() and c0.locator(".mk i svg").count() == 1, "2 gestes : noté, coché « vu », visible sur l'étagère")
     tap(".gshelf .c3"); ok(page.locator("#sheet .bigcase").count() == 1 and len(page.inner_text("#sheet").split()) < 26, "toucher court : la fiche, courte"); close()
     b = page.locator(".gshelf .c3").nth(1).bounding_box(); page.mouse.move(b["x"] + 20, b["y"] + 20); page.mouse.down(); page.mouse.move(b["x"] + 20, b["y"] + 60, steps=4); w(600); page.mouse.up(); ok(page.locator("#sheet.on .quick").count() == 0, "glisser le doigt n'ouvre pas le panneau"); close()
     tap('#app [data-act="view"][data-v="collection"]', 500); ok("★ 4" in page.inner_text("#cbody .saga-head"), "note moyenne dans l'en-tête de la saga"); shot("110-sagas")
-    tap('[data-act="openSort"]'); ok(page.locator('#sheet [data-act="setGsort"][data-v="rating"]').count() == 1, "ranger les sagas par note"); tap('#sheet [data-act="setFilter"][data-v="top"]'); close(); ok(page.locator("#cbody .film").count() == 1, "filtre « Notés 4 et 5 »"); tap('#app [data-act="setFilter"][data-v="all"]')
+    tap('[data-act="openSort"]'); ok(page.locator('#sheet [data-act="setGsort"][data-v="rating"]').count() == 1, "ranger les sagas par note"); tap('#sheet [data-act="setFilter"][data-v="top"]'); close(); ok(page.locator("#cbody .film").count() == 1, "filtre « Notés 4 et plus »"); tap('#app [data-act="setFilter"][data-v="all"]')
     long("#cbody .film.missing"); ok(page.locator('#sheet [data-act="wish"]').count() == 1, "film manquant : œil, cœur, étoiles"); was = page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked"); tap('#sheet [data-act="wish"]'); ok(page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked") != was, "souhait en un geste"); close()
     tap('#app [data-act="view"][data-v="shelf"]'); tap('[aria-label="Chercher"]'); page.fill("#cq", "black panther"); w(300); ok("Tu ne l'as pas" in T("#cbody") and page.locator("#cbody .film.missing").count() >= 1 and page.locator('[data-act="lookFor"]').count() == 1, "en magasin : « Tu ne l'as pas », avec le film manquant"); page.fill("#cq", "dune"); w(300); ok("Tu ne l'as pas" not in T("#cbody") and page.locator("#cbody .c3").count() == 2, "ce que j'ai sort tout de suite"); tap('[aria-label="Chercher"]')
 
@@ -98,7 +100,7 @@ with sync_playwright() as p:
     ok(all(e.get("infoV") == 4 for e in db()["elements"].values() if e.get("tmdbId")), "toutes les infos sont bien arrivées"); ok(not page.errs, f"aucune erreur {page.errs}")
 
     print("Petit iPhone"); page = session(br, cp(BASE), 320, 568); w(800); tap(".gshelf .c3")
-    ok(page.evaluate("() => { const s = document.querySelector('#sheet').getBoundingClientRect(); return [...document.querySelectorAll('#sheet .stars button, #sheet .ic')].every(b => { const r = b.getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; }); }"), "les étoiles tiennent dans la fiche"); close()
+    ok(page.evaluate("() => { const s = document.querySelector('#sheet').getBoundingClientRect(); return [...document.querySelectorAll('#sheet .starw, #sheet .ic')].every(b => { const r = b.getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; }); }"), "les étoiles tiennent dans la fiche"); close()
     ok(page.evaluate("() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.brand')); return r.getBoundingClientRect().left >= document.querySelector('.hbtn.l2').getBoundingClientRect().right; }"), "le titre ne touche plus la cloche")
     br.close()
 print(f"\nTOUT EST BON : {n_ok} vérifications")

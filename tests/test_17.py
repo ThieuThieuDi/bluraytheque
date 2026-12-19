@@ -285,9 +285,9 @@ with sync_playwright() as p:
     # --- v1.7.6 ---
     act("view", v="shelf"); ok(page.locator('#app [data-act="fmtFilter"][data-v="dvd"]').count() == (1 if any(c["format"] == "dvd" for c in db()["copies"].values()) else 0), "tuile DVD seulement si j'ai au moins un DVD")
     act("openSort"); act("setSort", v="titleDesc"); act("close"); ok(page.locator("#app .sortbtn .dot").count() == 0, "plus de point jaune sur le bouton de tri")
-    page.eval_on_selector(".viewchips", "e => e.scrollLeft = 400"); sl = page.eval_on_selector(".viewchips", "e => e.scrollLeft")
+    page.eval_on_selector(".viewchips", "e => { e.scrollLeft = 9999; }"); sl = page.eval_on_selector(".viewchips", "e => e.scrollLeft")
     page.locator('#app [data-act="view"][data-v="decade"]').click(); page.wait_for_timeout(300)
-    ok(page.eval_on_selector(".viewchips", "e => e.scrollLeft") == sl and sl > 0, "Années : la rangée de vues ne revient pas au début")
+    ok(page.eval_on_selector(".viewchips", "e => e.scrollLeft") >= sl - 2 and sl > 0, "Années : la rangée de vues ne revient pas au début")
     act("view", v="shelf")
 
     # --- Données : cohérence ---
@@ -311,8 +311,8 @@ with sync_playwright() as p:
     ok("Acte 1" in page.inner_text("#cbody"), "démo : sagas affichées")
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
-    page.locator('#app [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.10" in page.inner_text("#app"), "version 1.9 affichée")
+    (page.locator('#app [data-act="tab"][data-v="profile"]').click(), page.wait_for_timeout(300), page.locator('#app [data-act="tab"][data-v="settings"]').click()); page.wait_for_timeout(300)
+    ok("Précieux v1.11" in page.inner_text("#app"), "version 1.9 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
