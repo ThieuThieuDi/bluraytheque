@@ -171,19 +171,20 @@ with sync_playwright() as p:
 
     # --- Sagas proposées (Dune n'est dans aucune saga) ---
     act("view", v="shelf"); act("view", v="collection"); page.wait_for_timeout(500)
-    page.wait_for_timeout(2500); t = body(); ok("Sagas proposées" in t and "Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
+    page.wait_for_timeout(2500); ok("2 sagas proposées" in body() and "Tu as Dune" not in body(), "propositions : un simple bouton « ✨ 2 sagas proposées », pas un gros cadre")
+    act("sugOpen"); t = sheet(); ok("Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
     ok("Terre du Milieu" in t.split("Sagas proposées")[1].split("Dune")[0] and "À compléter avec « Terre du Milieu »" in t and "tu en as 1 sur 8" in t, "modèle officiel proposé tout seul : compléter ma saga Terre du Milieu")
     ok(len(db()["meta"]["settings"].get("tplIds", {})) == 6 and db()["meta"]["settings"]["tplIds"]["tdm"]["list"][5]["id"] == 120, "titres des 6 modèles retrouvés une fois et gardés")
-    ok("Tout accepter" in body(), "plusieurs propositions : bouton « Tout accepter »")
-    act("tplNo", v="tdm"); ok("À compléter" not in body(), "✕ : proposition du modèle écartée")
-    act("newSaga"); ok("que j'ai écartées (1)" in sheet(), "Nouvelle saga : revoir les propositions écartées")
-    act("propReset"); ok("À compléter" in body() and not db()["meta"]["settings"].get("noTpl"), "proposition écartée remise")
-    act("tplNo", v="tdm")
+    ok("Tout accepter" in sheet(), "plusieurs propositions : bouton « Tout accepter »")
     ok("Seigneur" not in t.split("Sagas proposées")[1].split("Terre du Milieu")[0], "pas de proposition pour un film déjà rangé")
+    act("tplNo", v="tdm"); ok("À compléter" not in sheet() and "Tu as Dune" in sheet(), "✕ : proposition du modèle écartée, la liste reste ouverte")
+    act("close"); act("newSaga"); ok("que j'ai écartées (1)" in sheet(), "Nouvelle saga : revoir les propositions écartées")
+    act("propReset"); ok("À compléter" in sheet() and not db()["meta"]["settings"].get("noTpl"), "proposition écartée remise (liste rouverte)")
+    act("tplNo", v="tdm")
     act("collCreate", v="726871"); page.wait_for_timeout(1200)
     d = db(); dune = sid_by_name("Dune")
     ok([d["elements"][i]["tmdbId"] for i in dune["items"]] == [438631, 693134] and dune["tmdbColl"] == 726871, "saga Dune créée : 2 films dans l'ordre de sortie, Dune existant réutilisé")
-    ok(dune["items"][0] == "fdu" and "Sagas proposées" not in body(), "plus de proposition après création")
+    ok(dune["items"][0] == "fdu" and "sagas proposées" not in body().lower() and not page.locator("#sheet.on").count(), "plus de proposition après création : bouton et liste disparaissent")
     ok(re.search(r"Dune[^\n]*\n[^\n]*\n?\s*1\s*/\s*2", body()) is not None, "saga Dune : 1 / 2")
 
     # --- Pas sorti en physique (séries) ---
@@ -321,6 +322,16 @@ with sync_playwright() as p:
     # point sur « Sagas » quand il y a des propositions
     act("view", v="shelf"); ok(page.locator('#app [data-act="view"][data-v="collection"] .cdot').count() == 0, "pas de point sur « Sagas » sans proposition")
 
+    # --- v1.7.6 ---
+    act("view", v="shelf"); ok(page.locator('#app [data-act="fmtFilter"][data-v="dvd"]').count() == 1, "tuile DVD toujours présente")
+    page.locator('#app [data-act="fmtFilter"][data-v="dvd"]').click(); page.wait_for_timeout(300); ok("Seulement : DVD" in page.inner_text("#app"), "tuile DVD : filtre")
+    page.locator('#app [data-act="fmtFilter"][data-v="dvd"]').first.click(); page.wait_for_timeout(300)
+    act("openSort"); act("setSort", v="titleDesc"); act("close"); ok(page.locator("#app .sortbtn .dot").count() == 0, "plus de point jaune sur le bouton de tri")
+    page.eval_on_selector(".viewchips", "e => e.scrollLeft = 400"); sl = page.eval_on_selector(".viewchips", "e => e.scrollLeft")
+    page.locator('#app [data-act="view"][data-v="decade"]').click(); page.wait_for_timeout(300)
+    ok(page.eval_on_selector(".viewchips", "e => e.scrollLeft") == sl and sl > 0, "Années : la rangée de vues ne revient pas au début")
+    act("view", v="shelf")
+
     # --- Données : cohérence ---
     d = db()
     ok(all(c["elementId"] in d["elements"] and c["editionId"] in d["editions"] for c in d["copies"].values()), "chaque objet pointe vers un film et une édition existants")
@@ -343,7 +354,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.7.5" in page.inner_text("#app"), "version 1.7.5 affichée")
+    ok("Précieux v1.7.6" in page.inner_text("#app"), "version 1.7.6 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

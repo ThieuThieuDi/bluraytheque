@@ -295,9 +295,13 @@ header{position:relative}
 .chip .cdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px}
 .pill-saga{display:flex;align-items:center;gap:8px;margin:12px 0 2px;padding:9px 8px 9px 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge);font-size:14px}
 .pill-saga b{flex:1}.pill-saga button{width:30px;height:30px;border-radius:50%;color:var(--muted)}
+.sugbtn{display:flex;align-items:center;gap:8px;width:calc(100% - 36px);margin:12px 18px 0;padding:11px 16px;border-radius:16px;font-size:14.5px;color:var(--text);text-align:left}
+.sugbtn span{margin-left:auto;color:var(--gold);font-weight:700}
+.proposals-l{padding:12px 16px}
 .proposals{margin:12px 18px 0;padding:14px;border-radius:24px}
 .proposals h2{font-size:16px;margin:0 0 2px;flex:1}
 .prop-h{display:flex;align-items:center;gap:10px}
+.prop-h h3{flex:1;margin:0}
 .prop-h .mini{padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;background:var(--gold);color:#241505}
 .prop{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--edge)}
 .prop:last-child{border-bottom:0;padding-bottom:0}
@@ -378,7 +382,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.5";
+const VERSION = "1.7.6";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1073,11 +1077,12 @@ function render(){
   if (phase === "login") { if (!$("#loginForm")) $("#app").innerHTML = loginView(); else updateLogin(); return; }
   $("#tab-collection").classList.toggle("on", ui.tab === "collection");
   $("#tab-settings").classList.toggle("on", ui.tab === "settings");
-  const y = scrollY;
+  const y = scrollY, vcl = ($(".viewchips") || {}).scrollLeft || 0;
   const active = document.activeElement;
   if (active && active.id === "cq") { $("#cbody").innerHTML = bodyHtml(); }
   else $("#app").innerHTML = ui.tab === "collection" ? collectionView() : settingsView();
   if (scrollY !== y) scrollTo(0, y);
+  const vc = $(".viewchips"); if (vc) { vc.scrollLeft = vcl; const on = vc.querySelector(".chip.on"); if (on && (on.offsetLeft < vc.scrollLeft || on.offsetLeft + on.offsetWidth > vc.scrollLeft + vc.clientWidth - 24)) vc.scrollLeft = Math.max(0, on.offsetLeft - 40); }
   refreshSheet(true);
 }
 
@@ -1249,7 +1254,8 @@ function section(by, g){
 function groupBody(by){
   const gs = groupsOf(by);
   if (by === "actor" && !Object.values(S.elements).some(el => el.cast)) return `<div class="empty">Les acteurs arrivent depuis TMDB… (clé TMDB nécessaire dans Réglages)</div>`;
-  let body = (by === "collection" && !ui.q && ui.filter === "all" ? proposalsCard() : "") + gs.map(g => section(by, g)).join("");
+  const np = by === "collection" && !ui.q && ui.filter === "all" ? proposals().length + tplProposals().length : 0;
+  let body = (np ? `<button class="sugbtn glass" data-act="sugOpen">✨ ${plural(np, "saga proposée", "sagas proposées")}<span>Voir ›</span></button>` : "") + gs.map(g => section(by, g)).join("");
   if (!body) body = emptyMsg();
   if (by === "collection") setTimeout(() => { refreshAutoSagas(); ensureTemplates().then(() => { if (ui.view === "collection" && !ui.sheet) render(); }); }, 800);
   if (by === "collection" && !ui.q) body += `<button class="newsaga glass" data-act="newSaga">＋ Nouvelle saga</button>`;
@@ -1300,7 +1306,7 @@ function onboardingCard(){
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
   const cps = Object.values(S.copies), n = f => cps.filter(c => c.format === f).length;
-  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => f !== "dvd" || n(f) > 0);
+  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]];
   const hasN = notifs().length > 0, custom = (ui.view !== "shelf" && ui.filter !== "all") || curSort() !== "watch";
   return `
   <header class="hero">
@@ -1314,7 +1320,7 @@ function collectionView(){
   ${ui.fmt && ui.view === "shelf" ? `<p class="note-g">Seulement : ${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   <div class="toolbar">
     <div class="chips viewchips">${VIEWS.map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}${v === "collection" && ui.view !== "collection" && hasProposals() ? `<i class="cdot" aria-label="Sagas proposées"></i>` : ""}</button>`).join("")}</div>
-    <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}${custom ? `<i class="dot"></i>` : ""}</button>
+    <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>
   </div>
   ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="Titre, réalisateur, acteur, édition…" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
   ${ui.view !== "shelf" && ui.filter !== "all" ? `<p class="note-g">Affichés : ${esc(FILTERS.find(f => f[0] === ui.filter)[1].toLowerCase())} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
@@ -1843,6 +1849,20 @@ function proposals(){
   return [...m.values()].sort((a, b) => b.els.length - a.els.length || a.name.localeCompare(b.name, "fr"));
 }
 const hasProposals = () => { try { return proposals().length + tplProposals().length > 0; } catch(e){ return false; } };
+function sugSheet(){
+  const list = proposals(), tps = tplProposals(); ui.sheet = { type: "sug" };
+  if (!list.length && !tps.length) return closeSheet();
+  const n = list.length + tps.length;
+  openSheet(`<div class="prop-h"><h3>Sagas proposées</h3>${n > 1 ? `<button class="mini go" data-act="propAll">Tout accepter</button>` : ""}</div>
+    <div class="lgroup glass proposals-l">${proposalsList(list, tps)}</div>`);
+}
+function proposalsList(list, tps){
+  return `<div class="sub" style="margin:0 0 4px">Complètes et dans l'ordre officiel, séries comprises. Les nouveautés s'ajoutent toutes seules.</div>
+    ${tps.map(p => `<div class="prop"><span>${esc(p.into ? p.into.name : p.t.name)}<small>${p.into ? `À compléter avec « ${esc(p.t.name)} » · ` : ""}tu en as ${p.mine.length} sur ${p.total}</small></span>
+      <button class="mini go" data-act="tplProp" data-v="${p.t.id}" data-id="${esc(p.into ? p.into.id : "")}">${p.into ? "Compléter" : "Créer"}</button><button class="mini no" data-act="tplNo" data-v="${p.t.id}" aria-label="Non merci">✕</button></div>`).join("")}
+    ${list.map(p => `<div class="prop"><span>${esc(p.name)}<small>Tu as ${esc(p.els.map(e => e.title).join(", "))}</small></span>
+      <button class="mini go" data-act="collCreate" data-v="${p.id}">Créer</button><button class="mini no" data-act="collNo" data-v="${p.id}" aria-label="Non merci">✕</button></div>`).join("")}`;
+}
 function proposalsCard(){
   const list = proposals(), tps = tplProposals(); if (!list.length && !tps.length) return "";
   const n = list.length + tps.length;
@@ -2194,8 +2214,9 @@ const actions = {
     removeFromSaga(s.id, el.id); sagaSheet(s.id); render(); },
   tplList: (v, b) => tplListSheet(b.dataset.id),
   tplApply: (v, b) => applyTemplate(v, b.dataset.id || ""),
-  collCreate: v => createCollSaga(Number(v)),
-  propReset: () => { S.meta.settings = { ...settings(), noColl: [], noTpl: [] }; saveSettings({ noColl: [], noTpl: [] }).catch(() => {}); closeSheet(); ui.view = "collection"; render(); scrollTo(0, 0); toast("Propositions remises en haut des Sagas"); },
+  collCreate: async v => { const inSug = ui.sheet && ui.sheet.type === "sug"; await createCollSaga(Number(v)); if (inSug) sugSheet(); },
+  sugOpen: () => sugSheet(),
+  propReset: () => { S.meta.settings = { ...settings(), noColl: [], noTpl: [] }; saveSettings({ noColl: [], noTpl: [] }).catch(() => {}); ui.view = "collection"; render(); sugSheet(); },
   propAll: async () => {
     const tps = tplProposals(), cs = proposals();
     toast(`Création de ${plural(tps.length + cs.length, "saga")}…`);
@@ -2204,8 +2225,8 @@ const actions = {
     closeSheet(); render(); toast("Sagas créées ✓");
   },
   tplProp: (v, b) => applyTemplate(v, b.dataset.id || ""),
-  tplNo: v => { const no = [...new Set([...(settings().noTpl || []), v])]; S.meta.settings = { ...settings(), noTpl: no }; saveSettings({ noTpl: no }).catch(() => {}); render(); },
-  collNo: v => { const no = [...new Set([...(settings().noColl || []), Number(v)])]; S.meta.settings = { ...settings(), noColl: no }; saveSettings({ noColl: no }).catch(() => {}); render(); },
+  tplNo: v => { const no = [...new Set([...(settings().noTpl || []), v])]; S.meta.settings = { ...settings(), noTpl: no }; saveSettings({ noTpl: no }).catch(() => {}); render(); if (ui.sheet && ui.sheet.type === "sug") sugSheet(); },
+  collNo: v => { const no = [...new Set([...(settings().noColl || []), Number(v)])]; S.meta.settings = { ...settings(), noColl: no }; saveSettings({ noColl: no }).catch(() => {}); render(); if (ui.sheet && ui.sheet.type === "sug") sugSheet(); },
   openTm: (v, b) => tmSheet(v, b.dataset.id),
   tmHave: v => { const r = ui.sheet.r, x = elFromTm(r); write(x.ops); const cid = addCopy(x.id, v); resolveInfo(); toast(`« ${r.title} » ${FMT[v].label} ajouté ✓`); editCopySheet(cid, true); render(); },
   tmWish: () => { const r = ui.sheet.r, back = ui.sheet.back, x = elFromTm(r, { wish: true }); if (x.ops.length) write(x.ops); else put("elements", { ...S.elements[x.id], wish: true });
@@ -2542,7 +2563,20 @@ async function auth(kind){
 /* ---------- Glisser vers le bas pour fermer un panneau ---------- */
 (function(){
   const sh = $("#sheet"); let y0 = null, dy = 0, drag = false;
-  sh.addEventListener("touchstart", e => { if (sh.scrollTop > 0 || e.target.closest("input,textarea,select,.ohandle")) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; drag = false; }, { passive: true });
+  // Fermer en glissant : seulement depuis le haut de la fenêtre (la barre), jamais avec le clavier ouvert
+  sh.addEventListener("touchstart", e => {
+    const top = sh.getBoundingClientRect().top;
+    if (sh.scrollTop > 0 || sh.classList.contains("kb") || e.touches[0].clientY - top > 64 || e.target.closest("input,textarea,select,.ohandle")) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; drag = false; }, { passive: true });
+  // Faire défiler les résultats range le clavier
+  sh.addEventListener("touchmove", e => { const a = document.activeElement; if (a && sh.contains(a) && /INPUT|TEXTAREA/.test(a.tagName) && !e.target.closest("input,textarea")) a.blur(); }, { passive: true });
+  // Une recherche dans la fenêtre : le champ remonte en haut, les résultats juste dessous (au-dessus du clavier)
+  sh.addEventListener("focusin", e => { const t = e.target; if (t && t.type === "search") setTimeout(() => { sh.scrollTop = Math.max(0, t.offsetTop - 14); }, 320); });
+  const vv = window.visualViewport;
+  if (vv){ const fit = () => { const hid = innerHeight - vv.height - vv.offsetTop;
+      if (hid > 80){ sh.classList.add("kb"); sh.style.bottom = (hid + 6) + "px"; sh.style.maxHeight = Math.max(240, vv.height - 14) + "px"; }
+      else { sh.classList.remove("kb"); sh.style.bottom = ""; sh.style.maxHeight = ""; } };
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
   sh.addEventListener("touchmove", e => {
     if (y0 === null) return; dy = e.touches[0].clientY - y0;
     if (dy > 6) { drag = true; sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; e.preventDefault(); }
