@@ -5,6 +5,8 @@ SEED, N, LW, LH = (list(map(int, sys.argv[1:])) + [1, 600, 390, 844][len(sys.arg
 os.environ["PORT"] = str(8800 + SEED)
 from commun import *
 import test_data_111 as TD
+from bnf_sim import bnf, cov
+LIVRES = json.load(open(ROOT + "/tests/livres.json"))   # quelques mangas, BD, comics et romans (étape 4)
 STEP = """async ([seed, n]) => {
   let r = seed * 7919 + 13; const R = k => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor(r / 2147483648 * k); };
   const bugs = {}, log = window.__log = window.__log || [], bad = /undefined|\\bNaN\\b|\\[object|\\bnull\\b|Infinity(?! War)|\\bfunction\\b/;
@@ -19,7 +21,7 @@ STEP = """async ([seed, n]) => {
     else if (els.length) {
       const C = window.__cnt = window.__cnt || {}, key = x => x.dataset.act || x.id || x.className || x.tagName; els = [els[R(els.length)], els[R(els.length)], els[R(els.length)], els[R(els.length)]].sort((x, y) => (C[key(x)] || 0) - (C[key(y)] || 0)); const e = els[0]; C[key(e)] = (C[key(e)] || 0) + 1; const a = e.dataset.act || e.id || e.className || e.tagName;
       log.push(a + (e.dataset.v ? ":" + e.dataset.v : "") + (e.dataset.id ? "#" + e.dataset.id : ""));
-      if (/INPUT|TEXTAREA/.test(e.tagName) && !/checkbox|radio|range|date/.test(e.type)) { e.focus(); e.value = ["iron", "", "a", "<b>x</b>", "Zelda", "12", "0045496420055", "é'\\"&", "x".repeat(90)][R(9)]; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (/INPUT|TEXTAREA/.test(e.tagName) && !/checkbox|radio|range|date/.test(e.type)) { e.focus(); e.value = ["iron", "one piece", "asterix", "9782344068922", "", "a", "<b>x</b>", "Zelda", "12", "0045496420055", "é'\\"&", "x".repeat(90)][R(12)]; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }
       else if (e.classList.contains("stars")) { const b = e.getBoundingClientRect(), o = { bubbles: true, clientX: b.x + R(b.width), clientY: b.y + 5, pointerId: 1, isPrimary: true, button: 0 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); o.clientX = b.x + R(b.width * 1.3) - 20; e.dispatchEvent(new PointerEvent("pointermove", o)); e.dispatchEvent(new PointerEvent("pointerup", o)); }
       else if (e.tagName === "SELECT") { e.selectedIndex = R(e.options.length); e.dispatchEvent(new Event("change", { bubbles: true })); }
       else if (R(12) === 0 && e.dataset.id) { const b = e.getBoundingClientRect(), o = { bubbles: true, clientX: b.x + 5, clientY: b.y + 5, pointerId: 1, isPrimary: true, button: 0 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); await new Promise(z => setTimeout(z, 450)); e.dispatchEvent(new PointerEvent("pointerup", o)); log.push("(appui long)"); }
@@ -40,7 +42,8 @@ STEP = """async ([seed, n]) => {
 with sync_playwright() as p:
     br = p.chromium.launch(); allb = {}; seen = {}; done = 0; k = 0
     while done < N:
-        D = TD.data(); IMG = "data:image/png;base64," + __import__("base64").b64encode(PNG).decode(); [D.setdefault("covers", {}).update({"me_" + q: {"id": "me_" + q, "d": IMG, "src": "profil"}}) for q in ("avatar", "banner")]; page = session(br, D, LW, LH); page.wait_for_timeout(6000); n = min(200, N - done)
+        D = TD.data(); IMG = "data:image/png;base64," + __import__("base64").b64encode(PNG).decode(); [D.setdefault("covers", {}).update({"me_" + q: {"id": "me_" + q, "d": IMG, "src": "profil"}}) for q in ("avatar", "banner")]; [D[c].update(LIVRES[c]) for c in LIVRES]; D.setdefault("meta", {"info": {"id": "info", "transferredAt": 1}}).setdefault("settings", {"id": "settings", "tmdbKey": "k", "v13": 1, "lastBackup": 9e12, "lastExport": 9e12}).update({"v110": 1, "v113": 1, **({"uni": "books"} if k % 8 < 4 else {})})
+        page = session(br, D, LW, LH); page.route("https://catalogue.bnf.fr/**", bnf); page.route("https://openapi.bnf.fr/**", cov); page.wait_for_timeout(6000); n = min(200, N - done)
         for j in range(4):
             try: b, lg = page.evaluate(STEP, [SEED * 100 + k, n // 4]); [seen.__setitem__(x, seen.get(x, 0) + 1) for x in lg]
             except Exception as e: b = {"plantage " + str(e)[:200]: ""}
