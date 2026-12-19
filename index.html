@@ -379,7 +379,7 @@ button.universe svg{width:14px;height:14px;transform:rotate(90deg)}
 .pav,.hbtn,.favs button{padding:0}.hbtn{overflow:hidden}.hbtn.l2{overflow:visible}
 .hbtn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .phead,#sheet h2,#sheet h3,.transfer,.toast,#toast{overflow-wrap:anywhere}
-.pban{position:relative;height:calc(env(safe-area-inset-top) + 178px);overflow:hidden;background:linear-gradient(135deg,#2b2140,#141019 60%,#3a2a12)}
+.pban{position:relative;width:100%;aspect-ratio:5/3;max-height:340px;overflow:hidden;background:linear-gradient(135deg,#2b2140,#141019 60%,#3a2a12)}
 .pban>img,.pban>.mix{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pban .mix{display:flex}.pban .mix img{flex:1;min-width:0;height:100%;object-fit:cover;filter:saturate(.9) brightness(.6)}
 .pban::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,8,12,.35),transparent 40%,var(--bg) 100%);pointer-events:none}
@@ -405,13 +405,27 @@ button.universe svg{width:14px;height:14px;transform:rotate(90deg)}
 .facts span{display:block;font-size:11.5px;color:var(--muted)}.facts b{display:block;font-size:14.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .troph{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px}.troph::-webkit-scrollbar{display:none}
 .troph button{flex:none;width:108px;padding:13px 4px 11px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);text-align:center}
-.troph .m{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--glass2);color:var(--muted)}.troph .m svg{width:23px;height:23px}
-.troph .l1 .m{background:linear-gradient(140deg,#c98a5b,#8a5230);color:#23120a}.troph .l2 .m{background:linear-gradient(140deg,#e2e6ea,#9aa1a8);color:#1b1d20}.troph .l3 .m{background:linear-gradient(140deg,#f3cf7e,#c08a2c);color:#241505}.troph .l4 .m{background:linear-gradient(140deg,#cfe6ff,#7aa9e6 50%,#c9b3ff);color:#101426}
+.troph .medal{margin:0 auto 8px}
 .troph b{display:block;font-size:12.5px}.troph span{font-size:11px;color:var(--muted)}
 .ptop{display:flex;align-items:baseline;justify-content:space-between;margin:24px 2px 10px}.ptop h2{font-size:18px;font-weight:750;margin:0}.ptop button,.ptop span{color:var(--goldtext);font-size:13.5px}
 .mini3 .lrow{display:block}.mini3 .t{display:flex;justify-content:space-between;gap:10px}.mini3 .progbar{margin:9px 0 0}
 .pickrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px}.pickrow .pav{width:64px;height:64px;font-size:26px;border-width:2px}.pickrow .pb{width:96px;height:54px;border-radius:12px;object-fit:cover;background:linear-gradient(135deg,#2b2140,#3a2a12);display:block}
 .pickrow .btn{margin:0}
+/* v1.12 — cadrage au doigt, trophées gagnés */
+.crop{position:relative;width:100%;margin:14px auto 0;overflow:hidden;border-radius:18px;background:#000;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.crop.banner{aspect-ratio:5/3}.crop.avatar{aspect-ratio:1;max-width:300px}
+.crop>img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.crop.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,8,12,.35),transparent 40%,var(--bg) 100%);pointer-events:none}
+.crop.avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px rgba(8,8,12,.66),inset 0 0 0 2px rgba(255,255,255,.55);pointer-events:none}
+.crop .pav{position:absolute;z-index:2;left:50%;top:100%;width:25.6%;height:auto;aspect-ratio:1;transform:translate(-50%,-54%);opacity:.8;pointer-events:none}
+.zoomr{display:block;width:100%;height:34px;margin:12px 0 0;accent-color:var(--gold)}
+.medal{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass2);color:var(--muted)}.medal svg{width:50%;height:50%}
+.l1 .medal{background:linear-gradient(140deg,#c98a5b,#8a5230);color:#23120a}.l2 .medal{background:linear-gradient(140deg,#e2e6ea,#9aa1a8);color:#1b1d20}.l3 .medal{background:linear-gradient(140deg,#f3cf7e,#c08a2c);color:#241505}.l4 .medal{background:linear-gradient(140deg,#cfe6ff,#7aa9e6 50%,#c9b3ff);color:#101426}
+.mybad{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:10px}.mybad button{padding:4px}.mybad .medal{width:32px;height:32px;box-shadow:0 3px 9px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.28)}
+.trobig{text-align:center}.trobig .medal{width:92px;height:92px;margin:6px auto 12px;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.28)}.trobig h3{margin:0}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 6px;text-align:center}.tiers .medal{width:42px;height:42px;margin:0 auto 6px}.tiers b{display:block;font-size:14px}.tiers span{font-size:11.5px;color:var(--muted)}
+.won{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:45;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:9px 20px 9px 9px;border-radius:99px;background:#1d1b24;border:1px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.6);text-align:left;color:var(--text);opacity:0;transform:translate(-50%,-30px);transition:opacity .3s,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.won.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.won b{display:block;font-size:15px}.won span{font-size:12.5px;color:var(--goldtext)}
 .dotsbtn{position:absolute;z-index:6;top:12px;right:12px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--soft)}
 .dotsbtn.on{background:var(--glass2);color:var(--goldtext)}.dotsbtn svg{width:24px;height:24px}
 .lrow .eyeb{flex:none;width:40px;height:40px;margin:-9px 4px -9px -8px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:.6}
@@ -486,6 +500,7 @@ a.btn{color:inherit;text-decoration:none}
 <div class="backdrop" id="backdrop" data-act="close"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
+<button class="won" id="won" data-act="wonOpen"></button>
 <div class="viewer" id="viewer" data-act="closeViewer"></div>
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 <input type="file" id="coverFile" accept="image/*" style="display:none">
@@ -493,7 +508,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.11";
+const VERSION = "1.12";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -736,7 +751,7 @@ const state = el => owned(el) ? "owned" : el.wish ? "wish" : el.noPhys ? "nophys
 
 /* ---------- Écriture (en ligne + copie hors ligne automatique) ---------- */
 function write(ops){
-  rev++;
+  rev++; troSoon();
   ops.forEach(o => { if (o.type === "del") delete S[o.col][o.id]; else S[o.col][o.id] = { ...o.data, id: o.id }; });
   if (!user) return Promise.resolve();
   const p = api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));
@@ -873,7 +888,7 @@ function startSync(uidv){
     }));
   });
 }
-function stopSync(){ rev++; sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
+function stopSync(){ rev++; troOn = false; sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
 async function afterServer(){
   // Reprend la clé TMDB de Blu-raythèque si le compte n'en a pas encore
   if (!settings().tmdbKey){ try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); if (o && o.settings && o.settings.tmdbKey) await saveSettings({ tmdbKey: o.settings.tmdbKey }); } catch(e){} }
@@ -888,7 +903,7 @@ async function afterServer(){
   resolvePosters(); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (et rangement automatique de tout ce que j'ai)
-  setTimeout(() => enrichGames().then(refreshAutoSagas).then(refreshGameSagas).then(sweepSagas), 1500);
+  setTimeout(() => enrichGames().then(refreshAutoSagas).then(refreshGameSagas).then(sweepSagas).catch(e => console.error(e)).then(() => { troOn = true; checkTrophies(); }), 1500);
 }
 
 /* ---------- Jaquettes enregistrées dans la collection (v1.3) ----------
@@ -1735,14 +1750,14 @@ function profileView(){
     : el ? `<button class="film" data-act="favPick" data-v="${i}" aria-label="Changer ${esc(el.title)}"><div class="art">${imgTag(elSrc(el), el.title)}</div></button>` : `<button class="add" data-act="favPick" data-v="${i}" aria-label="Choisir un favori">＋</button>`;
   const H = Array.from({ length: 10 }, (_, i) => rated.filter(e => Math.round(e.rating * 2) === i + 1).length), max = Math.max(1, ...H);
   const near = allSeries().map(s => { const c = countable(sagaEls(s)); return { s, g: c.filter(owned).length, t: c.length }; }).filter(x => x.g && x.g < x.t).sort((a, b) => b.g / b.t - a.g / a.t || b.g - a.g).slice(0, 3);
-  return `<div class="pban">${meImg("banner") ? `<img src="${esc(meImg("banner"))}" alt="">` : mix.length ? `<div class="mix">${mix.map(x => `<img src="${esc(x)}" alt="">`).join("")}</div>` : ""}
+  return `<div class="pban" data-act="editProfile">${meImg("banner") ? `<img src="${esc(meImg("banner"))}" alt="">` : mix.length ? `<div class="mix">${mix.map(x => `<img src="${esc(x)}" alt="">`).join("")}</div>` : ""}
       <button class="hbtn left glass" data-act="tab" data-v="collection" aria-label="Retour">${ICON.back}</button><button class="hbtn glass" data-act="tab" data-v="settings" aria-label="Réglages">${ICON.gear}</button></div>
-  <div class="phead"><button class="pav" data-act="editProfile" aria-label="Changer ma photo">${avatarHtml()}</button><h1>${esc(meName())}</h1>${String(profile().bio || "").trim() ? `<p>${esc(profile().bio)}</p>` : ""}<button class="pedit" data-act="editProfile">Modifier</button></div>
+  <div class="phead"><button class="pav" data-act="editProfile" aria-label="Changer ma photo">${avatarHtml()}</button><h1>${esc(meName())}</h1>${String(profile().bio || "").trim() ? `<p>${esc(profile().bio)}</p>` : ""}${badges()}<button class="pedit" data-act="editProfile">Modifier</button></div>
   <div class="page">
     <div class="pnum glass">${[[Object.keys(S.copies).length, "objets"], [done, "vus, joués"], [avgOf(rated) || "–", "note moy."], [fullSagas("films") + fullSagas("games"), "sagas finies"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
     <div class="ptop"><h2>Mes 4 préférés</h2>${favs.some(Boolean) ? `<button data-act="favEdit">${edit ? "OK" : "Changer"}</button>` : ""}</div><div class="favs ${edit ? "edit" : ""}">${favs.map(slot).join("")}</div>
     ${rated.length ? `<div class="ptop"><h2>Mes notes</h2><span>${plural(rated.length, "note")}</span></div><div class="card glass" style="margin:0"><div class="histo" style="margin:0" role="img" aria-label="Répartition de mes notes">${H.map(n => `<i class="${n ? "" : "z"}" style="height:${n ? Math.max(8, Math.round(n / max * 100)) : 3}%"></i>`).join("")}</div><div class="hleg"><span>★ 0,5</span><span>★ 5</span></div></div>` : ""}
-    <div class="ptop"><h2>Trophées</h2></div><div class="troph">${trophies().map((t, i) => `<button class="l${t.lv ? Math.min(4, t.lv) : 0}" data-act="trophy" data-v="${i}"><div class="m">${t.ic}</div><b>${t.name}</b><span>${t.next ? `${t.n} / ${t.next}` : `${t.n} ✓`}</span></button>`).join("")}</div>
+    <div class="ptop"><h2>Trophées</h2></div><div class="troph">${trophies().map((t, i) => `<button class="l${t.lv}" data-act="trophy" data-v="${i}"><div class="medal">${t.ic}</div><b>${t.name}</b><span>${t.next ? `${t.n} / ${t.next}` : `${t.n} ✓`}</span></button>`).join("")}</div>
     ${UNIS.map(([u, l]) => uniCard(u, l)).join("")}
     ${near.length ? `<div class="ptop"><h2>Bientôt complètes</h2></div><div class="lgroup glass mini3" style="margin-top:0">${near.map(x => `<button class="lrow" data-act="goSaga" data-id="${esc(x.s.id)}"><span class="t"><span>${esc(x.s.name)}</span><b style="color:var(--goldtext)">${x.g} / ${x.t}</b></span><div class="progbar"><i style="width:${Math.round(x.g / x.t * 100)}%"></i></div></button>`).join("")}</div>` : ""}
   </div>`;
@@ -1765,16 +1780,72 @@ function trophies(){
     ["Complétiste", ICON.check, fullSagas("films") + fullSagas("games"), [1, 3, 10, 25], "sagas complètes"], F.length && ["Cinéphile", ICON.eye, F.filter(isDone).length, [10, 50, 150, 400], "films et séries vus"],
     G.length && ["Joueur", PIC.pad, G.filter(isDone).length, [5, 20, 60, 150], "jeux joués"], F.length && ["Ultra HD", PIC.disc, cps.filter(c => c.format === "4k").length, [5, 20, 60, 150], "4K"],
     ["Métal", ICON.gbox, cps.filter(c => boxOf(c) === "steelbook").length, [1, 5, 15, 40], "steelbooks"], ["Éclectique", ICON.mask, new Set(own.flatMap(genresOf)).size, [5, 10, 15, 20], "genres différents"]]
-    .filter(Boolean).map(([name, ic, n, st, what]) => ({ name, ic, n, what, lv: st.filter(x => n >= x).length, next: st.find(x => n < x) || 0 }));
+    .filter(Boolean).map(([name, ic, n, st, what]) => { const lv = Math.max(st.filter(x => n >= x).length, (profile().tro || {})[name] || 0); return { name, ic, n, what, st, lv, next: st[lv] || 0 }; });
 }
 function profileSheet(){
   const p = profile(); ui.sheet = { type: "profile" };
+  const row = (k, l, pic) => `<div class="pickrow">${pic}<div class="row2" style="grid-template-columns:1fr ${meImg(k) ? "auto" : ""}"><button class="btn" data-act="${meImg(k) ? "meCrop" : "mePhoto"}" data-v="${k}">${meImg(k) ? `Ajuster la ${l.toLowerCase()}` : l}</button>${meImg(k) ? `<button class="xbtn" data-act="meDel" data-v="${k}" aria-label="Retirer la ${l.toLowerCase()}">✕</button>` : ""}</div></div>`;
   openSheet(`<h3>Mon profil</h3>
-    <div class="pickrow"><div class="pav">${avatarHtml()}</div><div class="row2" style="grid-template-columns:1fr ${meImg("avatar") ? "auto" : ""}"><button class="btn" data-act="mePhoto" data-v="avatar">Photo</button>${meImg("avatar") ? `<button class="xbtn" data-act="meDel" data-v="avatar" aria-label="Retirer la photo">✕</button>` : ""}</div></div>
-    <div class="pickrow">${meImg("banner") ? `<img class="pb" src="${esc(meImg("banner"))}" alt="">` : `<span class="pb"></span>`}<div class="row2" style="grid-template-columns:1fr ${meImg("banner") ? "auto" : ""}"><button class="btn" data-act="mePhoto" data-v="banner">Bannière</button>${meImg("banner") ? `<button class="xbtn" data-act="meDel" data-v="banner" aria-label="Retirer la bannière">✕</button>` : ""}</div></div>
+    ${row("avatar", "Photo", `<div class="pav">${avatarHtml()}</div>`)}
+    ${row("banner", "Bannière", meImg("banner") ? `<img class="pb" src="${esc(meImg("banner"))}" alt="">` : `<span class="pb"></span>`)}
     <div class="fgrid" style="margin-top:16px"><label class="full"><span class="flabel">Pseudo</span><input class="field" id="meName" maxlength="30" value="${esc(p.name || "")}" placeholder="${esc(meName())}" autocomplete="off"></label>
       <label class="full"><span class="flabel">Ma phrase</span><input class="field" id="meBio" maxlength="120" value="${esc(p.bio || "")}" placeholder="Ex : steelbooks et vieux RPG" autocomplete="off"></label></div>
     <button class="btn gold" data-act="saveMe">Enregistrer</button>`);
+}
+/* Ce que j'ai tapé n'est pas perdu pendant que je cadre une image */
+const keepDraft = () => { if ($("#meName") && ui.sheet && ui.sheet.type === "profile") ui.meDraft = { name: $("#meName").value, bio: $("#meBio").value }; };
+function backProfile(){ profileSheet(); const m = ui.meDraft; if (m) { $("#meName").value = m.name; $("#meBio").value = m.bio; } }
+
+/* ---------- v1.12 : cadrer ma photo ou ma bannière au doigt ----------
+   covers/me_* garde l'image affichée (d), l'image entière réduite (o) et le cadrage (c : centre x, y en fraction de l'image, zoom z), pour pouvoir recadrer plus tard. */
+const CROP = { banner: [1200, 720], avatar: [480, 480] };
+const jpegUnder = (cv, max) => { let q = .88, d = cv.toDataURL("image/jpeg", q); while (d.length > max && q > .3) { q -= .1; d = cv.toDataURL("image/jpeg", q); } return d; };
+async function shrink(file, side){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url), k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const c = cv.getContext("2d"); c.fillStyle = "#16141c"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height); return jpegUnder(cv, 450000);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function cropSheet(k, src, at){
+  const im = await loadImg(src); ui.sheet = { type: "crop" }; ui.crop = { k, src, im, x: .5, y: .5, z: 1, ...(at || {}) };
+  openSheet(`<h3>${k === "banner" ? "Ma bannière" : "Ma photo"}</h3>
+    <div class="crop ${k}" id="crop"><img src="${esc(src)}" alt="">${k === "banner" ? `<div class="pav">${avatarHtml()}</div>` : ""}</div>
+    <input type="range" class="zoomr" id="cropZ" min="1" max="4" step="0.01" aria-label="Zoom">
+    <div class="acts2"><button class="btn gold" data-act="cropOk">Valider</button><button class="btn" data-act="mePhoto" data-v="${k}">Autre image</button></div>`);
+  $("#sheet").scrollTop = 0; cropFit();
+}
+/* Place l'image dans le cadre ; elle le remplit toujours */
+function cropFit(){
+  const c = ui.crop, box = $("#crop"); if (!c || !box) return; const W = box.clientWidth, H = box.clientHeight, iw = c.im.naturalWidth, ih = c.im.naturalHeight;
+  c.z = Math.min(4, Math.max(1, c.z)); const s = c.s = Math.max(W / iw, H / ih) * c.z, hx = W / (2 * iw * s), hy = H / (2 * ih * s);
+  c.x = Math.min(1 - hx, Math.max(hx, c.x)); c.y = Math.min(1 - hy, Math.max(hy, c.y));
+  const g = box.querySelector("img"); g.style.width = iw + "px"; g.style.height = ih + "px"; g.style.transform = `translate(${W / 2 - c.x * iw * s}px,${H / 2 - c.y * ih * s}px) scale(${s})`;
+  const z = $("#cropZ"); if (z && document.activeElement !== z) z.value = c.z;
+}
+function cropDraw(){
+  const c = ui.crop, [w, h] = CROP[c.k], iw = c.im.naturalWidth, ih = c.im.naturalHeight, s = Math.max(w / iw, h / ih) * c.z, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c.im, w / 2 - c.x * iw * s, h / 2 - c.y * ih * s, iw * s, ih * s); return jpegUnder(cv, 330000);
+}
+
+/* ---------- v1.12 : trophées gagnés ---------- */
+const TIER = ["", "Bronze", "Argent", "Or", "Platine"];
+const badges = () => { const t = trophies().map((x, i) => ({ ...x, i })).filter(x => x.lv).sort((a, b) => b.lv - a.lv); return t.length ? `<div class="mybad">${t.map(x => `<button class="l${x.lv}" data-act="trophy" data-v="${x.i}" aria-label="${x.name}, ${TIER[x.lv]}"><div class="medal">${x.ic}</div></button>`).join("")}</div>` : ""; };
+function trophySheet(i){
+  const t = trophies()[i]; if (!t) return; ui.sheet = { type: "trophy" };
+  openSheet(`<div class="trobig l${t.lv}"><div class="medal">${t.ic}</div><h3>${t.name}${t.lv ? ` · ${TIER[t.lv]}` : ""}</h3><div class="sub">${t.n} ${t.what}</div></div>
+    <div class="tiers">${t.st.map((n, j) => `<div class="l${t.lv > j ? j + 1 : 0}"><div class="medal">${t.lv > j ? ICON.check : ""}</div><b>${n}</b><span>${TIER[j + 1]}</span></div>`).join("")}</div>`);
+}
+/* Un palier de plus : on le fête une seule fois (profile.tro = meilleur palier atteint). Rien avant la fin du rangement de l'ouverture. */
+let troOn = false, troT = 0;
+const troSoon = () => { if (troOn) { clearTimeout(troT); troT = setTimeout(checkTrophies, 900); } };
+function checkTrophies(){
+  if (!troOn || phase !== "app" || !Object.keys(S.copies).length) return;
+  const old = profile().tro, now = trophies(), up = now.filter(t => t.lv > ((old || {})[t.name] || 0)); if (old && !up.length) return;
+  saveProfile({ tro: { ...(old || {}), ...Object.fromEntries(up.map(t => [t.name, t.lv])) } }); if (!old) return;
+  const t = up.sort((a, b) => b.lv - a.lv)[0], w = $("#won"); w.className = "won l" + t.lv; w.dataset.v = now.indexOf(t);
+  w.innerHTML = `<div class="medal">${t.ic}</div><div><b>${t.name} · ${TIER[t.lv]}</b><span>${up.length > 1 ? `${up.length} trophées gagnés` : "Trophée gagné"}</span></div>`;
+  void w.offsetWidth; w.classList.add("on"); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove("on"), 4200);
 }
 /* Choisir un favori parmi ce que j'ai ou ce que j'ai vu, mieux notés d'abord */
 function favSheet(i, q = ""){
@@ -1788,15 +1859,6 @@ function favList(q){
   box.innerHTML = l.length ? `<div class="ggrid" style="margin-top:14px">${l.map(e => `<div class="gitem"><button class="film" style="width:100%" data-act="favSet" data-v="${esc(e.id)}"><div class="art">${imgTag(elSrc(e), e.title)}</div>${marks(e)}</button><small>${esc(e.title)}</small></div>`).join("")}</div>` : `<div class="empty">Rien trouvé.</div>`;
 }
 /* Photo recadrée au centre, réduite (≤ 250 Ko) */
-async function cropJpeg(file, w, h){
-  const url = URL.createObjectURL(file);
-  try {
-    const im = await loadImg(url), k = Math.max(w / im.naturalWidth, h / im.naturalHeight), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-    const c = cv.getContext("2d"), W = im.naturalWidth * k, HH = im.naturalHeight * k; c.drawImage(im, (w - W) / 2, (h - HH) / 2, W, HH);
-    let q = .86, d = cv.toDataURL("image/jpeg", q); while (d.length > 330000 && q > .4) { q -= .12; d = cv.toDataURL("image/jpeg", q); }
-    return d;
-  } finally { URL.revokeObjectURL(url); }
-}
 /* v1.9 : liste de souhaits, toutes collections réunies */
 const wishSorts = [["recent", "Derniers ajoutés"], ["title", "Titre A → Z"], ["yearDesc", "Année : récents d'abord"], ["yearAsc", "Année : anciens d'abord"]];
 function wishView(){
@@ -1820,7 +1882,7 @@ function openSheet(html){
   sh.innerHTML = `<div class="grab"></div>` + html;
   sh.classList.add("on"); $("#backdrop").classList.add("on"); sh.scrollTop = keep;
 }
-function closeSheet(){ stopCamera(); $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
+function closeSheet(){ stopCamera(); ui.crop = null; $("#sheet").classList.remove("on"); $("#backdrop").classList.remove("on"); ui.sheet = null; }
 function refreshSheet(passive){
   if (!ui.sheet || ui.dragging) return;
   if (passive && document.activeElement && $("#sheet").contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -2951,14 +3013,17 @@ const actions = {
     if (n && ui.sheet.type === "quick") { const sh = ui.sheet; setTimeout(() => { if (ui.sheet === sh || ui.sheet && ui.sheet.type === "quick" && ui.sheet.id === sh.id) closeSheet(); }, 450); } },
   /* Boîte et notice : allumé = je l'ai */
   miss: v => { const c = S.copies[ui.sheet.id]; if (!c) return; const m = missOf(c).includes(v) ? missOf(c).filter(x => x !== v) : [...missOf(c), v]; put("copies", { ...c, miss: m, incomplete: m.length > 0 }); refreshSheet(); render(); },
-  editProfile: () => profileSheet(),
+  editProfile: () => { ui.meDraft = null; profileSheet(); },
   saveMe: () => { saveProfile({ name: $("#meName").value.trim(), bio: $("#meBio").value.trim() }); closeSheet(); render(); },
-  mePhoto: v => { ui.meDraft = { name: ($("#meName") || {}).value, bio: ($("#meBio") || {}).value }; const f = $("#meFile"); f.dataset.k = v; f.click(); },
-  meDel: v => { write([{ type: "del", col: "covers", id: "me_" + v }]); profileSheet(); render(); },
+  mePhoto: v => { keepDraft(); const f = $("#meFile"); f.dataset.k = v; f.click(); },
+  meCrop: v => { keepDraft(); const m = S.covers["me_" + v]; if (m) cropSheet(v, m.o || m.d, m.o ? m.c : null).catch(() => toast("Image illisible")); },
+  cropOk: () => { const c = ui.crop; if (!c) return; write([{ type: "set", col: "covers", id: "me_" + c.k, data: { d: cropDraw(), o: c.src, c: { x: c.x, y: c.y, z: c.z }, src: "profil", at: Date.now() } }]); toast(c.k === "banner" ? "Bannière changée ✓" : "Photo changée ✓"); ui.crop = null; backProfile(); render(); },
+  meDel: v => { keepDraft(); write([{ type: "del", col: "covers", id: "me_" + v }]); backProfile(); render(); },
   favEdit: () => { ui.favEdit = !ui.favEdit; render(); },
   favPick: v => favSheet(Number(v)),
   favSet: v => { const f = [0, 1, 2, 3].map(i => (profile().favs || [])[i] || ""); f[ui.sheet.i] = v || ""; saveProfile({ favs: f }); ui.favEdit = false; closeSheet(); render(); },
-  trophy: v => { const t = trophies()[v]; if (t) toast(`${t.name} : ${t.n} ${t.what}${t.next ? `, prochain palier à ${t.next}` : ""}`); },
+  trophy: v => trophySheet(Number(v)),
+  wonOpen: v => { $("#won").classList.remove("on"); trophySheet(Number(v)); },
   goGroup: (v, b) => { setUni(v, true); groupSheet(b.dataset.by, b.dataset.id); },
   goSaga: (v, b) => { const s = S.series[b.dataset.id]; if (!s) return; setUni(s.universe === "games" ? "games" : "films", true); groupSheet("collection", s.id); },
   boxFilter: v => { ui.box = ui.box === v ? "" : v; ui.view = "shelf"; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
@@ -3386,7 +3451,7 @@ async function auth(kind){
   // Fermer en glissant : seulement depuis le haut de la fenêtre (la barre), jamais avec le clavier ouvert
   sh.addEventListener("touchstart", e => {
     const top = sh.getBoundingClientRect().top;
-    if (sh.scrollTop > 0 || sh.classList.contains("kb") || e.touches[0].clientY - top > 64 || e.target.closest("input,textarea,select,.ohandle,.stars")) { y0 = null; return; }
+    if (sh.scrollTop > 0 || sh.classList.contains("kb") || e.touches[0].clientY - top > 64 || e.target.closest("input,textarea,select,.ohandle,.stars,.crop")) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0; drag = false; }, { passive: true });
   // Faire défiler les résultats range le clavier
   sh.addEventListener("touchmove", e => { const a = document.activeElement; if (a && sh.contains(a) && /INPUT|TEXTAREA/.test(a.tagName) && !e.target.closest("input,textarea")) a.blur(); }, { passive: true });
@@ -3404,6 +3469,20 @@ async function auth(kind){
   }, { passive: false });
   const end = () => { if (y0 === null) return; sh.style.transition = ""; sh.style.transform = ""; if (drag && dy > 100) { closeSheet(); render(); } y0 = null; drag = false; };
   sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+})();
+
+/* ---------- Cadrage : un doigt déplace, deux doigts zooment (v1.12) ---------- */
+(function(){
+  const P = new Map(), mid = () => { const a = [...P.values()]; return a.length > 1 ? { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) } : { ...a[0], d: 0 }; };
+  document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(".crop"); if (!b || !ui.crop || P.size > 1) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { b.setPointerCapture(e.pointerId); } catch(_){} if (document.activeElement && document.activeElement.id === "cropZ") document.activeElement.blur(); });
+  document.addEventListener("pointermove", e => {
+    if (!P.has(e.pointerId) || !ui.crop) return; const c = ui.crop, box = $("#crop"), a = mid(); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!box) return; const b = mid(), iw = c.im.naturalWidth, ih = c.im.naturalHeight;
+    c.x -= (b.x - a.x) / (iw * c.s); c.y -= (b.y - a.y) / (ih * c.s);
+    if (a.d && b.d) { const r = box.getBoundingClientRect(), ox = b.x - r.left - r.width / 2, oy = b.y - r.top - r.height / 2, z = Math.min(4, Math.max(1, c.z * b.d / a.d)), s2 = c.s * z / c.z; c.x += ox / iw * (1 / c.s - 1 / s2); c.y += oy / ih * (1 / c.s - 1 / s2); c.z = z; }   // le point entre les doigts ne bouge pas
+    cropFit(); });
+  ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => P.delete(e.pointerId)));
+  ["gesturestart", "gesturechange"].forEach(n => document.addEventListener(n, e => { if (ui.crop && $("#crop")) e.preventDefault(); }, { passive: false }));
+  addEventListener("resize", () => cropFit());
 })();
 
 /* ---------- Étoiles : toucher ou glisser (v1.11) ---------- */
@@ -3453,6 +3532,7 @@ document.addEventListener("input", e => {
   if (/^scan(Label|Publisher|Discs|Title|Typed)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
   if (t.id === "gscanQ" && ui.scan) { const s = ui.scan, q = t.value; s.q = q; clearTimeout(s.t); s.t = setTimeout(() => gameScanSearch(q), 400); return; }
   if (t.id === "favQ") return favList(t.value);
+  if (t.id === "cropZ" && ui.crop) { ui.crop.z = Number(t.value); cropFit(); return; }
   if (t.id === "boxQ" && ui.boxq) { const q = t.value; ui.boxq.q = q; clearTimeout(ui.boxq.t); ui.boxq.t = setTimeout(async () => {
       if (!q.trim()) { ui.boxq.results = []; return renderBoxResults(); }
       try { const res = await tmSearch(q); if (ui.boxq.q === q) { ui.boxq.results = res; renderBoxResults(); } }
@@ -3492,8 +3572,7 @@ document.addEventListener("change", e => {
   if (t.id === "meFile") {
     const f = t.files[0], k = t.dataset.k; t.value = ""; if (!f) return;
     toast("Un instant…");
-    cropJpeg(f, k === "banner" ? 1200 : 360, k === "banner" ? 500 : 360).then(d => { write([{ type: "set", col: "covers", id: "me_" + k, data: { d, src: "profil", at: Date.now() } }]); toast(k === "banner" ? "Bannière changée ✓" : "Photo changée ✓");
-      if (ui.sheet && ui.sheet.type === "profile") { profileSheet(); const m = ui.meDraft || {}; if (m.name !== undefined) $("#meName").value = m.name; if (m.bio !== undefined) $("#meBio").value = m.bio; } render(); }).catch(() => toast("Image illisible"));
+    shrink(f, 1600).then(d => cropSheet(k, d)).then(() => $("#toast").classList.remove("on")).catch(() => toast("Image illisible"));
   }
   if (t.id === "scanFile") {
     const f = t.files[0]; t.value = ""; if (!f) return;

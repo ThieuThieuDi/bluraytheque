@@ -40,7 +40,7 @@ STEP = """async ([seed, n]) => {
 with sync_playwright() as p:
     br = p.chromium.launch(); allb = {}; seen = {}; done = 0; k = 0
     while done < N:
-        page = session(br, TD.data(), LW, LH); page.wait_for_timeout(6000); n = min(200, N - done)
+        D = TD.data(); IMG = "data:image/png;base64," + __import__("base64").b64encode(PNG).decode(); [D.setdefault("covers", {}).update({"me_" + q: {"id": "me_" + q, "d": IMG, "src": "profil"}}) for q in ("avatar", "banner")]; page = session(br, D, LW, LH); page.wait_for_timeout(6000); n = min(200, N - done)
         for j in range(4):
             try: b, lg = page.evaluate(STEP, [SEED * 100 + k, n // 4]); [seen.__setitem__(x, seen.get(x, 0) + 1) for x in lg]
             except Exception as e: b = {"plantage " + str(e)[:200]: ""}
