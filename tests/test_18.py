@@ -22,7 +22,10 @@ GAMES = [G(1, "Astro Bot", "2024-09-06", ["ps5"], "Team Asobi", ["Platform"]), G
   G(8, "Grand Theft Auto III", "2001-10-22", ["ps2"], "DMA Design", ["Shooter"], GTA), G(9, "Grand Theft Auto V", "2013-09-17", ["ps3", "ps4", "ps5"], "Rockstar North", ["Shooter"], GTA), G(10, "Red Dead Redemption", "2010-05-18", ["ps3"], "Rockstar San Diego", ["Shooter"])]
 POSTS = []; TM = []; DOWN = {"games": False}; OLD = {"v": False}; CALLS = []
 LOOK = {"5051889734512": {"found": True, "query": "x", "format": "", "kind": "game", "platform": "ps5", "game": {"query": "PS5 : Astro Bot", "platform": "ps5", "box": "standard", "publisher": "SONY"}},
-        "3388337129463": {"found": True, "query": "Dune", "format": "4k", "box": "steelbook", "kind": "film"}, "4006381333931": {"found": False}}
+        "3388337129463": {"found": True, "query": "Dune", "format": "4k", "box": "steelbook", "kind": "film"}, "4006381333931": {"found": False},
+        # réponses réelles d'eBay : le code-barres à la place du nom, ou un titre trop bavard
+        "0711719506133": {"found": True, "query": "God Of War - Playstation 4", "format": "", "kind": "game", "game": {"query": "0711719506133", "platform": "ps4", "box": "standard", "publisher": "Sony"}},
+        "5026555423045": {"found": True, "query": "Red Dead Redemption PS3 Game", "format": "", "kind": "game", "game": {"query": "Red Dead Redemption PS3 Game", "platform": "ps3", "box": "standard", "publisher": ""}}}
 BASE = {"5053083261320": {"ean": "5053083261320", "title": "Dune", "tmdb": [{"id": 438631, "kind": "movie"}], "format": "4k", "box": "standard", "label": "", "publisher": "", "discs": "", "year": 2021, "cover": None, "status": "verifiee"},
         "5000000000005": {"ean": "5000000000005", "title": "God of War", "tmdb": [{"id": 4, "kind": "game"}], "format": "ps4", "box": "steelbook", "label": "", "publisher": "Sony", "discs": "", "year": 2018, "cover": None, "status": "a_verifier"}}
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -111,6 +114,8 @@ with sync_playwright() as p:
     scan("5053083261320"); ok("Dune" in T("#sheet"), "film reconnu juste après un jeu"); tap('[data-act="addFromBase"]', 1300); ok("2 ajoutés" in T("#sheet"), "film ajouté à la suite")
     scan("5053083261320"); ok("Tu l'as déjà" in T("#sheet") and not dialogs, "déjà dans ma collection : dit sans fenêtre grise"); tap('[data-act="scanAdd"]')
     scan("5000000000005"); tap('[data-act="addFromBase"]', 1300); ok("3 ajoutés" in T("#sheet"), "jeu connu de la Base")
+    for code, n in (("0711719506133", "God of War"), ("5026555423045", "Red Dead Redemption")):
+        scan(code); ok(n in T("#sheet") and "0711719506133" not in T("#sheet .sheet-in, #sheet").split("Code")[0] and page.locator("#gscanQ").count() == 0 and page.locator('#sheet [data-act="gScanChange"]').count() == 1, f"titre d'annonce nettoyé : {n} choisi tout seul"); tap('[data-act="scanAdd"]') if page.locator('#sheet [data-act="scanAdd"]').count() else close()
     scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 2, "code inconnu : je peux dire film ou jeu"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
 
     print("Fiche : on coche directement")

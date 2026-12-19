@@ -427,7 +427,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.9";
+const VERSION = "1.9.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1069,9 +1069,9 @@ async function autoFill(ean){
   const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
   // Film ou jeu ? Le code décide, sauf si j'ai déjà choisi moi-même
   const touched = s.films && s.films.length || s.fmt || s.game || s.uniSet, game = res && (res.kind === "game" || !res.kind && res.platform && !res.format);
-  if (!touched && game) { s.uni = "games"; return gameAutoFill(ean, res.game || null); }
+  if (!touched && game) { s.uni = "games"; return gameAutoFill(ean, res.game ? { ...res.game, alt: res.query } : null); }
   if (!touched && res && res.found && (res.kind === "film" || res.format)) s.uni = "films";
-  if (sUni() === "games") return gameAutoFill(ean, res && res.game || null);
+  if (sUni() === "games") return gameAutoFill(ean, res && res.game ? { ...res.game, alt: res.query } : null);
   s.films = s.films || [];
   if (!res || !res.found || !res.query) { s.auto = "none"; return redraw(); }
   if (!s.fmt && FMT_UI.includes(res.format)) s.fmt = res.format;
@@ -1991,6 +1991,12 @@ async function gameSearch(q){
 }
 /* Titre d'annonce sans le nom de la console (« SWITCH : Zelda » → « Zelda ») */
 const noPlat = t => String(t || "").replace(/^\s*(sony|nintendo|microsoft|sega)?\s*(playstation\s?\d?|ps\s?\d|ps\s?vita|psp|switch(\s2)?|wii(\s?u)?|xbox(\s(one|360|series(\s[xs])?))?|3ds|ds|gamecube)\s*[:|–-]\s*/i, "").trim();
+/* Les titres à essayer, du plus fiable au plus bavard (« Red Dead Redemption 2 PS4 Game », code-barres mis à la place du nom…) */
+const PLAT_END = /[\s\-–|,:(\[]+((sony|nintendo|microsoft|sega|pour|for|on)\s+)*(play\s?station\s?(\d|vita)?|ps\s?\d|ps\s?vita|psp|switch(\s2)?|wii(\s?u)?|xbox(\s(one|360|series(\s[xs|/]+)?))?|3ds|ds|gamecube)(\s+(game|jeu|spiel|edition|version))*[\s)\]]*$/i;
+function gameQueries(...l){
+  const out = []; l.forEach(t => { t = noPlat(t) || String(t || "").trim(); let c = t; for (let k = 0; k < 3; k++) c = c.replace(PLAT_END, "").trim() || c; out.push(t, c); });
+  return [...new Set(out.filter(t => /\p{L}/u.test(t) || /^\d{1,5}$/.test(t)))];
+}
 const GERR = { off: "La base de jeux n'est pas encore branchée. Tu peux ajouter ton jeu à la main.", limite: "Trop de recherches aujourd'hui : réessaie demain, ou ajoute ton jeu à la main.", net: "Pas de connexion à la base de jeux : réessaie." };
 function elFromGame(r, extra = {}){
   const ex = findGame(r.id); if (ex) return { id: ex.id, ops: [] };
@@ -2069,23 +2075,25 @@ async function gameScanSearch(q){
 /* L'agent : titre et console d'après le code ; le jeu n'est choisi d'office que s'il n'y a aucun doute */
 async function gameAutoFill(ean, known){
   const s = ui.scan; s.auto = "wait";
-  const res = known ? { found: !!known.query, ...known } : await baseLookup(ean, true).catch(() => null);
+  const res = known ? { found: !!(known.query || known.alt), ...known } : await baseLookup(ean, true).catch(() => null);
   if (ui.scan !== s || s.ean !== ean) return;
   const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
-  if (!res || !res.found || !res.query) { s.auto = "none"; return redraw(); }
+  const tries = res && res.found ? gameQueries(res.query, res.alt) : [];
+  if (!tries.length) { if (res && !s.fmt && GP[res.platform]) s.fmt = res.platform; s.auto = "none"; return redraw(); }
   if (!s.fmt && GP[res.platform]) s.fmt = res.platform;
   if ((!s.box || s.box === "standard") && GBOX.includes(res.box)) s.box = res.box;
   if (!(s.publisher || "").trim() && res.publisher) s.publisher = tidyName(res.publisher).slice(0, 60);
   s.auto = "found";
   if (s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return redraw();
-  res.query = noPlat(res.query) || res.query;
-  const words = res.query.split(/\s+/).filter(Boolean); let list = [], q = res.query;
-  for (let k = 0; k < 3 && words.length > k; k++) { q = words.slice(0, words.length - k).join(" "); try { list = await gameSearch(q); } catch(e){ s.gerr = e.message; break; } if (list.length) break; }
-  if (ui.scan !== s || s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return;
-  s.q = s.autoQ = q; s.asked = true;
   const on = r => !s.fmt || !r.platforms.length || r.platforms.includes(s.fmt), key = t => norm(t).replace(/[^a-z0-9]+/g, "");
+  // D'abord chaque titre tel quel ; à défaut, le plus propre en retirant les derniers mots
+  let list = [], q = ""; const clean = tries.slice().sort((a, b) => a.length - b.length)[0], words = clean.split(/\s+/).filter(Boolean);
+  for (const t of tries) { let l = []; try { l = await gameGet("q=" + encodeURIComponent(t)); } catch(e){ s.gerr = e.message; break; } if (l.length && (!list.length || l.some(on))) { list = l; q = t; } if (l.some(on)) break; }
+  if (!list.length && !s.gerr) for (let k = 0; k < 3 && words.length > k; k++) { q = words.slice(0, words.length - k).join(" "); try { list = await gameSearch(q); } catch(e){ s.gerr = e.message; break; } if (list.length) break; }
+  if (ui.scan !== s || s.game || ($("#gscanQ") && $("#gscanQ").value.trim())) return;
+  s.q = s.autoQ = q || clean; s.asked = true;
   list = [...list.filter(on), ...list.filter(r => !on(r))]; s.results = list;
-  const ok = list.filter(on), same = ok.filter(r => [r.title, r.name].some(t => key(t) === key(res.query)));
+  const all = list.filter(on), solo = all.filter(r => r.type !== 3), ok = solo.length ? solo : all, same = ok.filter(r => [r.title, r.name].some(t => tries.some(x => key(t) === key(x))));
   const one = same.length === 1 ? same[0] : !same.length && ok.length === 1 ? ok[0] : null;
   if (one) { s.game = one; s.q = ""; s.results = []; }
   redraw();
