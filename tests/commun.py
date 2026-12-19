@@ -14,7 +14,7 @@ def ok(c, m):
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-D = json.load(open(ROOT + "/demo.json")); as_d = lambda x: {i["id"]: i for i in (x if isinstance(x, list) else x.values())}
+D = json.load(open(ROOT + "/tests/collection-11dec.json")); as_d = lambda x: {i["id"]: i for i in (x if isinstance(x, list) else x.values())}
 BASE = {k: as_d(D[k]) for k in ("series", "elements", "editions", "copies")}
 nt = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
 MINE = {(nt(e["q"]), e["kind"]): e for e in BASE["elements"].values() if e.get("tmdbId")}; BYID = {e["tmdbId"]: e for e in BASE["elements"].values() if e.get("tmdbId")}

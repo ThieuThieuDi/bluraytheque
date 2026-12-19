@@ -508,7 +508,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.12.1";
+const VERSION = "1.12.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1581,12 +1581,16 @@ function coveredGames(){
   Object.values(S.elements).forEach(el => { if (isGame(el) && owned(el)) { if (el.igdbId) own.add(el.igdbId); if (el.gparent) set.add(el.gparent); (el.gitems || []).forEach(i => set.add(i)); } });
   set.own = own; cov_.rev = rev; cov_.set = set; return set;
 }
+/* v1.12.2 : jeux jamais vendus en boîte (démos, applis, jeux en ligne ou à télécharger). Ils ne sont pas « manquants », sauf si je les ai ou si je les souhaite.
+   Numéros IGDB : GTA Online, Red Dead Online, AC Pirates, Discovery Tour ×3, Pokémon Home, Bank, Radar, Pokédex 3D Pro, Shuffle, Picross, Quest, Café Mix, Unite, My Pokémon Ranch, Rumble (WiiWare). */
+const DIGITAL = new Set([134710, 141338, 20077, 135506, 133962, 152231, 141960, 57344, 24945, 21700, 8592, 20039, 102874, 135233, 135381, 4563, 4562]);
+const isDigital = g => DIGITAL.has(g.igdbId || g.id) || /(^|[^\p{L}])(d[ée]mo|demo version)([^\p{L}]|$)/iu.test(g.title || "");
 /* La bascule visionnage / sortie n'apparaît que si les deux ordres sont différents */
 const orderDiffers = s => { if (!s) return false; const a = sagaEls({ ...s, sortBy: "watch" }).map(e => e.id).join(), b = sagaEls({ ...s, sortBy: "release" }).map(e => e.id).join(); return a !== b; };
 /* Films d'une saga : ordre de visionnage (celui de la saga) ou ordre de sortie */
 function sagaEls(s){
   let els = (s.items || []).map(id => S.elements[id]).filter(Boolean);
-  if (s.universe === "games") { const cov = coveredGames(); els = els.filter(el => owned(el) || el.wish || !cov.has(el.igdbId) && !(el.gbundles || []).some(b => cov.own.has(b))); }
+  if (s.universe === "games") { const cov = coveredGames(); els = els.filter(el => owned(el) || el.wish || !isDigital(el) && !cov.has(el.igdbId) && !(el.gbundles || []).some(b => cov.own.has(b))); }
   return s.sortBy === "release" ? els.map((el, i) => [el, i]).sort((a, b) => relDate(a[0]).localeCompare(relDate(b[0])) || a[1] - b[1]).map(x => x[0]) : els;
 }
 const groupEls = g => g.saga ? g.els : sortEls([...g.els]);
@@ -1904,8 +1908,8 @@ function sagaRows(el){
     return `<button class="lrow" data-act="openGroup" data-by="collection" data-id="${esc(s.id)}"><span>${esc(s.name)}</span><span class="val"><b style="color:var(--goldtext)">${got} / ${all.length}</b>${ICON.chev}</span></button>`; }).join("")}</div>`;
 }
 /* « Pas sorti en physique » (surtout des séries de plateformes) */
-const noPhysRow = el => owned(el) || (el.kind !== "tv" && !el.noPhys) ? "" : `<div class="lgroup glass">
-    <button class="lrow sw-row" data-act="noPhys" role="switch" aria-checked="${!el.noPhys}"><span>Existe en DVD / Blu-ray</span><span class="sw ${el.noPhys ? "" : "on"}"></span></button></div>`;
+const noPhysRow = el => owned(el) || (el.kind !== "tv" && !isGame(el) && !el.noPhys) ? "" : `<div class="lgroup glass">
+    <button class="lrow sw-row" data-act="noPhys" role="switch" aria-checked="${!el.noPhys}"><span>${isGame(el) ? "Existe en boîte" : "Existe en DVD / Blu-ray"}</span><span class="sw ${el.noPhys ? "" : "on"}"></span></button></div>`;
 
 /* v1.11 : note au demi-point. On touche, ou on glisse le doigt sur les étoiles (5 étoiles = toute la largeur). */
 const nf = n => String(n).replace(".", ",");
@@ -2587,7 +2591,7 @@ async function collGames(id, name){
   if (!l.length && name) l = (await gameGet("q=" + encodeURIComponent(name))).filter(g => g.coll && g.coll.id === id);
   const today = isoToday(), seen = new Set();
   l = l.filter(g => g.platforms.length && g.date && g.date <= today).sort((a, b) => a.date.localeCompare(b.date));
-  const out = { all: l, main: l.filter(g => { const k = norm(g.title) + g.date.slice(0, 4); if (!MAIN_G.includes(g.type) || seen.has(k)) return false; seen.add(k); return true; }) };
+  const out = { all: l, main: l.filter(g => { const k = norm(g.title) + g.date.slice(0, 4); if (!MAIN_G.includes(g.type) || isDigital(g) || seen.has(k)) return false; seen.add(k); return true; }) };
   if (l.length) gcCache[id] = out;
   return out;
 }
@@ -2685,7 +2689,7 @@ async function loadStudio(g){
   const rule = STUDIOS.find(x => x[1] === k);
   try {
     const l = await gameGet("studio=" + encodeURIComponent(rule ? rule[2] : k) + "&m=" + (rule ? "p" : "c")), seen = new Set();
-    const list = l.filter(x => MAIN_G.concat(9).includes(x.type) && x.date && x.cover && !seen.has(norm(x.title) + x.date.slice(0, 4)) && seen.add(norm(x.title) + x.date.slice(0, 4)));
+    const list = l.filter(x => MAIN_G.concat(9).includes(x.type) && !isDigital(x) && x.date && x.cover && !seen.has(norm(x.title) + x.date.slice(0, 4)) && seen.add(norm(x.title) + x.date.slice(0, 4)));
     list.forEach(x => gKnown.set(x.id, x)); studioCache[k] = { list, error: list.length ? "" : "Catalogue du studio indisponible pour l'instant." };
   } catch(e){ studioCache[k] = { error: GERR[e.message] || GERR.net }; setTimeout(() => delete studioCache[k], 30000); }
   if (ui.sheet && ui.sheet.type === "group" && ui.sheet.by === "director" && ui.sheet.id === k) groupSheet("director", k);
