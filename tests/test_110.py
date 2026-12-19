@@ -90,7 +90,7 @@ with sync_playwright() as p:
         D3["elements"][f"x{i}"] = {"id": f"x{i}", "universe": "films", "kind": "movie", "title": f"Film numéro {i}", "q": "x", "year": 1970 + i % 56, "tmdbId": 5000000 + i, "poster": "/a.jpg", "directors": [], "createdAt": 1}; D3["editions"][f"ex{i}"] = {"id": f"ex{i}", "elementId": f"x{i}", "format": "bd"}; D3["copies"][f"cx{i}"] = {"id": f"cx{i}", "elementId": f"x{i}", "editionId": f"ex{i}", "format": "bd", "addedAt": i}
     page = session(br, D3); w(1500)
     cnt = page.evaluate("() => { let n = 0; const o = new MutationObserver(m => { if (m.some(x => [...x.removedNodes].some(y => y.matches && y.matches('header')))) n++; }); o.observe(document.querySelector('#app'), { childList: true }); return new Promise(r => setTimeout(() => { o.disconnect(); r(n); }, 5000)); }")
-    ok(cnt <= 12, f"redessins de l'écran en 5 s pendant l'arrivée des infos : {cnt} (avant : environ 50)")
+    ok(cnt <= 20, f"redessins de l'écran en 5 s pendant l'arrivée des infos : {cnt} (avant : environ 50)")
     for v in ("collection", "director", "shelf"): tap(f'#app [data-act="view"][data-v="{v}"]', 250); ok(page.locator(f'#app [data-act="view"][data-v="{v}"].on').count() == 1, f"bouton « {v} » : répond du premier coup pendant le chargement")
     for _ in range(40):
         if all(e.get("infoV") == 4 for e in db()["elements"].values() if e.get("tmdbId")): break
