@@ -116,4 +116,38 @@ if (g) {
   r8 = await (await call("/edition?ean=4006381333948")).json(); ok(r8.edition.tmdb[0].kind === "game" && r8.edition.format === "ps5", "fiche d'un jeu relue");
 }
 
+// ---------- v1.9 : sagas, studios, compilations, film ou jeu ----------
+{
+  const real = globalThis.fetch, seen = [];
+  const J = o => new Response(JSON.stringify(o));
+  globalThis.fetch = async (url, o) => { url = String(url); const b = String((o && o.body) || ""); seen.push([url, b]);
+    if (url.includes("id.twitch.tv")) return J({ access_token: "TW", expires_in: 5000000 });
+    if (url.endsWith("/v4/companies")) return J([{ id: 7, name: "Rockstar North" }, { id: 8, name: "Rockstar Games" }]);
+    if (url.endsWith("/v4/games")) {
+      if (b.includes("collections = (9)")) return J([{ id: 1, name: "GTA III", platforms: [8], game_type: 0, first_release_date: 1003708800 }, { id: 2, name: "GTA III Definitive", platforms: [48], game_type: 9, parent_game: 1, bundles: [5] }]);
+      if (b.includes("where bundles = (5)")) return J([{ id: 1, bundles: [5], collections: [{ id: 9, name: "Grand Theft Auto", games: [1, 2, 5] }] }, { id: 2, bundles: [5, 77] }]);
+      if (b.includes("where id = (5)")) return J([{ id: 5, name: "GTA Trilogy", game_type: 3, platforms: [48] }]);
+      if (b.includes("involved_companies.company = (7,8)")) return J([
+        { id: 1, name: "GTA III", platforms: [8], involved_companies: [{ developer: true, company: { name: "Rockstar North" } }] },
+        { id: 3, name: "Édité seulement", platforms: [8], involved_companies: [{ publisher: true, company: { name: "Rockstar Games" } }] },
+        { id: 4, name: "Mobile seulement", platforms: [39], involved_companies: [{ developer: true, company: { name: "Rockstar Games" } }] }]);
+      return J([]);
+    }
+    const g = url.includes("5051889734512"), f = url.includes("5053083261320"), p3 = url.includes("4006381333931");
+    return J({ itemSummaries: g ? [{ title: "Astro Bot PS5" }, { title: "Astro Bot - PlayStation 5" }] : f ? [{ title: "Scream 6 Blu-ray 4K" }, { title: "Scream VI 4K Ultra HD" }] : p3 ? [{ title: "Uncharted 2 PS3 jeu Blu-ray" }, { title: "Uncharted 2 PS3" }, { title: "Uncharted 2 Playstation 3" }] : [], access_token: "T", expires_in: 7200 }); };
+  const e4 = { DB: fakeD1(), TEST_JWKS: [jwk], IGDB_ID: "tid", IGDB_SECRET: "s", EBAY_ID: "a", EBAY_SECRET: "b" };
+  const get = async path => (await worker.fetch(new Request(R + path, { headers: { Origin: O, Authorization: "Bearer " + await token("u9") } }), e4, {})).json();
+  let j = await get("/games?coll=9"); ok(j.games.length === 2 && j.games[1].parent === 1 && j.games[1].bundles[0] === 5, "jeux d'une saga " + JSON.stringify(j));
+  const n0 = seen.length; await get("/games?coll=9"); ok(seen.length === n0, "saga gardée en mémoire");
+  j = await get("/games?id=5"); ok(j.games[0].items.join() === "1,2" && j.games[0].colls[0].id === 9 && j.games[0].colls[0].n === 3, "compilation : ses jeux et leur saga " + JSON.stringify(j.games[0]));
+  j = await get("/games?studio=" + encodeURIComponent('Rockstar"') + "&m=p"); ok(j.games.length === 1 && j.games[0].id === 1, "studio : jeux développés, sur console " + JSON.stringify(j));
+  ok(seen.some(x => x[1].includes('name ~ "Rockstar"*')), "nom du studio nettoyé");
+  j = await get("/games?by=rockstar"); ok(j.games.length === 2, "recherche par éditeur ou studio");
+  j = await get("/lookup?ean=5051889734512"); ok(j.kind === "game" && j.game.platform === "ps5" && j.game.query === "astro bot", "scan : jeu " + JSON.stringify(j));
+  j = await get("/lookup?ean=5053083261320"); ok(j.kind === "film" && j.format === "4k" && !j.game, "scan : film " + JSON.stringify(j));
+  j = await get("/lookup?ean=4006381333931"); ok(j.kind === "game" && j.game.platform === "ps3", "jeu PS3 « Blu-ray » : bien un jeu " + JSON.stringify(j));
+  j = await get("/lookup?ean=4006381333931"); ok(j.cached && j.kind === "game" && j.game.query, "réponse gardée avec le type");
+  globalThis.fetch = real;
+}
+
 console.log("relais OK :", file.split("/").pop(), n, "vérifications");

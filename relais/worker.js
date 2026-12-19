@@ -222,8 +222,10 @@ export async function ebayLookup(env, ean, game) {
     const v = guessGame(titles, aspects);
     if (game) return { found: !!v.query, query: v.query, format: "", platform: v.platform, box: v.box, publisher: v.publisher, n: items.length, mkt, titles: titles.slice(0, 5) };
     const g = guess(titles, aspects);
-    // Un jeu scanné depuis les films : l'appli passe toute seule dans « Jeux vidéo »
-    if (!g.format && v.share >= .5) g.platform = v.platform;
+    // v1.9 : une seule réponse pour tout ce qui se scanne → film ou jeu, avec les deux fiches devinées
+    const film = titles.filter(t => Object.values(FMT_RX).some(rx => rx.test(t))).length / titles.length;
+    g.kind = v.platform && v.share >= .4 && (v.share > film || !g.format) ? "game" : g.format ? "film" : "";
+    if (v.platform) { g.game = { query: v.query, platform: v.platform, box: v.box, publisher: v.publisher }; if (!g.format) g.platform = v.platform; }
     return { found: !!g.query, ...g, n: items.length, mkt, titles: titles.slice(0, 5) };
   }
   return { found: false };
@@ -297,10 +299,38 @@ export function cleanGame(g) {
   const fr = (g.alternative_names || []).find(a => /french|fran[cç]ais/i.test(a.comment || "") && /[a-z]/i.test(a.name || ""));
   const c = (g.collections || [])[0];
   return { id: g.id, title: fr ? fr.name : g.name, name: g.name, date: g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().slice(0, 10) : "",
+    colls: (g.collections || []).filter(x => x && x.id).map(x => ({ id: x.id, name: x.name, n: (x.games || []).length })), parent: g.parent_game || null, bundles: g.bundles || [], items: g.items || [],
     cover: (g.cover && g.cover.image_id) || null, platforms: [...new Set((g.platforms || []).map(p => PLAT[typeof p === "object" ? p.id : p]).filter(Boolean))],
     devs: co("developer"), pubs: co("publisher"), genres: (g.genres || []).map(x => x.name).slice(0, 4), coll: c ? { id: c.id, name: c.name } : null, type: g.game_type || 0, pop: g.total_rating_count || 0 };
 }
+/* v1.9 : fiches complètes par numéro. Une compilation sans saga prend les sagas de ses jeux, et la liste de ses jeux (items). */
+const IG_FULL = IG_FIELDS.replace(/;$/, ",collections.games,parent_game,bundles;");
+async function gamesById(env, ids) {
+  const list = await igdb(env, "games", IG_FULL + " where id = (" + ids.join(",") + "); limit 50;");
+  const packs = list.filter(g => g.game_type === 3).map(g => g.id);
+  if (packs.length) {
+    const inside = await igdb(env, "games", "fields bundles,collections.name,collections.games; where bundles = (" + packs.join(",") + "); limit 200;").catch(() => []);
+    list.filter(g => g.game_type === 3).forEach(g => {
+      const mine = inside.filter(x => (x.bundles || []).includes(g.id)); g.items = mine.map(x => x.id);
+      if (!(g.collections || []).length) { const m = new Map(); mine.forEach(x => (x.collections || []).forEach(c => m.set(c.id, c))); g.collections = [...m.values()].slice(0, 6); }
+    });
+  }
+  return list.map(cleanGame);
+}
+/* Tous les jeux d'une saga (collection IGDB), par date de sortie */
+const gamesOfColl = async (env, id) => (await igdb(env, "games", IG_FIELDS.replace(/;$/, ",parent_game,bundles;") + " where collections = (" + id + ") & version_parent = null & game_type = (" + IG_TYPES.join(",") + "); sort first_release_date asc; limit 300;")).map(cleanGame);
+/* Jeux d'un studio ou d'un éditeur. names : un ou plusieurs noms ; mode "c" = le nom peut être au milieu ; dev = seulement les jeux développés */
+async function gamesOfStudio(env, names, mode, dev) {
+  const safe = names.map(n => n.replace(/["\\;]/g, " ").replace(/\s+/g, " ").trim()).filter(n => n.length > 1).slice(0, 5); if (!safe.length) return [];
+  const cs = await igdb(env, "companies", "fields id,name; where " + safe.map(n => "name ~ " + (mode === "c" && n.length > 3 ? "*" : "") + "\"" + n + "\"*").join(" | ") + "; limit 100;");
+  if (!cs.length) return [];
+  const list = await igdb(env, "games", IG_FIELDS + " where involved_companies.company = (" + cs.map(c => c.id).join(",") + ") & version_parent = null & game_type = (" + IG_TYPES.join(",") + "); sort total_rating_count desc; limit 250;");
+  const ok = new Set(cs.map(c => c.name));
+  return list.filter(g => (g.involved_companies || []).some(c => c.company && ok.has(c.company.name) && (!dev || c.developer))).map(cleanGame).filter(g => g.platforms.length).slice(0, 150);
+}
 const gameCache = new Map();
+/* Garde une réponse en mémoire (le relais est partagé : chaque saga n'est demandée qu'une fois de temps en temps) */
+async function keep(key, make) { if (gameCache.has(key)) return gameCache.get(key); const v = await make(); if (gameCache.size > 300) gameCache.clear(); gameCache.set(key, v); return v; }
 async function searchGames(env, q) {
   const key = norm(q); if (gameCache.has(key)) return gameCache.get(key);
   const safe = q.replace(/["\\;]/g, " ").replace(/\s+/g, " ").trim(); if (!safe) return [];
@@ -320,16 +350,20 @@ async function searchGames(env, q) {
 async function games(db, env, uid, u) {
   if (!env.IGDB_ID || !env.IGDB_SECRET) return json({ error: "Recherche de jeux pas encore branchée", off: true }, 503);
   const ids = (u.searchParams.get("id") || "").split(",").map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 50), q = clean(u.searchParams.get("q"), 100);
-  if (!ids.length && !q) return json({ games: [] });
+  const coll = Math.floor(Number(u.searchParams.get("coll"))) || 0, studio = clean(u.searchParams.get("studio"), 200), by = clean(u.searchParams.get("by"), 80);
+  if (!ids.length && !q && !coll && !studio && !by) return json({ games: [] });
   if (!await quota(db, "g:" + uid, uid.startsWith("ip:") ? 150 : 1500)) return err("Limite de recherches du jour atteinte", 429);
   try {
-    if (ids.length) return json({ games: (await igdb(env, "games", IG_FIELDS + " where id = (" + ids.join(",") + "); limit 50;")).map(cleanGame) });
+    if (ids.length) return json({ games: await gamesById(env, ids) });
+    if (coll > 0) return json({ games: await keep("coll:" + coll, () => gamesOfColl(env, coll)) });
+    if (studio) return json({ games: await keep("studio:" + norm(studio) + u.searchParams.get("m"), () => gamesOfStudio(env, studio.split("|"), u.searchParams.get("m"), true)) });
+    if (by) return json({ games: await keep("by:" + norm(by), () => gamesOfStudio(env, [by], "c", false)) });
     return json({ games: await searchGames(env, q) });
   } catch (e) { return json({ error: "Base de jeux indisponible", why: String(e && e.message) }, 502); }
 }
 
 async function lookup(db, env, uid, ean, game) {
-  const key = game ? "g:" + ean : ean;
+  const key = (game ? "g:" : "2:") + ean;
   const row = await db.prepare("SELECT data, at FROM lookups WHERE ean = ?").bind(key).first();
   if (row) { const d = JSON.parse(row.data); if (Date.now() - row.at < (d.found ? LOOKUP_TTL : LOOKUP_TTL_NONE)) return json({ ...d, ean, cached: true }); }
   if (!env.EBAY_ID || !env.EBAY_SECRET) return json({ found: false, ean, off: true });
@@ -339,7 +373,7 @@ async function lookup(db, env, uid, ean, game) {
   let res;
   try { res = await ebayLookup(env, ean, game); } catch (e) { return json({ found: false, ean, error: "eBay indisponible", why: String(e && e.message) }, 502); }
   const keep = { found: res.found, query: res.query || "", format: res.format || "", box: res.box || "", publisher: res.publisher || "", year: res.year || null, src: "ebay" };
-  if (res.platform) keep.platform = res.platform;
+  ["platform", "kind", "game"].forEach(k => { if (res[k]) keep[k] = res[k]; });
   await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run();
   return json({ ...keep, ean, n: res.n || 0, mkt: res.mkt || "", titles: res.titles || [] });
 }

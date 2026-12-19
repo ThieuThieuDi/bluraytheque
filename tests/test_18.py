@@ -1,4 +1,4 @@
-"""Précieux 1.8 (étape 3 : jeux vidéo) — parcours complet avec base, TMDB et relais simulés.
+"""Précieux 1.9 (étape 3 : jeux vidéo, audit de Mathieu du 19 déc.) — parcours complet avec base, TMDB et relais simulés.
 À lancer avec test_17.py et test_15.py (films : rien ne doit bouger)."""
 import json, threading, http.server, functools, base64, urllib.parse, os
 from playwright.sync_api import sync_playwright
@@ -13,108 +13,155 @@ def ok(c, m):
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-def G(i, t, d, pl, dev, genres, coll=None, cover="co"): return {"id": i, "title": t, "name": t, "date": d, "cover": f"{cover}{i}", "platforms": pl, "devs": [dev], "pubs": ["Sony"], "genres": genres, "coll": coll, "type": 0, "pop": 50}
-GAMES = [G(1, "Astro Bot", "2024-09-06", ["ps5"], "Team Asobi", ["Platform"]), G(2, "Astro Bot Rescue Mission", "2018-10-02", ["ps4"], "Japan Studio", ["Platform"]),
-  G(3, "Cyberpunk 2077", "2020-12-10", ["ps4", "xone", "pc", "ps5", "xsx"], "CD Projekt RED", ["Role-playing (RPG)", "Shooter"]), G(4, "God of War", "2018-04-20", ["ps4", "pc"], "Santa Monica Studio", ["Hack and slash/Beat 'em up"]),
-  G(5, "God of War Ragnarök", "2022-11-09", ["ps4", "ps5"], "Santa Monica Studio", ["Adventure"])]
-POSTS = []; TMDB = []; DOWN = {"games": False}
-LOOK = {"5051889734512": {"found": True, "query": "PS5 : Astro Bot", "platform": "ps5", "box": "standard", "publisher": "SONY"}, "4006381333931": {"found": False}}
-BASE = {"3388337129463": {"ean": "3388337129463", "title": "God of War", "tmdb": [{"id": 4, "kind": "game"}], "format": "ps4", "box": "steelbook", "label": "", "publisher": "Sony", "discs": "", "year": 2018, "cover": None, "status": "a_verifier"},
-        "5053083261320": {"ean": "5053083261320", "title": "Dune", "tmdb": [{"id": 438631, "kind": "movie"}], "format": "4k", "box": "standard", "label": "", "publisher": "", "discs": "", "year": 2021, "cover": None, "status": "verifiee"}}
+def G(i, t, d, pl, dev, genres, coll=None, ty=0, **k): return {"id": i, "title": t, "name": t, "date": d, "cover": f"co{i}", "platforms": pl, "devs": [dev], "pubs": ["Sony"], "genres": genres, "coll": coll, "colls": [{**coll, "n": 5}] if coll else [], "parent": None, "bundles": [], "items": [], "type": ty, "pop": 50, **k}
+GOW = {"id": 70, "name": "God of War"}; GTA = {"id": 71, "name": "Grand Theft Auto"}
+GAMES = [G(1, "Astro Bot", "2024-09-06", ["ps5"], "Team Asobi", ["Platform"]), G(2, "Astro Bot Rescue Mission", "2018-10-02", ["ps4"], "SIE Japan Studio", ["Platform"]),
+  G(3, "Cyberpunk 2077", "2020-12-10", ["ps4", "xone", "pc", "ps5", "xsx"], "CD Projekt RED", ["Role-playing (RPG)", "Shooter"]),
+  G(4, "God of War", "2018-04-20", ["ps4", "pc"], "Santa Monica Studio", ["Adventure"], GOW), G(5, "God of War Ragnarök", "2022-11-09", ["ps4", "ps5"], "Santa Monica Studio", ["Adventure"], GOW),
+  G(6, "God of War III", "2010-03-16", ["ps3"], "SCE Santa Monica Studio", ["Adventure"], GOW), G(7, "God of War III Remastered", "2015-07-14", ["ps4"], "Wholesale Algorithms", ["Adventure"], GOW, 9, parent=6),
+  G(8, "Grand Theft Auto III", "2001-10-22", ["ps2"], "DMA Design", ["Shooter"], GTA), G(9, "Grand Theft Auto V", "2013-09-17", ["ps3", "ps4", "ps5"], "Rockstar North", ["Shooter"], GTA), G(10, "Red Dead Redemption", "2010-05-18", ["ps3"], "Rockstar San Diego", ["Shooter"])]
+POSTS = []; TM = []; DOWN = {"games": False}; OLD = {"v": False}; CALLS = []
+LOOK = {"5051889734512": {"found": True, "query": "x", "format": "", "kind": "game", "platform": "ps5", "game": {"query": "PS5 : Astro Bot", "platform": "ps5", "box": "standard", "publisher": "SONY"}},
+        "3388337129463": {"found": True, "query": "Dune", "format": "4k", "box": "steelbook", "kind": "film"}, "4006381333931": {"found": False}}
+BASE = {"5053083261320": {"ean": "5053083261320", "title": "Dune", "tmdb": [{"id": 438631, "kind": "movie"}], "format": "4k", "box": "standard", "label": "", "publisher": "", "discs": "", "year": 2021, "cover": None, "status": "verifiee"},
+        "5000000000005": {"ean": "5000000000005", "title": "God of War", "tmdb": [{"id": 4, "kind": "game"}], "format": "ps4", "box": "steelbook", "label": "", "publisher": "Sony", "discs": "", "year": 2018, "cover": None, "status": "a_verifier"}}
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
 def relais(route):
     rq = route.request; u = urllib.parse.urlparse(rq.url); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
     send = lambda o, st=200: route.fulfill(status=st, content_type="application/json", body=json.dumps(o), headers=CORS)
+    old = lambda g: {k: v for k, v in g.items() if k not in ("colls", "parent", "bundles", "items")} if OLD["v"] else g
     if rq.method == "OPTIONS": return route.fulfill(status=204, headers=CORS)
     if u.path == "/games":
+        CALLS.append(q)
         if DOWN["games"]: return send({"off": True}, 503)
-        if "id" in q: return send({"games": [g for g in GAMES if str(g["id"]) in q["id"].split(",")]})
-        return send({"games": [g for g in GAMES if q["q"].lower() in g["title"].lower()]})
+        if "id" in q: return send({"games": [old(g) for g in GAMES if str(g["id"]) in q["id"].split(",")]})
+        if OLD["v"] and "q" not in q: return send({"games": []})
+        if "coll" in q: return send({"games": [g for g in GAMES if g["coll"] and str(g["coll"]["id"]) == q["coll"]]})
+        if "studio" in q: ns = q["studio"].lower().split("|"); return send({"games": [g for g in GAMES if any(n in g["devs"][0].lower() for n in ns)]})
+        if "by" in q: return send({"games": [g for g in GAMES if q["by"].lower() in g["devs"][0].lower()]})
+        return send({"games": [old(g) for g in GAMES if q["q"].lower() in g["title"].lower()]})
     if u.path.startswith("/gimg/"): return route.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS)
-    if u.path == "/lookup":
-        r = LOOK.get(q["ean"], {"found": False})
-        return send(r if q.get("t") == "game" else {"found": True, "query": "astro bot", "format": "", "platform": "ps5"} if r.get("platform") else {"found": False})
+    if u.path == "/lookup": return send(LOOK.get(q["ean"], {"found": False}))
     if u.path == "/edition" and rq.method == "GET": return send({"edition": BASE[q["ean"]]}) if q["ean"] in BASE else send({}, 404)
     if rq.method == "POST": b = json.loads(rq.post_data); POSTS.append((u.path, b)); return send({"edition": {**b, "status": "a_verifier", "cover": None}})
     send({}, 404)
-with sync_playwright() as p:
-    br = p.chromium.launch(); ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); page = ctx.new_page()
-    errors = []; page.on("pageerror", lambda e: errors.append(str(e))); page.on("dialog", lambda d: d.accept())
-    page.route("https://api.themoviedb.org/**", lambda r: (TMDB.append(r.request.url), r.fulfill(status=200, content_type="application/json", body='{"results":[]}', headers=CORS)))
-    page.route("https://image.tmdb.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
-    page.route("https://images.igdb.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
-    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais)
-    page.add_init_script(FAKE)
+DUNES = [{"id": 438631, "media_type": "movie", "title": "Dune", "release_date": "2021-09-15", "poster_path": "/d1.jpg"}]
+D2 = {"id": 693134, "title": "Dune : Deuxième partie", "release_date": "2024-02-27", "poster_path": "/d2.jpg"}
+def tmdb(route):
+    u = urllib.parse.urlparse(route.request.url); q = urllib.parse.parse_qs(u.query).get("query", [""])[0].lower(); TM.append((u.path, q)); o = {"results": []}
+    if u.path == "/3/search/multi": o = {"results": DUNES if q == "dune" else [{"id": 120, "media_type": "movie", "title": "Le Seigneur des anneaux", "release_date": "2001-12-18"}] if "seigneur" in q else []}
+    elif u.path == "/3/search/person": o = {"results": [{"id": 137427, "name": "Denis Villeneuve"}] if "villeneuve" in q else []}
+    elif u.path == "/3/person/137427/combined_credits": o = {"crew": [{**DUNES[0], "job": "Director", "popularity": 9}, {**D2, "media_type": "movie", "job": "Director", "popularity": 20}], "cast": []}
+    elif u.path == "/3/collection/726871": o = {"id": 726871, "name": "Dune - Saga", "parts": [DUNES[0], D2]}
+    elif u.path in ("/3/movie/438631", "/3/movie/693134"): o = {**(DUNES[0] if "438631" in u.path else D2), "genres": [], "credits": {"crew": [{"id": 137427, "job": "Director", "name": "Denis Villeneuve"}], "cast": []}, "belongs_to_collection": {"id": 726871, "name": "Dune - Saga"}}
+    elif u.path.startswith("/3/movie/"): o = {"id": int(u.path.split("/")[3]), "title": "x", "genres": [], "credits": {"crew": [], "cast": []}, "release_date": "2001-12-18", "belongs_to_collection": None}
+    route.fulfill(status=200, content_type="application/json", body=json.dumps(o), headers=CORS)
+
+def session(br, old=False):
+    OLD["v"] = old
+    ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); page = ctx.new_page()
+    page.route("https://api.themoviedb.org/**", tmdb)
+    for h in ("https://image.tmdb.org/**", "https://images.igdb.com/**"): page.route(h, lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
+    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais); page.add_init_script(FAKE)
     page.goto(f"http://127.0.0.1:{PORT}/index.html"); page.wait_for_selector(".gshelf"); page.wait_for_timeout(1200)
-    db = lambda: page.evaluate("window.__FAKEDB")
-    T = lambda sel="#app": page.inner_text(sel)
-    w = lambda ms=350: page.wait_for_timeout(ms)
+    return ctx, page
+
+with sync_playwright() as p:
+    br = p.chromium.launch(); ctx, page = session(br); errors = []; dialogs = []
+    page.on("pageerror", lambda e: errors.append(str(e))); page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
+    db = lambda: page.evaluate("window.__FAKEDB"); T = lambda sel="#app": page.inner_text(sel); w = lambda ms=350: page.wait_for_timeout(ms)
     def shot(n):
         if SHOTS: w(400); page.screenshot(path=f"{SHOTS}/{n}.png")
-    def tap(sel): page.locator(sel).first.click(); w()
-    films0 = {k: json.loads(json.dumps(db()[k])) for k in ("series", "elements", "editions", "copies")}
-    ok(any("jeux vidéo" in b["label"] for b in db()["backups"].values()), "copie de sécurité faite avant la première ouverture")
-    print("Changer de collection")
-    ok("FILMS ET SÉRIES" in T().upper(), "ouverture sur les films"); tap('[data-act="uniSheet"]'); shot("1-collections")
-    ok("2 objets" in T("#sheet") and "0 objet" in T("#sheet"), "liste des collections avec le nombre d'objets")
-    tap('#sheet [data-v="games"]'); ok("JEUX VIDÉO" in T().upper() and "premier jeu" in T(), "étagère de jeux vide"); ok(db()["meta"]["settings"]["uni"] == "games", "dernière collection gardée")
-    ok("Consoles" in T() and "Acteurs" not in T(), "vues propres aux jeux"); ok(page.locator(".c3").count() == 0, "aucun film dans les jeux")
-    print("Ajouter par titre")
-    tap('[data-act="openAdd"]'); page.fill("#q", "astro"); w(700); shot("2-recherche")
-    ok(page.locator("#results .res").count() == 2, "résultats IGDB")
-    tap('#results [data-act="gAdd"][data-v="ps5"]'); ok("ajouté" in T("#toast"), "jeu ajouté en une touche")
-    tap('#results [data-act="gAdd"][data-v="wish"][data-id="2"]'); ok(any(e.get("igdbId") == 2 and e["wish"] for e in db()["elements"].values()), "souhait")
-    tap('#results [data-act="gAdd"][data-v="ps5"]'); ok("Astro Bot" in T("#sheet") and "PlayStation 5" in T("#sheet"), "retoucher ouvre l'objet, sans doublon"); shot("3-fiche")
-    ok(sum(c["format"] == "ps5" for c in db()["copies"].values()) == 1, "un seul exemplaire")
-    tap('[data-act="editCopy"]'); shot("4-modifier")
-    tap('[data-act="incomplete"]'); tap('[data-act="setBox"][data-v="steelbook"]'); tap('#sheet .sheet-done .btn')
-    ok("Steelbook" in T("#sheet") and "Incomplet" in T("#sheet"), "steelbook et incomplet affichés")
-    tap('[data-act="editCopy"]'); ok("coffret" not in T("#sheet").lower() and "TMDB" not in T("#sheet"), "pas de mots de film dans la fiche d'un jeu")
-    tap('[data-act="incomplete"]'); tap('[data-act="morePlat"]'); ok("Dreamcast" in T("#sheet") and "Neo Geo" in T("#sheet"), "toutes les consoles proposées"); tap('[data-act="morePlat"]')
-    tap('[data-act="pickCover"]'); ok("Coller" in T("#sheet") and "Blu-ray" not in T("#sheet"), "jaquette d'un jeu"); shot("5-jaquette")
-    w(2600); g1 = next(c for c in db()["copies"].values() if c["format"] == "ps5"); ok(g1.get("coverRef") in db()["covers"], "image recopiée dans la collection")
-    page.evaluate("document.querySelector('#backdrop').click()"); w()
-    tap('[data-act="openAdd"]'); page.fill("#q", "cyberpunk"); w(700); tap('#results .t.tap'); ok("Xbox Series" in T("#sheet"), "fiche : consoles où le jeu est sorti"); shot("6-choix-console")
-    tap('#sheet [data-act="gAdd"][data-v="ps4"]'); ok("Nouvel objet" in T("#sheet"), "objet créé, réglages ouverts"); tap('[data-act="addEdSheet"]'); tap('[data-act="haveFmt"][data-v="pc"]'); tap('#sheet .sheet-done .btn')
-    ok("autres éditions de ce jeu" in T("#sheet").lower(), "même jeu sur deux consoles = deux objets"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    tap('[data-act="openAdd"]'); page.fill("#q", "god of guerre ragnarök"); w(1000); ok("Ragnarök" in page.locator("#results .res").first.inner_text(), "titre mal connu : le plus proche d'abord"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    tap('[data-act="openAdd"]'); page.fill("#q", "Jeu introuvable"); w(700); tap('[data-act="gManual"]'); ok("Dreamcast" in T("#sheet"), "jeu inconnu : ajout à la main"); tap('#sheet [data-act="gAdd"][data-v="dc"]'); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    print("Scanner")
-    def scan(code): tap('[data-act="openAdd"]'); tap('[data-act="scanAdd"]'); page.fill("#scanCode", code); tap('[data-act="scanCodeOk"]'); w(900)
-    scan("5051889734512"); ok("préparée automatiquement" in T("#sheet") and "Astro Bot" in T("#sheet"), "code inconnu : fiche préparée"); shot("7-scan")
-    ok(page.locator('#sheet [data-act="scanFmt"].on').get_attribute("data-v") == "ps5", "console trouvée"); tap('[data-act="scanSubmit"]'); w(500)
-    ok(POSTS[-1][1]["tmdb"] == [{"id": 1, "kind": "game"}] and POSTS[-1][1]["format"] == "ps5", "partagé dans la Base"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    scan("3388337129463"); ok("God of War" in T("#sheet") and "Steelbook" in T("#sheet"), "code connu de la Base"); tap('[data-act="addFromBase"]'); w(600); ok(any(e.get("igdbId") == 4 for e in db()["elements"].values()), "jeu créé depuis la Base"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    scan("5053083261320"); ok("Dune" in T("#sheet") and db()["meta"]["settings"]["uni"] == "films", "un film scanné depuis les jeux : retour aux films"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    scan("5051889734512"); w(900); ok(db()["meta"]["settings"]["uni"] == "games" and "Astro Bot" in T("#sheet"), "un jeu scanné depuis les films : passage aux jeux"); page.evaluate("document.querySelector('#backdrop').click()"); w(); shot("8-etagere")
-    print("Vues")
-    ok(page.locator(".gshelf .c3").count() == 6, f"6 objets sur l'étagère ({page.locator('.gshelf .c3').count()})")
+    def tap(sel, ms=350): page.locator(sel).first.click(timeout=8000); w(ms)
+    def close(): page.evaluate("document.querySelector('#backdrop').click()"); w()
     def view(v): page.locator(f'#app [data-act="view"][data-v="{v}"]').click(); w()
-    view("platform"); ok("PlayStation 5" in T("#cbody") and "Dreamcast" in T("#cbody") and "Pas encore" not in T("#cbody"), "par console"); shot("9-consoles")
-    view("director"); ok("Team Asobi" in T("#cbody"), "par développeur"); page.locator('#cbody .saga-head').first.click(); w(); ok("filmographie" not in T("#sheet"), "pas de filmographie pour un studio"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    view("genre"); ok("Plateforme" in T("#cbody"), "par genre, en français"); view("decade"); ok("Années 2020" in T("#cbody"), "par année")
-    view("collection"); ok("Terre du Milieu" not in T("#cbody"), "les sagas de films restent chez les films"); tap('[data-act="newSaga"]'); ok("modèle" not in T("#sheet"), "pas de modèles de films"); page.fill("#newSagaName", "God of War"); tap('[data-act="createSagaOk"]')
-    sid = next(s for s in db()["series"].values() if s["name"] == "God of War"); ok(sid["universe"] == "games", "saga de jeux")
-    page.evaluate("document.querySelector('#backdrop').click()"); w()
-    gw = next(e for e in db()["elements"].values() if e.get("igdbId") == 4)
-    view("shelf"); page.locator(f'.c3[data-id="{next(c["id"] for c in db()["copies"].values() if c["elementId"] == gw["id"])}"]').click(); w(); tap('[data-act="pickSaga"]'); ok("Terre du Milieu" not in T("#sheet"), "choix : sagas de jeux seulement"); tap('[data-act="chooseSaga"]'); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    view("collection"); tap(f'[data-act="openGroup"][data-id="{sid["id"]}"]'); tap('[data-act="sagaAddTitle"]'); page.fill("#q", "ragna"); w(700); tap('#results [data-act="gAdd"][data-v="saga"]'); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    ok("1 / 2" in T("#cbody"), "saga : 1 sur 2, le manquant apparaît"); shot("10-saga")
-    view("shelf"); tap('[data-act="toggleSearch"]'); page.fill("#cq", "dreamcast"); w(); ok(page.locator(".gshelf .c3").count() == 1, "recherche par console"); page.fill("#cq", ""); tap('[data-act="toggleSearch"]')
-    tap('[data-act="openSort"]'); ok("Développeur" in T("#sheet") and "4K" not in T("#sheet"), "tris des jeux"); tap('[data-act="setSort"][data-v="format"]'); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    tap('.counter'); n = page.locator(".gshelf .c3").count(); ok(0 < n < 6, "tuile d'une console = filtre"); tap('.counter')
-    print("Panne de la base de jeux"); DOWN["games"] = True
-    tap('[data-act="openAdd"]'); page.fill("#q", "zelda"); w(700); ok("pas encore branchée" in T("#sheet") and "ajouter" in T("#sheet"), "message clair, ajout à la main possible"); page.evaluate("document.querySelector('#backdrop').click()"); w()
-    print("Retirer, exporter, retour aux films")
-    tid = next(c["id"] for c in db()["copies"].values() if c["format"] == "dc"); page.locator(f'.c3[data-id="{tid}"]').click(); w(); tap('[data-act="editCopy"]'); tap('[data-act="delCopy"]'); ok(tid not in db()["copies"], "jeu retiré")
-    page.locator('nav [data-v="settings"]').click(); w()
+    def game(i): return next((e for e in db()["elements"].values() if e.get("igdbId") == i), None)
+    def film(i): return next((e for e in db()["elements"].values() if e.get("tmdbId") == i), None)
+    def saga(n): return next((s for s in db()["series"].values() if s["name"] == n), None)
+    films0 = {k: json.loads(json.dumps(db()[k])) for k in ("series", "editions", "copies")}
+    ok(any("1.9" in b["label"] for b in db()["backups"].values()), "copie de sécurité avant la 1.9")
+
+    print("Barre du bas, profil")
+    ok(T("nav").split() == ["Bibliothèque", "Souhaits"], "barre : Bibliothèque, +, Souhaits"); shot("01-accueil")
+    tap('#app [data-act="tab"][data-v="settings"]'); ok("Profil" in T() and "Copies de sécurité" in T() and "note moyenne" in T(), "profil : statistiques et réglages"); shot("02-profil")
+    tap('nav [data-v="collection"]')
+
+    print("+ : deux portes, recherche partout, à la chaîne")
+    tap('[data-act="openAdd"]'); ok(page.locator("#sheet .big2 button").count() == 2, "deux boutons : Scanner, Ajout manuel"); shot("03-plus")
+    tap('[data-act="manualAdd"]'); page.fill("#q", "dune"); w(900); ok("Films et séries" in T("#results") and "Jeux vidéo" in T("#results"), "films et jeux cherchés en même temps"); shot("04-manuel")
+    tap('#results [data-act="addEl"][data-v="4k"]', 1500); ok("1 ajouté" in T("#sheet") and page.input_value("#q") == "dune", "ajouté, on reste sur place")
+    page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1500); ok("2 ajoutés" in T("#sheet"), "un jeu à la suite, sans quitter l'écran (depuis les films)"); shot("05-chaine")
+    s = saga("God of War"); ok(s and s["universe"] == "games" and s["igdbColl"] == 70, "saga de jeux créée toute seule à l'ajout")
+    ids = [db()["elements"][i]["igdbId"] for i in s["items"]]; ok(ids == [6, 4, 5], f"manquants compris, par date, sans le remaster {ids}")
+    page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="7"]', 1500); s = saga("God of War"); ok(game(7)["id"] in s["items"], "le remaster que j'ai rejoint sa saga tout seul")
+    page.fill("#q", "astro"); w(900); tap('#results [data-act="gAdd"][data-v="wish"][data-id="2"]')
+    tap('[data-act="addBy"][data-v="who"]'); page.fill("#q", "villeneuve"); w(900); ok(page.locator("#results .res").count() == 2 and "Deuxième partie" in page.locator("#results .res").first.inner_text(), "recherche par réalisateur")
+    page.fill("#q", "rockstar"); w(900); ok(page.locator("#results .res").count() == 2, "recherche par studio"); shot("06-par-studio")
+    tap('[data-act="addBy"][data-v="title"]'); page.fill("#q", "Introuvable"); w(900); tap('[data-act="gManual"]'); tap('#sheet [data-act="morePlat"]') if page.locator('#sheet [data-act="gAdd"][data-v="dc"]').count() == 0 else None; tap('#sheet [data-act="gAdd"][data-v="dc"]'); ok("4 ajoutés" in T("#sheet"), "jeu ajouté à la main, retour à la recherche")
+    page.fill("#q", "Film perdu"); w(900); tap('[data-act="fManual"]'); tap('[data-act="fManAdd"][data-v="dvd"]'); ok(any(e["title"] == "Film perdu" for e in db()["elements"].values()), "film ajouté à la main"); close()
+
+    print("Scanner : reconnaît tout seul, à la chaîne")
+    def scan(code, ms=1300):
+        if not page.locator("#scanCode").count(): tap('[data-act="openAdd"]'); tap('[data-act="scanAdd"]')
+        page.fill("#scanCode", code); tap('[data-act="scanCodeOk"]', ms)
+    tap('[data-act="uniSheet"]'); tap('#sheet [data-v="films"]')
+    scan("5051889734512"); ok("Astro Bot" in T("#sheet") and "préparée automatiquement" in T("#sheet") and page.locator('#sheet [data-act="scanUni"].on').get_attribute("data-v") == "games", "jeu reconnu depuis les films"); shot("07-scan-jeu")
+    tap('[data-act="scanSubmit"]', 1300); ok(page.locator("#scanCode").count() == 1 and "1 ajouté" in T("#sheet"), "le scanner se rouvre, l'objet est listé"); shot("08-scan-chaine")
+    ok(POSTS[-1][1]["tmdb"] == [{"id": 1, "kind": "game"}], "fiche partagée")
+    scan("5053083261320"); ok("Dune" in T("#sheet"), "film reconnu juste après un jeu"); tap('[data-act="addFromBase"]', 1300); ok("2 ajoutés" in T("#sheet"), "film ajouté à la suite")
+    scan("5053083261320"); ok("Tu l'as déjà" in T("#sheet") and not dialogs, "déjà dans ma collection : dit sans fenêtre grise"); tap('[data-act="scanAdd"]')
+    scan("5000000000005"); tap('[data-act="addFromBase"]', 1300); ok("3 ajoutés" in T("#sheet"), "jeu connu de la Base")
+    scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 2, "code inconnu : je peux dire film ou jeu"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
+
+    print("Fiche : on coche directement")
+    tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); shot("09-etagere-jeux")
+    cid = next(c["id"] for c in db()["copies"].values() if c["elementId"] == game(4)["id"] and c["format"] == "ps4"); page.locator(f'.c3[data-id="{cid}"]').click(); w()
+    ok("Pas joué" in T("#sheet") and "Sans notice" in T("#sheet") and "Modifier" not in T("#sheet") and page.locator("#sheet input").count() == 0, "fiche courte, sans « Modifier »"); shot("10-fiche-jeu")
+    tap('[data-act="done"]'); tap('[data-act="rate"][data-v="4"]'); tap('[data-act="miss"][data-v="notice"]'); tap('[data-act="setBox"][data-v="collector"]')
+    e = game(4); c = db()["copies"][cid]; ok(e["done"] and e["rating"] == 4 and c["miss"] == ["notice"] and c["incomplete"] and "Sans notice" in T("#sheet .objline"), "joué, noté, sans notice : enregistré"); shot("11-fiche-cochee")
+    tap('[data-act="miss"][data-v=""]'); ok(db()["copies"][cid]["miss"] == [] and page.locator("#sheet .chip.on", has_text="Complet").count() == 1, "complet en une touche")
+    tap('[data-act="rate"][data-v="4"]'); ok(game(4)["rating"] == 0, "retoucher la note l'enlève"); tap('[data-act="rate"][data-v="5"]')
+    tap('[data-act="editCopy"]'); ok("PlayStation 4" in T("#sheet") and page.locator('[data-edf="barcode"]').count() == 1, "le reste est dans « Détails de l'édition »"); page.fill('[data-edf="label"]', "Day One"); w(900); tap("#sheet .sheet-done .btn"); ok("Day One" in T("#sheet .objline"), "détail enregistré")
+    ok("n° 2 sur 3" in T("#sheet"), "saga affichée avec sa position"); close()
+    tap('[data-act="uniSheet"]'); tap('#sheet [data-v="films"]'); page.locator(".c3").first.click(); w(); ok("Pas vu" in T("#sheet"), "films : vu / pas vu"); tap('[data-act="done"]'); tap('[data-act="rate"][data-v="3"]'); shot("12-fiche-film"); close()
+    ok(saga("Dune") and saga("Dune")["tmdbColl"] == 726871, "film : saga officielle créée toute seule à l'ajout")
+    tap('[data-act="openSort"]'); tap('[data-act="setFilter"][data-v="done"]'); close(); ok(page.locator(".gshelf .c3").count() == 1, "étagère : seulement les films vus"); tap('#app [data-act="setFilter"][data-v="all"]')
+
+    print("Sagas, studios, consoles")
+    tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); view("collection"); t = T("#cbody"); ok("God of War" in t and "Nouvelle saga" not in t and page.locator("#cbody .film.missing").count() >= 1, "saga : manquants visibles, pas de création"); shot("13-sagas")
+    g6 = game(6)["id"]; ok(page.locator(f'#cbody [data-id="{g6}"]').count() == 0, "l'original d'un remaster que j'ai n'est pas « manquant »")
+    view("director"); t = T("#cbody"); ok("Santa Monica Studio" in t and "SCE" not in t and "Japan Studio" not in t, "studios généraux seulement, ceux dont j'ai un jeu")
+    tap('#cbody .saga-head[data-id="Santa Monica Studio"]', 900); t = T("#sheet"); ok("Ses autres jeux" in t and "God of War III" in t, "studio : ses autres jeux"); shot("14-studio"); close()
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "theft auto v"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"]', 1500) if page.locator('#results [data-act="gAdd"][data-v="ps4"]').count() else tap('#results [data-act="gAdd"]', 1500); close()
+    view("shelf"); view("director"); ok("Rockstar Games" in T("#cbody") and "North" not in T("#cbody"), "Rockstar North → Rockstar Games")
+    tap('#cbody .saga-head[data-id="Rockstar Games"]', 900); ok("Red Dead Redemption" in T("#sheet"), "catalogue de toutes les branches"); tap('#sheet [data-act="gTile"]'); ok("Je l'ai sur" in T("#sheet").replace("JE L'AI SUR", "Je l'ai sur"), "fiche d'un jeu du catalogue"); tap('#sheet [data-act="gAdd"][data-v="wish"]', 600); ok("Ses autres jeux" in T("#sheet") and game(10)["wish"], "souhait, puis retour au studio"); close()
+    view("platform"); t = T("#cbody"); ok("PlayStation" in t and "Sega" in t and page.locator("#cbody .maker").count() == 2 and t.index("PlayStation") < t.index("Sega"), "consoles rangées par constructeur"); shot("15-consoles")
+    tap("#cbody .consh"); ok("PlayStation 5" in T("#sheet"), "ouvrir une console"); close()
+
+    print("Tris propres à chaque vue")
+    tap('[data-act="openSort"]'); tap('[data-act="setGsort"][data-v="name"]'); tap('[data-act="setSort"][data-v="rating"]'); close(); ok(page.locator("#cbody .maker").count() == 0, "consoles : autre rangement")
+    view("shelf"); tap('[data-act="openSort"]'); tap('[data-act="setSort"][data-v="titleDesc"]'); close(); st = db()["meta"]["settings"]
+    ok(st["sorts"] == {"games_platform": "rating", "games_shelf": "titleDesc"} and st["gsort"] == {"g_platform": "name"}, f"chaque vue garde son tri {st['sorts']}")
+    view("decade"); tap('[data-act="openSort"]'); tap('[data-act="setGsort"][data-v="old"]'); close(); ok(T("#cbody").index("2010") < T("#cbody").index("2020"), "années : anciennes d'abord")
+
+    print("Souhaits")
+    tap('nav [data-v="wish"]'); t = T(); ok("Astro Bot Rescue Mission" in t and "Red Dead Redemption" in t and "Envoyer ma liste" in t, "liste de souhaits"); shot("16-souhaits")
+    tap(f'#app [data-act="openEl"][data-id="{game(2)["id"]}"]'); shot("17-fiche-souhait"); tap('#sheet [data-act="haveFmt"][data-v="ps4"]', 900); close(); ok("Rescue Mission" not in T(), "souhait obtenu : il quitte la liste")
+    tap('nav [data-v="collection"]')
+
+    print("Panne, export, films intacts"); DOWN["games"] = True
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "zelda"); w(900); ok("pas encore branchée" in T("#sheet") and "à la main" in T("#sheet"), "base de jeux en panne : message clair"); close(); DOWN["games"] = False
+    tap('#app [data-act="tab"][data-v="settings"]')
     with page.expect_download() as dl: tap('[data-act="export"]')
-    ex = json.load(open(dl.value.path())); ok(any(e["universe"] == "games" for e in ex["elements"].values()) and len(ex["copies"]) == len(db()["copies"]), "les jeux partent dans l'export")
-    page.locator('nav [data-v="collection"]').click(); w(); tap('[data-act="uniSheet"]'); tap('#sheet [data-v="films"]'); ok(page.locator(".gshelf .c3").count() == 2 and "Blu-ray" in T(), "les films sont intacts à l'écran")
-    d = db(); w(6500); d = db()
-    core = lambda o: {k: v for k, v in o.items() if k not in ("coverRef", "cover")}
-    ok(all(core(d["copies"][k]) == core(v) for k, v in films0["copies"].items()) and all(d["editions"][k] == v for k, v in films0["editions"].items()) and all(d["series"][k]["items"] == v["items"] for k, v in films0["series"].items()), "données des films inchangées")
-    ok(all(e.get("tmdbId") is None and not e.get("noMatch") for e in d["elements"].values() if e["universe"] == "games"), "aucun jeu n'a été cherché sur TMDB")
-    ok(not page.evaluate("window.__FAKE_REJECTS || 0"), "aucune écriture refusée (format Firestore)"); ok(not errors, f"aucune erreur JavaScript {errors}")
+    ex = json.load(open(dl.value.path())); ok(len(ex["copies"]) == len(db()["copies"]) and any(e.get("rating") for e in ex["elements"].values()), "export : jeux, notes et vus compris"); shot("18-profil-rempli")
+    w(5000); d = db(); core = lambda o: {k: v for k, v in o.items() if k not in ("coverRef", "cover")}
+    ok(all(core(d["copies"][k]) == core(v) for k, v in films0["copies"].items()) and all(d["editions"][k] == v for k, v in films0["editions"].items()) and all(d["series"][k]["items"] == v["items"] for k, v in films0["series"].items()), "objets et sagas d'avant : inchangés")
+    ok(all(i in d["elements"] for s in d["series"].values() for i in s["items"]) and all(c["elementId"] in d["elements"] and c["editionId"] in d["editions"] for c in d["copies"].values()), "données cohérentes")
+    ok(not any("astro" in q for _, q in TM if q not in ("astro",)), "pas de titres de jeux envoyés en boucle à TMDB"); ok(not page.evaluate("window.__FAKE_REJECTS || 0"), "aucune écriture refusée (format Firestore)"); ok(not errors, f"aucune erreur JavaScript {errors}")
+    ctx.close()
+
+    print("Avec le relais d'avant (pas encore mis à jour)"); ctx, page = session(br, old=True); errors = []; page.on("pageerror", lambda e: errors.append(str(e)))
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1800)
+    s = saga("God of War"); ok(s and len(s["items"]) == 3, "saga de jeux retrouvée par son nom"); close(); tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); view("director"); tap("#cbody .saga-head", 900); ok("indisponible pour l'instant" in T("#sheet"), "studio : message clair"); ok(not errors, f"aucune erreur {errors}")
     br.close()
 print(f"\nTOUT EST BON : {n_ok} vérifications")

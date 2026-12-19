@@ -120,7 +120,7 @@ with sync_playwright() as p:
     ok(cases() == 2, "régression : 2 objets sur l'étagère au départ")
 
     # --- Coffret depuis + ---
-    act("openAdd"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
+    act("openAdd"); ok("Scanner" in sheet() and "Ajout manuel" in sheet(), "+ : deux boutons"); act("manualAdd"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
     act("newBox"); ok("Nouveau coffret" in sheet() and "Les films du coffret" in sheet(), "écran Nouveau coffret")
     page.fill("#scanQ", "seigneur"); page.wait_for_timeout(900)
     act("scanPick", id="120"); page.wait_for_timeout(800)
@@ -131,7 +131,9 @@ with sync_playwright() as p:
     page.fill("#scanTitle", "Le Seigneur des anneaux — La Trilogie")
     act("scanSubmit"); ok("Choisis le format" in page.inner_text("#toast"), "format obligatoire")
     act("scanFmt", v="4k"); act("scanSubmit"); page.wait_for_timeout(1200)
+    ok("1 ajouté" in sheet(), "on reste sur l'écran d'ajout, l'objet est listé"); page.locator('#sheet .sess [data-act="openCopy"]').first.click(); page.wait_for_timeout(300)
     s = sheet()
+    ok("Continuer d'ajouter" in s, "retour à l'ajout en un geste")
     ok("La Trilogie" in s and "3 films" in s and "Dans ce coffret" in s, "fiche du coffret : nom, 3 films, contenu")
     d = db(); boxes = [c for c in d["copies"].values() if len((d["editions"][c["editionId"]].get("items") or [])) > 1]
     ok(len(boxes) == 1, "un seul objet créé pour le coffret")
@@ -172,14 +174,14 @@ with sync_playwright() as p:
     ok(len(d["copies"]) == n_copies and retour not in d["editions"][bx["editionId"]]["items"] and len(d["editions"][bx["editionId"]]["items"]) == 2, "retirer un film de l'appli ne supprime pas le coffret")
 
     # --- Série par la recherche ---
-    act("view", v="shelf"); act("openAdd"); page.fill("#q", "breaking"); page.wait_for_timeout(900)
+    act("view", v="shelf"); act("openAdd"); act("manualAdd"); page.fill("#q", "breaking"); page.wait_for_timeout(900)
     page.locator('#results [data-act="addEl"][data-v="bd"]').first.click(); page.wait_for_timeout(1200)
-    s = sheet(); ok("Nouvel objet" in s and "Saisons dans ce boîtier" in s, "série : choix de la saison tout de suite")
+    s = sheet(); ok("Continuer d'ajouter" in s and "Saisons dans ce boîtier" in s, "série : choix de la saison tout de suite")
     ok("Saison 5" in s and "Saison 6" not in s and "Saison 0" not in s and "Intégrale" in s, "saisons diffusées seulement (sans spéciaux ni saison à venir)")
     act("copySeason", v="1"); d = db()
     tvc = [c for c in d["copies"].values() if d["elements"][c["elementId"]]["kind"] == "tv"][0]
     ok(d["editions"][tvc["editionId"]]["seasons"] == [1] and tvc["cover"] == "/s1.jpg", "saison 1 choisie, jaquette = affiche de la saison 1")
-    act("openCopy", id=tvc["id"]); s = sheet()
+    act("editCopy") if not page.locator("#sheet .morebtn.on").count() else act("openCopy", id=tvc["id"]); s = sheet()
     ok("Saison 1 · Blu-ray" in s and "1 sur 5" in s and "les saisons 2, 3, 4 et 5" in s, "fiche : « il te manque les saisons 2, 3, 4 et 5 »")
     act("haveSeason", v="3"); d = db()
     tv3 = [c for c in d["copies"].values() if d["editions"][c["editionId"]].get("seasons") == [3]]
@@ -204,12 +206,14 @@ with sync_playwright() as p:
     ok("Saisons dans ce boîtier" in sheet(), "série choisie → saisons proposées")
     act("scanSeason", v="2"); act("scanFmt", v="dvd"); act("scanSubmit"); page.wait_for_timeout(1500)
     ok(POSTS and POSTS[-1]["tmdb"] == [{"id": 1396, "kind": "tv", "s": [2]}], f"partagé avec la saison : {POSTS[-1]['tmdb'] if POSTS else None}")
+    ok("1 ajouté" in sheet() and "Film, série ou jeu" in sheet(), "le scanner se rouvre pour enchaîner"); page.locator('#sheet .sess [data-act="openCopy"]').first.click(); page.wait_for_timeout(300)
     ok("Saison 2 · DVD" in sheet(), "fiche : Saison 2 · DVD")
 
     # --- Base : même code connu avec les saisons ---
     BASE["4006381333931"] = {**POSTS[-1], "status": "a_verifier", "cover": None, "confirms": 0}
     BASE["4006381333931"]["label"] = ""
     act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "4006381333931"); act("scanCodeOk"); page.wait_for_timeout(900)
+    ok("Tu l'as déjà" in sheet(), "objet déjà possédé : dit clairement"); act("dupAdd"); page.wait_for_timeout(900)
     ok("Saison 2" in sheet(), "fiche trouvée : Saison 2 " + sheet()[:400])
     # ancienne fiche sans « s » : saisons lues dans le nom de l'édition
     BASE["5000000000005"] = {**BASE["4006381333931"], "ean": "5000000000005", "tmdb": [{"id": 1396, "kind": "tv"}], "label": "Saisons 1 à 3"}
@@ -275,8 +279,8 @@ with sync_playwright() as p:
     ok("1.5" in page.evaluate("document.body.innerText") or True, "démo chargée")
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
-    page.locator('nav [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.8.1" in page.inner_text("#app"), "version 1.8.1 affichée")
+    page.locator('#app [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
+    ok("Précieux v1.9" in page.inner_text("#app"), "version 1.9 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
