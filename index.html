@@ -525,7 +525,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.15.1";
+const VERSION = "1.15.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -2308,9 +2308,11 @@ function renderResults(){
   const sec = (u, label, list, row, busy, err) => {
     if (only !== "all" && only !== u) return "";
     const max = only === "all" ? 5 : 40;
+    // Livres : les éditions principales (et ce que j'ai déjà), le reste derrière « Voir tout »
+    const short = u === "books" && only === "books" && ui.addBy !== "who" && list.length > 9 && ui.allB !== q, keep = (r, i) => !short || i < 6 || bookMine(r);
     if (only === "all" && !list.length && !busy && !err && (ui.rf || []).length + (ui.rg || []).length + (ui.rb || []).length) return "";   // rien ici, mais trouvé à côté : on se tait
-    return `<div class="sech"><b>${label}</b>${only === "all" && list.length > max ? `<button data-act="addOnly" data-v="${u}">Tout voir (${list.length})</button>` : ""}</div>` +
-      (list.slice(0, max).map(row).join("") || `<div class="sub" style="margin:8px 0 0">${busy ? "Recherche…" : err || "Rien trouvé."}</div>`);
+    return `<div class="sech"><b>${label}</b>${only === "all" && list.length > max ? `<button data-act="addOnly" data-v="${u}" data-all="1">Tout voir (${list.length})</button>` : ""}</div>` +
+      (list.slice(0, max).map((r, i) => keep(r, i) ? row(r, i) : "").join("") + (short ? `<button class="btn" data-act="allBooks">Voir tout (${list.length})</button>` : "") || `<div class="sub" style="margin:8px 0 0">${busy ? "Recherche…" : err || "Rien trouvé."}</div>`);
   };
   const F = sec("films", "Films et séries", ui.rf || [], filmRow, ui.busyF, noKey ? "Ajoute ta clé TMDB dans Profil → Réglages." : ui.ferr), G = sec("games", "Jeux vidéo", ui.rg || [], gameRow, ui.busyG, ui.gerr ? GERR[ui.gerr] || GERR.net : "");
   const B = sec("books", "Mangas, BD et livres", ui.rb || [], bookRow, ui.busyB, ui.berr ? "Pas de connexion à la BnF : réessaie." : "");
@@ -2555,7 +2557,7 @@ function parseRec(r){
   name = serName(name);
   const st = sub || (name && flat(serName(t0)) !== flat(name) && !parseVols((t0.match(/(tomes?|vol\S*)\s*\[?\d+.*$/i) || [""])[0]).length ? t0 : "");
   const base = parseRec.base(ean, btype, pubRaw, label, yr, F);
-  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, box, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", coll: c225 && flat(c225) !== flat(name) ? c225 : "", raw: cap1(t0.replace(/^["«\s]+([^"]*?)["»\s]+$/, "$1")), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
+  return { ...base, name, vols, vol: vols.length === 1 ? vols[0] : null, stitle: st, parent, box, date: dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : "", lang: g("101", "a"), coll: c225 && flat(c225) !== flat(name) ? c225 : "", raw: cap1(t0.replace(/^["«\s]+([^"]*?)["»\s]+$/, "$1")), ok: (parent ? 4 : 0) + (vols.length ? 2 : 0) + (base.authors.length ? 1 : 0) };
 }
 /* Ce que toute notice donne : code, type, éditeur, auteurs, année */
 parseRec.base = (ean, btype, pubRaw, label, yr, F) => {
@@ -2875,13 +2877,14 @@ function bookGroups(recs, q, vol, all){
     if (!g.ser) return [g]; const l = editions(g.l.filter(b => b.vols.length < 2), recs.moms, g.key, g.l[0].btype), big = l.filter(c => c.v.max >= 2);
     return big.length ? [...big.map(c => ({ ...g, key: c.key, l: c.recs, c })), ...l.filter(c => c.v.max < 2 && c.recs.length).slice(0, 4).map(c => ({ ...g, key: "1|" + c.key, ser: false, l: c.recs }))] : [g];
   }).map(g => { const v = g.ser ? volsFrom(g.l) : null, b = g.l.slice().sort((a, c) => c.ok - a.ok || (c.year || 0) - (a.year || 0))[0]; return { ...g, b, name: g.ser ? (v.name || b.name) + (g.c && g.c.ed ? ` (${g.c.ed})` : "") : b.raw, base: g.ser ? v.name || b.name : "", max: v ? v.max : 0, v }; });
-  const sc = g => { const n = flat(g.base || g.name); return (n === k ? 100 : n.startsWith(k) ? 40 : n.includes(k) ? 20 : 0) + Math.min(19, g.l.length / 8) - (g.b.btype === "book" ? 2 : 0) + (g.ser && g.max >= 2 ? 30 : 0); };
+  const sc = g => { const n = flat(g.base || g.name); return (n === k ? 100 : n.startsWith(k) ? 40 : n.includes(k) ? 20 : 0) + Math.min(19, g.l.length / 8) - (g.b.btype === "book" ? 2 : 0) + (g.ser && g.max >= 2 ? 30 : 0) - (g.b.lang && g.b.lang !== "fre" ? 25 : 0) - (g.c && /coffret|gros caract/i.test(g.c.ed) ? 15 : 0); };   // en français d'abord
   const kw = k.split(" ").filter(w => w.length > 2), near = out.filter(g => !kw.length || kw.every(w => flat(g.name + " " + (g.b.stitle || "")).includes(w)));   // le catalogue renvoie aussi des livres qui n'ont rien à voir
   const rows = []; (near.length ? near : out).sort((a, b) => sc(b) - sc(a)).slice(0, all || 40).forEach((g, i) => {
     if (g.ser && g.max >= 2) { const r = g.v.vols.get(vol); if (vol !== null && i === 0 && r) { const b = g.l.filter(x => x.vol === vol).sort((x, y) => (y.ean === r.ean) - (x.ean === r.ean))[0]; if (b) rows.push({ one: { ...b, name: g.name, ...(g.c && g.c.ed ? { bkey: g.key } : {}) } }); } rows.push({ ser: g, b: { ...g.b, name: g.name, base: g.base, bkey: g.key, arks: g.c ? g.c.arks : undefined, parent: g.c ? g.c.arks[0] || "" : g.b.parent, max: g.max, authors: g.v.authors.length ? g.v.authors : g.b.authors } }); }
     else rows.push({ one: g.b }); });
   return rows;
 }
+const bookMine = r => r.ser ? seriesList("books").some(x => x.bkey === r.ser.key) : !!findBook(r.one);
 const bookLine = b => [BT[b.btype].label, b.pub, (b.authors || []).slice(0, 2).join(", "), b.year].filter(Boolean).join(" · ");
 function bookRow(r, i){
   if (r.ser) { const s = seriesList("books").find(x => x.bkey === r.ser.key), n = s ? pileNum(s) : null, f = r.ser.v.vols.get(1) || [...r.ser.v.vols.values()][0] || {};
@@ -3699,7 +3702,8 @@ const actions = {
   openAdd: () => { Object.assign(ui, { addSaga: "", session: [], query: "", rf: [], rg: [], rb: [], addOnly: "all", addBy: "title" }); addSheet(); },
   manualAdd: () => manualSheet(),
   addBy: v => { ui.addBy = v; manualSheet(); if (ui.query.trim()) search(ui.query); },
-  addOnly: v => { ui.addOnly = v; manualSheet(); },
+  addOnly: (v, b) => { ui.addOnly = v; if (b && b.dataset.all) ui.allB = ui.query.trim(); manualSheet(); },
+  allBooks: () => { ui.allB = ui.query.trim(); renderResults(); },
   fManual: () => { const t = ui.query.trim(); if (!t) return; ui.sheet = { type: "fman", t };
     openSheet(`<h3>${esc(t)}</h3><div class="seg seg3">${FMT_UI.map(x => `<button data-act="fManAdd" data-v="${x}">${FMT[x].label}</button>`).join("")}</div><button class="btn" data-act="gBack">← Retour</button>`); },
   fManAdd: v => { const t = ui.sheet.t, id = uid("f");

@@ -48,6 +48,7 @@ serie(WD, 0, "41073139", "Walking dead", "Delcourt", 6, 2007, KI, "26 cm"); seri
 serie(BAT, 0, "42707071", "Batman", "Urban comics", 5, 2012, SN, "27 cm"); serie(BAT, 1, "43912021", "Batman", "Urban comics", 3, 2014, LO, "27 cm")
 serie(HP, 0, "37012608", "Harry Potter", "Gallimard", 4, 1998, RO, "18 cm", k="z", cls="823", k608="Romans", x215="275 p.", c225=("Folio junior",)); serie(HP, 1, "45694519", "Harry Potter", "Gallimard", 3, 2017, RO, "22 cm", k="z", cls="809", c225=("Grand format",))
 R += [rec(ck("978207057001"), "Harry Potter illustré", "Gallimard", "2016", who=RO, orig="eng", k="t", x215="1 vol. (247 p.)", size="28 cm")]
+R += [rec(ck(f"9782130{n:05d}"), f"Le guide numéro {n} de Harry Potter", "Puf", str(2000 + n), who=(("Smadja", f"Isa{n}", "070"),), k="z", cls="803") for n in range(1, 13)]
 NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
 import unicodedata
 fl = lambda s: " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).split())
