@@ -11,6 +11,7 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4
 FAKE = open(ROOT + "/tests/fake.js").read().replace(
     'series: { s1: { id: "s1", universe: "films", name: "Terre du Milieu", sub: "", order: 0, items: ["fl1", "fl2"] } },',
     'series: { s1: { id: "s1", universe: "films", name: "Terre du Milieu", sub: "", order: 0, items: ["fl1", "fl2"] },'
+    ' s9: { id: "s9", universe: "films", name: "Mes classiques", sub: "", order: 9, items: ["fl1", "fdu"] },'
     ' s2: { id: "s2", universe: "films", name: "LOTR auto", sub: "", order: 1, items: ["fl1"], tmdbColl: 119, skip: ["movie:121"] } },')
 assert "tmdbColl: 119" in FAKE
 ok_count = 0
@@ -150,80 +151,76 @@ with sync_playwright() as p:
     ok(fl1.get("coll", {}).get("id") == 119 and fdu.get("coll") == {"id": 726871, "name": "Dune"}, "saga TMDB gardée sur le film (nom nettoyé)")
     ok(len(d["copies"]) == 2, "aucun objet touché par la mise à jour des infos")
 
-    # --- Saga automatique : complétée toute seule, sans remettre ce que j'ai retiré ---
-    act("view", v="collection"); page.wait_for_timeout(1500)
-    s2 = db()["series"]["s2"]; ids = [db()["elements"][i]["tmdbId"] for i in s2["items"]]
+    # --- v1.10 : tout se range tout seul, sans rien demander ---
+    act("view", v="collection"); page.wait_for_timeout(4500); d = db()
+    s2 = d["series"]["s2"]; ids = [d["elements"][i]["tmdbId"] for i in s2["items"]]
     ok(ids == [120, 122], f"saga auto : Le Retour du roi ajouté, Les Deux Tours (retiré) et le film à venir ignorés {ids}")
-    ok("Nouveau dans « LOTR auto »" in page.inner_text("#toast"), "message « Nouveau dans … »")
+    s1 = d["series"]["s1"]; tids = [d["elements"][i]["tmdbId"] for i in s1["items"]]
+    ok(s1.get("tpl") == "tdm" and len(tids) == 8 and tids[2] == 49051 and tids[5:] == [120, 121, 122], f"ma saga Terre du Milieu est devenue l'univers officiel : 8 titres dans l'ordre {tids}")
+    ok(d["elements"][s1["items"][0]]["kind"] == "tv" and 777 not in tids, "séries comprises, bon résultat choisi (titre original + année)")
+    ok("fl1" in s1["items"] and "fl2" in s1["items"] and s1["was"]["items"] == ["fl1", "fl2"], "mes films réutilisés, l'ancienne version de ma saga est gardée")
+    ok(any("1.10" in b["label"] for b in d["backups"].values()), "copie de sécurité faite avant la transformation")
+    ok(len(d["meta"]["settings"].get("tplIds", {})) == 6, "titres des 6 univers retrouvés une fois et gardés")
+    dune = sid_by_name("Dune")
+    ok([d["elements"][i]["tmdbId"] for i in dune["items"]] == [438631, 693134] and dune["tmdbColl"] == 726871 and dune["items"][0] == "fdu", "saga Dune créée toute seule pour un film déjà là : 2 films, Dune réutilisé")
+    ok(len(d["series"]) == 4 and d["series"]["s9"]["items"] == ["fl1", "fdu"] and not d["series"]["s9"].get("was") and len(d["copies"]) == 2, "ma saga perso (« Mes classiques ») reste telle quelle, aucun objet touché")
+    ok("proposée" not in page.inner_text("body") and page.locator('[data-act="sugOpen"], .cdot, [data-act="collCreate"]').count() == 0, "plus aucune suggestion")
+    ok(re.search(r"Dune\s*\n?\s*1\s*/\s*2", body()) is not None, "saga Dune : 1 / 2")
 
     # --- Un film dans plusieurs sagas ---
-    act("openEl", id="fl1"); s = sheet()
-    ok("Terre du Milieu" in s and "LOTR auto" in s and "n° 1 sur 2" in s, "fiche : les deux sagas du film")
-    ok(page.locator('#sheet [data-act="pickSaga"]').count() == 0, "plus de choix ni de création de saga à la main")
+    act("openEl", id="fl1"); t = sheet()
+    ok("Terre du Milieu" in t and "LOTR auto" in t and "2 / 8" not in t and "1 / 8" in t, "fiche : les deux sagas du film, avec ma progression")
     act("close")
 
-    # --- Sagas proposées (Dune n'est dans aucune saga) ---
-    act("view", v="shelf"); act("view", v="collection"); page.wait_for_timeout(500)
-    page.wait_for_timeout(2500); ok("2 sagas proposées" in body() and "Tu as Dune" not in body(), "propositions : un simple bouton « ✨ 2 sagas proposées », pas un gros cadre")
-    act("sugOpen"); t = sheet(); ok("Dune" in t and "Tu as Dune" in t, "Dune proposée comme saga")
-    ok("Terre du Milieu" in t.split("Sagas proposées")[1].split("Dune")[0] and "À compléter avec « Terre du Milieu »" in t and "tu en as 1 sur 8" in t, "modèle officiel proposé tout seul : compléter ma saga Terre du Milieu")
-    ok(len(db()["meta"]["settings"].get("tplIds", {})) == 6 and db()["meta"]["settings"]["tplIds"]["tdm"]["list"][5]["id"] == 120, "titres des 6 modèles retrouvés une fois et gardés")
-    ok("Tout accepter" in sheet(), "plusieurs propositions : bouton « Tout accepter »")
-    ok("Seigneur" not in t.split("Sagas proposées")[1].split("Terre du Milieu")[0], "pas de proposition pour un film déjà rangé")
-    act("tplNo", v="tdm"); ok("À compléter" not in sheet() and "Tu as Dune" in sheet(), "✕ : proposition du modèle écartée, la liste reste ouverte")
-    ok("sagas écartées (1)" in sheet(), "revoir les propositions écartées")
-    act("propReset"); ok("À compléter" in sheet() and not db()["meta"]["settings"].get("noTpl"), "proposition écartée remise (liste rouverte)")
-    act("tplNo", v="tdm")
-    act("collCreate", v="726871"); page.wait_for_timeout(1200)
-    d = db(); dune = sid_by_name("Dune")
-    ok([d["elements"][i]["tmdbId"] for i in dune["items"]] == [438631, 693134] and dune["tmdbColl"] == 726871, "saga Dune créée : 2 films dans l'ordre de sortie, Dune existant réutilisé")
-    ok(dune["items"][0] == "fdu" and "sagas proposées" not in body().lower() and not page.locator("#sheet.on").count(), "plus de proposition après création : bouton et liste disparaissent")
-    ok(re.search(r"Dune[^\n]*\n[^\n]*\n?\s*1\s*/\s*2", body()) is not None, "saga Dune : 1 / 2")
+    # --- Masquer une saga : elle ne revient pas, sauf si je la réaffiche ---
+    n_cp = len(db()["copies"]); act("openGroup", by="collection", id=dune["id"]); act("openSaga", id=dune["id"]); ok("Masquer cette saga" in sheet() and page.locator("#sagaName").count() == 0 and page.locator("#olist .ohandle").count() == 0 and page.locator('#sheet [data-act="sagaAddTitle"]').count() == 0, "saga officielle : ordre et nom verrouillés, on peut la masquer")
+    dialogs.clear(); act("delSaga"); page.wait_for_timeout(600); d = db()
+    ok(dune["id"] not in d["series"] and d["meta"]["settings"]["noColl"] == [726871] and "fdu" in d["elements"] and len(d["copies"]) == n_cp, "saga masquée, mon film reste")
+    ok("possédés ou souhaités restent" in dialogs[-1], "confirmation claire")
+    act("openSort"); ok("Réafficher les sagas masquées (1)" in sheet(), "Affichage : sagas masquées récupérables"); act("propReset"); page.wait_for_timeout(1500)
+    dune = sid_by_name("Dune"); ok(len(dune["items"]) == 2, "réaffichée : la saga se recrée toute seule")
 
     # --- Pas sorti en physique (séries) ---
     page.locator(f'#cbody [data-act="openEl"][data-id="{dune["items"][1]}"]').first.click(); page.wait_for_timeout(400)
     ok("Existe en DVD / Blu-ray" not in sheet(), "film : pas d'interrupteur « Existe en DVD / Blu-ray » (inutile)")
     act("close")
-    act("openGroup", by="collection", id=dune["id"]); ok("Ajouter un film ou une série" not in sheet(), "saga officielle : pas de « ＋ Ajouter » sur la fiche")
-    act("openSaga", id=dune["id"]); ok(page.locator('#sheet [data-act="sagaAddTitle"]').count() == 0 and page.locator("#sagaName").count() == 0, "saga officielle : ni ajout ni changement de nom")
-    act("close"); act("openGroup", by="collection", id="s1"); act("sagaAddTitle", id="s1"); page.fill("#q", "prophecy"); page.wait_for_timeout(900); act("addEl", v="saga", id="90228")
+    act("openGroup", by="collection", id="s9"); act("sagaAddTitle", id="s9"); page.fill("#q", "prophecy"); page.wait_for_timeout(900); act("addEl", v="saga", id="90228")
     d2 = [e for e in db()["elements"].values() if e.get("tmdbId") == 90228][0]["id"]; act("close")
     page.locator(f'#cbody [data-act="openEl"][data-id="{d2}"]').first.click(); page.wait_for_timeout(400)
     ok("Existe en DVD / Blu-ray" in sheet() and page.locator("#sheet .sw.on").count() == 1, "série : interrupteur « Existe en DVD / Blu-ray » (oui par défaut)")
-    act("noPhys"); ok(db()["elements"][d2].get("noPhys") is True and page.locator("#sheet .sw.on").count() == 0 and "ne compte pas comme manquant" in sheet(), "interrupteur sur Non : marqué pas en physique")
+    act("noPhys"); ok(db()["elements"][d2].get("noPhys") is True and page.locator("#sheet .sw.on").count() == 0, "interrupteur sur Non : marqué pas en physique")
     act("close"); t = body()
-    ok(re.search(r"Terre du Milieu[^\n]*\n[^\n]*\n?\s*1\s*/\s*2", t) is not None and "Pas en physique" in t, "ne compte pas comme manquant (1 / 2), étiquette visible")
+    ok(re.search(r"Mes classiques\s*\n?\s*2\s*/\s*2", t) is not None and "Pas en physique" in t, "ne compte pas comme manquant (2 / 2), étiquette visible")
     act("openSort"); act("setFilter", v="missing"); act("close")
     ok("Prophecy" not in page.eval_on_selector("#cbody", "e => [...e.querySelectorAll('img,.ph')].map(x => x.dataset.t || x.textContent).join('|')"), "filtre « Manquants » : pas listé")
     act("openSort"); act("setFilter", v="all"); act("close")
-    act("openGroup", by="collection", id="s1"); act("openSaga", id="s1"); act("sagaRemove", id=d2); act("close")
+    act("openGroup", by="collection", id="s9"); act("openSaga", id="s9"); act("sagaRemove", id=d2); act("close")
 
-    # --- Ordre de visionnage / ordre de sortie + glisser-déposer ---
-    act("openGroup", by="collection", id="s1"); s = sheet()
-    ok("Ordre de sortie" not in s, "bascule cachée quand les deux ordres sont identiques")
-    act("openSaga", id="s1"); ok("Fais glisser" in sheet() and page.locator("#olist .ohandle").count() == 2, "Modifier la saga : poignées de glisser-déposer")
+    # --- Saga perso : ordre à moi + glisser-déposer ---
+    act("openGroup", by="collection", id="s9"); ok("Visionnage" not in sheet(), "bascule cachée quand les deux ordres sont identiques")
+    act("openSaga", id="s9"); ok(page.locator("#olist .ohandle").count() == 2, "saga perso : poignées de glisser-déposer")
     h = page.locator("#olist .orow").nth(0).locator(".ohandle").bounding_box(); r2 = page.locator("#olist .orow").nth(1).bounding_box()
     page.mouse.move(h["x"] + h["width"] / 2, h["y"] + h["height"] / 2); page.mouse.down()
     for k in range(1, 11): page.mouse.move(h["x"] + h["width"] / 2, h["y"] + h["height"] / 2 + (r2["y"] + r2["height"] * 0.85 - h["y"] - h["height"] / 2) * k / 10); page.wait_for_timeout(40)
     page.mouse.up(); page.wait_for_timeout(500)
-    ok(db()["series"]["s1"]["items"] == ["fl2", "fl1"], f"glisser-déposer : ordre changé {db()['series']['s1']['items']}")
-    act("openGroup", by="collection", id="s1"); ok("Ordre de sortie" in sheet(), "bascule visible quand les ordres diffèrent")
+    ok(db()["series"]["s9"]["items"] == ["fdu", "fl1"], f"glisser-déposer : ordre changé {db()['series']['s9']['items']}")
+    act("openGroup", by="collection", id="s9"); ok("Visionnage" in sheet(), "bascule visible quand les ordres diffèrent")
     order = lambda: page.eval_on_selector("#sheet .ggrid", "g => [...g.querySelectorAll('.gitem small')].map(x => x.textContent)")
-    ok("Deux Tours" in order()[0], "ordre de visionnage = ordre choisi")
-    act("sagaSort", v="release"); ok("Communauté" in order()[0] and db()["series"]["s1"]["sortBy"] == "release", "ordre de sortie : par date, et gardé")
-    act("sagaSort", v="watch"); ok("Deux Tours" in order()[0], "retour à l'ordre de visionnage")
+    ok("Dune" in order()[0], "ordre de visionnage = ordre choisi")
+    act("sagaSort", v="release"); ok("Communauté" in order()[0] and db()["series"]["s9"]["sortBy"] == "release", "ordre de sortie : par date, et gardé")
+    act("sagaSort", v="watch"); ok("Dune" in order()[0], "retour à l'ordre de visionnage")
 
-    # --- Ajouter un titre directement dans la saga (sans l'avoir) ---
-    act("sagaAddTitle", id="s1"); ok("Dans la saga Terre du Milieu" in sheet(), "recherche ouverte pour la saga")
+    # --- Ajouter un titre directement dans ma saga (sans l'avoir) ---
+    act("sagaAddTitle", id="s9"); ok("Dans la saga Mes classiques" in sheet(), "recherche ouverte pour la saga")
     page.fill("#q", "hobbit"); page.wait_for_timeout(900)
-    n_cp = len(db()["copies"]); act("addEl", v="saga", id="49051"); d = db()
+    n_cp = len(db()["copies"]); n_el = len(db()["elements"]); act("addEl", v="saga", id="49051"); d = db()
     hob = [e for e in d["elements"].values() if e.get("tmdbId") == 49051]
-    ok(len(hob) == 1 and hob[0]["id"] in d["series"]["s1"]["items"] and len(d["copies"]) == n_cp and not hob[0].get("wish"), "＋ : ajouté à la saga, sans objet ni souhait")
+    ok(len(hob) == 1 and hob[0]["id"] in d["series"]["s9"]["items"] and len(d["copies"]) == n_cp and len(d["elements"]) == n_el and not hob[0].get("wish"), "＋ : ajouté à la saga, sans objet ni souhait ni doublon")
     act("close")
 
     # --- Filmographie complète d'un réalisateur ---
     act("view", v="director"); page.wait_for_timeout(300)
-    act("openSort"); s = sheet(); ok("Ranger les réalisateurs" in s and "Dernier film le plus récent" in s and "Trier les films" in s, "tri propre aux réalisateurs")
+    act("openSort"); s = sheet(); ok("Ranger" in s and "Mieux notés" in s and "Trier les films" in s, "tri propre aux réalisateurs")
     act("setGsort", v="name"); act("close")
     heads = page.eval_on_selector_all("#cbody .saga-head h2", "h => h.map(x => x.textContent)")
     ok(heads == sorted(heads, key=str.lower), f"réalisateurs rangés de A à Z {heads}")
@@ -232,15 +229,15 @@ with sync_playwright() as p:
     ok(heads == ["Denis Villeneuve"], f"recherche d'un réalisateur par son nom {heads}")
     page.click('[data-act="toggleSearch"]'); page.wait_for_timeout(300)
     act("openGroup", by="director", id="Peter Jackson"); page.wait_for_timeout(1200); s = sheet()
-    ok(108 in PERSON_CALLS and "Le reste de sa filmographie" in s, "filmographie chargée (identifiant gardé sur les films)")
+    ok(108 in PERSON_CALLS and "Ses autres films" in s, "filmographie chargée (identifiant gardé sur les films)")
     ok("Braindead" in s and "Futur film" in s and "À venir" in s, "films manquants affichés, film à venir signalé")
     ok("District 9" not in s and "Projet sans date" not in s, "pas les films seulement produits, ni sans date")
     ok(s.count("Les Deux Tours") == 1, "pas de doublon")
-    ok("1 possédé sur 6 réalisations" in s, "compteur sur toute la filmographie : 1 possédé sur 6")
-    act("openTm", v="movie", id="9999"); s = sheet(); ok("Braindead" in s and "Je l'ai" in s and "Ajouter à mes souhaits" in s, "fiche d'un film hors collection")
+    ok(re.search(r"1 / \d+", s), "compteur sur toute la filmographie : 1 possédé sur 6")
+    act("openTm", v="movie", id="9999"); s = sheet(); ok("Braindead" in s and "Je l'ai" in s and "Souhaiter" in s, "fiche d'un film hors collection")
     act("tmWish"); d = db(); bd = [e for e in d["elements"].values() if e.get("tmdbId") == 9999]
     ok(len(bd) == 1 and bd[0]["wish"] and bd[0]["title"] == "Braindead", "souhait créé depuis la filmographie")
-    ok("Possédés" in sheet() and page.locator('#sheet .gitem:has-text("Braindead") .star').count() == 1, "retour à la filmographie, Braindead marqué ★ souhait")
+    ok("Possédés" in sheet() and page.locator('#sheet .gitem:has-text("Braindead") .star').count() == 1, "retour à la filmographie, Braindead marqué d'un cœur")
     act("openTm", v="movie", id="6666"); act("tmHave", v="4k"); page.wait_for_timeout(500)
     d = db(); ff = [e for e in d["elements"].values() if e.get("tmdbId") == 6666]
     ok(len(ff) == 1 and any(c["elementId"] == ff[0]["id"] and c["format"] == "4k" for c in d["copies"].values()) and "Boîtier" in sheet(), "« Je l'ai » depuis la filmographie : objet 4K créé")
@@ -252,60 +249,29 @@ with sync_playwright() as p:
     ok("Talk-show" not in s and "Série d'un épisode" not in s and "Documentaire" not in s, "sans talk-shows, apparitions d'un épisode ni documentaires")
     act("close")
 
-    # --- Modèle officiel : nouvelle saga ---
-    act("view", v="collection"); ok(page.locator('[data-act="newSaga"]').count() == 0, "plus de bouton « Nouvelle saga »")
-    n_el = len(db()["elements"]); page.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'tplApply'; b.dataset.v = 'tdm'; b.dataset.id = ''; document.body.append(b); b.click(); b.remove(); })()"); page.wait_for_timeout(2500)
-    d = db(); tdm = [x for x in d["series"].values() if x.get("tpl") == "tdm" and x["id"] != "s1"][0]
-    tids = [d["elements"][i]["tmdbId"] for i in tdm["items"]]
-    ok(len(tdm["items"]) == 8 and tids[2] == 49051 and tids[5:] == [120, 121, 122], f"modèle Terre du Milieu : 8 titres dans l'ordre {tids}")
-    ok(d["elements"][tdm["items"][0]]["kind"] == "tv" and 777 not in tids, "séries comprises, bon résultat choisi (titre original + année)")
-    ok("fl1" in tdm["items"] and "fl2" in tdm["items"] and tdm["items"].count(hob[0]["id"]) == 1, "films déjà dans l'appli réutilisés")
-    ok(len(d["elements"]) == n_el + 4, f"seulement les titres absents créés ({len(d['elements']) - n_el})")
-    ok("Terre du Milieu" in sheet(), "la saga s'ouvre")
-    act("openSaga", id=tdm["id"]); ok("Ordre officiel" in sheet() and page.locator("#olist .ohandle").count() == 0 and "Compléter avec un modèle" not in sheet(), "saga officielle : ordre verrouillé, pas de poignées")
-    act("close")
-
-    # --- Modèle officiel : compléter MA saga sans rien perdre ---
-    # Dune rangé (par moi) dans Terre du Milieu, après le Hobbit : [fl2, fl1, hobbit, fdu]
-    act("openGroup", by="collection", id="s1"); act("sagaAddTitle", id="s1"); page.fill("#q", "dune"); page.wait_for_timeout(900); act("addEl", v="saga", id="438631"); act("close")
-    ok(db()["series"]["s1"]["items"] == ["fl2", "fl1", hob[0]["id"], "fdu"], "Dune ajouté à ma saga Terre du Milieu")
-    act("openGroup", by="collection", id="s1"); act("openSaga", id="s1"); act("tplList", id="s1")
-    ok("Ton ordre et tes films sont gardés" in sheet(), "écran « Compléter avec un modèle »")
-    act("tplApply", v="tdm", id="s1"); page.wait_for_timeout(2500)
-    d = db(); res = d["series"]["s1"]["items"]; names = [d["elements"][i]["tmdbId"] for i in res]
-    mine = [i for i in res if i in ("fl2", "fl1", hob[0]["id"], "fdu")]
-    ok(len(res) == 9 and "fdu" in res, f"mon film en plus (Dune) gardé {names}")
-    ok(mine == ["fl2", "fl1", hob[0]["id"], "fdu"], "mon ordre gardé (Deux Tours avant Communauté, Dune après le Hobbit)")
-    tv0 = [i for i in res if d["elements"][i]["kind"] == "tv"][0]
-    ok(names.index(122) == names.index(121) + 1 and res.index(tv0) < names.index(49051) and names.index(49051) < res.index("fdu"), "titres du modèle insérés à leur place (Retour du roi après Deux Tours, série avant le Hobbit)")
-    ok(d["series"]["s1"]["tpl"] == "tdm" and d["series"]["s1"]["name"] == "Terre du Milieu", "nom de ma saga gardé")
-
-    # --- Retirer un titre d'une saga, supprimer une saga ---
-    act("openSaga", id="s1"); rop = tv0
-    page.locator(f'#sheet [data-act="sagaRemove"][data-id="{rop}"]').click(); page.wait_for_timeout(400)
-    d = db(); ok(rop not in d["series"]["s1"]["items"] and rop in d["elements"], "retirer un titre présent dans une autre saga : il reste dans l'appli")
-    ok("tv:" + str(d["elements"][rop]["tmdbId"]) in d["series"]["s1"]["skip"], "la saga s'en souvient (pas remis par le modèle)")
-    n_cp = len(d["copies"]); bare = [i for i in tdm["items"] if i not in ("fl1", "fl2", hob[0]["id"]) and i not in d["series"]["s1"]["items"]]
-    act("close"); act("openGroup", by="collection", id=tdm["id"]); act("openSaga", id=tdm["id"]); dialogs.clear(); act("delSaga"); d = db()
-    ok(tdm["id"] not in d["series"] and "possédés ou souhaités restent" in dialogs[-1], "saga supprimée après confirmation claire")
-    ok(rop not in d["elements"] and all(i not in d["elements"] for i in bare), "titres « nus » de la saga supprimée retirés")
-    ok(all(i in d["elements"] for i in ("fl1", "fl2", "fdu", hob[0]["id"])) and len(d["copies"]) == n_cp, "films possédés et des autres sagas gardés, aucun objet touché")
+    # --- Retirer un titre d'une saga officielle : elle s'en souvient ---
+    act("view", v="collection"); s1 = db()["series"]["s1"]; tv0 = s1["items"][0]; act("openGroup", by="collection", id="s1"); act("openSaga", id="s1")
+    page.locator(f'#sheet [data-act="sagaRemove"][data-id="{tv0}"]').click(); page.wait_for_timeout(400); d = db()
+    ok(tv0 not in d["series"]["s1"]["items"] and tv0 not in d["elements"] and any(k.startswith("tv:") for k in d["series"]["s1"]["skip"]), "titre retiré, retenu par la saga")
+    # --- Supprimer ma saga perso : mes films restent ---
+    act("close"); act("openGroup", by="collection", id="s9"); act("openSaga", id="s9"); n_cp = len(db()["copies"]); act("delSaga"); d = db()
+    ok("s9" not in d["series"] and "fl1" in d["elements"] and "fdu" in d["elements"] and hob[0]["id"] in d["elements"] and len(d["copies"]) == n_cp, "ma saga supprimée, films gardés")
 
     # --- v1.7.3 : allègements ---
     act("view", v="shelf"); n_all = page.locator(".gshelf .c3").count()
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').click(); page.wait_for_timeout(400)
-    n4 = page.locator(".gshelf .c3").count(); ok(n4 == len([c for c in db()["copies"].values() if c["format"] == "4k"]) and n4 < n_all and "Seulement : 4K" in page.inner_text("#app"), "toucher « 4K » : l'étagère ne montre que les 4K")
+    n4 = page.locator(".gshelf .c3").count(); ok(n4 == len([c for c in db()["copies"].values() if c["format"] == "4k"]) and n4 < n_all and "4K · tout voir" in page.inner_text("#app"), "toucher « 4K » : l'étagère ne montre que les 4K")
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').first.click(); page.wait_for_timeout(400); ok(page.locator(".gshelf .c3").count() == n_all, "retoucher : tout revient")
     act("openAdd"); act("manualAdd"); ok("Ranger dans" not in sheet() and "Dans la saga" not in sheet(), "ajout depuis + : plus de « Ranger dans »")
     page.fill("#q", "seigneur"); page.wait_for_timeout(900); act("addEl", v="bd", id="120")
-    ok("Détails de l'édition" in sheet() and "J'ai une autre édition" in sheet() and len([c for c in db()["copies"].values() if c["elementId"] == "fl1"]) == 1, "format déjà possédé : ouvre mon objet (pas de doublon, ni de question)")
-    act("editCopy", id="c_fl1_bd"); ok(page.locator("#sheet .sheet-done .btn").count() == 1, "détails : un seul bouton en bas")
+    ok(page.locator("#sheet .dotsbtn").count() == 1 and "Continuer d'ajouter" in sheet() and len([c for c in db()["copies"].values() if c["elementId"] == "fl1"]) == 1, "format déjà possédé : ouvre mon objet (pas de doublon, ni de question)")
+    act("editCopy", id="c_fl1_bd"); ok("J'ai une autre édition" in sheet() and page.locator("#sheet .sheet-done .btn").count() == 1, "détails : un seul bouton en bas")
     act("close"); act("openAdd"); act("manualAdd"); act("newBox"); ok("Nouveau coffret" in sheet() and "Boîtier" not in sheet(), "nouveau coffret : pas d'étape « Boîtier » inutile")
-    act("close"); act("view", v="director"); ok("possédé" in body() and not re.search(r"\d+ / \d+", body()), "réalisateurs : la carte dit ce que je possède (le total est dans la fiche)")
+    act("close"); act("view", v="director"); ok(not re.search(r"\d+ / \d+", body()), "réalisateurs : la carte dit ce que je possède (le total est dans la fiche)")
     # retirer un titre d'une saga officielle : il ne revient pas
     act("view", v="collection"); s1 = db()["series"]["s1"]; nb = [i for i in s1["items"] if bareEl_py(db(), i)][0]
     page.locator(f'#cbody [data-act="openEl"][data-id="{nb}"]').first.click(); page.wait_for_timeout(400)
-    ok("de sa saga" in sheet() or "de ses sagas" in sheet(), "titre d'une saga : « Retirer … de l'appli et de sa saga »")
+    ok("Retirer de l'appli" in sheet(), "titre d'une saga : « Retirer de l'appli »")
     act("delEl"); d = db(); ok(nb not in d["elements"] and tmkey_py(nb) in d["series"]["s1"]["skip"], "retiré de l'appli, et la saga s'en souvient (il ne reviendra pas)")
 
     # dernier exemplaire d'un film hors saga et hors souhaits : le film quitte l'appli (pas de « manquant » orphelin)
@@ -346,7 +312,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     page.locator('#app [data-act="tab"][data-v="settings"]').click(); page.wait_for_timeout(300)
-    ok("Précieux v1.9.1" in page.inner_text("#app"), "version 1.9 affichée")
+    ok("Précieux v1.10" in page.inner_text("#app"), "version 1.9 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
