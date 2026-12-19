@@ -382,7 +382,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.7.6";
+const VERSION = "1.7.7";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1306,7 +1306,7 @@ function onboardingCard(){
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
   const cps = Object.values(S.copies), n = f => cps.filter(c => c.format === f).length;
-  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]];
+  const tiles = [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
   const hasN = notifs().length > 0, custom = (ui.view !== "shelf" && ui.filter !== "all") || curSort() !== "watch";
   return `
   <header class="hero">
