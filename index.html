@@ -552,7 +552,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.17";
+const VERSION = "1.17.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -3632,9 +3632,13 @@ async function resolveInfo(force){
    Une série de cartes = UNE fiche « series » (universe « cards ») qui contient mes cartes : cards[id] = { n: n°, t: nom, i: image, o: depuis quand je l'ai (0 = non), w: souhait, r: note, v: version, l: langue, e: état, m: mot, p: photo }.
    La liste complète d'une série vient du catalogue (branche « catalogue », préparée chaque jour par robot/cartes.mjs) et n'est jamais recopiée chez moi.
    Série libre (free) : pas de catalogue, les numéros vont de « from » à « to ». */
-const CATS = ["https://cdn.jsdelivr.net/gh/ThieuThieuDi/bluraytheque@catalogue/", "https://raw.githubusercontent.com/ThieuThieuDi/bluraytheque/catalogue/"], catMem = {}, catGot = {};
+/* v1.17.1 : index.json donne le n° exact (sha) de la copie du jour ; tous les autres fichiers sont lus dans cette copie-là, jamais un mélange de deux jours */
+const CAT_J = "https://cdn.jsdelivr.net/gh/ThieuThieuDi/bluraytheque@", CAT_R = "https://raw.githubusercontent.com/ThieuThieuDi/bluraytheque/", catMem = {}, catGot = {};
 function cat(path){
-  return catMem[path] = catMem[path] || (async () => { let err; for (const b of CATS) try { const r = await fetch(b + path); if (!r.ok) throw new Error("HTTP " + r.status); return catGot[path] = await r.json(); } catch(e){ err = e; } delete catMem[path]; throw err; })();
+  return catMem[path] = catMem[path] || (async () => {
+    let err, ref = "catalogue"; const top = path === "index.json"; if (!top) { const I = await cat("index.json"); if (/^[0-9a-f]{40}$/.test(I.sha || "")) ref = I.sha; }
+    for (const b of top ? [CAT_R, CAT_J] : [CAT_J, CAT_R]) try { const r = await fetch(b + ref + "/" + path); if (!r.ok) throw new Error("HTTP " + r.status); return catGot[path] = await r.json(); } catch(e){ err = e; }
+    throw err; })().catch(e => { delete catMem[path]; throw e; });
 }
 const decks = () => seriesList("cards"), cardsOf = s => Object.entries((s && s.cards) || {}).map(([id, c]) => ({ ...c, id })), gotOf = s => cardsOf(s).filter(c => c.o);
 const allCards = () => decks().flatMap(s => cardsOf(s).map(c => ({ ...c, s })));

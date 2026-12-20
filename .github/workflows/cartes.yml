@@ -26,4 +26,7 @@ jobs:
       - name: Range la copie
         run: |
           cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
-          git add -A && git commit -qm "Catalogue du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" catalogue
+          git add -A && git commit -qm "Catalogue du $(date -u +%F)"
+          # index.json retient le numéro exact de cette copie : l'appli ne mélange jamais deux jours
+          SHA=$(git rev-parse HEAD) node -e 'const fs=require("fs"),i=JSON.parse(fs.readFileSync("index.json"));i.sha=process.env.SHA;fs.writeFileSync("index.json",JSON.stringify(i))'
+          git commit -qam "Numéro de copie" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" catalogue
