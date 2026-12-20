@@ -1,0 +1,27 @@
+# Robot des cartes : une fois par jour, prépare le catalogue de l'appli dans la branche « catalogue ».
+name: Catalogue des cartes
+on:
+  schedule: [{ cron: "40 21 * * *" }]
+  workflow_dispatch:
+  push: { paths: ["robot/**", ".github/workflows/cartes.yml"] }
+permissions: { contents: write }
+concurrency: catalogue
+jobs:
+  cartes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Reprend l'ancienne copie
+        run: git clone -q --depth 1 -b catalogue "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
+      - name: Lit les catalogues
+        run: |
+          # Magic est très lourd : seulement le lundi et le jeudi (ou à la main)
+          if [ "${{ github.event_name }}" = schedule ] && ! date -u +%u | grep -qE '^(1|4)$'; then export MAGIC=non; fi
+          node robot/cartes.mjs
+      - name: Range la copie
+        run: |
+          cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
+          git add -A && git commit -qm "Catalogue du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" catalogue
