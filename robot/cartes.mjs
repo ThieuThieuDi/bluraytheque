@@ -80,11 +80,16 @@ function sealed(name){
   if (/\b(box|boxes|collection|chest|gift|set|premium|calendar|toolkit)\b/.test(n)) return 3; return -1;
 }
 const zOf = ps => ps.filter(p => !p.extendedData.some(x => ["Number", "Rarity"].includes(x.name)) && !/^DON!!/i.test(p.name)).map(p => ["z" + p.productId, sealed(p.name), strip(p.name), p.imageCount ? String(p.productId) : ""]).filter(z => z[1] >= 0);
+/* Le nom de la série est retiré du nom de l'objet (« Legacy of the Master - Sleeved Booster Pack » → « Sleeved Booster Pack ») : l'appli l'affiche déjà */
+function zStrip(z, ...names){
+  const K = new Set(names.filter(Boolean).flatMap(n => strip(n).toLowerCase().replace(/[^a-z0-9\u00c0-\u017f]+/g, " ").split(" ")).concat(["the", "of", "and", "a", "tcg", "card", "game"]).filter(Boolean)); ["booster", "box", "deck", "pack", "display", "case", "starter", "collection", "premium", "set", "tin", "bundle"].forEach(w => K.delete(w));
+  z.forEach(x => { const p = x[2].split(/(\s+)/); let i = 0; while (i < p.length) { const w = p[i].toLowerCase().replace(/[^a-z0-9\u00c0-\u017f]+/g, " ").trim(); if (w && !w.split(" ").every(y => K.has(y))) break; i++; } const t = p.slice(i).join("").trim(); if (t.length > 2 && sealed(t) === x[1]) x[2] = t; }); return z;
+}
 /* Scellés d'un rayon du catalogue général, à ranger dans des séries venues d'une autre source. at(groupe) → série, sinon une série à part */
 async function addSealed(cat, sets, at){
   const gs = (await get(`${TC}${cat}/groups`)).results, left = [];
   const L = await pool(gs, 3, async g => { await wait(120); try { return zOf((await get(`${TC}${cat}/${g.groupId}/products`)).results); } catch (e) { if (e.st === 403 || e.st === 404) return []; throw e; } });
-  gs.forEach((g, i) => { if (!L[i].length) return; const s = at(g); if (s) (s.z = s.z || []).push(...L[i]); else left.push({ id: "tc" + g.groupId, name: g.name, date: day(g.publishedOn), code: g.abbreviation || "", fr: 0, t: TT, cards: [], z: L[i] }); });
+  gs.forEach((g, i) => { if (!L[i].length) return; const s = at(g); zStrip(L[i], g.name, g.abbreviation, s && s.alt, s && s.name, s && s.code); if (s) (s.z = s.z || []).push(...L[i]); else left.push({ id: "tc" + g.groupId, name: g.name, date: day(g.publishedOn), code: g.abbreviation || "", fr: 0, t: TT, cards: [], z: L[i] }); });
   sets.push(...left);
 }
 
@@ -116,8 +121,8 @@ async function tcg(cat, tr, plus, fin){
   return (await pool(gs, 3, async g => {
     await wait(120); let ps; try { ps = (await get(`${TC}${cat}/${g.groupId}/products`)).results; } catch (e) { if (e.st === 403 || e.st === 404) return null; throw e; }
     const V = {}; if (fin) try { (await get(`${TC}${cat}/${g.groupId}/prices`)).results.forEach(p => { const v = fin[p.subTypeName]; if (v && !(V[p.productId] || "").includes(v)) V[p.productId] = (V[p.productId] || "") + v; }); } catch (e) { if (e.st !== 403 && e.st !== 404) throw e; }   // seulement le nom des versions, jamais le prix
-    let fr = 0; const cards = ps.filter(p => p.extendedData.some(x => ["Number", "Rarity"].includes(x.name)) || (plus && plus(p))).map(p => { const num = strip(xd(p, "Number")), f = tr && tr(num, strip(p.name)); if (f) fr++; return [String(p.productId), num, f || strip(p.name), p.imageCount ? String(p.productId) : "", f ? strip(p.name) : "", xd(p, "Rarity"), V[p.productId] || ""]; }).sort(numCmp);
-    return { id: String(g.groupId), name: g.name, date: day(g.publishedOn), code: g.abbreviation || "", fr, t: TT, cards, z: zOf(ps.filter(p => !plus || !plus(p))) };
+    let fr = 0; const cards = ps.filter(p => !/^code card\b/i.test(p.name) && (p.extendedData.some(x => ["Number", "Rarity"].includes(x.name)) || (plus && plus(p)))).map(p => { const num = strip(xd(p, "Number")), f = tr && tr(num, strip(p.name)); if (f) fr++; return [String(p.productId), num, f || strip(p.name), p.imageCount ? String(p.productId) : "", f ? strip(p.name) : "", xd(p, "Rarity"), V[p.productId] || ""]; }).sort(numCmp);
+    return { id: String(g.groupId), name: g.name, date: day(g.publishedOn), code: g.abbreviation || "", fr, t: TT, cards, z: zStrip(zOf(ps.filter(p => !plus || !plus(p))), g.name, g.abbreviation) };
   })).filter(Boolean);
 }
 /* Rayons qui ne sont pas des cartes */
@@ -165,12 +170,16 @@ async function onepiece(){
   // La liste officielle n'a ni les cartes DON!!, ni les cartes d'événements, de démonstration… : prises dans le catalogue général
   const ck = c => { const m = String(c || "").match(/^([A-Z]+)-?(\d+)/); return m ? m[1] + "-" + m[2].padStart(2, "0") : ""; }, X = await tcg(68, null, p => /^DON!!/i.test(p.name));
   X.forEach(x => { const own = /^[A-Z]+-?\d+(-[A-Z]+\d+)?$/.test(x.code) && sets.find(s => ck(s.code) === ck(x.code));
-    const img = c => [c[0], c[1], c[2], c[3] ? TT[0].replace("{}", c[3]) : ""], don = x.cards.filter(c => /^DON!!/i.test(c[2])).map(c => ["don" + c[0], "DON!!", c[2], img(c)[3], "", "DON!!"]);
+    const img = c => [c[0], c[1], c[2], c[3] ? "#" + c[3] : ""], don = x.cards.filter(c => /^DON!!/i.test(c[2])).map(c => ["don" + c[0], "DON!!", c[2], img(c)[3], "", "DON!!"]);
     if (own) {
       // Nom exact d'une version alternative (Manga, Jolly Roger…) quand il n'y a aucun doute : une seule version à nommer, un seul nom possible
       const N = new Map(), Y = new Map(); own.cards.forEach(c => { if (/ ✦$/.test(c[2])) N.set(c[1], [...(N.get(c[1]) || []), c]); });
       x.cards.forEach(c => { const m = c[2].match(/\(([^()]*)\)$/); if (m && !/^[A-Z]+\d*-\d+$/.test(m[1]) && !/^(SP|TR)\b/i.test(m[1]) && !/^\d+$/.test(m[1])) Y.set(c[1], [...(Y.get(c[1]) || []), m[1]]); });
       N.forEach((l, n) => { const y = Y.get(n) || []; if (l.length === 1 && y.length === 1 && !/^(alternate art|parallel|reprint)$/i.test(y[0])) l[0][2] += " " + y[0].replace(/\s*(alternate art|foil)\s*/gi, " ").trim(); });
+      // Image : celle du magasin TCGplayer (nette, rapide) quand la carte est reconnue sans aucun doute ; « #produit|image de secours ». Sinon l'image d'optcgapi, plus lente
+      const lab = t => (String(t).match(/\(([^()]*)\)/g) || []).map(y => y.slice(1, -1)).filter(y => !/^([A-Z]+\d*-)?\d+$/.test(y)).join(" ").toLowerCase(), by = new Map(); x.cards.forEach(c => { if (c[3] && !/^DON!!/i.test(c[2])) by.set(c[1], [...(by.get(c[1]) || []), { c, l: lab(c[2]) }]); });
+      const mine = new Map(); own.cards.forEach(c => mine.set(c[1], [...(mine.get(c[1]) || []), c])); mine.forEach((l, n) => { let P = by.get(n) || [], Q = [...l]; const set = (c, p) => { c[3] = "#" + p.c[3] + "|" + c[3]; P = P.filter(y => y !== p); Q = Q.filter(y => y !== c); }, one = (f, g) => { const a = Q.filter(f), b = P.filter(g); if (a.length === 1 && b.length === 1) set(a[0], b[0]); };
+        one(c => !/ ✦/.test(c[2]), p => !p.l); one(c => / ✦ SP$/.test(c[2]), p => /\bsp\b/.test(p.l)); one(c => / ✦ TR$/.test(c[2]), p => /\btr\b|treasure/.test(p.l)); one(c => / ✦/.test(c[2]) && !/ ✦ (SP|TR)$/.test(c[2]), p => p.l && !/\b(sp|tr)\b|treasure/.test(p.l)); if (Q.length === 1 && P.length === 1 && / ✦/.test(Q[0][2]) === !!P[0].l) set(Q[0], P[0]); });
       own.cards.push(...don); own.z = x.z; } else if (x.code !== "OP-PR") sets.push({ ...x, t: TT, fr: 0 }); else { const pr = sets.find(s => /promo/i.test(s.name)); if (pr) pr.cards.push(...don); } });
   save("onepiece", "One Piece", sets, { top: 1 });
 }

@@ -7,7 +7,7 @@ with sync_playwright() as p:
     db = lambda: J("JSON.parse(JSON.stringify(window.__FAKEDB))"); tx = lambda s: page.inner_text(s); tap = lambda s: page.locator(s).first.click()
     shot = lambda n: SHOTS and page.screenshot(path=f"{SHOTS}/{n}.png")
     avant = db(); K = lambda: {i: s for i, s in db()["series"].items() if s.get("universe") == "cards"}
-    tap('[data-act="openAdd"]'); w(300); tap('[data-act="cards"]'); w(500); t = tx("#sheet"); shot("1_jeux")
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); w(300); tap('[data-act="cards"]'); w(500); t = tx("#sheet"); shot("1_jeux")
     ok("Pokémon" in t and "Magic" in t and "VF" in t and "Série libre" in t, "liste des jeux, avec VF et série libre")
     page.fill("#cgq", "yugi"); w(200); ok("Yu-Gi-Oh!" in tx("#cgl") and "Pokémon" not in tx("#cgl"), "un jeu se cherche par son nom, même mal écrit")
     page.fill("#cgq", ""); w(200); tap('[data-act="cGame"][data-v="pokemon"]'); w(500); ok("Set de Base" in tx("#csl"), "séries du jeu, en français"); shot("2_series")
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     tap('[data-act="deckFil"][data-v="all"]'); w(200); tap('[data-act="deckSearch"]'); w(200); page.fill("#dq", "tortank"); w(300); ok(page.locator("#dbody .card").count() == 1, "recherche dans le classeur"); tap('[data-act="deckSearch"]'); w(200)
     tap('[data-act="deckBack"]'); w(500); t = tx("#app"); ok("CARTES" in t.upper() and "Set de Base" in t and "3 / 102" in t, "retour : mes classeurs"); shot("7_mes_classeurs")
     # série libre
-    tap('[data-act="openAdd"]'); w(200); tap('[data-act="cards"]'); w(300); tap('[data-act="freeNew"]'); w(200); page.fill("#fG", "Dragon Ball"); page.fill("#fN", "Le Grand Combat"); page.fill("#fA", "485"); page.fill("#fB", "534"); tap('[data-act="freeOk"]'); w(500)
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); w(200); tap('[data-act="cards"]'); w(300); tap('[data-act="freeNew"]'); w(200); page.fill("#fG", "Dragon Ball"); page.fill("#fN", "Le Grand Combat"); page.fill("#fA", "485"); page.fill("#fB", "534"); tap('[data-act="freeOk"]'); w(500)
     ok(page.locator("#dbody .card").count() == 50 and "485" in tx("#dbody"), "série libre : 50 numéros, de 485 à 534"); [tap(f'#dbody .card[data-id="n{i}"]') for i in (485, 486)]; w(400); shot("8_libre")
     f = [s for s in K().values() if s.get("free")][0]; ok(len(f["cards"]) == 2, "numéros cochés")
     tap('[data-act="deckMore"]'); w(200); tap('[data-act="freeEdit"]'); w(200); page.fill("#fA", "486"); tap('[data-act="freeOk"]'); w(200); ok(K()[f["id"]]["from"] == 485, "impossible de perdre une carte en réduisant les numéros")

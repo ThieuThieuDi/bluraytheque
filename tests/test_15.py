@@ -120,7 +120,7 @@ with sync_playwright() as p:
     ok(cases() == 2, "régression : 2 objets sur l'étagère au départ")
 
     # --- Coffret depuis + ---
-    act("openAdd"); ok(page.locator(".scanb").count() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
+    act("openAdd"); act("manualAdd"); ok(page.locator(".scanb").count() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
     act("newBox"); ok("Nouveau coffret" in sheet() and "Les films du coffret" in sheet(), "écran Nouveau coffret")
     page.fill("#scanQ", "seigneur"); page.wait_for_timeout(900)
     act("scanPick", id="120"); page.wait_for_timeout(800)
@@ -174,7 +174,7 @@ with sync_playwright() as p:
     ok(len(d["copies"]) == n_copies and retour not in d["editions"][bx["editionId"]]["items"] and len(d["editions"][bx["editionId"]]["items"]) == 2, "retirer un film de l'appli ne supprime pas le coffret")
 
     # --- Série par la recherche ---
-    act("view", v="shelf"); act("openAdd"); page.fill("#q", "breaking"); page.wait_for_timeout(900)
+    act("view", v="shelf"); act("openAdd"); act("manualAdd"); page.fill("#q", "breaking"); page.wait_for_timeout(900)
     page.locator('#results [data-act="addEl"][data-v="bd"]').first.click(); page.wait_for_timeout(1200)
     s = sheet(); ok("Continuer d'ajouter" in s and "Saisons dans ce boîtier" in s, "série : choix de la saison tout de suite")
     ok("Saison 5" in s and "Saison 6" not in s and "Saison 0" not in s and "Intégrale" in s, "saisons diffusées seulement (sans spéciaux ni saison à venir)")
@@ -280,7 +280,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     (page.locator('#app [data-act="tab"][data-v="profile"]').click(), page.wait_for_timeout(300), page.locator('#app [data-act="tab"][data-v="settings"]').click()); page.wait_for_timeout(300)
-    ok("Précieux v1.18" in page.inner_text("#app"), "version 1.9 affichée")
+    ok("Précieux v1.19" in page.inner_text("#app"), "version 1.9 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
