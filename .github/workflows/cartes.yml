@@ -3,7 +3,7 @@ name: Catalogue des cartes
 on:
   schedule: [{ cron: "40 21 * * *" }]
   workflow_dispatch:
-  push: { paths: ["robot/**", ".github/workflows/cartes.yml"] }
+  push: { paths: ["robot/**", "carte-vue.js", ".github/workflows/cartes.yml"] }
 permissions: { contents: write }
 concurrency: catalogue
 jobs:
@@ -17,12 +17,16 @@ jobs:
       - name: Reprend l'ancienne copie
         run: git clone -q --depth 1 -b catalogue "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
       - name: Lit les catalogues
+        if: ${{ !contains(github.event.head_commit.message, '[vue]') }}   # seulement les signatures d'images
         run: |
           # Magic est très lourd : seulement le lundi et le jeudi (ou à la main)
           if [ "${{ github.event_name }}" = push ]; then export LEGER=oui; fi
           if [ "${{ github.event_name }}" = schedule ] && ! date -u +%u | grep -qE '^(1|4)$'; then export MAGIC=non; fi
           node robot/cartes.mjs
           rm -f out/essai.json
+      - name: Signatures des images (scan des cartes)
+        continue-on-error: true
+        run: npm i --no-save --no-audit --no-fund sharp && node robot/vue.mjs
       - name: Range la copie
         run: |
           cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
