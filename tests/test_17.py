@@ -262,11 +262,11 @@ with sync_playwright() as p:
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').click(); page.wait_for_timeout(400)
     n4 = page.locator(".gshelf .c3").count(); ok(n4 == len([c for c in db()["copies"].values() if c["format"] == "4k"]) and n4 < n_all and "4K · tout voir" in page.inner_text("#app"), "toucher « 4K » : l'étagère ne montre que les 4K")
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').first.click(); page.wait_for_timeout(400); ok(page.locator(".gshelf .c3").count() == n_all, "retoucher : tout revient")
-    act("openAdd"); act("manualAdd"); ok("Ranger dans" not in sheet() and "Dans la saga" not in sheet(), "ajout depuis + : plus de « Ranger dans »")
+    act("openAdd"); ok("Ranger dans" not in sheet() and "Dans la saga" not in sheet(), "ajout depuis + : plus de « Ranger dans »")
     page.fill("#q", "seigneur"); page.wait_for_timeout(900); act("addEl", v="bd", id="120")
     ok(page.locator("#sheet .dotsbtn").count() == 1 and "Continuer d'ajouter" in sheet() and len([c for c in db()["copies"].values() if c["elementId"] == "fl1"]) == 1, "format déjà possédé : ouvre mon objet (pas de doublon, ni de question)")
     act("editCopy", id="c_fl1_bd"); ok("J'ai une autre édition" in sheet() and page.locator("#sheet .sheet-done .btn").count() == 1, "détails : un seul bouton en bas")
-    act("close"); act("openAdd"); act("manualAdd"); act("newBox"); ok("Nouveau coffret" in sheet() and "Boîtier" not in sheet(), "nouveau coffret : pas d'étape « Boîtier » inutile")
+    act("close"); act("openAdd"); act("newBox"); ok("Nouveau coffret" in sheet() and "Boîtier" not in sheet(), "nouveau coffret : pas d'étape « Boîtier » inutile")
     act("close"); act("view", v="director"); ok(not re.search(r"\d+ / \d+", body()), "réalisateurs : la carte dit ce que je possède (le total est dans la fiche)")
     # retirer un titre d'une saga officielle : il ne revient pas
     act("view", v="collection"); s1 = db()["series"]["s1"]; nb = [i for i in s1["items"] if bareEl_py(db(), i)][0]
@@ -312,7 +312,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     (page.locator('#app [data-act="tab"][data-v="profile"]').click(), page.wait_for_timeout(300), page.locator('#app [data-act="tab"][data-v="settings"]').click()); page.wait_for_timeout(300)
-    ok("Précieux v1.16" in page.inner_text("#app"), "version 1.9 affichée")
+    ok("Précieux v1.17" in page.inner_text("#app"), "version 1.9 affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

@@ -41,6 +41,8 @@ STEP = """async ([seed, n]) => {
   return [bugs, log.splice(0).map(x => x.split(/[:#]/)[0])]; }"""
 import os as _o
 def cata(r):   # v1.16 : petit catalogue de cartes
+    k = r.request.url.split("catalogue/")[1]; R = __import__("json").load(open(_o.path.dirname(_o.path.abspath(__file__)) + "/catalogue/recherche.json"))
+    if k in R: return r.fulfill(status=200, content_type="application/json", body=R[k], headers={"access-control-allow-origin": "*"})
     f = _o.path.dirname(_o.path.abspath(__file__)) + "/catalogue/" + r.request.url.split("catalogue/")[1]; C = {"access-control-allow-origin": "*"}
     r.fulfill(status=200, content_type="application/json", body=open(f).read(), headers=C) if _o.path.exists(f) else r.fulfill(status=404, body="", headers=C)
 DECKS = {"k_pokemon_base1": {"id": "k_pokemon_base1", "universe": "cards", "name": "Set de Base", "game": "pokemon", "gname": "Pokémon", "set": "base1", "code": "BS", "items": [], "order": 90, "total": 102, "t": ["https://assets.tcgdex.net/{}/low.webp", "https://assets.tcgdex.net/{}/high.webp"], "cards": {str(i): {"n": str(i), "t": f"Carte {i}", "i": f"fr/base/base1/{i}", **({"o": 1700000000000 + i} if i % 5 else {"w": 1})} for i in range(1, 40)}},

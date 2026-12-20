@@ -92,8 +92,8 @@ with sync_playwright() as p:
     tap('nav [data-v="collection"]')
 
     print("+ : deux portes, recherche partout, à la chaîne")
-    tap('[data-act="openAdd"]'); ok(page.locator("#sheet .big2 button").count() == 2, "deux boutons : Scanner, Ajout manuel"); shot("03-plus")
-    tap('[data-act="manualAdd"]'); page.fill("#q", "dune"); w(900); ok("Films et séries" in T("#results") and "Rien trouvé" not in T("#results") and any(c.get("q") == "dune" for c in CALLS), "films et jeux cherchés ensemble, sans rubrique vide"); shot("04-manuel")
+    tap('[data-act="openAdd"]'); ok(page.locator("#sheet .scanb").count() == 1 and page.locator("#q").count() == 1, "un champ et le scanner"); shot("03-plus")
+    page.fill("#q", "dune"); w(900); ok("Films et séries" in T("#results") and "Rien trouvé" not in T("#results") and any(c.get("q") == "dune" for c in CALLS), "films et jeux cherchés ensemble, sans rubrique vide"); shot("04-manuel")
     tap('#results [data-act="addEl"][data-v="4k"]', 1500); ok("1 ajouté" in T("#sheet") and page.input_value("#q") == "dune", "ajouté, on reste sur place")
     page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1500); ok("2 ajoutés" in T("#sheet"), "un jeu à la suite, sans quitter l'écran (depuis les films)"); shot("05-chaine")
     s = saga("God of War"); ok(s and s["universe"] == "games" and s["igdbColl"] == 70, "saga de jeux créée toute seule à l'ajout")
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     g6 = game(6)["id"]; ok(page.locator(f'#cbody [data-id="{g6}"]').count() == 0, "l'original d'un remaster que j'ai n'est pas « manquant »")
     view("director"); t = T("#cbody"); ok("Santa Monica Studio" in t and "SCE" not in t and "Japan Studio" not in t, "studios généraux seulement, ceux dont j'ai un jeu")
     tap('#cbody .saga-head[data-id="Santa Monica Studio"]', 900); t = T("#sheet"); ok("Ses autres jeux" in t and "God of War III" in t, "studio : ses autres jeux"); shot("14-studio"); close()
-    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "theft auto v"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"]', 1500) if page.locator('#results [data-act="gAdd"][data-v="ps4"]').count() else tap('#results [data-act="gAdd"]', 1500); close()
+    tap('[data-act="openAdd"]'); page.fill("#q", "theft auto v"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"]', 1500) if page.locator('#results [data-act="gAdd"][data-v="ps4"]').count() else tap('#results [data-act="gAdd"]', 1500); close()
     view("shelf"); view("director"); ok("Rockstar Games" in T("#cbody") and "North" not in T("#cbody"), "Rockstar North → Rockstar Games")
     tap('#cbody .saga-head[data-id="Rockstar Games"]', 900); ok("Red Dead Redemption" in T("#sheet"), "catalogue de toutes les branches"); tap('#sheet [data-act="gTile"]'); ok("Je l'ai sur" in T("#sheet").replace("JE L'AI SUR", "Je l'ai sur"), "fiche d'un jeu du catalogue"); tap('#sheet [data-act="gAdd"][data-v="wish"]', 600); ok("Ses autres jeux" in T("#sheet") and game(11)["wish"], "souhait, puis retour au studio"); close()
     view("platform"); t = T("#cbody"); ok("PlayStation" in t and "Sega" in t and page.locator("#cbody .maker").count() == 2 and t.index("PlayStation") < t.index("Sega"), "consoles rangées par constructeur"); shot("15-consoles")
@@ -158,7 +158,7 @@ with sync_playwright() as p:
     tap('nav [data-v="collection"]')
 
     print("Panne, export, films intacts"); DOWN["games"] = True
-    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "zelda"); w(900); ok("pas encore branchée" in T("#sheet") and "à la main" in T("#sheet"), "base de jeux en panne : message clair"); close(); DOWN["games"] = False
+    tap('[data-act="openAdd"]'); page.fill("#q", "zelda"); w(900); ok("pas encore branchée" in T("#sheet") and "à la main" in T("#sheet"), "base de jeux en panne : message clair"); close(); DOWN["games"] = False
     tap('#app [data-act="tab"][data-v="profile"]'); tap('#app [data-act="tab"][data-v="settings"]')
     with page.expect_download() as dl: tap('[data-act="export"]')
     ex = json.load(open(dl.value.path())); ok(len(ex["copies"]) == len(db()["copies"]) and any(e.get("rating") for e in ex["elements"].values()), "export : jeux, notes et vus compris"); shot("18-profil-rempli")
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     ctx.close()
 
     print("Avec le relais d'avant (pas encore mis à jour)"); ctx, page = session(br, old=True); errors = []; page.on("pageerror", lambda e: errors.append(str(e)))
-    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1800)
+    tap('[data-act="openAdd"]'); page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1800)
     s = saga("God of War"); ok(s and len(s["items"]) == 3, "saga de jeux retrouvée par son nom"); close(); tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); view("director"); tap("#cbody .saga-head", 900); ok("indisponible pour l'instant" in T("#sheet"), "studio : message clair"); ok(not errors, f"aucune erreur {errors}")
     br.close()
 print(f"\nTOUT EST BON : {n_ok} vérifications")

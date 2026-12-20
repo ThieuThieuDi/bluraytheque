@@ -1,17 +1,7 @@
-"""Précieux 1.16 — cartes à collectionner : jeux, séries, classeurs, recherche, série libre, fiche, souhaits, sauvegarde, hors réseau."""
+"""Précieux 1.16 — cartes à collectionner : jeux, séries, classeurs, série libre, fiche, souhaits, sauvegarde, hors réseau."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from commun import *
+from cartes_commun import *
 import commun
-CATJ = ROOT + "/tests/catalogue/"; DOWN = {"on": False}
-def cata(route):
-    if DOWN["on"]: return route.abort()
-    f = CATJ + route.request.url.split("catalogue/")[1].split("?")[0]
-    route.fulfill(status=200, content_type="application/json", body=open(f).read(), headers=CORS) if os.path.exists(f) else route.fulfill(status=404, body="", headers=CORS)
-def ouvrir(br, db, **k):
-    page = session(br, db, **k)
-    for h in ("https://cdn.jsdelivr.net/**", "https://raw.githubusercontent.com/**"): page.route(h, cata)
-    for h in ("assets.tcgdex.net", "cards.scryfall.io", "api.lorcana.ravensburger.com"): page.route(f"https://{h}/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
-    page.wait_for_timeout(2500); return page
 with sync_playwright() as p:
     br = p.chromium.launch(); page = ouvrir(br, cp(BASE)); w = page.wait_for_timeout; J = page.evaluate
     db = lambda: J("JSON.parse(JSON.stringify(window.__FAKEDB))"); tx = lambda s: page.inner_text(s); tap = lambda s: page.locator(s).first.click()
