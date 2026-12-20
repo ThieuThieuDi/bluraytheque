@@ -500,6 +500,31 @@ a.btn{color:inherit;text-decoration:none}
 .pastebox{margin-top:8px;min-height:64px;border-radius:16px;border:1.5px dashed var(--gold);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--goldtext);font-size:15px;padding:10px;outline:none;-webkit-user-select:text;user-select:text}
 .pastebox img{max-height:60px}
 .mine{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:8px;background:rgba(127,220,143,.15);color:var(--ok);font-size:12px;font-weight:600}
+/* v1.16 — cartes à collectionner */
+.film.card{aspect-ratio:63/88;border-radius:7px;background:#221e2a}
+.film.card.missing{outline:0;background:var(--glass)}.film.card.missing img{opacity:.3}
+.cph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:8px;color:#fff;background:linear-gradient(160deg,#3b3446,#17141d);border:1px solid rgba(227,180,92,.45);border-radius:7px;overflow:hidden}
+.cph b{font-size:17px;font-weight:800;overflow-wrap:anywhere}.cph span{font-size:10px;line-height:1.2;max-height:3.6em;overflow:hidden}
+.film.card.missing .cph{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.film.card .art img{position:absolute;inset:0;object-fit:cover;background:#17141d}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 9px;padding:14px 14px 0}
+.ccell{min-width:0;content-visibility:auto;contain-intrinsic-size:105px 180px}
+.ccell small{display:block;margin-top:5px;font-size:11px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ccell small b{color:var(--soft)}
+.cr{position:absolute;left:4px;bottom:4px;padding:2px 5px;border-radius:6px;background:rgba(0,0,0,.72);color:var(--gold);font-size:10px;font-weight:700}
+.card.pop{animation:cpop .28s}@keyframes cpop{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){.card.pop{animation:none}}
+.deckh .brand{font-size:21px;line-height:1.15;padding:0 52px;overflow-wrap:anywhere}.deckh .sub{margin:4px 52px 0;font-size:13px}
+.dprog{text-align:center;color:var(--muted);font-size:15px;margin-top:10px}.dprog b{color:var(--text);font-size:24px}#dhead .progbar{margin:8px 14px 0;height:4px}
+.sortbtn svg{display:block}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px 12px;padding:10px 14px 6px}
+.deck{text-align:center;min-width:0}.deck>b{display:block;margin-top:10px;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck>small{color:var(--muted);font-size:12px}.deck .progbar{display:block;margin:6px 12px 0}
+.fan{position:relative;display:block;height:122px}.fan .film{position:absolute;display:block;width:80px;left:50%;top:5px;margin-left:-40px;transform-origin:50% 120%}
+.fan.f2 .film:nth-child(1),.fan.f3 .film:nth-child(2){transform:rotate(9deg)}.fan.f3 .film:nth-child(1){transform:rotate(-9deg)}
+.counter .gn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;background:var(--gold);color:#241505;font-size:10.5px;font-weight:800;font-style:normal;vertical-align:2px;white-space:nowrap}
+.t2{min-width:0}.t2 b{display:block;font-weight:600;overflow-wrap:anywhere}.t2 small{color:var(--muted);font-size:12.5px}
+.cth{width:46px;aspect-ratio:63/88;border-radius:5px;background:var(--glass2);overflow:hidden;flex:none}.res .cth img{width:100%;height:100%;border-radius:0;display:block}
+.bigcard{text-align:center}.bigcard .film{width:min(62vw,240px);margin:6px auto 14px;border-radius:12px}.bigcard h3{font-size:21px}.bigcard .cph b{font-size:40px}.bigcard .cph span{font-size:15px}
+.ft{display:flex;align-items:center;gap:10px}.ft .field{min-width:0}
 </style>
 </head>
 <body>
@@ -521,11 +546,12 @@ a.btn{color:inherit;text-decoration:none}
 <div class="viewer" id="viewer" data-act="closeViewer"></div>
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 <input type="file" id="coverFile" accept="image/*" style="display:none">
+<input type="file" id="cardFile" accept="image/*" style="display:none">
 <input type="file" id="meFile" accept="image/*" style="display:none">
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.15.3";
+const VERSION = "1.16";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -620,15 +646,15 @@ function tagsHtml(el){
 }
 /* Image d'un jeu (IGDB) */
 const gImg = (id, size) => id ? `https://images.igdb.com/igdb/image/upload/${size === "w185" || size === "w92" ? "t_cover_big" : "t_cover_big_2x"}/${id}.jpg` : null;
-const isGame = el => !!el && el.universe === "games", isBook = el => !!el && el.universe === "books";
-const uniOf = el => isGame(el) ? "games" : isBook(el) ? "books" : "films", isFilm = el => !!el && uniOf(el) === "films";
-const uni = () => ["games", "books"].includes(settings().uni) ? settings().uni : "films";
+const isGame = el => !!el && el.universe === "games", isBook = el => !!el && el.universe === "books", isCards = s => !!s && s.universe === "cards";
+const uniOf = el => isGame(el) ? "games" : isBook(el) ? "books" : isCards(el) ? "cards" : "films", isFilm = el => !!el && uniOf(el) === "films";
+const uni = () => ["games", "books", "cards"].includes(settings().uni) ? settings().uni : "films";
 const inUni = (x, u = uni()) => !!x && uniOf(x) === u;
 /* Le bon mot pour chaque collection */
-const UW = { films: ["film", "films"], games: ["jeu", "jeux"], books: ["livre", "livres"] }, uw = (u, n = 1) => UW[u][n > 1 ? 1 : 0];
+const UW = { films: ["film", "films"], games: ["jeu", "jeux"], books: ["livre", "livres"], cards: ["carte", "cartes"] }, uw = (u, n = 1) => UW[u][n > 1 ? 1 : 0];
 const uniEls = u => Object.values(S.elements).filter(e => inUni(e, u));
 const uniCopies = u => Object.values(S.copies).filter(c => inUni(S.elements[c.elementId], u));
-const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Mangas, BD et livres"]];
+const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Mangas, BD et livres"], ["cards", "Cartes à collectionner"]];
 
 const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook", mediabook: "Mediabook", collector: "Collector", coffret: "Coffret" };
 
@@ -849,7 +875,7 @@ function parseFile(d){
     COLS.forEach(c => {
       if (c === "covers" && d[c] === undefined) { out[c] = {}; return; }   // fichiers d'avant la v1.3
       if (!d[c] || typeof d[c] !== "object" || Array.isArray(d[c])) throw new Error("structure"); out[c] = d[c]; });
-    const bad = mend(out); if (!Object.keys(out.elements).length) throw new Error("vide");
+    const bad = mend(out); if (!Object.keys(out.elements).length && !Object.keys(out.series).length) throw new Error("vide");
     if (d.profile && typeof d.profile === "object" && !Array.isArray(d.profile)) out.profile = d.profile;
     return { data: out, settings: d.settings || {}, bad };
   }
@@ -859,10 +885,11 @@ function counts(data){
   const els = Object.values(data.elements), cps = Object.values(data.copies);
   const ownedIds = new Set(cps.flatMap(c => { const it = ((data.editions || {})[c.editionId] || {}).items; return Array.isArray(it) && it.length ? it : [c.elementId]; }));
   return { films: els.length, games: els.filter(isGame).length, books: els.filter(isBook).length, bcopies: cps.filter(c => isBook(data.elements[c.elementId])).length, gcopies: cps.filter(c => isGame(data.elements[c.elementId])).length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
-    k4: cps.filter(c => c.format === "4k").length, dvd: cps.filter(c => c.format === "dvd").length, wish: els.filter(e => e.wish).length, series: Object.keys(data.series).length };
+    k4: cps.filter(c => c.format === "4k").length, dvd: cps.filter(c => c.format === "dvd").length, wish: els.filter(e => e.wish).length, series: Object.keys(data.series).length, cards: Object.values(data.series).filter(isCards).reduce((n, s) => n + gotOf(s).length, 0) };
 }
-const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}`;
+const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
+const hasAny = () => Object.keys(S.elements).length > 0 || Object.keys(S.series).length > 0;
 function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
 /* light : sans les jaquettes automatiques (TMDB, IGDB), que l'appli sait retrouver seule. Mes photos et jaquettes collées y sont toujours. */
 function exportData(light){
@@ -873,7 +900,7 @@ function exportData(light){
 
 /* Remplace toute la collection (import, restauration). Une copie de sécurité est faite avant. */
 async function replaceAll(data, why){
-  if (Object.keys(S.elements).length) await makeBackup(why || "Avant remplacement");
+  if (hasAny()) await makeBackup(why || "Avant remplacement");
   const ops = [], used = new Set(Object.values(data.copies).map(c => c.coverRef).filter(Boolean));
   COLS.forEach(c => {
     Object.keys(S[c]).forEach(id => { if (!data[c][id] && !(c === "covers" && (used.has(id) || id.startsWith("me_") && !data.profile))) ops.push({ type: "del", col: c, id }); });   // ma photo reste si le fichier n'a pas de profil
@@ -887,7 +914,7 @@ async function replaceAll(data, why){
 async function verifyOnline(expected){
   const got = {}; for (const c of COLS) got[c] = await api.serverDocs(user.uid, c);
   const c = counts(got), e = counts(expected);
-  return { ok: c.films === e.films && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
+  return { ok: c.films === e.films && c.cards === e.cards && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
 }
 
 /* Firestore refuse un envoi de plus de 10 Mo (et 500 écritures) : on découpe bien avant */
@@ -917,7 +944,7 @@ async function restoreBackup(id){
 }
 function localDailyCopy(){
   if (DEMO) return;
-  if (!Object.keys(S.elements).length) return;
+  if (!hasAny()) return;
   const b = local.get("backup"); if (b && Date.now() - b.at < 864e5) return;
   const d = exportData(true); if (!local.set("backup", { at: Date.now(), data: d })) local.set("backup", { at: Date.now(), data: { ...d, covers: {} } });   // plus de place : sans aucune image
 }
@@ -942,7 +969,7 @@ async function afterServer(){
   if (!settings().tmdbKey){ try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); if (o && o.settings && o.settings.tmdbKey) await saveSettings({ tmdbKey: o.settings.tmdbKey }); } catch(e){} }
   localDailyCopy();
   const lb = settings().lastBackup || 0;
-  if (Object.keys(S.elements).length && Date.now() - lb > 7 * 864e5) { try { await makeBackup("Copie de la semaine"); } catch(e){ console.error(e); } }
+  if (hasAny() && Date.now() - lb > 7 * 864e5) { try { await makeBackup("Copie de la semaine"); } catch(e){ console.error(e); } }
   // Une copie de sécurité avant la première ouverture d'une version qui transforme des données.
   // v1.10 : mes sagas deviennent officielles toutes seules → sans cette copie, rien n'est converti (canConvert). Les « ✕ » des anciennes suggestions ne comptent plus.
   if (!DEMO && Object.keys(S.elements).length && !settings().v110){
@@ -951,6 +978,7 @@ async function afterServer(){
   else if (!DEMO && Object.keys(S.elements).length && !settings().v113){
     try { await makeBackup("Avant Précieux 1.13"); await saveSettings({ v113: Date.now() }); } catch(e){ console.error(e); }
   }
+  if (!DEMO && hasAny() && settings().v113 && !settings().v116) { try { await makeBackup("Avant Précieux 1.16"); await saveSettings({ v116: Date.now() }); } catch(e){ console.error(e); } }
   resolvePosters(); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (et rangement automatique de tout ce que j'ai)
@@ -1447,12 +1475,13 @@ function render(){
   if (fatal) { const [m, d] = fatal.split("|"); $("#app").innerHTML = `<div class="loading"><div>⚠️ ${esc(m)}<br><button class="btn gold" style="margin-top:16px" onclick="location.reload()">Réessayer</button>${d ? `<p style="font-size:12px;margin-top:14px;opacity:.7">Détail : ${esc(d)}</p>` : ""}</div></div>`; return; }
   if (phase === "loading") { $("#app").innerHTML = `<div class="loading">Chargement de ta collection…</div>`; return; }
   if (phase === "login") { if (!$("#loginForm")) $("#app").innerHTML = loginView(); else updateLogin(); return; }
-  $("#tab-collection").classList.toggle("on", ui.tab === "collection");
+  $("#tab-collection").classList.toggle("on", ui.tab === "collection" || ui.tab === "deck");
   $("#tab-wish").classList.toggle("on", ui.tab === "wish");
   const y = scrollY, vcl = ($(".viewchips") || {}).scrollLeft || 0;
   const active = document.activeElement;
-  if (active && active.id === "cq") { const cb = $("#cbody"), back = keepScroll(cb); cb.innerHTML = bodyHtml(); paint.last = ""; back(); }
-  else paint(ui.tab === "collection" ? collectionView() : ui.tab === "wish" ? wishView() : ui.tab === "profile" ? profileView() : settingsView());
+  if (active && active.id === "dq" && ui.tab === "deck") { $("#dbody").innerHTML = deckCells(); $("#dhead").innerHTML = deckHead(); paint.last = ""; }
+  else if (active && active.id === "cq") { const cb = $("#cbody"), back = keepScroll(cb); cb.innerHTML = bodyHtml(); paint.last = ""; back(); }
+  else paint(ui.tab === "collection" ? collectionView() : ui.tab === "wish" ? wishView() : ui.tab === "deck" ? deckView() : ui.tab === "profile" ? profileView() : settingsView());
   if (scrollY !== y) scrollTo(0, y);
   const vc = $(".viewchips"); if (vc) { vc.scrollLeft = vcl; const on = vc.querySelector(".chip.on"); if (on && (on.offsetLeft < vc.scrollLeft || on.offsetLeft + on.offsetWidth > vc.scrollLeft + vc.clientWidth - 24)) vc.scrollLeft = Math.max(0, on.offsetLeft - 40); }
   refreshSheet(true);
@@ -1698,7 +1727,7 @@ function makersBody(gs){
 }
 const emptyMsg = () => ui.q ? `<div class="noown">Tu ne l'as pas.</div>${lookBtn()}` : `<div class="empty">Rien à afficher avec ce filtre.</div>`;
 const lookBtn = () => `<button class="btn padx" data-act="lookFor">${ICON.search.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px;margin-right:7px"')}Chercher « ${esc(ui.q)} »</button>`;
-function bodyHtml(){ return ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
+function bodyHtml(){ return uni() === "cards" ? cardsBody() : ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
 
 const svg = (d, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -1722,6 +1751,7 @@ const ICON = {
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0115 0"/></svg>',
   hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M20 20l-4.700-4.700M10.500 8v5M8 10.500h5"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg>',
+  deck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="width:20px;height:20px;vertical-align:-4px;margin-right:7px"><rect x="9" y="3.500" width="11" height="15" rx="1.800"/><path d="M9 6.500l-4.700 1.300 3.200 12.400 8-2"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 };
 
@@ -1730,7 +1760,7 @@ function notifs(){
   const s = settings(), list = [];
   if (ui.transferDone) list.push({ key: "transfer", title: ui.transferDone.ok ? "✓ Transfert vérifié" : "⚠️ Transfert à vérifier",
     text: ui.transferDone.ok ? `Relu en ligne : ${countsText(ui.transferDone.c)}.` : `Relu en ligne : ${countsText(ui.transferDone.c)}. Les chiffres ne correspondent pas : n'efface rien et envoie-moi une capture.`, btn: ["hideTransfer", "OK"] });
-  if (Object.keys(S.copies).length && (!s.lastExport || Date.now() - s.lastExport > 30 * 864e5))
+  if (Object.keys(S.copies).length + cardCount() && (!s.lastExport || Date.now() - s.lastExport > 30 * 864e5))
     list.push({ key: "export", title: "Garde une copie sur ton téléphone", text: s.lastExport ? `Dernier fichier exporté le ${day(s.lastExport)}.` : "Tu n'as encore jamais exporté de fichier.", btn: ["export", "Exporter"] });
   return list;
 }
@@ -1756,7 +1786,7 @@ function onboardingCard(){
 /* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["genre", "Genres"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
-  const games = uni() === "games", books = uni() === "books", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
+  const games = uni() === "games", books = uni() === "books", cards = uni() === "cards", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
   const tiles = books ? BTK.filter(n).map(f => [f, BT[f].label]) : games ? GPK.filter(n).map(f => [f, GP[f].label])   // toutes mes consoles, toujours dans le même ordre (la rangée défile)
      : [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
   const hasN = notifs().length > 0, custom = false;
@@ -1769,15 +1799,15 @@ function collectionView(){
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
   </header>
   ${uni() === "films" ? onboardingCard() : ""}
-  <div class="counters">${tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${plogo(f)}</button>`).join("")}</div>
-  ${ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
+  <div class="counters">${cards ? cardTiles().map(([k, x]) => `<button class="counter glass${ui.fmt === k ? " on" : ""}" data-act="fmtFilter" data-v="${esc(k)}"><b>${x[1]}</b><span class="gn">${esc(x[0])}</span></button>`).join("") : tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${plogo(f)}</button>`).join("")}</div>
+  ${!cards && ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   ${ui.box && ui.view === "shelf" ? `<p class="note-g">${esc(BOX[ui.box])} · <button class="linkish" data-act="boxFilter" data-v="${ui.box}">tout voir</button></p>` : ""}
   <div class="toolbar">
-    <div class="chips viewchips">${(books ? VIEWS_B : games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
+    <div class="chips viewchips">${(cards ? VIEWS_C : books ? VIEWS_B : games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
     <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>
   </div>
-  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${books ? "Série, titre, auteur, « one piece 43 »…" : games ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
-  ${(ui.view !== "shelf" || ["todo", "done", "top"].includes(ui.filter)) && ui.filter !== "all" ? `<p class="note-g">${esc(filterLabel(ui.filter))} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
+  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${cards ? "Carte, numéro, série…" : books ? "Série, titre, auteur, « one piece 43 »…" : games ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
+  ${!cards && (ui.view !== "shelf" || ["todo", "done", "top"].includes(ui.filter)) && ui.filter !== "all" ? `<p class="note-g">${esc(filterLabel(ui.filter))} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
   <div id="cbody">${bodyHtml()}</div>`;
 }
 const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"]];
@@ -1802,7 +1832,7 @@ function settingsView(){
       ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
       ${row("refetch", "Actualiser les films")}
     </div>
-    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux : IGDB.com · Données livres : BnF · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
+    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux : IGDB.com · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
   </div>`;
 }
 
@@ -1829,7 +1859,7 @@ function profileView(){
       <button class="hbtn left glass" data-act="tab" data-v="collection" aria-label="Retour">${ICON.back}</button><button class="hbtn glass" data-act="tab" data-v="settings" aria-label="Réglages">${ICON.gear}</button></div>
   <div class="phead"><button class="pav" data-act="editProfile" aria-label="Changer ma photo">${avatarHtml()}</button><h1>${esc(meName())}</h1>${String(profile().bio || "").trim() ? `<p>${esc(profile().bio)}</p>` : ""}${badges()}<button class="pedit" data-act="editProfile">Modifier</button></div>
   <div class="page">
-    <div class="pnum glass">${[[Object.keys(S.copies).length, "objets"], [done, mine.some(isBook) ? "vus, joués, lus" : "vus, joués"], [avgOf(rated) || "–", "note moy."], [UNIS.reduce((n, [u]) => n + fullSagas(u), 0), "sagas finies"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="pnum glass">${[[Object.keys(S.copies).length + cardCount(), "objets"], [done, mine.some(isBook) ? "vus, joués, lus" : "vus, joués"], [avgOf(rated) || "–", "note moy."], [UNIS.reduce((n, [u]) => n + fullSagas(u), 0) + fullDecks(), "sagas finies"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
     <div class="ptop"><h2>Mes 4 préférés</h2>${favs.some(Boolean) ? `<button data-act="favEdit">${edit ? "OK" : "Changer"}</button>` : ""}</div><div class="favs ${edit ? "edit" : ""}">${favs.map(slot).join("")}</div>
     ${rated.length ? `<div class="ptop"><h2>Mes notes</h2><span>${plural(rated.length, "note")}</span></div><div class="card glass" style="margin:0"><div class="histo" style="margin:0" role="img" aria-label="Répartition de mes notes">${H.map(n => `<i class="${n ? "" : "z"}" style="height:${n ? Math.max(8, Math.round(n / max * 100)) : 3}%"></i>`).join("")}</div><div class="hleg"><span>★ 0,5</span><span>★ 5</span></div></div>` : ""}
     <div class="ptop"><h2>Trophées</h2></div><div class="troph">${trophies().map((t, i) => `<button class="l${t.lv}" data-act="trophy" data-v="${i}"><div class="medal">${t.ic}</div><b>${t.name}</b><span>${t.next ? `${t.n} / ${t.next}` : `${t.n} ✓`}</span></button>`).join("")}</div>
@@ -1839,6 +1869,7 @@ function profileView(){
 }
 /* Une collection en un coup d'œil : formats, réalisateur ou studio, genre, décennie */
 function uniCard(u, label){
+  if (u === "cards") return cardUniCard();
   const cps = uniCopies(u); if (!cps.length) return "";
   const g = u === "games", mine = uniEls(u).filter(owned), bk = u === "books", keys = bk ? BTK : g ? GPK : ["4k", "bd", "dvd"], col = f => bk ? BT[f].bg : g ? GP[f].bg : { "4k": "#e3b45c", bd: "#1f6fd8", dvd: "#8a8794" }[f];
   const fm = keys.map(f => [f, cps.filter(c => c.format === f).length]).filter(x => x[1]);
@@ -1850,9 +1881,9 @@ function uniCard(u, label){
 }
 /* Trophées : calculés, rien n'est enregistré. Bronze, argent, or, platine. */
 function trophies(){
-  const el = Object.values(S.elements), cps = Object.values(S.copies), own = el.filter(owned), F = own.filter(isFilm), G = own.filter(isGame), B = own.filter(isBook);
-  return [["Collectionneur", ICON.shelf, cps.length, [10, 50, 150, 500], "objets dans ma collection"], ["Critique", ICON.star, el.filter(e => e.rating).length, [5, 25, 100, 300], "titres notés"],
-    ["Complétiste", ICON.check, UNIS.reduce((n, [u]) => n + fullSagas(u), 0), [1, 3, 10, 25], "sagas complètes"], F.length && ["Cinéphile", ICON.eye, F.filter(isDone).length, [10, 50, 150, 400], "films et séries vus"],
+  const el = Object.values(S.elements), cps = Object.values(S.copies), own = el.filter(owned), F = own.filter(isFilm), G = own.filter(isGame), B = own.filter(isBook), K = cardCount();
+  return [["Collectionneur", ICON.shelf, cps.length + K, [10, 50, 150, 500], "objets dans ma collection"], ["Critique", ICON.star, el.filter(e => e.rating).length, [5, 25, 100, 300], "titres notés"],
+    ["Complétiste", ICON.check, UNIS.reduce((n, [u]) => n + fullSagas(u), 0) + fullDecks(), [1, 3, 10, 25], "sagas complètes"], K && ["Dresseur de classeurs", ICON.deck.replace(/ style="[^"]*"/, ""), K, [50, 250, 1000, 3000], "cartes"], F.length && ["Cinéphile", ICON.eye, F.filter(isDone).length, [10, 50, 150, 400], "films et séries vus"],
     G.length && ["Joueur", PIC.pad, G.filter(isDone).length, [5, 20, 60, 150], "jeux joués"], B.length && ["Lecteur", PIC.book, B.filter(isDone).length, [10, 50, 200, 500], "livres lus"], F.length && ["Ultra HD", PIC.disc, cps.filter(c => c.format === "4k").length, [5, 20, 60, 150], "4K"],
     ["Métal", ICON.gbox, cps.filter(c => boxOf(c) === "steelbook").length, [1, 5, 15, 40], "steelbooks"], ["Éclectique", ICON.mask, new Set(own.flatMap(genresOf)).size, [5, 10, 15, 20], "genres différents"]]
     .filter(Boolean).map(([name, ic, n, st, what]) => { const lv = Math.max(st.filter(x => n >= x).length, (profile().tro || {})[name] || 0); return { name, ic, n, what, st, lv, next: st[lv] || 0 }; });
@@ -1915,7 +1946,7 @@ function trophySheet(i){
 let troOn = false, troT = 0;
 const troSoon = () => { if (troOn) { clearTimeout(troT); troT = setTimeout(checkTrophies, 900); } };
 function checkTrophies(){
-  if (!troOn || phase !== "app" || !Object.keys(S.copies).length) return;
+  if (!troOn || phase !== "app" || !(Object.keys(S.copies).length + cardCount())) return;
   const old = profile().tro, now = trophies(), up = now.filter(t => t.lv > ((old || {})[t.name] || 0)); if (old && !up.length) return;
   saveProfile({ tro: { ...(old || {}), ...Object.fromEntries(up.map(t => [t.name, t.lv])) } }); if (!old) return;
   const t = up.sort((a, b) => b.lv - a.lv)[0], w = $("#won"); w.className = "won l" + t.lv; w.dataset.v = now.indexOf(t);
@@ -1938,7 +1969,7 @@ function favList(q){
 const wishSorts = [["recent", "Derniers ajoutés"], ["title", "Titre A → Z"], ["yearDesc", "Année : récents d'abord"], ["yearAsc", "Année : anciens d'abord"]];
 function wishView(){
   const secs = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => cmpEls(a, b, {})); return els.length ? `<div class="sech"><b>${l}</b><span class="prog">${els.length}</span></div>
-    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${isBook(el) ? bookArt(elSrc(el), el) : imgTag(elSrc(el), el.title)}</div><div class="star">${ICON.heart}</div></div><small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small>${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">autre édition</small>` : ""}</div>`).join("")}</div>` : ""; }).join("");
+    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${isBook(el) ? bookArt(elSrc(el), el) : imgTag(elSrc(el), el.title)}</div><div class="star">${ICON.heart}</div></div><small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small>${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">autre édition</small>` : ""}</div>`).join("")}</div>` : ""; }).join("") + (W => W.length ? `<div class="sech"><b>Cartes à collectionner</b><span class="prog">${W.length}</span></div><div class="cgrid" style="padding:0;margin-top:8px">${W.map(c => `<div class="ccell"><div class="film card" data-act="cardOpen" data-id="${esc(c.s.id)}" data-v="${esc(c.id)}" role="button" aria-label="${esc(c.t || c.n)}">${cardArt(cSrc(c.s, c), c)}${cMarks(c)}</div><small><b>${esc(cNum(c.n))}</b> ${esc(c.t || c.s.name)}</small></div>`).join("")}</div>` : "")(cardWishes());
   return `<header class="hero">
     ${meBtn()}
     <h1 class="brand">Souhaits</h1>${secs ? `<button class="hbtn glass" data-act="openSort" aria-label="Trier">${ICON.sort}</button>` : ""}</header>
@@ -2278,6 +2309,7 @@ function addSheet(){
   ui.addSaga = ""; ui.sheet = { type: "addHome" };
   openSheet(`<h3>Ajouter</h3>
     <div class="big2"><button class="gold" data-act="scanAdd">${ICON.scan}Scanner</button><button data-act="manualAdd">${ICON.search}Ajout manuel</button></div>
+    <button class="btn" data-act="cards" style="margin-top:10px">${ICON.deck}Cartes à collectionner</button>
     ${sessionBar()}`);
 }
 /* Ce que je viens d'ajouter, pour enchaîner sans quitter l'écran */
@@ -2292,7 +2324,7 @@ function manualSheet(){
   openSheet(`<h3>Ajout manuel</h3>
     <input class="field" id="q" type="search" placeholder="${who ? "Réalisateur, acteur, studio, auteur…" : "Film, série, jeu, manga, BD, livre…"}" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
     <div class="seg seg2" style="margin:8px 0">${[["title", "Par titre"], ["who", "Par personne ou studio"]].map(([v, l]) => `<button class="${(who ? "who" : "title") === v ? "on" : ""}" data-act="addBy" data-v="${v}">${l}</button>`).join("")}</div>
-    <div class="chips">${[["all", "Tout"], ["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Livres"]].map(([v, l]) => `<button class="chip ${only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}</div>
+    <div class="chips">${[["all", "Tout"], ["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Livres"]].map(([v, l]) => `<button class="chip ${only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}<button class="chip" data-act="cards">Cartes</button></div>
     ${sg ? `<div class="pill-saga">Dans la saga <b>${esc(sg.name)}</b><button data-act="addSagaOff" aria-label="Ne plus ranger dans cette saga">✕</button></div>` : ""}
     <div id="sess">${sessionBar()}</div>
     <div class="results" id="results"></div>`);
@@ -2318,7 +2350,7 @@ function renderResults(){
   const B = sec("books", "Mangas, BD et livres", ui.rb || [], bookRow, ui.busyB, ui.berr ? "Pas de connexion à la BnF : réessaie." : "");
   // La collection affichée d'abord, puis celles où il y a des résultats
   const n = { films: (ui.rf || []).length, games: (ui.rg || []).length, books: (ui.rb || []).length }, H = { films: F, games: G, books: B };
-  box.innerHTML = UNIS.map(x => x[0]).sort((a, b) => !!n[b] - !!n[a] || (b === uni()) - (a === uni())).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyB || ui.addBy === "who" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
+  box.innerHTML = UNIS.map(x => x[0]).filter(k => H[k] !== undefined).sort((a, b) => !!n[b] - !!n[a] || (b === uni()) - (a === uni())).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyB || ui.addBy === "who" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
 }
 function filmRow(r){
   const el = findByTmdb(r.media_type, r.id), fm = el ? fmtsOf(el) : [], sg = S.series[ui.addSaga], b = (c, v, l, on, x = "") => `<button class="${c} ${on ? "on" : ""}" data-act="addEl" data-v="${v}" data-id="${r.id}" data-k="${r.media_type}" ${x}>${l}</button>`;
@@ -2346,9 +2378,9 @@ function setUni(v, quiet){
 }
 function uniSheet(){
   ui.sheet = { type: "uni" };
-  const ic = { films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/>', books: '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500v13"/>', games: '<path d="M7 8h10a5 5 0 014.8 6.4l-.5 1.7a2.3 2.3 0 01-4 .8L15.500 15h-7l-1.800 1.900a2.300 2.300 0 01-4-.8l-.5-1.700A5 5 0 017 8z"/><path d="M8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"/>' };
-  openSheet(`<h3>Mes collections</h3><div class="lgroup glass uni">${UNIS.map(([k, l]) => { const n = uniCopies(k).length;
-    return `<button class="lrow" data-act="setUni" data-v="${k}"><span><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic[k]}</svg>${l}</span><span class="val">${plural(n, "objet")}${uni() === k ? " ✓" : ""}</span></button>`; }).join("")}</div>
+  const ic = { films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/>', cards: '<rect x="9" y="3.500" width="11" height="15" rx="1.800"/><path d="M9 6.500l-4.700 1.300 3.200 12.400 8-2"/>', books: '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500v13"/>', games: '<path d="M7 8h10a5 5 0 014.8 6.4l-.5 1.7a2.3 2.3 0 01-4 .8L15.500 15h-7l-1.800 1.900a2.300 2.300 0 01-4-.8l-.5-1.700A5 5 0 017 8z"/><path d="M8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"/>' };
+  openSheet(`<h3>Mes collections</h3><div class="lgroup glass uni">${UNIS.map(([k, l]) => { const n = k === "cards" ? cardCount() : uniCopies(k).length;
+    return `<button class="lrow" data-act="setUni" data-v="${k}"><span><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic[k]}</svg>${l}</span><span class="val">${plural(n, k === "cards" ? "carte" : "objet")}${uni() === k ? " ✓" : ""}</span></button>`; }).join("")}</div>
     `);
 }
 
@@ -3594,8 +3626,205 @@ async function resolveInfo(force){
   if (fresh.size) autoSagas();
 }
 
+/* ---------- v1.16 : cartes à collectionner ----------
+   Une série de cartes = UNE fiche « series » (universe « cards ») qui contient mes cartes : cards[id] = { n: n°, t: nom, i: image, o: depuis quand je l'ai (0 = non), w: souhait, r: note, v: version, l: langue, e: état, m: mot, p: photo }.
+   La liste complète d'une série vient du catalogue (branche « catalogue », préparée chaque jour par robot/cartes.mjs) et n'est jamais recopiée chez moi.
+   Série libre (free) : pas de catalogue, les numéros vont de « from » à « to ». */
+const CATS = ["https://cdn.jsdelivr.net/gh/ThieuThieuDi/bluraytheque@catalogue/", "https://raw.githubusercontent.com/ThieuThieuDi/bluraytheque/catalogue/"], catMem = {}, catGot = {};
+function cat(path){
+  return catMem[path] = catMem[path] || (async () => { let err; for (const b of CATS) try { const r = await fetch(b + path); if (!r.ok) throw new Error("HTTP " + r.status); return catGot[path] = await r.json(); } catch(e){ err = e; } delete catMem[path]; throw err; })();
+}
+const decks = () => seriesList("cards"), cardsOf = s => Object.entries((s && s.cards) || {}).map(([id, c]) => ({ ...c, id })), gotOf = s => cardsOf(s).filter(c => c.o);
+const allCards = () => decks().flatMap(s => cardsOf(s).map(c => ({ ...c, s })));
+const cardCount = () => decks().reduce((n, s) => n + gotOf(s).length, 0), fullDecks = () => decks().filter(s => s.total > 1 && gotOf(s).length >= s.total).length;
+const deckId = (g, set) => "k_" + g + "_" + set;
+const cImg = (t, i, big) => !i ? "" : /^(https?:|data:)/.test(i) ? i : t && t[0] ? (big && t[1] || t[0]).replace("{}", i) : "";
+const cSrc = (s, c, big) => c.p && S.covers[c.p] ? S.covers[c.p].d : cImg(s.t, c.i, big);
+const cNum = n => String(n || "").split("/")[0];
+/* Une carte : son image, ou une carte dessinée (n° et nom) */
+function cardArt(src, c){ return `<div class="art"><div class="cph"><b>${esc(cNum(c.n))}</b><span>${esc(c.t || "")}</span></div>${src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div>`; }
+const cMarks = c => (c.r ? `<div class="cr">★ ${nf(c.r)}</div>` : "") + (c.w && !c.o ? `<div class="star">${ICON.heart}</div>` : "");
+/* Change une carte. meta : la série (nécessaire si je n'y ai encore rien). Une carte sans rien (ni eue, ni souhaitée, ni notée) est retirée ; une série du catalogue vide aussi. */
+function setCard(meta, card, patch){
+  const old = S.series[meta.id], s = old || { id: meta.id, universe: "cards", sub: "", items: [], order: Math.max(-1, ...decks().map(x => x.order ?? 0)) + 1, name: meta.name, game: meta.game, gname: meta.gname, set: meta.set, code: meta.code || "", date: meta.date || "", t: meta.t || null, total: meta.total || 0, cards: {} };
+  const { id, s: _, ...base } = card, c = { ...base, ...((s.cards || {})[id] || {}), ...patch }, cards = { ...(s.cards || {}) }, ops = [];
+  Object.keys(c).forEach(k => { if (c[k] === undefined || c[k] === "" || c[k] === null || (k === "w" && !c[k])) delete c[k]; });
+  if (patch.p === null && ((s.cards || {})[id] || {}).p) ops.push({ type: "del", col: "covers", id: s.cards[id].p });
+  if (c.o || c.w || c.r || c.m || c.p) cards[id] = c; else delete cards[id];
+  if (!Object.keys(cards).length && !s.free) { if (old) ops.push({ type: "del", col: "series", id: s.id }); } else ops.push({ type: "set", col: "series", id: s.id, data: { ...s, cards, at: Date.now() } });
+  if (ops.length) write(ops); return c;
+}
+/* Cartes d'une série : celles du catalogue, plus les miennes que le catalogue ne connaît plus */
+function deckList(d){
+  const s = S.series[d.id], mine = (s && s.cards) || {};
+  if (d.free) { const a = [], f = s || d; for (let n = f.from; n <= f.to; n++) a.push({ n: String(n), t: "", ...(mine["n" + n] || {}), id: "n" + n }); return a; }
+  const c = catGot[`s/${d.game}/${d.set}.json`]; if (!c) return null;
+  const ids = new Set(c.c.map(x => x[0])); return c.c.map(x => ({ n: x[1], t: x[2], i: x[3], ...pick(mine[x[0]]), id: x[0] })).concat(Object.entries(mine).filter(([i]) => !ids.has(i)).map(([id, x]) => ({ ...x, id })));
+}
+const pick = m => m ? Object.fromEntries(["o", "w", "r", "v", "l", "e", "m", "p"].filter(k => m[k] !== undefined).map(k => [k, m[k]])) : {};
+async function openDeck(d, keep){
+  if (!keep) { ui.deckFrom = ui.tab === "deck" ? ui.deckFrom : { tab: ui.tab, y: scrollY }; ui.dq = ""; ui.dsearch = false; ui.dfil = d.fil || "all"; }
+  ui.deck = d; ui.tab = "deck"; closeSheet(); render(); if (!keep) scrollTo(0, 0); if (d.free) return;
+  try { const c = await cat(`s/${d.game}/${d.set}.json`); d.t = c.t; d.total = c.c.length; d.err = false;
+    const s = S.series[d.id]; if (s && (s.total !== d.total || JSON.stringify(s.t) !== JSON.stringify(c.t))) { const by = new Map(c.c.map(x => [x[0], x])), cards = Object.fromEntries(Object.entries(s.cards || {}).map(([id, x]) => { const n = by.get(id); return [id, n ? { ...x, n: n[1], t: n[2], i: n[3] || x.i || "" } : x]; })); put("series", { ...s, total: d.total, t: c.t, cards }); }
+  } catch(e){ d.err = true; }
+  if (ui.tab === "deck" && ui.deck === d) render();
+}
+const deckMeta = s => ({ id: s.id, game: s.game, gname: s.gname, set: s.set, name: s.name, code: s.code, date: s.date, t: s.t, total: s.total, free: s.free, from: s.from, to: s.to });
+function deckCells(){
+  const d = ui.deck, all = deckList(d) || (S.series[d.id] ? cardsOf(S.series[d.id]) : null), q = norm(ui.dq || "").trim(), f = ui.dfil || "all";
+  if (!all) return d.err ? `<div class="empty">Pas de connexion au catalogue.<br><button class="btn" data-act="deckRetry" style="margin-top:14px">Réessayer</button></div>` : `<div class="empty">Chargement des cartes…</div>`;
+  const l = all.filter(c => (f === "all" || (f === "have" ? c.o : f === "miss" ? !c.o : c.w && !c.o)) && (!q || norm(c.t).includes(q) || norm(cNum(c.n)).replace(/^0+/, "") === q.replace(/^0+/, "") || (q.length > 3 && norm(c.n).includes(q)))), t = d.t || (S.series[d.id] || {}).t;
+  return (d.err ? `<p class="note-g">Sans réseau : seulement tes cartes.</p>` : "") + (l.length ? `<div class="cgrid">${l.map(c => `<div class="ccell"><div class="film card ${c.o ? "" : "missing"}" data-act="cardTap" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.n + " " + (c.t || ""))}${c.o ? ", je l'ai" : ""}">${cardArt(cSrc({ t }, c), c)}${cMarks(c)}</div><small><b>${esc(cNum(c.n))}</b> ${esc(c.t || "")}</small></div>`).join("")}</div>` : `<div class="empty">${f === "miss" && !q ? "Série complète ✓" : "Aucune carte ici."}</div>`);
+}
+const deckHead = () => { const d = ui.deck, s = S.series[d.id], n = gotOf(s).length, t = Math.max(n, d.free ? (s || d).to - (s || d).from + 1 : d.total || (s || {}).total || 0); return `<div class="dprog"><b>${n}</b> / ${t || "…"}${t && n >= t ? " ✓" : ""}</div><div class="progbar"><i style="width:${t ? Math.round(n / t * 100) : 0}%"></i></div>`; };
+function deckView(){
+  const d = ui.deck; if (!d || (d.free && !S.series[d.id])) { ui.tab = "collection"; return collectionView(); }
+  const s = S.series[d.id], f = ui.dfil || "all";
+  return `<header class="hero deckh"><button class="hbtn left glass" data-act="deckBack" aria-label="Retour">${ICON.back}</button><h1 class="brand">${esc((s || d).name)}</h1><div class="sub">${esc([d.gname, d.code, String(d.date || "").slice(0, 4)].filter(Boolean).join(" · "))}</div>
+    <button class="hbtn glass" data-act="deckSearch" aria-label="Chercher">${ICON.search}</button></header>
+  <div id="dhead">${deckHead()}</div>
+  <div class="toolbar"><div class="chips viewchips">${[["all", "Toutes"], ["have", "Je l'ai"], ["miss", "Manquantes"], ["wish", "Souhaits"]].map(([v, l]) => `<button class="chip ${f === v ? "on" : ""}" data-act="deckFil" data-v="${v}">${l}</button>`).join("")}</div>${s ? `<button class="sortbtn glass" data-act="deckMore" aria-label="Plus">${ICON.dots}</button>` : ""}</div>
+  ${ui.dsearch ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="dq" type="search" placeholder="Nom ou numéro" value="${esc(ui.dq || "")}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
+  <div id="dbody">${deckCells()}</div>`;
+}
+/* Toucher une carte : seule sa case change, l'écran n'est pas reconstruit (pas d'images qui clignotent) */
+function cellDone(id){
+  const b = [...$$("#dbody .card")].find(x => x.dataset.id === id), c = (deckList(ui.deck) || cardsOf(S.series[ui.deck.id])).find(x => x.id === id);
+  if (b && c) { b.classList.toggle("missing", !c.o); b.querySelectorAll(".cr,.star").forEach(x => x.remove()); b.insertAdjacentHTML("beforeend", cMarks(c)); if (c.o) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } }
+  if ($("#dhead")) $("#dhead").innerHTML = deckHead();
+  if (ui.tab === "deck" && (ui.dfil || "all") === "all") paint.last = deckView(); else scheduleRender();
+}
+/* Fiche d'une carte */
+const CV = ["Normale", "Reverse", "Holo", "1re édition", "Promo", "Autre"], CL = ["Français", "Anglais", "Japonais", "Autre"], CE = ["Neuve", "Bonne", "Abîmée"];
+function cardNow(){ const h = ui.sheet; if (!h || h.type !== "card") return null; const s = S.series[h.deck.id], m = ((s || {}).cards || {})[h.id]; return { ...h.card, ...(m || {}), id: h.id, ...(m ? {} : { o: 0, w: 0, r: 0, v: "", l: "", e: "", m: "", p: "" }) }; }
+function cardSheet(deck, card, more){
+  ui.sheet = { type: "card", deck, id: card.id, card: { n: card.n, t: card.t, i: card.i }, more: !!more }; const c = cardNow(), src = cSrc({ t: deck.t }, c, true), lst = (k, L) => `<div class="chips wrap">${L.map(x => `<button class="chip ${c[k] === x ? "on" : ""}" data-act="cardSet" data-v="${k}" data-x="${x}">${x}</button>`).join("")}</div>`;
+  openSheet(`<button class="dotsbtn ${more ? "on" : ""}" data-act="cardMore" aria-label="Détails de la carte" aria-expanded="${!!more}">${ICON.dots}</button>
+    <div class="bigcard"><div class="film card">${cardArt(src, c)}</div><h3>${esc(c.t || "Carte n° " + c.n)}</h3><div class="sub">${esc([c.n, deck.name, deck.gname].filter(Boolean).join(" · "))}</div></div>
+    <div class="perso"><button class="ic ${c.o ? "on" : ""}" data-act="cardHave" role="checkbox" aria-checked="${!!c.o}" aria-label="Je l'ai">${ICON.check}</button>${c.o ? "" : `<button class="ic ${c.w ? "on" : ""}" data-act="cardWish" role="checkbox" aria-checked="${!!c.w}" aria-label="Souhait">${ICON.heart}</button>`}${starsHtml(c.r || 0)}</div>
+    ${more ? `<div class="lbl">Version</div>${lst("v", CV)}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
+      <div class="lbl">Note écrite</div><textarea class="field" id="cardMemo" rows="2" placeholder="Échange, cadeau…">${esc(c.m || "")}</textarea>
+      <button class="btn" data-act="cardPhoto">${c.p ? "Changer ma photo" : "Mettre ma photo"}</button>${c.p ? `<button class="btn" data-act="cardNoPhoto">Enlever ma photo</button>` : ""}` : ""}
+    ${ui.tab === "deck" && ui.deck && ui.deck.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}`);
+}
+const cardAgain = more => { const h = ui.sheet; if (h && h.type === "card") cardSheet(h.deck, { ...h.card, id: h.id }, more === undefined ? h.more : more); };
+function cardPut(patch){ const h = ui.sheet; if (!h || h.type !== "card") return; setCard(h.deck, { ...h.card, id: h.id }, patch); cardAgain(); if (ui.tab === "deck") cellDone(h.id); else render(); }
+/* Mes classeurs, rangés par jeu */
+const VIEWS_C = [["shelf", "Classeurs"], ["cards", "Cartes"]];
+const CSORT = [["recent", "Récents"], ["full", "Les plus complets"], ["many", "Les plus fournis"], ["name", "A → Z"]], cSort = () => settings().csort || "recent";
+function deckCase(s){
+  const l = gotOf(s).sort((a, b) => (b.r || 0) - (a.r || 0) || b.o - a.o), n = l.length, t = Math.max(n, s.free ? s.to - s.from + 1 : s.total || 0), f = l.length ? l.slice(0, 3) : cardsOf(s).slice(0, 1);
+  return `<button class="deck" data-act="deckOpen" data-id="${esc(s.id)}"><span class="fan f${Math.max(1, f.length)}">${(f.length ? f : [{ n: "?", t: s.name }]).map(c => `<span class="film card">${cardArt(cSrc(s, c), c)}</span>`).reverse().join("")}</span><b>${esc(s.name)}</b><small>${n} / ${t}${t && n >= t ? " ✓" : ""}</small><span class="progbar"><i style="width:${t ? Math.round(n / t * 100) : 0}%"></i></span></button>`;
+}
+function cardsBody(){
+  const q = norm(ui.q).trim(), D = decks().filter(s => !ui.fmt || s.game === ui.fmt);
+  const hit = c => norm(c.t).includes(q) || norm(c.n).includes(q), cell = c => `<div class="ccell"><div class="film card ${c.o ? "" : "missing"}" data-act="cardOpen" data-id="${esc(c.s.id)}" data-v="${esc(c.id)}" role="button" aria-label="${esc(c.t || c.n)}">${cardArt(cSrc(c.s, c), c)}${cMarks(c)}</div><small><b>${esc(cNum(c.n))}</b> ${esc(c.t || c.s.name)}</small></div>`;
+  if (q || ui.view === "cards") {
+    const l = D.flatMap(s => cardsOf(s).map(c => ({ ...c, s }))).filter(c => q ? hit(c) : c.o).sort((a, b) => !!b.o - !!a.o || (cSort() === "name" ? String(a.t).localeCompare(b.t || "", "fr") : (b.o || 0) - (a.o || 0))), ds = q ? D.filter(s => norm(s.name + " " + s.gname + " " + (s.code || "")).includes(q)) : [], max = ui.cmax || 150;
+    return (ds.length ? `<div class="decks">${ds.map(deckCase).join("")}</div>` : "") + (l.length ? `<div class="cgrid">${l.slice(0, max).map(cell).join("")}</div>${l.length > max ? `<button class="btn padx" data-act="cMore">Voir plus (${l.length - max})</button>` : ""}` : ds.length ? "" : q ? `<div class="noown">Tu ne l'as pas.</div>`: emptyCards()) + (q ? lookBtn() : "");
+  }
+  if (!D.length) return emptyCards();
+  const val = s => gotOf(s).length / Math.max(1, s.free ? s.to - s.from + 1 : s.total || 1), by = { recent: (a, b) => (b.at || 0) - (a.at || 0), full: (a, b) => val(b) - val(a), many: (a, b) => gotOf(b).length - gotOf(a).length, name: (a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }) }[cSort()], G = new Map();
+  [...D].sort(by).forEach(s => { if (!G.has(s.game)) G.set(s.game, []); G.get(s.game).push(s); });
+  return [...G.values()].map(l => `<section class="saga glass"><div class="saga-head"><h2>${esc(l[0].gname)}</h2><span class="prog"><b>${l.reduce((n, s) => n + gotOf(s).length, 0)}</b></span></div><div class="decks">${l.map(deckCase).join("")}</div></section>`).join("");
+}
+const emptyCards = () => `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ta première carte.</div></div>`;
+const cardTiles = () => { const m = new Map(); decks().forEach(s => { const x = m.get(s.game) || [s.gname, 0]; x[1] += gotOf(s).length; m.set(s.game, x); }); return [...m].filter(([, x]) => x[1]).sort((a, b) => b[1][1] - a[1][1]); };
+function cardSortSheet(){ ui.sheet = { type: "sort" }; openSheet(`<h3>Affichage</h3><div class="lbl">Trier</div><div class="chips wrap">${CSORT.filter(([v]) => ui.view === "shelf" || ["recent", "name"].includes(v)).map(([v, l]) => `<button class="chip ${cSort() === v ? "on" : ""}" data-act="cardSort" data-v="${v}">${l}</button>`).join("")}</div>`); }
+/* ---- Ajouter : jeu → série → cartes ---- */
+function gamesSheet(q){
+  stopCamera(); ui.sheet = { type: "cgames" }; ui.cg = q ?? ui.cg ?? "";
+  openSheet(`<h3>Cartes à collectionner</h3><input class="field" id="cgq" type="search" placeholder="Quel jeu ?" value="${esc(ui.cg)}" autocomplete="off" enterkeyhint="search"><div id="cgl"></div>`); gamesList();
+}
+async function gamesList(){
+  const box = () => $("#cgl"), p = "index.json"; if (!catGot[p]) { if (box()) box().innerHTML = `<div class="sub" style="margin-top:14px">Chargement…</div>`; try { await cat(p); } catch(e){} }
+  if (!box()) return; const q = norm(ui.cg).replace(/[^a-z0-9]/g, ""), G = (catGot[p] || { games: [] }).games.filter(g => !q || norm(g.name).replace(/[^a-z0-9]/g, "").includes(q)), mine = new Set(decks().map(s => s.game));
+  const row = g => `<button class="lrow" data-act="cGame" data-v="${esc(g.k)}"><span>${esc(g.name)}${g.fr ? `<i class="vf">${g.fr >= 95 ? "VF" : `VF ${g.fr} %`}</i>` : ""}</span><span class="val">${plural(g.s, "série")}${ICON.chev}</span></button>`, sec = (t, l) => l.length ? `<div class="lbl">${t}</div><div class="lgroup glass" style="margin-top:0">${l.map(row).join("")}</div>` : "";
+  const M = G.filter(g => mine.has(g.k)), V = G.filter(g => !mine.has(g.k) && g.fr), O = G.filter(g => !mine.has(g.k) && !g.fr);
+  box().innerHTML = (catGot[p] ? "" : `<div class="sub ko" style="margin-top:14px">Pas de connexion au catalogue.</div>`) + sec("Mes jeux", M) + sec("En français", V) + sec("En anglais", O) + `<div class="lbl">Pas dans la liste ?</div><button class="btn" style="margin-top:0" data-act="freeNew">＋ Série libre</button><div class="sub" style="margin:8px 0 0">Football, Panini, vieilles cartes… Un nom, des numéros à cocher.</div>`;
+}
+const gameOf = k => ((catGot["index.json"] || {}).games || []).find(g => g.k === k) || { k, name: (decks().find(s => s.game === k) || {}).gname || k };
+function setsSheet(k, q){
+  ui.sheet = { type: "csets", k }; ui.cs = q ?? ""; ui.csn = 40; const g = gameOf(k);
+  openSheet(`<h3>${esc(g.name)}</h3><input class="field" id="csq" type="search" placeholder="Série, carte ou numéro" value="${esc(ui.cs)}" autocomplete="off" enterkeyhint="search"><div id="csl"><div class="sub" style="margin-top:14px">Chargement…</div></div><button class="btn" data-act="cGames">← Tous les jeux</button>`); setsList();
+}
+const setMeta = (k, x) => ({ id: deckId(k, x[0]), game: k, gname: gameOf(k).name, set: x[0], name: x[1], date: x[2], total: x[3], code: x[4] });
+/* Cherche « dracaufeu », « pikachu 58 », « 4/102 », « OP09-001 » dans tout un jeu */
+function cardFind(R, G, q){
+  const m = q.match(/^([a-z0-9-]+)\s*\/\s*([a-z]*\d+)$/i), w = norm(q).split(/\s+/).filter(Boolean), z = s => norm(s).replace(/^([a-z-]*)0+(?=\d)/, "$1"), out = [], size = new Map(G.map(x => [x[0], x[3]]));
+  R.c.forEach((txt, si) => { if (!txt) return; if (!m && w.every(x => !/\d/.test(x)) && !norm(txt).includes(w[0])) return;
+    txt.split("\n").forEach((l, i) => { const p = l.indexOf("|"), n = l.slice(0, p), t = norm(l.slice(p + 1)); let sc = 0;
+      if (m) { if (z(cNum(n)) !== z(m[1])) return; const tot = n.split("/")[1]; if (tot ? z(tot) !== z(m[2]) : size.get(R.s[si]) < +m[2].replace(/\D/g, "")) return; sc = tot ? 0 : size.get(R.s[si]) - +m[2].replace(/\D/g, ""); }
+      else { if (!w.every(x => t.includes(x) || z(cNum(n)) === z(x) || (x.length > 4 && norm(n).startsWith(x)))) return; sc = t.startsWith(w[0]) || norm(n).startsWith(w[0]) ? 0 : 1; }
+      out.push({ si, i, n, t: l.slice(p + 1), sc }); }); });
+  return out.sort((a, b) => a.sc - b.sc || a.si - b.si);
+}
+async function setsList(){
+  const k = ui.sheet.k, q = ui.cs.trim(), box = () => ui.sheet && ui.sheet.type === "csets" && ui.sheet.k === k && ui.cs.trim() === q ? $("#csl") : null; let G, R;
+  try { G = await cat(`g/${k}.json`); if (q.length > 1) R = await cat(`r/${k}.json`); } catch(e){ if (box()) box().innerHTML = `<div class="sub ko" style="margin-top:14px">Pas de connexion au catalogue.</div>`; return; }
+  if (!box()) return; const nq = norm(q), L = G.filter(x => !q || norm(x[1] + " " + x[4]).includes(nq)), lim = q ? Math.min(8, ui.csn) : ui.csn, n = x => gotOf(S.series[deckId(k, x[0])]).length;
+  const found = R ? cardFind(R, G, q) : [], show = found.slice(0, 30), by = new Map(G.map(x => [x[0], x]));
+  const sets = L.length ? `<div class="lgroup glass">${(q ? L : L.slice().sort((a, b) => !!n(b) - !!n(a))).slice(0, lim).map(x => `<button class="lrow" data-act="cSet" data-v="${esc(x[0])}"><span class="t2"><b>${esc(x[1])}</b><small>${esc([x[4], String(x[2]).slice(0, 4), x[5] && x[5] >= x[3] * .9 ? "VF" : ""].filter(Boolean).join(" · "))}</small></span><span class="val">${n(x) ? n(x) + " / " : ""}${x[3]}${ICON.chev}</span></button>`).join("")}</div>${L.length > lim ? `<button class="btn" data-act="cSetsMore">Voir plus de séries (${L.length - lim})</button>` : ""}` : "";
+  const paintIt = () => { const b = box(); if (!b) return; b.innerHTML = sets + (show.length ? `<div class="sech"><b>Cartes</b><span class="prog">${found.length}</span></div>${show.map((r, j) => { const x = by.get(R.s[r.si]), f = catGot[`s/${k}/${x[0]}.json`], c = f && f.c[r.i], my = c && ((S.series[deckId(k, x[0])] || {}).cards || {})[c[0]] || {}, src = c ? cImg(f.t, c[3]) : "";
+      return `<div class="res"><div class="cth">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div><div class="t tap" data-act="cRes" data-v="open" data-id="${j}"><b>${esc(r.t)}</b><span>${esc([r.n, x[1], String(x[2]).slice(0, 4)].filter(Boolean).join(" · "))}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cRes" data-v="have" data-id="${j}" aria-label="Je l'ai">${my.o ? "✓" : "＋"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cRes" data-v="wish" data-id="${j}" aria-label="Souhait">${ICON.heart}</button></div></div>`; }).join("")}` : "") + (!sets && !show.length ? `<div class="sub" style="margin-top:14px">Rien trouvé.</div>` : ""); };
+  ui.cres = { k, list: show.map(r => ({ x: by.get(R.s[r.si]), i: r.i })), paint: paintIt }; paintIt();
+  const need = [...new Set(show.map(r => R.s[r.si]))].filter(i => !catGot[`s/${k}/${i}.json`]); let c = 0;
+  if (need.length) await Promise.all(Array.from({ length: 5 }, async () => { while (c < need.length) { try { await cat(`s/${k}/${need[c++]}.json`); } catch(e){} } })).then(paintIt);
+}
+function freeSheet(id){
+  const s = S.series[id]; ui.sheet = { type: "cfree", id: id || "" };
+  openSheet(`<h3>${s ? "Modifier la série" : "Série libre"}</h3><div class="lbl">Jeu ou marque</div><input class="field" id="fG" value="${esc(s ? s.gname : "")}" placeholder="Dragon Ball, Panini, Football…" autocomplete="off">
+    <div class="lbl">Nom de la série</div><input class="field" id="fN" value="${esc(s ? s.name : "")}" placeholder="Le Grand Combat, partie 1" autocomplete="off">
+    <div class="lbl">Numéros</div><div class="ft"><span>de</span><input class="field" id="fA" type="number" inputmode="numeric" min="0" value="${s ? s.from : 1}"><span>à</span><input class="field" id="fB" type="number" inputmode="numeric" min="0" value="${s ? s.to : ""}" placeholder="100"></div>
+    <button class="btn gold" data-act="freeOk">${s ? "Enregistrer" : "Créer"}</button>`);
+}
+function deckMoreSheet(){
+  const s = S.series[ui.deck.id]; if (!s) return; ui.sheet = { type: "dmore", id: s.id };
+  openSheet(`<h3>${esc(s.name)}</h3><button class="btn" data-act="deckAll" data-v="1">J'ai toute la série</button>${s.free ? `<button class="btn" data-act="freeEdit">Modifier la série</button>` : ""}<button class="btn" data-act="deckMiss">Envoyer mes manquantes</button><button class="btn danger" data-act="deckDel">Retirer cette série</button>`);
+}
+async function sendText(text){ try { if (navigator.share) return await navigator.share({ text }); await navigator.clipboard.writeText(text); toast("Liste copiée : colle-la où tu veux"); } catch(e){ if (e.name !== "AbortError") toast("Partage impossible sur cet appareil"); } }
+function cardUniCard(){
+  const n = cardCount(); if (!n) return ""; const T = cardTiles(), C = ["#e3b45c", "#1f6fd8", "#c2453d", "#3a9a5b", "#8a5bd0", "#8a8794"];
+  return `<div class="ptop"><h2>Cartes à collectionner</h2><span>${plural(n, "carte")}</span></div><div class="card glass" style="margin:0"><div class="fbar" style="margin-top:2px">${T.map(([, x], i) => `<i style="flex:${x[1]};background:${C[i % 6]}"></i>`).join("")}</div><div class="fleg">${T.slice(0, 6).map(([, x], i) => `<span><i style="background:${C[i % 6]}"></i>${esc(x[0])} ${x[1]}</span>`).join("")}</div></div>`;
+}
+const cardWishes = () => allCards().filter(c => c.w && !c.o).sort((a, b) => a.s.name.localeCompare(b.s.name, "fr") || String(a.n).localeCompare(b.n, "fr", { numeric: true }));
+const cardActions = {
+  cards: () => gamesSheet(""), cGames: () => gamesSheet(), cGame: v => setsSheet(v), cSetsMore: () => { ui.csn += 60; if (ui.cs) ui.csn += 400; setsList(); },
+  cSet: async v => { const k = ui.sheet.k, x = ((await cat(`g/${k}.json`)) || []).find(x => x[0] === v); if (x) { setUni("cards", true); openDeck(setMeta(k, x)); } },
+  cRes: async (v, b) => {
+    const R = ui.cres, r = R && R.list[Number(b.dataset.id)]; if (!r) return; let f; try { f = await cat(`s/${R.k}/${r.x[0]}.json`); } catch(e){ return toast("Pas de connexion au catalogue"); }
+    const a = f.c[r.i], d = { ...setMeta(R.k, r.x), t: f.t }, c = { id: a[0], n: a[1], t: a[2], i: a[3] }, my = ((S.series[d.id] || {}).cards || {})[c.id] || {};
+    if (v === "open" || (v === "have" && my.o)) return cardSheet(d, c);
+    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `${c.t} ajoutée ✓` : my.w ? "Retirée des souhaits" : "Ajoutée aux souhaits"); R.paint(); },
+  deckOpen: (v, b) => { const s = S.series[b.dataset.id]; if (s) openDeck(deckMeta(s)); }, deckRetry: () => openDeck(ui.deck, true),
+  deckBack: () => { const f = ui.deckFrom || { tab: "collection", y: 0 }; ui.tab = f.tab; closeSheet(); render(); scrollTo(0, f.y); },
+  deckFil: v => { ui.dfil = v; render(); }, deckSearch: () => { ui.dsearch = !ui.dsearch; if (!ui.dsearch) ui.dq = ""; render(); if (ui.dsearch) setTimeout(() => $("#dq")?.focus(), 50); },
+  deckMore: () => deckMoreSheet(), freeNew: () => freeSheet(), freeEdit: () => freeSheet(ui.sheet.id),
+  /* Un toucher : « je l'ai ». Retoucher ouvre la fiche (on n'enlève jamais une carte par erreur) */
+  cardTap: (v, b) => { const c = (deckList(ui.deck) || cardsOf(S.series[ui.deck.id])).find(x => x.id === b.dataset.id); if (!c) return; if (c.o) return cardSheet(ui.deck, c); setCard(ui.deck, { id: c.id, n: c.n, t: c.t, i: c.i }, { o: Date.now(), w: 0 }); cellDone(c.id); },
+  cardOpen: (v, b) => { const s = S.series[b.dataset.id], c = s && (s.cards || {})[v]; if (c) cardSheet(deckMeta(s), { ...c, id: v }); },
+  cardMore: () => cardAgain(!ui.sheet.more), cardHave: () => { const c = cardNow(); if (!c.o) return cardPut({ o: Date.now(), w: 0 }); if ((c.r || c.m || c.p || c.v || c.l || c.e) && !confirm("Tu n'as plus cette carte ? Sa note et ses détails seront effacés.")) return; const bare = { o: 0, r: 0, m: "", v: "", l: "", e: "" }; cardPut(c.p ? { ...bare, p: null } : bare); },
+  cardWish: () => cardPut({ w: cardNow().w ? 0 : 1 }), cardSet: (v, b) => cardPut({ [v]: cardNow()[v] === b.dataset.x ? "" : b.dataset.x, ...(cardNow().o ? {} : { o: Date.now(), w: 0 }) }),
+  cardPhoto: () => $("#cardFile").click(), cardNoPhoto: () => cardPut({ p: null }), cardDeck: () => { const d = ui.sheet.deck; setUni("cards", true); openDeck(d); },
+  cardSort: v => { S.meta.settings = { ...settings(), csort: v }; saveSettings({ csort: v }); cardSortSheet(); render(); }, cMore: () => { ui.cmax = (ui.cmax || 150) + 300; render(); },
+  freeOk: () => {
+    const name = $("#fN").value.trim(), g = $("#fG").value.trim(), from = Math.max(0, parseInt($("#fA").value, 10) || 0), to = parseInt($("#fB").value, 10), id = ui.sheet.id, s = S.series[id];
+    if (!name) return toast("Donne un nom à la série"); if (!(to >= from)) return toast("Jusqu'à quel numéro ?"); if (to - from > 1999) return toast("2 000 cartes au plus par série");
+    const out = s ? gotOf(s).filter(c => +c.n < from || +c.n > to).length : 0; if (out) return toast(`${plural(out, "carte possédée", "cartes possédées")} hors de ces numéros`);
+    const gname = g || "Autres cartes", game = "libre-" + (norm(gname).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "autres"), d = s ? { ...s, name, gname, game, from, to, total: to - from + 1 } : { id: uid("k_libre_"), universe: "cards", free: true, sub: "", items: [], order: Math.max(-1, ...decks().map(x => x.order ?? 0)) + 1, name, gname, game, set: "", from, to, total: to - from + 1, cards: {}, at: Date.now() };
+    put("series", d); setUni("cards", true); openDeck(deckMeta(d), !!s); },
+  deckAll: () => { const l = deckList(ui.deck), s = S.series[ui.deck.id]; if (!l) return toast("Attends la fin du chargement"); const no = l.filter(c => !c.o); if (!no.length) return closeSheet(); if (!confirm(`Cocher les ${plural(no.length, "carte manquante", "cartes manquantes")} ?`)) return;
+    const cards = { ...s.cards }; no.forEach(c => { const x = { ...(cards[c.id] || {}), n: c.n, t: c.t || "", i: c.i || "", o: Date.now() }; delete x.w; cards[c.id] = x; }); put("series", { ...s, cards, at: Date.now() }); closeSheet(); render(); toast("Série complète ✓"); },
+  deckMiss: () => { const l = deckList(ui.deck); if (!l) return toast("Attends la fin du chargement"); const no = l.filter(c => !c.o); if (!no.length) return toast("Il ne te manque rien ✓"); sendText(`${ui.deck.gname}, ${ui.deck.name} : il me manque ${plural(no.length, "carte")}\n\n` + no.map(c => `${cNum(c.n)} ${c.t || ""}`.trim()).join(no[0].t ? "\n" : ", ")); },
+  deckDel: async () => { const s = S.series[ui.deck.id]; if (!s || !confirm(`Retirer « ${s.name} » et ${plural(gotOf(s).length, "carte")} de ta collection ?`)) return;
+    try { if (gotOf(s).length > 4 && !DEMO) { toast("Copie de sécurité…"); await makeBackup("Avant retrait d'une série de cartes"); } } catch(e){ return toast("Copie de sécurité impossible : réessaie avec du réseau"); }
+    write([{ type: "del", col: "series", id: s.id }, ...cardsOf(s).filter(c => c.p).map(c => ({ type: "del", col: "covers", id: c.p }))]); closeSheet(); ui.tab = "collection"; render(); scrollTo(0, 0); }
+};
+
 /* ---------- Actions ---------- */
 const actions = {
+  ...cardActions,
   signIn: () => auth("signIn"), signUp: () => auth("signUp"),
   resetPw: async () => {
     const e = $("#email").value.trim(); if (!e) { ui.authMsg = "Entre d'abord ton e-mail."; ui.authOk = false; return updateLogin(); }
@@ -3606,9 +3835,9 @@ const actions = {
   signOut: async () => { if (!confirm("Te déconnecter ? Ta collection reste enregistrée en ligne.")) return; closeSheet(); await api.signOut(); },
   tab: v => { ui.tab = v; ui.favEdit = false; closeSheet(); render(); scrollTo(0, 0); },
   setFilter: v => { ui.filter = v; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
-  openSort: () => ui.tab === "wish" ? wishSortSheet() : sortSheet(),
+  openSort: () => ui.tab === "wish" ? wishSortSheet() : uni() === "cards" ? cardSortSheet() : sortSheet(),
   wishShare: async () => {
-    const t = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => a.title.localeCompare(b.title, "fr")); return els.length ? `${l}\n` + els.map(e => `• ${e.title}${e.year ? ` (${e.year})` : ""}${String(e.note || "").trim() ? ` : ${e.note}` : ""}`).join("\n") : ""; }).filter(Boolean).join("\n\n");
+    const t = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => a.title.localeCompare(b.title, "fr")); return els.length ? `${l}\n` + els.map(e => `• ${e.title}${e.year ? ` (${e.year})` : ""}${String(e.note || "").trim() ? ` : ${e.note}` : ""}`).join("\n") : ""; }).concat(cardWishes().length ? "Cartes à collectionner\n" + cardWishes().map(c => `• ${c.t || "n° " + c.n} (${c.s.gname}, ${c.s.name}, n° ${c.n})`).join("\n") : "").filter(Boolean).join("\n\n");
     const text = `Ma liste de souhaits\n\n${t}`;
     try { if (navigator.share) return await navigator.share({ text }); await navigator.clipboard.writeText(text); toast("Liste copiée : colle-la où tu veux"); } catch(e){ if (e.name !== "AbortError") toast("Partage impossible sur cet appareil"); }
   },
@@ -3616,7 +3845,7 @@ const actions = {
   done: () => { const c = S.copies[ui.sheet.id], el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, ...seenPatch(el, c, !(c ? seenCopy(c) : isDone(el))) }); refreshSheet(); render(); },
   seenEl: (v, b) => { const el = S.elements[b.dataset.id]; if (!el) return; put("elements", { ...el, ...seenPatch(el, null, !isDone(el)) }); refreshSheet(); render(); },
   /* Noter = avoir vu : la note coche toute seule */
-  rate: v => { const c = S.copies[ui.sheet.id], el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; const n = Number(v) || 0; if (n === (el.rating || 0)) return refreshSheet();
+  rate: v => { if (ui.sheet.type === "card") { const n = Number(v) || 0; return cardPut({ r: n }); } const c = S.copies[ui.sheet.id], el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; const n = Number(v) || 0; if (n === (el.rating || 0)) return refreshSheet();
     put("elements", { ...el, ...(n && !(c ? seenCopy(c) : isDone(el)) ? seenPatch(el, c, true) : {}), rating: n }); refreshSheet(); render();
     if (n && ui.sheet.type === "quick") { const sh = ui.sheet; setTimeout(() => { if (ui.sheet === sh || ui.sheet && ui.sheet.type === "quick" && ui.sheet.id === sh.id) closeSheet(); }, 450); } },
   /* Boîte et notice : allumé = je l'ai */
@@ -3635,7 +3864,7 @@ const actions = {
   goGroup: (v, b) => { setUni(v, true); groupSheet(b.dataset.by, b.dataset.id); },
   goSaga: (v, b) => { const s = S.series[b.dataset.id]; if (!s) return; setUni(uniOf(s), true); groupSheet("collection", s.id); },
   boxFilter: v => { ui.box = ui.box === v ? "" : v; ui.view = "shelf"; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
-  lookFor: () => { const q = ui.q; actions.openAdd(); ui.query = q; ui.addOnly = "all"; manualSheet(); search(q); },
+  lookFor: () => { const q = ui.q; if (uni() === "cards") { const g = ui.fmt || (cardTiles().length === 1 ? cardTiles()[0][0] : ""); return g && !g.startsWith("libre-") ? setsSheet(g, q) : gamesSheet(""); } actions.openAdd(); ui.query = q; ui.addOnly = "all"; manualSheet(); search(q); },
   wishMore: () => { const el = S.elements[ui.sheet.el]; if (!el) return; put("elements", { ...el, wish: !el.wish }); refreshSheet(); render(); },
   backAdd: () => { const b = ui.sheet.back; b === "scan" ? scanSheet({ for: "add" }) : manualSheet(); },
   setGsort: v => { const g = { ...(settings().gsort || {}), [gkey(ui.view)]: v }; S.meta.settings = { ...settings(), gsort: g }; saveSettings({ gsort: g }).catch(() => {}); sortSheet(); render(); },
@@ -3761,7 +3990,7 @@ const actions = {
     write(ops); reCopy(); render(); },
   addSagaOff: () => { ui.addSaga = ""; manualSheet(); },
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
-  view: v => { ui.view = v; if (v !== "shelf") ui.fmt = ui.box = ""; render(); },
+  view: v => { ui.view = v; ui.cmax = 0; if (v !== "shelf" && uni() !== "cards") ui.fmt = ui.box = ""; render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
   /* « Je l'ai » (film pas encore possédé) ou « une autre édition » : crée l'objet et ouvre sa fiche */
   haveFmt: v => { const elId = ui.sheet.id, cid = addCopy(elId, v); toast(`${FMT[v].label} ajouté ✓`); fresh.add(elId); autoSagas(); copySheet(cid, { isNew: true }); render(); },
@@ -4169,9 +4398,9 @@ async function auth(kind){
   const stop = () => { clearTimeout(t); t = 0; };
   document.addEventListener("pointerdown", e => {
     eat = false; stop(); if (e.button) return;
-    const b = e.target.closest && e.target.closest('.c3[data-act="openCopy"],.film[data-act="openEl"]'); if (!b) return;
+    const b = e.target.closest && e.target.closest('.c3[data-act="openCopy"],.film[data-act="openEl"],.card[data-act="cardTap"]'); if (!b) return;
     const id = b.dataset.id; x = e.clientX; y = e.clientY;
-    t = setTimeout(() => { t = 0; eat = true; if (navigator.vibrate) navigator.vibrate(12); quickSheet(id); }, 420);
+    t = setTimeout(() => { t = 0; eat = true; if (navigator.vibrate) navigator.vibrate(12); if (b.dataset.act === "cardTap") { const c = (deckList(ui.deck) || []).find(x => x.id === id); if (c) cardSheet(ui.deck, c); } else quickSheet(id); }, 420);
   }, true);
   document.addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); }, true);
   ["pointerup", "pointercancel", "scroll"].forEach(n => document.addEventListener(n, stop, true));
@@ -4188,6 +4417,10 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "cq") { ui.q = t.value.trim(); $("#cbody").innerHTML = bodyHtml(); paint.last = ""; return; }
+  if (t.id === "dq") { ui.dq = t.value; $("#dbody").innerHTML = deckCells(); paint.last = ""; return; }
+  if (t.id === "cgq") { ui.cg = t.value; gamesList(); return; }
+  if (t.id === "csq") { clearTimeout(setsList._t); ui.cs = t.value; ui.csn = 40; setsList._t = setTimeout(() => { if (ui.sheet && ui.sheet.type === "csets") setsList(); }, 250); return; }
+  if (t.id === "cardMemo") { const h = ui.sheet, v = t.value; if (h && h.type === "card") later("card" + h.id, () => setCard(h.deck, { ...h.card, id: h.id }, { m: v.trim() })); return; }
   if (t.id === "q") { clearTimeout(search._t); const q = t.value; search._t = setTimeout(() => search(q), 400); return; }
   if (t.id === "scanQ") { clearTimeout(scanSearch._t); const q = t.value; scanSearch._t = setTimeout(() => scanSearch(q), 400); return; }
   if (/^scan(Label|Publisher|Discs|Title|Typed)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
@@ -4230,6 +4463,10 @@ document.addEventListener("change", e => {
     if (f && ui.sheet && ui.sheet.type === "cover") saveCoverFrom(ui.sheet.id, f, "photo");
     else if (f && ui.sheet && ui.sheet.type === "contribute") toJpeg(f).then(img => { ui.scan.cover = img; contributeSheet(); }).catch(() => toast("Image illisible"));
   }
+  if (t.id === "cardFile") {
+    const f = t.files[0], h = ui.sheet; t.value = ""; if (!f || !h || h.type !== "card") return;
+    toJpeg(f).then(img => { const id = uid("kp_"), old = (((S.series[h.deck.id] || {}).cards || {})[h.id] || {}).p; write([{ type: "set", col: "covers", id, data: { d: img.d, w: img.w, h: img.h, src: "photo", at: Date.now() } }, ...(old ? [{ type: "del", col: "covers", id: old }] : [])]); setCard(h.deck, { ...h.card, id: h.id }, { p: id, ...(cardNow() && cardNow().o ? {} : { o: Date.now(), w: 0 }) }); if (ui.sheet === h) cardAgain(); paint.last = ""; render(); }).catch(() => toast("Image illisible"));
+  }
   if (t.id === "meFile") {
     const f = t.files[0], k = t.dataset.k; t.value = ""; if (!f) return;
     toast("Un instant…");
@@ -4258,7 +4495,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
-  if (e.target.id === "cq") e.target.blur();
+  if (["cq", "dq", "cgq", "csq"].includes(e.target.id)) e.target.blur();
   if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
   if (e.target.id === "pw") auth("signIn");
 });

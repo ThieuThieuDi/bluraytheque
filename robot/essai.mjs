@@ -1,0 +1,5 @@
+import fs from "node:fs"; const UA={"User-Agent":"Precieux/1.16 (+https://thieuthieudi.github.io/bluraytheque/)"}, o={};
+const g=async u=>{const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(40000)});return [r.status,await r.text()]};
+try{const [,h]=await g("https://starwarsunlimited.com/fr/cards");const js=[...new Set([...h.matchAll(/\/_nuxt\/[\w.-]+\.js/g)].map(x=>x[0]))];const seen=new Set(js);const urls=new Set();o.cfg=h.slice(-2500);
+for(let i=0;i<js.length&&i<60;i++){const [s,t]=await g("https://starwarsunlimited.com"+js[i]);(t.match(/https:\/\/[^"'`\s\\)]{5,120}/g)||[]).forEach(x=>urls.add(x));(t.match(/["'`]\/?api\/[^"'`]{2,100}/g)||[]).forEach(x=>urls.add(x));(t.match(/card-list[^"'`]{0,80}/g)||[]).forEach(x=>urls.add("~"+x));[...t.matchAll(/["']\.?\/?([\w-]{6,12}\.js)["']/g)].forEach(m=>{const p="/_nuxt/"+m[1];if(!seen.has(p)){seen.add(p);js.push(p)}})}o.urls=[...urls].filter(x=>!/vuejs|w3\.org|github/.test(x)).slice(0,80);o.n=js.length}catch(e){o.e=String(e)}
+fs.writeFileSync("out/essai.json",JSON.stringify(o,null,1));

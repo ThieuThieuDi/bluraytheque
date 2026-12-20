@@ -1,6 +1,8 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.15.3";
-const IMAGES = "bt-images-v1";
+const SHELL = "pr-shell-v1.16";
+const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1";
+/* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
+async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - 3000))) await c.delete(r); }
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -9,7 +11,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => k !== SHELL && k !== IMAGES).map(k => caches.delete(k))
+    keys.filter(k => ![SHELL, IMAGES, CARDS, CIMG].includes(k)).map(k => caches.delete(k))
   )).then(() => self.clients.claim()));
 });
 
@@ -40,6 +42,25 @@ self.addEventListener("fetch", e => {
       const res = await fetch(e.request.url, { mode: "cors", credentials: "omit" });
       if (res.ok) c.put(e.request.url, res.clone());
       return res;
+    }));
+    return;
+  }
+
+  // v1.16 : catalogue de cartes — Internet d'abord (il change chaque jour), sinon la dernière copie
+  if ((url.hostname === "cdn.jsdelivr.net" || url.hostname === "raw.githubusercontent.com") && url.pathname.includes("/bluraytheque")) {
+    e.respondWith(caches.open(CARDS).then(async c => {
+      const key = url.pathname.split(/catalogue\//)[1] || url.pathname;
+      try { const res = await fetch(e.request); if (res.ok) c.put("/cartes/" + key, res.clone()); return res; }
+      catch (err) { const hit = await c.match("/cartes/" + key); if (hit) return hit; throw err; }
+    }));
+    return;
+  }
+  // Images de cartes : gardées sur le téléphone une fois vues (les sites demandent de ne pas les recharger sans cesse)
+  if (e.request.destination === "image" && ["assets.tcgdex.net", "cards.scryfall.io", "tcgplayer-cdn.tcgplayer.com", "optcgapi.com", "api.lorcana.ravensburger.com", "cmsassets.rgpub.io"].includes(url.hostname)) {
+    e.respondWith(caches.open(CIMG).then(async c => {
+      const hit = await c.match(e.request); if (hit) return hit;
+      let res; try { res = await fetch(e.request.url, { mode: "cors", credentials: "omit" }); } catch (err) { return fetch(e.request); }   // site sans partage : affichée, pas gardée
+      if (res.ok) { c.put(e.request, res.clone()).catch(() => {}); if (Math.random() < .02) trim(c); } return res;
     }));
     return;
   }

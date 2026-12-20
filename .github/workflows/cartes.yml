@@ -21,6 +21,7 @@ jobs:
           # Magic est très lourd : seulement le lundi et le jeudi (ou à la main)
           if [ "${{ github.event_name }}" = schedule ] && ! date -u +%u | grep -qE '^(1|4)$'; then export MAGIC=non; fi
           node robot/cartes.mjs
+          test -f robot/essai.mjs && node robot/essai.mjs || rm -f out/essai.json
       - name: Range la copie
         run: |
           cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"

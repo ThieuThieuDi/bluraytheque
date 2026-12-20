@@ -27,7 +27,7 @@ let index = (old(OUT + "/index.json") || {}).games || [];
 /* sets : [{ id, name, date, code, fr, t, cards }] */
 function save(k, name, sets, extra = {}){
   sets = sets.filter(s => s.cards.length); const n = sets.reduce((a, s) => a + s.cards.length, 0), was = index.find(g => g.k === k);
-  if (!n) { report.errors.push(`${k} : vide`); return; }
+  if (n < 30) { index = index.filter(g => g.k !== k); report.errors.push(`${k} : vide`); return; }
   if (was && n < was.n * .9) { report.errors.push(`${k} : ${n} cartes au lieu de ${was.n}, ancienne copie gardée`); return; }
   fs.rmSync(`${OUT}/s/${k}`, { recursive: true, force: true });
   const seen = new Set(); sets.forEach(s => { let i = safe(s.id); while (seen.has(i.toLowerCase())) i += "_"; seen.add(i.toLowerCase()); s.id = i; });
@@ -43,13 +43,14 @@ async function source(k, f){ if (ONLY.length && !ONLY.includes(k)) return; const
 
 /* ---------- Catalogue général : TCGCSV ---------- */
 const TC = "https://tcgcsv.com/tcgplayer/", TT = ["https://tcgplayer-cdn.tcgplayer.com/product/{}_200w.jpg", "https://tcgplayer-cdn.tcgplayer.com/product/{}_in_1000x1000.jpg"];
+const NOW = [0, 1].map(d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10)), day = d => { d = String(d || "").slice(0, 10); return NOW.includes(d) ? "" : d; };   // sans date connue, le site met celle du jour
 const xd = (p, n) => (p.extendedData.find(x => x.name === n) || {}).value || "";
 async function tcg(cat, tr){
   const gs = (await get(`${TC}${cat}/groups`)).results;
   return (await pool(gs, 3, async g => {
     await wait(120); let ps; try { ps = (await get(`${TC}${cat}/${g.groupId}/products`)).results; } catch (e) { if (e.st === 403 || e.st === 404) return null; throw e; }
     let fr = 0; const cards = ps.filter(p => p.extendedData.some(x => ["Number", "Rarity"].includes(x.name))).map(p => { const num = strip(xd(p, "Number")), f = tr && tr(num, strip(p.name)); if (f) fr++; return [String(p.productId), num, f || strip(p.name), p.imageCount ? String(p.productId) : ""]; }).sort(numCmp);
-    return { id: String(g.groupId), name: g.name, date: String(g.publishedOn || "").slice(0, 10), code: g.abbreviation || "", fr, t: TT, cards };
+    return { id: String(g.groupId), name: g.name, date: day(g.publishedOn), code: g.abbreviation || "", fr, t: TT, cards };
   })).filter(Boolean);
 }
 /* Rayons qui ne sont pas des cartes */
@@ -81,7 +82,7 @@ async function onepiece(){
   const sets = [], done = new Set();
   for (const l of ["french", "english"]) for (const p of L[l].packs) {
     const c = code(p), key = c ? c.split("-").slice(0, 2).join("-") : l === "english" ? "x" + p.id.slice(-3) : "x" + p.id.slice(-3); if (done.has(key)) continue; done.add(key);
-    const cards = Object.values(L[l].by).flat().filter(x => String(x.pack_id) === String(p.id)).map(x => [x.id, x.id.replace(/_[pr]\d+$/, ""), strip(x.name) + (/_[pr]\d+$/.test(x.id) ? " ✦" : ""), x.id]);
+    const cards = Object.values(L[l].by).flat().filter(x => String(x.pack_id) === String(p.id)).map(x => ({ ...x, id: x.id || x.card_id })).map(x => [x.id, x.id.replace(/_[pr]\d+$/, ""), strip(x.name) + (/_[pr]\d+$/.test(x.id) ? " ✦" : ""), x.id]);
     const t = nice(p); sets.push({ id: c || p.id, name: t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s(:/'’-])\p{L}/gu, m => m.toUpperCase()) : t, date: "", code: c, fr: l === "french" ? cards.length : 0, t: ["https://optcgapi.com/media/static/Card_Images/{}.jpg", "https://optcgapi.com/media/static/Card_Images/{}.jpg"], cards: cards.sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true })) });
   }
   // Dates (pour ranger du plus récent au plus ancien) : catalogue général
@@ -95,6 +96,13 @@ async function lorcana(){
   const all = Object.values(d.cards).flat(), gs = (await get(TC + "71/groups")).results;
   save("lorcana", "Disney Lorcana", d.card_sets.map(s => ({ id: s.id, name: s.name, code: s.id.replace(/^set/, "Chapitre "), date: ((gs.find(g => "set" + g.abbreviation === s.id) || {}).publishedOn || "").slice(0, 10), t: [H + "{}", H + "{}"],
     cards: all.filter(c => c.card_sets.includes(s.id)).map(c => { const n = c.card_identifier.split(" ")[0]; return [safe(c.card_identifier.replace(/ FR/, "")), n.split("/")[0], strip(c.name + (c.subtitle ? " - " + c.subtitle : "")), String(((c.variants || [])[0] || {}).detail_image_url || c.thumbnail_url || "").replace(H, "")]; }).sort(numCmp) })).map(s => ({ ...s, fr: s.cards.length })), { top: 1 });
+}
+/* ---------- Altered : base libre en français ---------- */
+async function altered(){
+  const R = "https://raw.githubusercontent.com/PolluxTroy0/Altered-TCG-Card-Database/main/", arr = x => Array.isArray(x) ? x : x["hydra:member"] || Object.values(x), L = arr(await get(R + "META/card_sets_fr.json"));
+  save("altered", "Altered", (await pool(L.filter(s => s.reference), 3, async s => { let a; try { a = arr(await get(`${R}SETS/${s.reference}/${s.reference}_FR.json`, { ms: 120000 })); } catch (e) { if (e.st === 404) return null; throw e; }
+    const cards = a.filter(c => c && c.reference && !/_U(_|$)/.test(c.reference)).map(c => { const n = c.collectorNumberFormatedId || c.collectorNumberFormatted || c.reference.split("_").slice(3).join("-"); return [c.reference, strip(n), strip(c.name), c.reference]; }).sort((x, y) => x[0].localeCompare(y[0], "en", { numeric: true }));
+    return { id: s.reference, name: s.name || s.reference, code: s.reference, date: String(s.date || "").slice(0, 10), fr: cards.length, t: [`${R}IMAGES/fr/${s.reference}/{}.jpg`, `${R}IMAGES/fr/${s.reference}/{}.jpg`], cards }; })).filter(Boolean), { top: 1 });
 }
 /* ---------- Riftbound : galerie officielle en français ---------- */
 async function riftbound(){
@@ -133,12 +141,10 @@ async function ff(){
   let F = null; const tries = [];
   for (const u of ["https://fftcg.square-enix-games.com/en/get-cards", "https://fftcg.square-enix-games.com/na/get-cards"]) if (!F) try {
     const r = await get(u, { raw: true, init: { method: "POST", headers: { ...UA, "Content-Type": "application/json" }, body: JSON.stringify({ language: "fr", text: "", type: [], element: [], cost: [], rarity: [], power: [], category_1: [], set: [], multicard: "", ex_burst: "", code: "", special: "", exactmatch: 0 }) } }); const t = await r.text(); tries.push(t.slice(0, 700)); const j = JSON.parse(t); if (j.cards && j.cards.length) F = j.cards; } catch (e) { tries.push(e.message); }
-  report.ff = tries; const M = new Map(); (F || []).forEach(c => { const n = c.name_fr || c.Name_FR; if (n) M.set(String(c.Code || c.code).toUpperCase(), strip(n)); });
+  const M = new Map(); (F || []).forEach(c => { const n = c.name_fr || c.Name_FR; if (n) M.set(String(c.Code || c.code).toUpperCase(), strip(n)); });
   save("cat24", NAMES[24], await tcg(24, num => M.get(num.toUpperCase().split("/")[0])));
 }
-async function swuTest(){ const t = await get("https://starwarsunlimited.com/fr/cards", { text: true }); report.swu = { n: t.length, api: [...new Set(t.match(/https?:\/\/[a-z0-9.-]*(?:api|admin|cdn)[^"'\\ ]{0,80}/g) || [])].slice(0, 15), js: (t.match(/src="[^"]+\.js[^"]*"/g) || []).slice(0, 12), s: t.slice(0, 600) }; }
-
-await source("pokemon", pokemon); await source("onepiece", onepiece); await source("lorcana", lorcana); await source("riftbound", riftbound); await source("yugioh", yugioh); await source("cat24", ff); await source("swu", swuTest);
+await source("pokemon", pokemon); await source("onepiece", onepiece); await source("lorcana", lorcana); await source("riftbound", riftbound); await source("altered", altered); await source("yugioh", yugioh); await source("cat24", ff);
 if (process.env.MAGIC !== "non" || !index.some(g => g.k === "magic")) await source("magic", magic);
 if (!ONLY.length || ONLY.includes("autres")) {
   const cats = (await get(TC + "categories")).results.filter(c => !NOT.has(c.categoryId) && !SPECIAL[c.categoryId] && ![2, 24].includes(c.categoryId));
