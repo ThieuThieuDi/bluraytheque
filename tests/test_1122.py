@@ -17,6 +17,6 @@ with sync_playwright() as p:
             page.locator("#sheet .film", has_text="Sons of Sparta").first.click(); w(500); ok("Existe en boîte" in T("#sheet"), "un jeu manquant : interrupteur « Existe en boîte »"); page.screenshot(path="/tmp/v112/g3.png"); tap('#sheet [data-act="noPhys"]'); close()
             page.evaluate("id => { const b = document.createElement('button'); b.dataset.act = 'goSaga'; b.dataset.id = id; document.querySelector('#app').append(b); b.click(); b.remove(); }", S[n]["id"]); w(500); ok("1 / 8" in T("#sheet"), "coupé : il ne compte plus comme manquant")
         close()
-    d = db(); ok(len(d["copies"]) == 30 and set(N["elements"]) <= set(d["elements"]), "rien n'est effacé de mes données"); tap('#app [data-act="tab"][data-v="profile"]', 700); page.screenshot(path="/tmp/v112/g4.png")
+    d = db(); ok(set(N["copies"]) <= set(d["copies"]) and set(N["elements"]) <= set(d["elements"]), "rien n'est effacé de mes données"); tap('#app [data-act="tab"][data-v="profile"]', 700); page.screenshot(path="/tmp/v112/g4.png")
     ok(page.evaluate("document.documentElement.scrollWidth") == 390 and not page.errs and not page.evaluate("window.__FAKE_REJECTS || 0"), f"aucune erreur {page.errs}"); br.close()
 print(f"\nTOUT EST BON : {commun.n_ok} vérifications")
