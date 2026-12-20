@@ -11,19 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Reprend l'ancienne copie
         run: git clone -q --depth 1 -b catalogue "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
       - name: Lit les catalogues
         run: |
           # Magic est très lourd : seulement le lundi et le jeudi (ou à la main)
+          if [ "${{ github.event_name }}" = push ]; then export MAGIC=non; fi
           if [ "${{ github.event_name }}" = schedule ] && ! date -u +%u | grep -qE '^(1|4)$'; then export MAGIC=non; fi
           node robot/cartes.mjs
-          test -f robot/essai.mjs && node robot/essai.mjs || rm -f out/essai.json
+          if [ -f robot/essai.mjs ]; then node robot/essai.mjs; else rm -f out/essai.json; fi
       - name: Range la copie
         run: |
           cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
           git add -A && git commit -qm "Catalogue du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" catalogue
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete essai-sortie || true

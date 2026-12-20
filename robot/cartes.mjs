@@ -22,7 +22,10 @@ const nkey = s => strip(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLo
 const numCmp = (a, b) => { const p = x => { const m = String(x[1]).match(/^([^\d]*)(\d+)?(.*)$/); return [m[1], m[2] ? +m[2] : 1e9, m[3]]; }, A = p(a), B = p(b); return A[0].localeCompare(B[0]) || A[1] - B[1] || A[2].localeCompare(B[2]) || 0; };
 const write = (f, o) => { fs.mkdirSync(f.slice(0, f.lastIndexOf("/")), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); };
 const old = f => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
-let index = (old(OUT + "/index.json") || {}).games || [];
+const before = old(OUT + "/index.json") || {}; let index = before.games || [], tc = before.tc || "";
+/* Toujours finir proprement : ce qui a réussi est gardé, ce qui a raté est écrit dans rapport.json */
+function finish(){ index.sort((a, b) => (b.top || 0) - (a.top || 0) || b.n - a.n); write(OUT + "/index.json", { at: report.at, tc, games: index }); write(OUT + "/rapport.json", report); console.log(report.errors); process.exit(index.length ? 0 : 1); }
+["uncaughtException", "unhandledRejection"].forEach(n => process.on(n, e => { console.error(e); report.errors.push("arrêt : " + (e && e.message)); finish(); }));
 
 /* sets : [{ id, name, date, code, fr, t, cards }] */
 function save(k, name, sets, extra = {}){
@@ -123,8 +126,10 @@ async function magic(){
     if (c.lang === "fr") { o.f = strip(c.printed_name || (c.card_faces || []).map(x => x.printed_name || x.name).join(" // ")); o.fi = img; } else if (c.lang === "en" || !o.n) { o.n = strip(c.name); o.i = img; }
     s.set(c.collector_number, o);
   };
-  const rl = readline.createInterface({ input: Readable.fromWeb(r.body).pipe(zlib.createGunzip()), crlfDelay: Infinity });
+  let bad = null; const gz = zlib.createGunzip(), src = Readable.fromWeb(r.body); src.on("error", e => { bad = e; gz.end(); }); gz.on("error", e => { bad = bad || e; });
+  const rl = readline.createInterface({ input: src.pipe(gz), crlfDelay: Infinity });
   for await (let l of rl) { l = l.trim().replace(/,$/, ""); if (l.startsWith("{")) add(JSON.parse(l)); }
+  if (bad) throw bad;   // lecture coupée : on garde l'ancienne copie
   const path = i => i ? `front/${i[0]}/${i[1]}/${i}` : "";
   save("magic", "Magic", [...M].map(([k, m]) => { const s = S.get(k) || {}; let fr = 0; const cards = [...m].map(([n, o]) => { if (o.f) fr++; return [n, n, o.f || o.n, path(o.fi || o.i)]; }).sort(numCmp);
     return { id: k, name: T[k] || s.name || k, date: s.released_at || "", code: k.toUpperCase(), fr, t: ["https://cards.scryfall.io/normal/{}.jpg", "https://cards.scryfall.io/large/{}.jpg"], cards }; }), { top: 1 });
@@ -144,12 +149,16 @@ async function ff(){
   const M = new Map(); (F || []).forEach(c => { const n = c.name_fr || c.Name_FR; if (n) M.set(String(c.Code || c.code).toUpperCase(), strip(n)); });
   save("cat24", NAMES[24], await tcg(24, num => M.get(num.toUpperCase().split("/")[0])));
 }
-await source("pokemon", pokemon); await source("onepiece", onepiece); await source("lorcana", lorcana); await source("riftbound", riftbound); await source("altered", altered); await source("yugioh", yugioh); await source("cat24", ff);
-if (process.env.MAGIC !== "non" || !index.some(g => g.k === "magic")) await source("magic", magic);
-if (!ONLY.length || ONLY.includes("autres")) {
-  const cats = (await get(TC + "categories")).results.filter(c => !NOT.has(c.categoryId) && !SPECIAL[c.categoryId] && ![2, 24].includes(c.categoryId));
-  for (const c of cats) await source("cat" + c.categoryId, async () => save("cat" + c.categoryId, NAMES[c.categoryId] || strip(c.displayName).replace(/\s*(TCG|CCG|Trading Card Game)$/i, ""), await tcg(c.categoryId)));
+/* TCGCSV demande peu de lectures (10 000 par jour au plus, une passe complète en fait environ 4 000) : on ne relit que si le site a changé depuis la dernière copie */
+let fresh = ""; try { fresh = (await get("https://tcgcsv.com/last-updated.txt", { text: true })).trim(); } catch (e) { report.errors.push("TCGCSV : " + e.message); }
+if (index.length && !tc) tc = fresh;
+const has = k => index.some(g => g.k === k), same = !fresh || fresh === tc;
+await source("pokemon", pokemon); await source("onepiece", onepiece); await source("lorcana", lorcana); await source("riftbound", riftbound); await source("altered", altered);
+if (!same || !has("yugioh")) await source("yugioh", yugioh); if (!same || !has("cat24")) await source("cat24", ff);
+if (process.env.MAGIC !== "non" || !has("magic")) await source("magic", magic);
+if (!same && (!ONLY.length || ONLY.includes("autres"))) {
+  const e0 = report.errors.length; let cats = []; try { cats = (await get(TC + "categories")).results.filter(c => !NOT.has(c.categoryId) && !SPECIAL[c.categoryId] && ![2, 24].includes(c.categoryId)); } catch (e) { report.errors.push("rayons : " + e.message); }
+  for (const c of cats) await source("cat" + c.categoryId, async () => save("cat" + c.categoryId, NAMES[c.categoryId] || strip(c.displayName).replace(/\s*(TCG|CCG|(OFFICIAL )?(Trading )?Card Game)$/i, ""), await tcg(c.categoryId)));
+  if (cats.length && report.errors.slice(e0).every(x => /vide|404/.test(x))) tc = fresh;
 }
-index.sort((a, b) => (b.top || 0) - (a.top || 0) || b.n - a.n);
-write(OUT + "/index.json", { at: report.at, games: index }); write(OUT + "/rapport.json", report); console.log(report.errors);
-if (!index.length) process.exit(1);
+finish();
