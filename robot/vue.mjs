@@ -3,7 +3,7 @@
    index.json : games[].v = n° de la copie des signatures, games[].vn = cartes reconnaissables */
 import fs from "node:fs"; import crypto from "node:crypto"; import sharp from "sharp"; import { describe, DIM, SIG } from "../carte-vue.js";
 const OUT = "out", J = f => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } }, I = J(OUT + "/index.json"), T0 = Date.now(), report = {};
-const GAMES = ["pokemon", "onepiece", "lorcana", "riftbound", "cat80", "cat27", "altered", "cat23", "cat85"]; let left = Number(process.env.IMAGES || 34000);
+const GAMES = ["pokemon", "onepiece", "lorcana", "riftbound", "cat80", "cat27", "altered", "cat23", "cat85"]; let lent = 0, left = Number(process.env.IMAGES || 34000);
 const TT = "https://tcgplayer-cdn.tcgplayer.com/product/{}_200w.jpg";
 fs.mkdirSync(OUT + "/v", { recursive: true });
 const urlOf = (f, i) => /^https?:/.test(i) ? i : i[0] === "#" ? TT.replace("{}", i.slice(1).split("|")[0]) : f.t && f.t[0] ? f.t[0].replace("{}", i) : "";
@@ -20,7 +20,7 @@ for (const k of GAMES) {
   const g = I && I.games.find(g => g.k === k); if (!g) continue; const L = J(`${OUT}/g/${k}.json`) || [], was = J(`${OUT}/v/${k}.json`), bin = was && was.sig === SIG && norm && fs.existsSync(`${OUT}/v/${k}.bin`) ? fs.readFileSync(`${OUT}/v/${k}.bin`) : null, M = new Map();
   if (bin) was.k.split("\n").forEach((l, i) => { const [s, id, im] = l.split("\t"); M.set(was.s[s] + "\t" + id + "\t" + im, bin.subarray(i * DIM, (i + 1) * DIM)); });
   const S = [], all = []; L.forEach(x => { const f = J(`${OUT}/s/${k}/${x[0]}.json`); if (!f || !f.c.length) return; const si = S.push(x[0]) - 1; f.c.forEach(c => { if (c[3]) all.push({ si, id: c[0], im: c[3], u: urlOf(f, c[3]), d: M.get(x[0] + "\t" + c[0] + "\t" + c[3]) }); }); });
-  const todo = all.filter(c => !c.d).slice(0, left); left -= todo.length; let i = 0, ko = 0; await Promise.all(Array.from({ length: 10 }, async () => { while (i < todo.length && Date.now() - T0 < 50 * 60000) { const c = todo[i++]; c.raw = await sig(c.u); if (!c.raw) ko++; } }));
+  const todo = all.filter(c => !c.d).sort((a, b) => /optcgapi/.test(a.u) - /optcgapi/.test(b.u)).slice(0, left); left -= todo.length; let i = 0, ko = 0; await Promise.all(Array.from({ length: 10 }, async () => { while (i < todo.length && Date.now() - T0 < 25 * 60000) { const c = todo[i++]; if (/optcgapi/.test(c.u) && ++lent > 500) continue; c.raw = await sig(c.u); if (!c.raw) ko++; } }));
   if (!norm) { const R = todo.filter(c => c.raw); if (R.length < 2000) { report[k] = "pas assez d'images pour fixer l'échelle : " + R.length; continue; } const m = new Array(DIM).fill(0), s = new Array(DIM).fill(0); R.forEach(c => { for (let j = 0; j < DIM; j++) m[j] += c.raw[j] / R.length; }); R.forEach(c => { for (let j = 0; j < DIM; j++) s[j] += (c.raw[j] - m[j]) ** 2 / R.length; }); norm = { sig: SIG, dim: DIM, m: m.map(x => +x.toPrecision(6)), s: s.map(x => +Math.sqrt(x).toPrecision(6)) }; fs.writeFileSync(OUT + "/v/norme.json", JSON.stringify(norm)); }
   todo.forEach(c => { if (c.raw) c.d = pack(c.raw); }); const ok = all.filter(c => c.d); if (!ok.length) continue;
   const B = Buffer.concat(ok.map(c => Buffer.from(c.d.buffer, c.d.byteOffset, DIM))), K = ok.map(c => `${c.si}\t${c.id}\t${c.im}`).join("\n"); fs.writeFileSync(`${OUT}/v/${k}.bin`, B); fs.writeFileSync(`${OUT}/v/${k}.json`, JSON.stringify({ sig: SIG, dim: DIM, s: S, k: K }));
