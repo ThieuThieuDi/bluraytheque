@@ -119,7 +119,7 @@ async function magic(){
   for await (let l of rl) { l = l.trim().replace(/,$/, ""); if (l.startsWith("{")) add(JSON.parse(l)); }
   const path = i => i ? `front/${i[0]}/${i[1]}/${i}` : "";
   save("magic", "Magic", [...M].map(([k, m]) => { const s = S.get(k) || {}; let fr = 0; const cards = [...m].map(([n, o]) => { if (o.f) fr++; return [n, n, o.f || o.n, path(o.fi || o.i)]; }).sort(numCmp);
-    return { id: k, name: T[k] || s.name || k, date: s.released_at || "", code: k.toUpperCase(), fr, t: ["https://cards.scryfall.io/{}", "https://cards.scryfall.io/{}"], cards }; }), { top: 1, scry: 1 });
+    return { id: k, name: T[k] || s.name || k, date: s.released_at || "", code: k.toUpperCase(), fr, t: ["https://cards.scryfall.io/normal/{}.jpg", "https://cards.scryfall.io/large/{}.jpg"], cards }; }), { top: 1 });
 }
 /* ---------- Yu-Gi-Oh! : catalogue général + noms français (YGOPRODeck) ---------- */
 async function yugioh(){

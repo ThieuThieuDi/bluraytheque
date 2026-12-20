@@ -25,3 +25,4 @@ jobs:
         run: |
           cd out && git init -q -b catalogue && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
           git add -A && git commit -qm "Catalogue du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" catalogue
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete essai-sortie || true
