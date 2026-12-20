@@ -120,7 +120,7 @@ with sync_playwright() as p:
     ok(cases() == 2, "régression : 2 objets sur l'étagère au départ")
 
     # --- Coffret depuis + ---
-    act("openAdd"); ok("Scanner" in sheet() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
+    act("openAdd"); ok(page.locator(".scanb").count() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
     act("newBox"); ok("Nouveau coffret" in sheet() and "Les films du coffret" in sheet(), "écran Nouveau coffret")
     page.fill("#scanQ", "seigneur"); page.wait_for_timeout(900)
     act("scanPick", id="120"); page.wait_for_timeout(800)

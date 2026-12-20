@@ -524,6 +524,7 @@ a.btn{color:inherit;text-decoration:none}
 .t2{min-width:0}.t2 b{display:block;font-weight:600;overflow-wrap:anywhere}.t2 small{color:var(--muted);font-size:12.5px}
 .cth{width:46px;aspect-ratio:63/88;border-radius:5px;background:var(--glass2);overflow:hidden;flex:none}.res .cth img{width:100%;height:100%;border-radius:0;display:block}
 .bigcard{text-align:center}.bigcard .film{width:min(62vw,240px);margin:6px auto 14px;border-radius:12px}.bigcard h3{font-size:21px}.bigcard .cph b{font-size:40px}.bigcard .cph span{font-size:15px}
+.findrow{display:flex;gap:8px;margin-top:10px}.findrow .field{flex:1;min-width:0;width:auto}.scanb{flex:none;width:50px;border-radius:14px;background:var(--gold);color:#1a1205;display:flex;align-items:center;justify-content:center}.scanb svg{width:24px!important;height:24px!important;margin:0!important}
 .ft{display:flex;align-items:center;gap:10px}.ft .field{min-width:0}
 </style>
 </head>
@@ -551,7 +552,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.16";
+const VERSION = "1.17";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -2302,16 +2303,8 @@ function sagaSheet(id){
 }
 
 
-/* + (v1.9) : le même partout. Deux portes : scanner, ou chercher. Précieux reconnaît tout seul film, série ou jeu. */
-function addSheet(){
-  stopCamera();
-  if (ui.addSaga && S.series[ui.addSaga]) return manualSheet();
-  ui.addSaga = ""; ui.sheet = { type: "addHome" };
-  openSheet(`<h3>Ajouter</h3>
-    <div class="big2"><button class="gold" data-act="scanAdd">${ICON.scan}Scanner</button><button data-act="manualAdd">${ICON.search}Ajout manuel</button></div>
-    <button class="btn" data-act="cards" style="margin-top:10px">${ICON.deck}Cartes à collectionner</button>
-    ${sessionBar()}`);
-}
+/* + (v1.17) : un seul champ. On tape, Précieux cherche partout (films, jeux, livres, cartes) et un toucher suffit pour ajouter. */
+function addSheet(){ if (!(ui.addSaga && S.series[ui.addSaga])) ui.addSaga = ""; manualSheet(); }
 /* Ce que je viens d'ajouter, pour enchaîner sans quitter l'écran */
 function sessionBar(){
   const l = (ui.session || []).filter(id => S.copies[id]); if (!l.length) return "";
@@ -2321,10 +2314,9 @@ const logAdd = cid => { ui.session = [...(ui.session || []), cid]; return cid; }
 function manualSheet(){
   stopCamera(); ui.sheet = { type: "add" }; ui.allPlat = false;
   const sg = S.series[ui.addSaga], who = ui.addBy === "who", only = ui.addOnly || "all";
-  openSheet(`<h3>Ajout manuel</h3>
-    <input class="field" id="q" type="search" placeholder="${who ? "Réalisateur, acteur, studio, auteur…" : "Film, série, jeu, manga, BD, livre…"}" value="${esc(ui.query)}" autocomplete="off" enterkeyhint="search">
-    <div class="seg seg2" style="margin:8px 0">${[["title", "Par titre"], ["who", "Par personne ou studio"]].map(([v, l]) => `<button class="${(who ? "who" : "title") === v ? "on" : ""}" data-act="addBy" data-v="${v}">${l}</button>`).join("")}</div>
-    <div class="chips">${[["all", "Tout"], ["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Livres"]].map(([v, l]) => `<button class="chip ${only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}<button class="chip" data-act="cards">Cartes</button></div>
+  openSheet(`<h3>Ajouter</h3>
+    <div class="findrow"><input class="field" id="q" type="search" placeholder="${who ? "Réalisateur, acteur, studio, auteur…" : only === "cards" ? "Nom ou numéro de carte" : "Film, jeu, livre, carte…"}" value="${esc(ui.query)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="scanb" data-act="scanAdd" aria-label="Scanner un code-barres">${ICON.scan}</button></div>
+    <div class="chips" style="margin:10px 0 0">${[["all", "Tout"], ["films", "Films"], ["games", "Jeux"], ["books", "Livres"], ["cards", "Cartes"]].filter(([v]) => !sg || v !== "cards").map(([v, l]) => `<button class="chip ${!who && only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}<button class="chip ${who ? "on" : ""}" data-act="addBy" data-v="${who ? "title" : "who"}">Par personne</button></div>
     ${sg ? `<div class="pill-saga">Dans la saga <b>${esc(sg.name)}</b><button data-act="addSagaOff" aria-label="Ne plus ranger dans cette saga">✕</button></div>` : ""}
     <div id="sess">${sessionBar()}</div>
     <div class="results" id="results"></div>`);
@@ -2332,25 +2324,30 @@ function manualSheet(){
   setTimeout(() => { const i = $("#q"); if (i && !ui.query) i.focus(); }, 250);
 }
 function findByTmdb(type, id){ return Object.values(S.elements).find(e => e.tmdbId === id && (e.kind || "movie") === type); }
+const sgNo = () => !(ui.addSaga && S.series[ui.addSaga]);
 function renderResults(){
   const box = $("#results"); if (!box) return;
   const ss = $("#sess"); if (ss) ss.innerHTML = sessionBar();
   const q = ui.query.trim(), only = ui.addOnly || "all", noKey = !settings().tmdbKey;
-  if (!q) { box.innerHTML = `<button class="btn" data-act="newBox">${ICON.box.replace("aria-hidden", 'style="width:20px;height:20px;vertical-align:-4px;margin-right:6px" aria-hidden')} Un coffret (plusieurs films)</button>`; return; }
+  if (!q) { box.innerHTML = `${sgNo() ? `<button class="btn" data-act="cards">${ICON.deck}Parcourir les cartes par jeu</button>` : ""}<button class="btn" data-act="newBox">${ICON.box.replace("aria-hidden", 'style="width:20px;height:20px;vertical-align:-4px;margin-right:6px" aria-hidden')} Un coffret (plusieurs films)</button>`; return; }
   const sec = (u, label, list, row, busy, err) => {
     if (only !== "all" && only !== u) return "";
+    const n0 = { films: ui.rf, games: ui.rg, books: ui.rb, cards: ui.rc }[u] || [], weak = only === "all" && !fits(u, n0) && UNIS.some(([k]) => k !== u && fits(k, { films: ui.rf, games: ui.rg, books: ui.rb, cards: ui.rc }[k] || []));
+    if (weak && list.length) return `<div class="sech"><b>${label}</b><button data-act="addOnly" data-v="${u}" data-all="1">Voir (${list.length})</button></div>`;   // vaguement ressemblant, alors qu'on a trouvé mieux ailleurs : une seule ligne
     const max = only === "all" ? 5 : 40;
     // Livres : les éditions principales (et ce que j'ai déjà), le reste derrière « Voir tout »
     const short = u === "books" && only === "books" && ui.addBy !== "who" && list.length > 9 && ui.allB !== q, keep = (r, i) => !short || i < 6 || bookMine(r);
-    if (only === "all" && !list.length && !busy && !err && (ui.rf || []).length + (ui.rg || []).length + (ui.rb || []).length) return "";   // rien ici, mais trouvé à côté : on se tait
+    if (only === "all" && !list.length && !busy && !err && (ui.rf || []).length + (ui.rg || []).length + (ui.rb || []).length + (ui.rc || []).length) return "";   // rien ici, mais trouvé à côté : on se tait
     return `<div class="sech"><b>${label}</b>${only === "all" && list.length > max ? `<button data-act="addOnly" data-v="${u}" data-all="1">Tout voir (${list.length})</button>` : ""}</div>` +
       (list.slice(0, max).map((r, i) => keep(r, i) ? row(r, i) : "").join("") + (short ? `<button class="btn" data-act="allBooks">Voir tout (${list.length})</button>` : "") || `<div class="sub" style="margin:8px 0 0">${busy ? "Recherche…" : err || "Rien trouvé."}</div>`);
   };
   const F = sec("films", "Films et séries", ui.rf || [], filmRow, ui.busyF, noKey ? "Ajoute ta clé TMDB dans Profil → Réglages." : ui.ferr), G = sec("games", "Jeux vidéo", ui.rg || [], gameRow, ui.busyG, ui.gerr ? GERR[ui.gerr] || GERR.net : "");
   const B = sec("books", "Mangas, BD et livres", ui.rb || [], bookRow, ui.busyB, ui.berr ? "Pas de connexion à la BnF : réessaie." : "");
-  // La collection affichée d'abord, puis celles où il y a des résultats
-  const n = { films: (ui.rf || []).length, games: (ui.rg || []).length, books: (ui.rb || []).length }, H = { films: F, games: G, books: B };
-  box.innerHTML = UNIS.map(x => x[0]).filter(k => H[k] !== undefined).sort((a, b) => !!n[b] - !!n[a] || (b === uni()) - (a === uni())).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyB || ui.addBy === "who" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
+  const C = sgNo() && ui.addBy !== "who" ? sec("cards", "Cartes à collectionner", ui.rc || [], cardRow, ui.busyC, ui.cerr ? "Pas de connexion au catalogue : réessaie." : "") + (only === "cards" && !ui.busyC ? `<button class="btn" data-act="cards">Parcourir par jeu</button>` : "") : "";
+  // Ce qui correspond vraiment d'abord, puis la collection affichée, puis le reste
+  const L = { films: ui.rf || [], games: ui.rg || [], books: ui.rb || [], cards: C ? ui.rc || [] : [] }, H = { films: F, games: G, books: B, cards: C }, sc = k => (fits(k, L[k]) ? 4 : 0) + (L[k].length ? 2 : 0) + (k === uni() ? 1 : 0);
+  box.innerHTML = UNIS.map(x => x[0]).sort((a, b) => sc(b) - sc(a)).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyB || ui.busyC || ui.addBy === "who" || only === "cards" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
+  if (C && only !== "films" && only !== "games" && only !== "books") cardThumbs();
 }
 function filmRow(r){
   const el = findByTmdb(r.media_type, r.id), fm = el ? fmtsOf(el) : [], sg = S.series[ui.addSaga], b = (c, v, l, on, x = "") => `<button class="${c} ${on ? "on" : ""}" data-act="addEl" data-v="${v}" data-id="${r.id}" data-k="${r.media_type}" ${x}>${l}</button>`;
@@ -3104,10 +3101,10 @@ async function tmdb(path, params = {}){
 }
 /* Cherche partout à la fois : films et séries (TMDB), jeux (IGDB). Chaque liste s'affiche dès qu'elle arrive. */
 async function search(q){
-  ui.query = q; ui.rf = []; ui.rg = []; ui.rb = []; ui.gerr = ui.ferr = ui.berr = "";
-  if (!q.trim()) { ui.busyF = ui.busyG = ui.busyB = false; return renderResults(); }
+  ui.query = q; ui.rf = []; ui.rg = []; ui.rb = []; ui.rc = []; ui.gerr = ui.ferr = ui.berr = ui.cerr = "";
+  if (!q.trim()) { ui.busyF = ui.busyG = ui.busyB = ui.busyC = false; return renderResults(); }
   const who = ui.addBy === "who", same = () => ui.query === q && (ui.addBy === "who") === who;
-  ui.busyF = !!settings().tmdbKey; ui.busyG = true; ui.busyB = q.trim().length > 1; renderResults();
+  ui.busyF = !!settings().tmdbKey; ui.busyG = true; ui.busyB = q.trim().length > 1; ui.busyC = !who && sgNo() && q.trim().length > 1; renderResults();
   const F = async () => {
     if (!settings().tmdbKey) return;
     try { const l = who ? await filmsBy(q) : (await tmSearch(q)).slice(0, 20); if (same()) ui.rf = l; }
@@ -3125,7 +3122,12 @@ async function search(q){
     catch(e){ if (same()) ui.berr = "net"; if (e.message !== "net") console.error(e); }
     if (same()) { ui.busyB = false; renderResults(); }
   };
-  await Promise.all([F(), G(), B()]);
+  const C = async () => {
+    if (!ui.busyC) return;
+    try { const l = await cardSearch(q); if (same()) ui.rc = l; } catch(e){ if (same()) ui.cerr = "net"; if (!/HTTP|fetch|network|Load/i.test(e.message)) console.error(e); }
+    if (same()) { ui.busyC = false; renderResults(); }
+  };
+  await Promise.all([F(), G(), B(), C()]);
 }
 /* Films et séries d'une personne (réalisateur, acteur), sinon d'un studio */
 async function filmsBy(q){
@@ -3698,17 +3700,17 @@ function cellDone(id){
 /* Fiche d'une carte */
 const CV = ["Normale", "Reverse", "Holo", "1re édition", "Promo", "Autre"], CL = ["Français", "Anglais", "Japonais", "Autre"], CE = ["Neuve", "Bonne", "Abîmée"];
 function cardNow(){ const h = ui.sheet; if (!h || h.type !== "card") return null; const s = S.series[h.deck.id], m = ((s || {}).cards || {})[h.id]; return { ...h.card, ...(m || {}), id: h.id, ...(m ? {} : { o: 0, w: 0, r: 0, v: "", l: "", e: "", m: "", p: "" }) }; }
-function cardSheet(deck, card, more){
-  ui.sheet = { type: "card", deck, id: card.id, card: { n: card.n, t: card.t, i: card.i }, more: !!more }; const c = cardNow(), src = cSrc({ t: deck.t }, c, true), lst = (k, L) => `<div class="chips wrap">${L.map(x => `<button class="chip ${c[k] === x ? "on" : ""}" data-act="cardSet" data-v="${k}" data-x="${x}">${x}</button>`).join("")}</div>`;
+function cardSheet(deck, card, more, back){
+  ui.sheet = { type: "card", deck, id: card.id, card: { n: card.n, t: card.t, i: card.i }, more: !!more, back }; const c = cardNow(), src = cSrc({ t: deck.t }, c, true), lst = (k, L) => `<div class="chips wrap">${L.map(x => `<button class="chip ${c[k] === x ? "on" : ""}" data-act="cardSet" data-v="${k}" data-x="${x}">${x}</button>`).join("")}</div>`;
   openSheet(`<button class="dotsbtn ${more ? "on" : ""}" data-act="cardMore" aria-label="Détails de la carte" aria-expanded="${!!more}">${ICON.dots}</button>
     <div class="bigcard"><div class="film card">${cardArt(src, c)}</div><h3>${esc(c.t || "Carte n° " + c.n)}</h3><div class="sub">${esc([c.n, deck.name, deck.gname].filter(Boolean).join(" · "))}</div></div>
     <div class="perso"><button class="ic ${c.o ? "on" : ""}" data-act="cardHave" role="checkbox" aria-checked="${!!c.o}" aria-label="Je l'ai">${ICON.check}</button>${c.o ? "" : `<button class="ic ${c.w ? "on" : ""}" data-act="cardWish" role="checkbox" aria-checked="${!!c.w}" aria-label="Souhait">${ICON.heart}</button>`}${starsHtml(c.r || 0)}</div>
     ${more ? `<div class="lbl">Version</div>${lst("v", CV)}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
       <div class="lbl">Note écrite</div><textarea class="field" id="cardMemo" rows="2" placeholder="Échange, cadeau…">${esc(c.m || "")}</textarea>
       <button class="btn" data-act="cardPhoto">${c.p ? "Changer ma photo" : "Mettre ma photo"}</button>${c.p ? `<button class="btn" data-act="cardNoPhoto">Enlever ma photo</button>` : ""}` : ""}
-    ${ui.tab === "deck" && ui.deck && ui.deck.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}`);
+    ${ui.tab === "deck" && ui.deck && ui.deck.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}${ui.sheet.back ? `<button class="btn" data-act="cardBack">← Retour à la recherche</button>` : ""}`);
 }
-const cardAgain = more => { const h = ui.sheet; if (h && h.type === "card") cardSheet(h.deck, { ...h.card, id: h.id }, more === undefined ? h.more : more); };
+const cardAgain = more => { const h = ui.sheet; if (h && h.type === "card") cardSheet(h.deck, { ...h.card, id: h.id }, more === undefined ? h.more : more, h.back); };
 function cardPut(patch){ const h = ui.sheet; if (!h || h.type !== "card") return; setCard(h.deck, { ...h.card, id: h.id }, patch); cardAgain(); if (ui.tab === "deck") cellDone(h.id); else render(); }
 /* Mes classeurs, rangés par jeu */
 const VIEWS_C = [["shelf", "Classeurs"], ["cards", "Cartes"]];
@@ -3750,15 +3752,71 @@ function setsSheet(k, q){
   openSheet(`<h3>${esc(g.name)}</h3><input class="field" id="csq" type="search" placeholder="Série, carte ou numéro" value="${esc(ui.cs)}" autocomplete="off" enterkeyhint="search"><div id="csl"><div class="sub" style="margin-top:14px">Chargement…</div></div><button class="btn" data-act="cGames">← Tous les jeux</button>`); setsList();
 }
 const setMeta = (k, x) => ({ id: deckId(k, x[0]), game: k, gname: gameOf(k).name, set: x[0], name: x[1], date: x[2], total: x[3], code: x[4] });
-/* Cherche « dracaufeu », « pikachu 58 », « 4/102 », « OP09-001 » dans tout un jeu */
+/* ---- Recherche de cartes (v1.17) ----
+   Fautes de frappe tolérées, ordre des mots et ponctuation ignorés, jeu / série / numéro acceptés (« magelan one piece », « 4/102 », « OP09-001 »). */
+const WEAK = new Set(["card", "cards", "carte", "cartes", "the", "of", "de", "la", "le", "les", "des", "du", "et", "and"]), wordsOf = t => norm(t).match(/[a-z0-9]+/g) || [];
+function near(a, b){   // une lettre fausse, oubliée, en trop ou inversée (deux pour un long mot)
+  const max = a.length > 7 ? 2 : a.length > 4 ? 1 : 0; if (!max || /\d/.test(a) || Math.abs(a.length - b.length) > max || a[0] !== b[0]) return false;
+  let p = [], q = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(q[j] + 1, c[j - 1] + 1, q[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p[j - 2] + 1); } p = q; q = c; }
+  return q[b.length] <= max;
+}
+/* 3 = mot exact, 2 = début, 1 = dedans ou presque, 0 = non */
+const wordHit = (w, W) => W.includes(w) ? 3 : w.length > 1 && W.some(x => x.startsWith(w)) ? 2 : w.length > 3 && W.some(x => x.includes(w)) || W.some(x => near(w, x)) ? 1 : 0;
+const keyWords = q => { const a = wordsOf(q), b = a.filter(w => !WEAK.has(w)); return b.length ? b : a; };
+/* Ce qu'on a trouvé correspond-il vraiment à ce qui est tapé ? */
+function fits(u, l){ const w = keyWords(ui.query); return w.length > 0 && (l || []).slice(0, 5).some(x => { const W = wordsOf([x.title, x.name, x.original_title, x.original_name, x.sname, x.stitle, x.alt, ...(Array.isArray(x.authors) ? x.authors : []), u === "cards" ? x.hay : "", ...(u === "books" ? [x.b && x.b.name, x.b && x.b.title, x.one && x.one.name, x.one && bookTitle(x.one.name, x.one.vol, x.one), ...((x.b || {}).authors || []), x.one && x.one.vol != null ? String(x.one.vol) : ""] : [])].filter(t => typeof t === "string").join(" ")); return w.every(y => wordHit(y, W)); }); }
+const numKey = n => norm(cNum(n)).replace(/[^a-z0-9]/g, "").replace(/^([a-z]*)0+(?=\d)/, "$1"), codeKey = n => cNum(n).toUpperCase().replace(/-(EN|FR|E|F)(?=[A-Z]{0,2}\d)/, "-").replace(/[^A-Z0-9]/g, "").toLowerCase();
+const shelfOf = (R, G, si) => G.find(x => x[0] === R.s[si]);
+/* Cartes de tous les jeux : le mot le plus long ouvre un petit fichier, les autres mots trient */
+async function cardSearch(q){
+  const I = await cat("index.json"), rank = new Map(I.games.map((g, i) => [g.k, i])), mine = new Set(decks().map(s => s.game)), gn = k => (I.games[rank.get(k)] || {}).name || "", own = k => mine.has(k) ? 0 : 1, out = [];
+  const code = codeKey(q.trim().replace(/\s+/g, "")), no = e => { if (/404/.test(e.message)) return null; throw e; };
+  if (/^[a-z]/.test(code) && /\d/.test(code) && code.length > 4 && !/\s\S*\s/.test(q.trim())) {
+    const d = await cat(`n/${code.slice(0, 4)}.json`).catch(no); if (d) d.e.filter(e => e[0].startsWith(code)).slice(0, 200).forEach(e => out.push({ k: d.g[e[1]], si: e[2], ci: e[3], n: e[4], title: e[5], sc: e[0] === code ? 50 : 40 }));
+  }
+  const frac = q.match(/(\S+)\s*\/\s*[a-z]*\d+/i), W = keyWords(frac ? q.replace(frac[0], frac[1]) : q), keys = W.filter(w => w.length > 2 || W.length === 1).sort((a, b) => /\d/.test(a) - /\d/.test(b) || b.length - a.length);
+  for (const w of out.length ? [] : keys.slice(0, 3)) {
+    const k3 = w.slice(0, 3), f = (I.split || []).includes(k3) ? w.slice(0, 4) : k3, d = await cat(`q/${f}.json`).catch(no); if (!d) continue;
+    for (const e of d.e) {
+      const k = d.g[e[1]], N = wordsOf(e[0] + " " + (e[3] || "")), Gm = wordsOf(gn(k)), left = []; let sc = 0;
+      for (const x of W) { const h = wordHit(x, N); if (h) sc += h * 3; else if (wordHit(x, Gm) > 1) sc += 4; else left.push(x); }
+      if (left.length === W.length || left.length > 2 || !wordHit(w, N)) continue;
+      sc += Math.max(0, 4 - Math.abs(N.length - W.length)) - rank.get(k) / 60; for (let i = 0; i < e[2].length; i += 3) out.push({ k, si: e[2][i], ci: e[2][i + 1], n: String(e[2][i + 2]), title: e[0], alt: e[3] || "", left, sc });
+    }
+    if (out.some(r => !r.left.length)) break;
+  }
+  // Mots qui restent : le n° de la carte, ou la série (nom, code, année)
+  const top = out.sort((a, b) => (a.left || []).length - (b.left || []).length || b.sc - a.sc || own(a.k) - own(b.k)).slice(0, 1200), T = {}; const ks = [...new Set(top.map(r => r.k))].slice(0, 12);
+  await Promise.all(ks.map(async k => { try { T[k] = await cat(`g/${k}.json`); } catch(e){} }));
+  const res = []; for (const r of top) { const x = T[r.k] && T[r.k][r.si]; if (!x) continue; const SW = wordsOf(x[1] + " " + x[4] + " " + x[2].slice(0, 4)).concat(norm(x[4]).replace(/[^a-z0-9]/g, "")); let ok = true, sc = r.sc;
+    for (const w of r.left || []) if (numKey(w) === numKey(r.n)) sc += 12; else if (wordHit(w, SW)) sc += 4; else { ok = false; break; }
+    for (const w of W) if (/\d/.test(w) && numKey(w) === numKey(r.n)) sc += 6;
+    if (ok) res.push({ ...r, x, sc: sc + (mine.has(r.k) ? 3 : 0), hay: [gn(r.k), x[1], x[4], x[2].slice(0, 4), r.n, code].join(" "), gname: gn(r.k) }); }
+  return res.sort((a, b) => b.sc - a.sc || String(b.x[2]).localeCompare(a.x[2])).slice(0, 60);
+}
+const cardHit = r => { const f = catGot[`s/${r.k}/${r.x[0]}.json`], a = f && f.c[r.ci]; return { f, a, my: a && ((S.series[deckId(r.k, r.x[0])] || {}).cards || {})[a[0]] || {} }; };
+function cardRow(r, i){
+  const { f, a, my } = cardHit(r), src = a ? cImg(f.t, a[3]) : "";
+  return `<div class="res"><div class="cth">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div><div class="t tap" data-act="cFind" data-v="open" data-id="${i}"><b>${esc(r.title)}</b><span>${esc([r.gname, r.x[1], r.n].filter(Boolean).join(" · "))}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cFind" data-v="have" data-id="${i}" aria-label="Je l'ai">${my.o ? "✓" : "＋"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cFind" data-v="wish" data-id="${i}" aria-label="Souhait">${ICON.heart}</button></div></div>`;
+}
+/* Images des cartes trouvées : chargées juste après la liste */
+async function cardThumbs(){
+  const l = (ui.rc || []).slice(0, (ui.addOnly || "all") === "all" ? 5 : 40), need = [...new Set(l.map(r => `s/${r.k}/${r.x[0]}.json`))].filter(p => !catGot[p] && !cardThumbs.ko.has(p)); if (!need.length || cardThumbs.on) return;
+  cardThumbs.on = true; let c = 0; await Promise.all(Array.from({ length: 5 }, async () => { while (c < need.length) { const p = need[c++]; try { await cat(p); } catch(e){ cardThumbs.ko.add(p); } } })); cardThumbs.on = false;
+  if (ui.sheet && ui.sheet.type === "add") renderResults();
+}
+cardThumbs.ko = new Set();
+/* Dans un seul jeu : même tolérance */
 function cardFind(R, G, q){
-  const m = q.match(/^([a-z0-9-]+)\s*\/\s*([a-z]*\d+)$/i), w = norm(q).split(/\s+/).filter(Boolean), z = s => norm(s).replace(/^([a-z-]*)0+(?=\d)/, "$1"), out = [], size = new Map(G.map(x => [x[0], x[3]]));
-  R.c.forEach((txt, si) => { if (!txt) return; if (!m && w.every(x => !/\d/.test(x)) && !norm(txt).includes(w[0])) return;
-    txt.split("\n").forEach((l, i) => { const p = l.indexOf("|"), n = l.slice(0, p), t = norm(l.slice(p + 1)); let sc = 0;
-      if (m) { if (z(cNum(n)) !== z(m[1])) return; const tot = n.split("/")[1]; if (tot ? z(tot) !== z(m[2]) : size.get(R.s[si]) < +m[2].replace(/\D/g, "")) return; sc = tot ? 0 : size.get(R.s[si]) - +m[2].replace(/\D/g, ""); }
-      else { if (!w.every(x => t.includes(x) || z(cNum(n)) === z(x) || (x.length > 4 && norm(n).startsWith(x)))) return; sc = t.startsWith(w[0]) || norm(n).startsWith(w[0]) ? 0 : 1; }
-      out.push({ si, i, n, t: l.slice(p + 1), sc }); }); });
-  return out.sort((a, b) => a.sc - b.sc || a.si - b.si);
+  const fr = q.match(/^([a-z0-9-]+)\s*\/\s*([a-z]*\d+)$/i), W = keyWords(q), code = codeKey(q.replace(/\s+/g, "")), hasCode = /[a-z]/.test(code) && /\d/.test(code) && code.length > 3, out = [], size = new Map(G.map(x => [x[0], x[3]])), Z = W.map(numKey), need = W.filter(w => !/\d/.test(w)).sort((a, b) => b.length - a.length)[0];
+  R.c.forEach((txt, si) => { if (!txt) return;
+    txt.split("\n").forEach((l, i) => { const [n, name, alt] = l.split("|"); let sc = 0;
+      if (fr) { if (numKey(n) !== numKey(fr[1])) return; const tot = n.split("/")[1], t = +fr[2].replace(/\D/g, ""); if (tot ? +tot.replace(/\D/g, "") !== t : size.get(R.s[si]) < t) return; sc = tot ? 99 : 99 - (size.get(R.s[si]) - t); }
+      else if (hasCode && codeKey(n).startsWith(code)) sc = codeKey(n) === code ? 60 : 40;
+      else { if (need && need.length > 3 && !norm(l).includes(need.slice(0, 2))) return; const N = wordsOf(name + " " + (alt || "")); for (let k = 0; k < W.length; k++) { const h = wordHit(W[k], N); if (h) sc += h * 3; else if (/\d/.test(W[k]) && numKey(n) === Z[k]) sc += 8; else return; } sc += Math.max(0, 4 - Math.abs(N.length - W.length)); }
+      out.push({ si, i, n, t: name, sc }); }); });
+  return out.sort((a, b) => b.sc - a.sc || a.si - b.si);
 }
 async function setsList(){
   const k = ui.sheet.k, q = ui.cs.trim(), box = () => ui.sheet && ui.sheet.type === "csets" && ui.sheet.k === k && ui.cs.trim() === q ? $("#csl") : null; let G, R;
@@ -3790,6 +3848,12 @@ function cardUniCard(){
 }
 const cardWishes = () => allCards().filter(c => c.w && !c.o).sort((a, b) => a.s.name.localeCompare(b.s.name, "fr") || String(a.n).localeCompare(b.n, "fr", { numeric: true }));
 const cardActions = {
+  cFind: async (v, b) => {
+    const r = (ui.rc || [])[Number(b.dataset.id)]; if (!r) return; try { await cat(`s/${r.k}/${r.x[0]}.json`); } catch(e){ return toast("Pas de connexion au catalogue"); }
+    const { f, a, my } = cardHit(r); if (!a) return toast("Carte introuvable : réessaie plus tard"); const d = { ...setMeta(r.k, r.x), t: f.t }, c = { id: a[0], n: a[1], t: a[2], i: a[3] };
+    if (v === "open" || (v === "have" && my.o)) { cardSheet(d, c); ui.sheet.back = "add"; return cardAgain(); }
+    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `« ${c.t} » ajoutée ✓` : my.w ? "Retirée des souhaits" : "Ajoutée aux souhaits"); renderResults(); render(); },
+  cardBack: () => manualSheet(),
   cards: () => gamesSheet(""), cGames: () => gamesSheet(), cGame: v => setsSheet(v), cSetsMore: () => { ui.csn += 60; if (ui.cs) ui.csn += 400; setsList(); },
   cSet: async v => { const k = ui.sheet.k, x = ((await cat(`g/${k}.json`)) || []).find(x => x[0] === v); if (x) { setUni("cards", true); openDeck(setMeta(k, x)); } },
   cRes: async (v, b) => {
@@ -3864,7 +3928,7 @@ const actions = {
   goGroup: (v, b) => { setUni(v, true); groupSheet(b.dataset.by, b.dataset.id); },
   goSaga: (v, b) => { const s = S.series[b.dataset.id]; if (!s) return; setUni(uniOf(s), true); groupSheet("collection", s.id); },
   boxFilter: v => { ui.box = ui.box === v ? "" : v; ui.view = "shelf"; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); },
-  lookFor: () => { const q = ui.q; if (uni() === "cards") { const g = ui.fmt || (cardTiles().length === 1 ? cardTiles()[0][0] : ""); return g && !g.startsWith("libre-") ? setsSheet(g, q) : gamesSheet(""); } actions.openAdd(); ui.query = q; ui.addOnly = "all"; manualSheet(); search(q); },
+  lookFor: () => { const q = ui.q, c = uni() === "cards"; actions.openAdd(); ui.query = q; ui.addOnly = c ? "cards" : "all"; manualSheet(); search(q); },
   wishMore: () => { const el = S.elements[ui.sheet.el]; if (!el) return; put("elements", { ...el, wish: !el.wish }); refreshSheet(); render(); },
   backAdd: () => { const b = ui.sheet.back; b === "scan" ? scanSheet({ for: "add" }) : manualSheet(); },
   setGsort: v => { const g = { ...(settings().gsort || {}), [gkey(ui.view)]: v }; S.meta.settings = { ...settings(), gsort: g }; saveSettings({ gsort: g }).catch(() => {}); sortSheet(); render(); },
@@ -3932,10 +3996,10 @@ const actions = {
     if (c.coverRef && S.covers[c.coverRef]) ops.push({ type: "del", col: "covers", id: c.coverRef });
     await write(ops); if (!DEMO) setTimeout(keepCovers, 1500); editCopySheet(c.id);
   },
-  openAdd: () => { Object.assign(ui, { addSaga: "", session: [], query: "", rf: [], rg: [], rb: [], addOnly: "all", addBy: "title" }); addSheet(); },
+  openAdd: () => { Object.assign(ui, { addSaga: "", session: [], query: "", rf: [], rg: [], rb: [], rc: [], addOnly: "all", addBy: "title" }); addSheet(); },
   manualAdd: () => manualSheet(),
   addBy: v => { ui.addBy = v; manualSheet(); if (ui.query.trim()) search(ui.query); },
-  addOnly: (v, b) => { ui.addOnly = v; if (b && b.dataset.all) ui.allB = ui.query.trim(); manualSheet(); },
+  addOnly: (v, b) => { const who = ui.addBy === "who"; ui.addBy = "title"; ui.addOnly = v; if (who && ui.query.trim()) { manualSheet(); return search(ui.query); } if (b && b.dataset.all) ui.allB = ui.query.trim(); manualSheet(); },
   allBooks: () => { ui.allB = ui.query.trim(); renderResults(); },
   fManual: () => { const t = ui.query.trim(); if (!t) return; ui.sheet = { type: "fman", t };
     openSheet(`<h3>${esc(t)}</h3><div class="seg seg3">${FMT_UI.map(x => `<button data-act="fManAdd" data-v="${x}">${FMT[x].label}</button>`).join("")}</div><button class="btn" data-act="gBack">← Retour</button>`); },
