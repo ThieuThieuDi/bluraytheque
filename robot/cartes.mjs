@@ -101,7 +101,7 @@ async function lorcana(){
 async function altered(){
   const R = "https://raw.githubusercontent.com/PolluxTroy0/Altered-TCG-Card-Database/main/", arr = x => Array.isArray(x) ? x : x["hydra:member"] || Object.values(x), L = arr(await get(R + "META/card_sets_fr.json"));
   save("altered", "Altered", (await pool(L.filter(s => s.reference), 3, async s => { let a; try { a = arr(await get(`${R}SETS/${s.reference}/${s.reference}_FR.json`, { ms: 120000 })); } catch (e) { if (e.st === 404) return null; throw e; }
-    const cards = a.filter(c => c && c.reference && !/_U(_|$)/.test(c.reference)).map(c => { const n = c.collectorNumberFormatedId || c.collectorNumberFormatted || c.reference.split("_").slice(3).join("-"); return [c.reference, strip(n), strip(c.name), c.reference]; }).sort((x, y) => x[0].localeCompare(y[0], "en", { numeric: true }));
+    const cards = a.filter(c => c && c.reference && !/_U(_|$)/.test(c.reference)).map(c => { const n = c.collectorNumber ? String(c.collectorNumber).replace(/^[A-Z0-9]+-/, "").replace(/-FR$/, "") : c.reference.split("_").slice(3).join("-"); return [c.reference, strip(n), strip(c.name), c.reference]; }).sort((x, y) => x[0].localeCompare(y[0], "en", { numeric: true }));
     return { id: s.reference, name: s.name || s.reference, code: s.reference, date: String(s.date || "").slice(0, 10), fr: cards.length, t: [`${R}IMAGES/fr/${s.reference}/{}.jpg`, `${R}IMAGES/fr/${s.reference}/{}.jpg`], cards }; })).filter(Boolean), { top: 1 });
 }
 /* ---------- Riftbound : galerie officielle en français ---------- */

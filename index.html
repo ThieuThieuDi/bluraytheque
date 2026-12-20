@@ -516,8 +516,8 @@ a.btn{color:inherit;text-decoration:none}
 .dprog{text-align:center;color:var(--muted);font-size:15px;margin-top:10px}.dprog b{color:var(--text);font-size:24px}#dhead .progbar{margin:8px 14px 0;height:4px}
 .sortbtn svg{display:block}
 .decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px 12px;padding:10px 14px 6px}
-.deck{text-align:center;min-width:0}.deck>b{display:block;margin-top:10px;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck>small{color:var(--muted);font-size:12px}.deck .progbar{display:block;margin:6px 12px 0}
-.fan{position:relative;display:block;height:122px}.fan .film{position:absolute;display:block;width:80px;left:50%;top:5px;margin-left:-40px;transform-origin:50% 120%}
+.deck{text-align:center;min-width:0}.deck>b{position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck>small{color:var(--muted);font-size:12px}.deck .progbar{display:block;margin:6px 12px 0}
+.fan{position:relative;display:block;height:128px}.fan .film{position:absolute;display:block;width:80px;left:50%;top:5px;margin-left:-40px;transform-origin:50% 120%}
 .fan.f2 .film:nth-child(1),.fan.f3 .film:nth-child(2){transform:rotate(9deg)}.fan.f3 .film:nth-child(1){transform:rotate(-9deg)}
 .counter .gn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vf{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;background:var(--gold);color:#241505;font-size:10.5px;font-weight:800;font-style:normal;vertical-align:2px;white-space:nowrap}
@@ -654,7 +654,7 @@ const inUni = (x, u = uni()) => !!x && uniOf(x) === u;
 const UW = { films: ["film", "films"], games: ["jeu", "jeux"], books: ["livre", "livres"], cards: ["carte", "cartes"] }, uw = (u, n = 1) => UW[u][n > 1 ? 1 : 0];
 const uniEls = u => Object.values(S.elements).filter(e => inUni(e, u));
 const uniCopies = u => Object.values(S.copies).filter(c => inUni(S.elements[c.elementId], u));
-const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Mangas, BD et livres"], ["cards", "Cartes à collectionner"]];
+const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Mangas, BD et livres"], ["cards", "Cartes"]];
 
 const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook", mediabook: "Mediabook", collector: "Collector", coffret: "Coffret" };
 
