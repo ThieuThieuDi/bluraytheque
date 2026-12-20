@@ -49,7 +49,10 @@ serie(BAT, 0, "42707071", "Batman", "Urban comics", 5, 2012, SN, "27 cm"); serie
 serie(HP, 0, "37012608", "Harry Potter", "Gallimard", 4, 1998, RO, "18 cm", k="z", cls="823", k608="Romans", x215="275 p.", c225=("Folio junior",)); serie(HP, 1, "45694519", "Harry Potter", "Gallimard", 3, 2017, RO, "22 cm", k="z", cls="809", c225=("Grand format",))
 R += [rec(ck("978207057001"), "Harry Potter illustré", "Gallimard", "2016", who=RO, orig="eng", k="t", x215="1 vol. (247 p.)", size="28 cm")]
 R += [rec(ck(f"9782130{n:05d}"), f"Le guide numéro {n} de Harry Potter", "Puf", str(2000 + n), who=(("Smadja", f"Isa{n}", "070"),), k="z", cls="803") for n in range(1, 13)]
-NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []
+LN = (("Kishimoto", "Masashi", "070"),); NAR = {}
+R += [mom("38946213", "Naruto", label="", e="", y="2002", size="18 cm", pub="Kana")]
+for n in range(1, 131): NAR[n] = ck(f"97825050{n:04d}"); R.append(rec(NAR[n], "Naruto", "Kana", "2002", h=str(n), p=("38946213", "Naruto", str(n)), who=LN, orig="jpn"))
+NOCOV = {"9782012101333", "9782017322320"}; OL = {"9782012101333"}; OLQ = []; NET = {"on": True}; Q = []; SLOW = {"on": False}; HELD = []; LOSE = {"n": 0}; LOST = []
 import unicodedata
 fl = lambda s: " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode()).split())
 def bnf(route):
@@ -60,7 +63,9 @@ def bnf(route):
         if idx in ("ean", "isbn"): L = [r for r in L if r["ean"] == v]
         elif idx == "ens2bib": L = [r for r in L if r["parent"] and "cb" + r["parent"] in v]
         elif idx != "doctype": k = {"title": "t", "publisher": "pub", "author": "who"}[idx]; L = [r for r in L if all(w in fl(r[k]) for w in fl(v).split())]
-    st = int(q["startRecord"]) - 1; route.fulfill(status=200, content_type="text/xml", headers=CORS, body=f'<?xml version="1.0"?><srw:r xmlns:srw="a" xmlns:mxc="b"><srw:numberOfRecords>{len(L)}</srw:numberOfRecords>' + "".join(r["x"] for r in L[st:st + int(q["maximumRecords"])]) + "</srw:r>")
+    st = int(q["startRecord"]) - 1
+    if st >= 100 and LOSE["n"] > 0: LOSE["n"] -= 1; LOST.append(s); return route.abort()   # une page se perd en route
+    route.fulfill(status=200, content_type="text/xml", headers=CORS, body=f'<?xml version="1.0"?><srw:r xmlns:srw="a" xmlns:mxc="b"><srw:numberOfRecords>{len(L)}</srw:numberOfRecords>' + "".join(r["x"] for r in L[st:st + int(q["maximumRecords"])]) + "</srw:r>")
 def cov(route):
     e = re.search(r"EAN=(\d+)", route.request.url).group(1)
     route.fulfill(status=500, body="", headers=CORS) if e in NOCOV else route.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS)

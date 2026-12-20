@@ -525,7 +525,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.15.2";
+const VERSION = "1.15.3";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1598,7 +1598,7 @@ const G_ = { mine: "Mon ordre", maker: "Constructeur", recent: "Récents", old: 
 const GSORTS = Object.fromEntries(Object.entries({ collection: "mine progress owned rating name", director: "owned rating progress recent name", actor: "owned rating progress recent name",
   platform: "maker owned rating name", pub: "owned rating name", genre: "owned rating name", decade: "recent old owned rating", type: "owned rating name" }).map(([k, v]) => [k, v.split(" ").map(x => [x, G_[x]])]));
 const gkey = by => ({ games: "g_", books: "b_" }[uni()] || "") + by;
-const gsortOf = by => (settings().gsort || {})[gkey(by)] || GSORTS[by][0][0];
+const gsortOf = by => (settings().gsort || {})[gkey(by)] || (uni() === "books" && by === "collection" ? "name" : GSORTS[by][0][0]);   // des dizaines de séries : de A à Z d'office
 function sortGroups(by, out){
   const v = gsortOf(by), got = g => g.els.filter(owned).length, tot = g => countable(g.els).length || 1, avg = g => { const l = g.els.filter(e => e.rating); return l.length ? l.reduce((n, e) => n + e.rating, 0) / l.length : 0; };
   const last = g => Math.max(0, ...g.els.map(el => Number(String(relDate(el)).slice(0, 4)) || 0).filter(y => y < 9999));
@@ -2589,9 +2589,9 @@ async function bnf(query, start = 1, max = 100){
 }
 /* Toutes les notices (400 au plus), pages suivantes demandées ensemble */
 async function bnfAll(query, onFirst){
-  const join = l => Object.assign(l.flatMap(x => x.recs), { moms: l.flatMap(x => x.moms) });
+  const join = l => Object.assign(l.flatMap(x => x.recs), { moms: l.flatMap(x => x.moms), part: l.some(x => x.part) });
   const a = await bnf(query); if (a.n <= 100) return join([a]); if (onFirst) onFirst(join([a]));
-  const more = await Promise.all([101, 201, 301].filter(s => s <= a.n).map(s => bnf(query, s).catch(() => ({ recs: [], moms: [] }))));
+  const more = await Promise.all([101, 201, 301].filter(s => s <= a.n).map(s => bnf(query, s).catch(() => bnf(query, s)).catch(() => ({ recs: [], moms: [], part: true }))));   // une page perdue : on la redemande, puis on le signale (part)
   return join([a, ...more]);
 }
 const bookByEan = async ean => { const l = (await bnf(`bib.ean adj "${ean}"`, 1, 10)).recs, l2 = l.length ? l : (await bnf(`bib.isbn adj "${ean}"`, 1, 10)).recs; return l2.map(b => ({ ...b, ean })).sort((a, b) => b.ok - a.ok)[0] || null; };
@@ -2690,16 +2690,17 @@ async function bookRecs(info, arks){
   const cls = (info.bkey || bkKey(info))[0], w = words(info.base || info.name), q = arks.map(k => `bib.ens2bib any "${arkOf(k)}"`);
   const pub1 = flat(info.pub).split(" ").filter(x => x.length > 2)[0], au = [...new Set((info.authors || []).map(lastWord))].slice(0, 3).join(" ");
   q.push(`bib.title all "${w}" and bib.doctype any "a"` + (cls === "b" || info.btype === "album" ? (au ? ` and bib.author any "${au}"` : "") : pub1 ? ` and bib.publisher all "${pub1}"` : ""));
-  const got = await Promise.allSettled(q.map(x => bnfAll(x))); if (got[got.length - 1].status === "rejected") throw new Error("net");
+  const got = await Promise.allSettled(q.map(x => bnfAll(x))); const main = got[got.length - 1];
+  if (main.status === "rejected" || main.value.part) throw new Error("net");   // réponse incomplète : mieux vaut réessayer plus tard que créer une série à trous
   const today = isoToday(), ok = got.filter(x => x.status === "fulfilled").map(x => x.value), seen = new Set();
-  return Object.assign(ok.flat().filter(r => !(r.date && r.date > today) && !seen.has(r.ean + r.parent) && seen.add(r.ean + r.parent)), { moms: ok.flatMap(l => l.moms || []) });
+  return Object.assign(ok.flat().filter(r => !(r.date && r.date > today) && !seen.has(r.ean + r.parent) && seen.add(r.ean + r.parent)), { moms: ok.flatMap(l => l.moms || []), part: got.length !== ok.length || ok.some(l => l.part) });
 }
 const edCache = new Map();
 /* Les éditions d'un manga ou d'une BD (gardées 20 minutes) : [{ key, ed, arks, size, year, recs, v }], la principale d'abord */
 async function editionsOf(info){
   const base = keyCut(info.bkey || bkKey(info))[0], [cls, n, au] = base.split("|"), big = flat(info.pub).split(" ")[0], k = `${base}|${cls === "b" ? "" : big}|${cls === "c" ? info.parent || "" : ""}`, hit = edCache.get(k); if (hit && Date.now() - hit.at < 12e5) return hit.l;
   const arks = [...new Set([...(info.arks || []), info.parent].filter(Boolean))].slice(0, 3), all = await bookRecs({ ...info, bkey: base }, arks);
-  const l = editions(all.filter(r => (cls === "b") === (r.btype === "book") && r.vols.length < 2 && (flat(r.name) === n || arks.includes(r.parent)) && (cls !== "b" || !r.authors.length || lastWord(r.authors[0]) === au)), all.moms, base, info.btype); edCache.set(k, { at: Date.now(), l }); return l;
+  const l = editions(all.filter(r => (cls === "b") === (r.btype === "book") && r.vols.length < 2 && (flat(r.name) === n || arks.includes(r.parent)) && (cls !== "b" || !r.authors.length || lastWord(r.authors[0]) === au)), all.moms, base, info.btype); if (!all.part) edCache.set(k, { at: Date.now(), l }); return l;
 }
 function editions(recs, moms, base, btype){
   const M = new Map((moms || []).map(m => [m.id, m])), G = new Map(), far = btype === "album" ? 5 : 3, many = btype === "comic" || btype === "book";
@@ -2818,6 +2819,9 @@ async function refreshBookSagas(){
   if (DEMO || refreshBookSagas.busy || !navigator.onLine) return; refreshBookSagas.busy = true;
   try { for (const s of seriesList("books").filter(x => x.bkey && !bChecked.has(x.id) && (Date.now() - (x.at || 0) > 864e5 || x.v !== 3))) { bChecked.add(s.id); const v = await bookVols({ ...s, ser: 1 }); if (S.series[s.id] && v.vols.size && (!v.c || v.c.key === s.bkey)) putBookSeries(S.series[s.id], v); } } catch(e){}
   refreshBookSagas.busy = false;
+  // Appli fermée avant la réponse de la BnF : ces tomes n'ont pas encore leur série (une tentative par jour)
+  const day = isoToday(), no = settings().noBook || [], lone = bookEls().filter(e => owned(e) && e.bkey && e.vol != null && !no.includes(e.bkey) && !sagasOf(e.id).length);
+  if (lone.length && local.get("bkLone") !== day) { lone.forEach(e => fresh.add(e.id)); await bookSagas(); if (!lone.some(e => fresh.has(e.id))) local.set("bkLone", day); }
 }
 
 /* ---------- Étagère : une pile par série ---------- */
