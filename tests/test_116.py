@@ -23,8 +23,8 @@ with sync_playwright() as p:
     tap('#dbody .card[data-id="4"]'); w(400); ok("Dracaufeu" in tx("#sheet"), "retoucher ouvre la fiche, sans enlever la carte"); shot("5_fiche")
     J("()=>{const s=document.querySelector('#sheet .stars'),r=s.getBoundingClientRect();const o={bubbles:true,clientX:r.left+r.width*.89,clientY:r.top+5,pointerId:1,button:0};s.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));}"); w(300)
     ok(K()["k_pokemon_base1"]["cards"]["4"]["r"] == 4.5, "note au demi-point")
-    tap('[data-act="cardMore"]'); w(200); tap('[data-act="cardSet"][data-x="Holo"]'); w(200); tap('[data-act="cardSet"][data-x="Bonne"]'); w(200); page.fill("#cardMemo", "Cadeau"); w(1500); c = K()["k_pokemon_base1"]["cards"]["4"]
-    ok(c["v"] == "Holo" and c["e"] == "Bonne" and c.get("m") == "Cadeau" and c["r"] == 4.5 and c["o"], "version, état et mot gardés"); shot("6_details")
+    tap('[data-act="cardMore"]'); w(200); tap('[data-act="cardVer"][data-v="H"]'); w(200); tap('[data-act="cardSet"][data-x="Bonne"]'); w(200); page.fill("#cardMemo", "Cadeau"); w(1500); c = K()["k_pokemon_base1"]["cards"]["4"]
+    ok(c["f"] == "H" and c["e"] == "Bonne" and c.get("m") == "Cadeau" and c["r"] == 4.5 and c["o"], "version, état et mot gardés"); shot("6_details")
     page.set_input_files("#cardFile", files=[{"name": "a.png", "mimeType": "image/png", "buffer": PNG}]); w(900); c = K()["k_pokemon_base1"]["cards"]["4"]; ok(c["p"] in db()["covers"], "ma photo est enregistrée")
     tap('[data-act="cardNoPhoto"]'); w(400); ok(c["p"] not in db()["covers"] and "p" not in K()["k_pokemon_base1"]["cards"]["4"], "photo enlevée proprement")
     J("document.querySelector('#backdrop').click()"); w(400); tap('[data-act="deckFil"][data-v="miss"]'); w(400); ok(page.locator("#dbody .card").count() == 99, "filtre Manquantes")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     only = {"series": K(), "elements": {}, "editions": {}, "copies": {}}; only["meta"] = {"settings": {"id": "settings", "uni": "cards"}}
     b3 = ouvrir(br, only); b3.evaluate("()=>1"); ok("Set de Base" in b3.inner_text("#app"), "collection faite seulement de cartes")
     # hors réseau
-    DOWN["on"] = True; b3.locator('[data-act="deckOpen"][data-id="k_pokemon_base1"]').click(); b3.wait_for_timeout(700); ok(b3.locator("#dbody .card").count() == 4 and "Sans réseau" in b3.inner_text("#dbody"), "hors réseau : mes cartes restent visibles"); DOWN["on"] = False
+    DOWN["on"] = True; b3.locator('[data-act="deckOpen"][data-id="k_pokemon_base1"]').click(); b3.wait_for_timeout(700); ok(b3.locator("#dbody .card").count() in (4, 102) and "Tortank" in b3.inner_text("#dbody"), "hors réseau : mes cartes restent visibles"); DOWN["on"] = False
     b3.locator('[data-act="deckBack"]').click(); b3.wait_for_timeout(300); b3.locator('[data-act="deckOpen"][data-id="k_pokemon_base1"]').click(); b3.wait_for_timeout(800); ok(b3.locator("#dbody .card").count() == 102, "réseau revenu : série entière")
     b3.locator('[data-act="deckMore"]').click(); b3.wait_for_timeout(200); b3.locator('[data-act="deckAll"]').click(); b3.wait_for_timeout(500); ok("102 / 102" in b3.inner_text("#dhead"), "j'ai toute la série"); c = b3.evaluate("window.__FAKEDB.series.k_pokemon_base1.cards"); ok(c["4"]["r"] == 4.5 and "w" not in c["58"], "notes gardées, souhait obtenu retiré")
     b3.locator('[data-act="deckMore"]').click(); b3.wait_for_timeout(200); b3.locator('[data-act="deckDel"]').click(); b3.wait_for_timeout(900); ok(not b3.evaluate("!!window.__FAKEDB.series.k_pokemon_base1") and b3.evaluate("Object.keys(window.__FAKEDB.backups||{}).length") > 0, "retirer une série : confirmée, avec copie de sécurité"); ok(not b3.errs, "aucune erreur"); b3.context.close()

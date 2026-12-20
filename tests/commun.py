@@ -39,10 +39,11 @@ def relais(route):
     if u.path == "/lookup": return send(LOOK.get(q["ean"][0], {"found": False}))
     if u.path == "/games": return send({"games": []})
     send({}, 404)
-def session(br, db, w=390, h=844):
-    ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2); page = ctx.new_page(); page.errs = []; page.on("pageerror", lambda e: page.errs.append(str(e))); page.on("dialog", lambda d: d.accept())
+def session(br, db, w=390, h=844, avant=None):
+    ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, service_workers="block"); page = ctx.new_page(); page.errs = []; page.on("pageerror", lambda e: page.errs.append(str(e))); page.on("dialog", lambda d: d.accept())
     page.route("https://api.themoviedb.org/**", tmdb); page.route("https://image.tmdb.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS)); page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais)
     page.add_init_script(FAKE); page.add_init_script("{const o=window.__PRECIEUX_FAKE__;window.__PRECIEUX_FAKE__=()=>{const a=o();Object.assign(window.__FAKEDB,%s);return a}}" % json.dumps(db))
+    if avant: avant(page)
     page.goto(f"http://127.0.0.1:{PORT}/index.html"); page.wait_for_selector("#app .hero"); return page
 cp = lambda o: json.loads(json.dumps(o))
 

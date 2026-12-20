@@ -10,7 +10,7 @@ def cata(route):
     f = CATJ + route.request.url.split("catalogue/")[1].split("?")[0]
     route.fulfill(status=200, content_type="application/json", body=open(f).read(), headers=CORS) if os.path.exists(f) else route.fulfill(status=404, body="", headers=CORS)
 def ouvrir(br, db, **k):
-    page = session(br, db, **k)
-    for h in ("https://cdn.jsdelivr.net/**", "https://raw.githubusercontent.com/**"): page.route(h, cata)
-    for h in ("optcgapi.com", "assets.tcgdex.net", "cards.scryfall.io", "api.lorcana.ravensburger.com"): page.route(f"https://{h}/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
-    page.wait_for_timeout(2500); return page
+    def avant(page):
+        for h in ("https://cdn.jsdelivr.net/**", "https://raw.githubusercontent.com/**"): page.route(h, lambda r: cata(r))
+        for h in ("optcgapi.com", "assets.tcgdex.net", "cards.scryfall.io", "api.lorcana.ravensburger.com", "tcgplayer-cdn.tcgplayer.com"): page.route(f"https://{h}/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
+    page = session(br, db, avant=avant, **k); page.wait_for_timeout(2500); return page

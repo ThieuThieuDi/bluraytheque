@@ -39,13 +39,14 @@ STEP = """async ([seed, n]) => {
   const d = window.__FAKEDB; for (const c of Object.values(d.copies)) { if (!c.box && c.elementId && !d.elements[c.elementId]) note("objet orphelin " + c.id); } for (const s of Object.values(d.series)) { for (const i of s.items || []) if (!d.elements[i]) note("saga " + s.name + " : titre absent"); if (new Set(s.items).size !== (s.items || []).length) note("saga " + s.name + " : doublon"); }
   for (const [id, e] of Object.entries(d.elements)) if (e.rating != null && (e.rating * 2 % 1 || e.rating < 0 || e.rating > 5)) note("note bizarre " + e.rating);
   return [bugs, log.splice(0).map(x => x.split(/[:#]/)[0])]; }"""
-import os as _o
-def cata(r):   # v1.16 : petit catalogue de cartes
-    k = r.request.url.split("catalogue/")[1]; R = __import__("json").load(open(_o.path.dirname(_o.path.abspath(__file__)) + "/catalogue/recherche.json"))
-    if k in R: return r.fulfill(status=200, content_type="application/json", body=R[k], headers={"access-control-allow-origin": "*"})
-    f = _o.path.dirname(_o.path.abspath(__file__)) + "/catalogue/" + r.request.url.split("catalogue/")[1]; C = {"access-control-allow-origin": "*"}
-    r.fulfill(status=200, content_type="application/json", body=open(f).read(), headers=C) if _o.path.exists(f) else r.fulfill(status=404, body="", headers=C)
-DECKS = {"k_pokemon_base1": {"id": "k_pokemon_base1", "universe": "cards", "name": "Set de Base", "game": "pokemon", "gname": "Pokémon", "set": "base1", "code": "BS", "items": [], "order": 90, "total": 102, "t": ["https://assets.tcgdex.net/{}/low.webp", "https://assets.tcgdex.net/{}/high.webp"], "cards": {str(i): {"n": str(i), "t": f"Carte {i}", "i": f"fr/base/base1/{i}", **({"o": 1700000000000 + i} if i % 5 else {"w": 1})} for i in range(1, 40)}},
+import os as _o, re
+import zipfile as _z
+_Z = _z.ZipFile(_o.path.dirname(_o.path.abspath(__file__)) + "/catalogue18.zip"); _N = set(_Z.namelist())
+def cata(r):   # v1.18 : extrait du vrai catalogue
+    k = re.sub(r"^.*?(catalogue|[0-9a-f]{40})/", "", r.request.url).split("?")[0]; C = {"access-control-allow-origin": "*"}
+    r.fulfill(status=200, content_type="application/json", body=_Z.read(k), headers=C) if k in _N else r.fulfill(status=404, body="", headers=C)
+DECKS = {"k_onepiece_OP-10": {"id": "k_onepiece_OP-10", "universe": "cards", "name": "Sang Royal", "game": "onepiece", "gname": "One Piece", "set": "OP-10", "code": "OP-10", "items": [], "order": 89, "total": 152, "cards": {"OP10-003": {"n": "OP10-003", "t": "Sugar", "i": "OP10-003", "o": 5, "v": "Holo"}, "zx1": {"n": "", "t": "Un booster au nom interminablement long pour voir", "i": "", "z": 1, "o": 6}, "zx2": {"n": "", "t": "", "i": "", "z": 2, "w": 1}}},
+    "k_pokemon_base1": {"id": "k_pokemon_base1", "universe": "cards", "name": "Set de Base", "game": "pokemon", "gname": "Pokémon", "set": "base1", "code": "BS", "items": [], "order": 90, "total": 102, "t": ["https://assets.tcgdex.net/{}/low.webp", "https://assets.tcgdex.net/{}/high.webp"], "cards": {str(i): {"n": str(i), "t": f"Carte {i}", "i": f"fr/base/base1/{i}", **({"o": 1700000000000 + i} if i % 5 else {"w": 1})} for i in range(1, 40)}},
     "k_libre_x": {"id": "k_libre_x", "universe": "cards", "free": True, "name": "Une série au nom vraiment très très long pour voir si ça tient", "game": "libre-dragon-ball", "gname": "Dragon Ball", "set": "", "items": [], "order": 91, "from": 485, "to": 520, "total": 36, "cards": {"n485": {"n": "485", "o": 1700000000000, "r": 3.5}}}}
 with sync_playwright() as p:
     br = p.chromium.launch(); allb = {}; seen = {}; done = 0; k = 0
