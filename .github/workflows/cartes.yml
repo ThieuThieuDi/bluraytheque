@@ -19,7 +19,7 @@ jobs:
       - name: Lit les catalogues
         run: |
           # Magic est très lourd : seulement le lundi et le jeudi (ou à la main)
-          if [ "${{ github.event_name }}" = push ]; then export MAGIC=non; fi
+          if [ "${{ github.event_name }}" = push ]; then export LEGER=oui; fi
           if [ "${{ github.event_name }}" = schedule ] && ! date -u +%u | grep -qE '^(1|4)$'; then export MAGIC=non; fi
           node robot/cartes.mjs
           rm -f out/essai.json
