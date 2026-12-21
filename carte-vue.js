@@ -29,7 +29,7 @@ export function describe(img, quad){
   return out;
 }
 /* Bords de la carte autour du cadre. g = niveaux de gris (w × h), box = cadre attendu [x, y, largeur, hauteur]. Renvoie plusieurs quadrilatères plausibles. */
-export function findQuads(g, w, h, box, max = 14, ar = 63 / 88){   // ar : largeur / hauteur attendue (carte, ou paquet scellé)
+export function findQuads(g, w, h, box, max = 14){
   const [bx, by, bw, bh] = box, R = Math.round(bw * .17), P = 44, sides = [];
   const at = (x, y) => g[(y < 0 ? 0 : y >= h ? h - 1 : y) * w + (x < 0 ? 0 : x >= w ? w - 1 : x)];
   for (let s = 0; s < 4; s++) {   // 0 haut, 1 droite, 2 bas, 3 gauche
@@ -41,8 +41,8 @@ export function findQuads(g, w, h, box, max = 14, ar = 63 / 88){   // ar : large
   }
   const X = (p, q) => { const [a, b, c, d] = p, [e, f, i, j] = q, D = (a - c) * (f - j) - (b - d) * (e - i) || 1e-9, u = a * d - b * c, v = e * j - f * i; return [(u * (e - i) - (a - c) * v) / D, (u * (f - j) - (b - d) * v) / D]; }, dst = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), out = [];
   for (const t of sides[0]) for (const r of sides[1]) for (const b of sides[2]) for (const l of sides[3]) {
-    const q = [X(t.l, l.l), X(t.l, r.l), X(b.l, r.l), X(b.l, l.l)], wa = (dst(q[0], q[1]) + dst(q[3], q[2])) / 2, ha = (dst(q[0], q[3]) + dst(q[1], q[2])) / 2, ra = wa / ha / ar;
-    if (ra < (ar < .65 ? .8 : .86) || ra > (ar < .65 ? 1.22 : 1.16)) continue; out.push({ q, sc: t.sc + r.sc + b.sc + l.sc - 40 * Math.abs(Math.log(ra)) * 4 });
+    const q = [X(t.l, l.l), X(t.l, r.l), X(b.l, r.l), X(b.l, l.l)], wa = (dst(q[0], q[1]) + dst(q[3], q[2])) / 2, ha = (dst(q[0], q[3]) + dst(q[1], q[2])) / 2, ra = wa / ha / (63 / 88);
+    if (ra < .86 || ra > 1.16) continue; out.push({ q, sc: t.sc + r.sc + b.sc + l.sc - 40 * Math.abs(Math.log(ra)) * 4 });
   }
   return out.sort((a, b) => b.sc - a.sc).slice(0, max);
 }
