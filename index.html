@@ -516,7 +516,7 @@ a.btn{color:inherit;text-decoration:none}
 .dprog{text-align:center;color:var(--muted);font-size:15px;margin-top:10px}.dprog b{color:var(--text);font-size:24px}#dhead .progbar{margin:8px 14px 0;height:4px}
 .sortbtn svg{display:block}
 .decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:16px 12px;padding:10px 14px 6px}
-.deck{text-align:center;min-width:0}.deck>b{position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck>small{color:var(--muted);font-size:12px}.deck .progbar{display:block;margin:6px 12px 0}
+.deck{text-align:center;min-width:0}.deck>b{position:relative;display:block;margin-top:8px;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck>small{display:block;color:var(--muted);font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deck .progbar{display:block;margin:6px 12px 0}
 .fan{position:relative;display:block;height:128px}.fan .film{position:absolute;display:block;width:80px;left:50%;top:5px;margin-left:-40px;transform-origin:50% 120%}
 .fan.f2 .film:nth-child(1),.fan.f3 .film:nth-child(2){transform:rotate(9deg)}.fan.f3 .film:nth-child(1){transform:rotate(-9deg)}
 .counter .gn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -529,7 +529,8 @@ a.btn{color:inherit;text-decoration:none}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.door{padding:24px 12px 20px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);text-align:center;color:var(--text)}.door svg{width:34px!important;height:34px!important;margin:0 auto 12px!important;display:block}.door b{display:block;font-size:18px}.door span{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:var(--muted)}.door.gold{background:var(--gold);color:#241505;border-color:transparent}.door.gold span{color:#4a3413}
 .subh{margin:18px 0 0;color:var(--muted);font-size:14px;font-weight:600}.sph b{color:var(--text)}.swrow{width:100%;margin-top:16px;border-radius:14px;background:rgba(255,255,255,.06)}
 .scanbox.auto{aspect-ratio:3/4;max-height:47vh;margin-left:auto;margin-right:auto}.scanbox.auto .scanframe{left:auto;right:auto;top:50%;bottom:auto;left:50%;width:66%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:14px;transition:border-color .15s}.scanbox.auto .scanframe::after{display:none}.scanbox.auto .scanframe.hit{border-color:var(--ok);box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 24px var(--ok)}
-.cscan{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.cscan .cth,.which .cth{display:block}.cscan .cth img,.which .cth img{width:100%;height:100%;object-fit:cover;display:block}.cscan .t{flex:1;min-width:0}.cscan .t b,.cscan .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cscan .t span{color:var(--muted);font-size:13px}.cscan .linkish{font-size:13px;padding:8px 4px}
+.cscan{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.cscan .cth,.which .cth{display:block}.cscan .cth img,.which .cth img{width:100%;height:100%;object-fit:cover;display:block}.cscan .t{flex:1;min-width:0}.cscan .t b,.cscan .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cscan .t span{color:var(--muted);font-size:13px}.cscan .linkish{font-size:13px;padding:8px 4px}.cscan.had{opacity:.55}.cscan.new{animation:cnew .7s ease-out}@keyframes cnew{0%{opacity:0;transform:translateY(-14px) scale(.96);background:rgba(127,220,143,.25)}60%{opacity:1;transform:none;background:rgba(127,220,143,.12)}100%{background:transparent}}
+.scanbox.auto .scanframe.got{animation:cgot .7s ease-out}.scanbox.auto .scanframe.got::after{display:flex;content:"✓";left:0;right:0;top:0;bottom:0;height:auto;background:none;box-shadow:none;align-items:center;justify-content:center;font-size:64px;font-weight:700;color:var(--ok);animation:cchk .7s ease-out forwards}@keyframes cgot{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.06);border-color:var(--ok)}100%{transform:translate(-50%,-50%) scale(1)}}@keyframes cchk{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
 .which{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.which button{color:var(--text);font-size:11.5px;line-height:1.25}.which .cth{width:100%;height:auto;aspect-ratio:63/88;margin-bottom:5px}
 /* v1.18 */
 .qb{position:absolute;left:4px;top:4px;padding:3px 7px;border-radius:8px;background:var(--gold);color:#241505;font-size:12px;font-weight:800;z-index:2}.film.card.pile{box-shadow:3px 3px 0 #b9b4c2,6px 6px 0 #77717f}
@@ -567,7 +568,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.19";
+const VERSION = "1.19.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1104,7 +1105,7 @@ async function startCamera(){
   } catch(e){ if (msg) msg.textContent = "Caméra indisponible : photo ou code en dessous."; return; }
   if (!$("#scanVideo")) return stopCamera();
   v.srcObject = cam.stream; try { await v.play(); } catch(e){}
-  const auto = ui.scan && ui.scan.mode.for === "add"; if (auto) { vue.done = ""; vue.n = 0; loadVue().then(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = SCANMSG; delete m.dataset.wait; } }).catch(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = "Codes-barres seulement : les cartes demandent du réseau la première fois."; delete m.dataset.wait; } }); }
+  const auto = ui.scan && ui.scan.mode.for === "add"; if (auto) { vue.done.clear(); vue.n = 0; loadVue().then(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = SCANMSG; delete m.dataset.wait; } }).catch(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = "Codes-barres seulement : les cartes demandent du réseau la première fois."; delete m.dataset.wait; } }); }
   const mod = await scanModule().catch(() => null);
   if (!mod){ if (msg) msg.textContent = "Lecteur indisponible hors connexion : tape le code en dessous."; return; }
   const cv = document.createElement("canvas"), ctx = cv.getContext("2d", { willReadFrequently: true });
@@ -3934,7 +3935,7 @@ const numKey = n => norm(cNum(n)).replace(/[^a-z0-9]/g, "").replace(/^([a-z]*)0+
 const shelfOf = (R, G, si) => G.find(x => x[0] === R.s[si]);
 /* ---------- Scan des cartes (v1.19) ----------
    Le robot calcule une petite signature de l'image de chaque carte ; le téléphone calcule celle de ce que voit la caméra et cherche la plus proche. Rien n'est envoyé sur Internet. */
-const vue = { G: null, wait: null, mod: null, last: "", n: 0, since: 0, done: "", quiet: 0, busy: false }, VCACHE = "pr-vue-v1";
+const vue = { G: null, wait: null, mod: null, last: "", n: 0, since: 0, done: new Set(), doneAt: 0, busy: false }, VCACHE = "pr-vue-v1";
 async function catBin(path, ref){ let err; for (const b of [CAT_J, CAT_R]) try { const r = await fetch(b + (ref || "catalogue") + "/" + path); if (!r.ok) throw new Error("HTTP " + r.status); return r; } catch(e){ err = e; } throw err; }
 /* Signatures d'un jeu : gardées sur le téléphone tant qu'elles ne changent pas */
 async function vueFile(name, v, I){
@@ -3976,26 +3977,28 @@ async function cardTick(v){
   if (!vue.G || vue.busy) return; const z = camCard(v); if (!z) return; vue.busy = true;
   try {
     const t = seeCard(z.img, z.box), [best] = t, key = best[1].k + "|" + best[2], fr = $(".scanframe"); if (fr) fr.classList.toggle("hit", best[0] > .62);
-    if (best[0] < .55) { vue.n = 0; vue.last = ""; vue.since = 0; if (++vue.quiet > 2) vue.done = ""; return; } vue.quiet = 0; if (vue.done && vue.done === key) return;
+    if (vue.done.size && Date.now() - vue.doneAt > 3000) vue.done.clear();   // une carte déjà prise compte de nouveau 3 s après avoir quitté le cadre
+    if (best[0] < .55) { vue.n = 0; vue.last = ""; vue.since = 0; return; } if (vue.done.has(key)) { vue.doneAt = Date.now(); return; }
     vue.n = vue.last === key ? vue.n + 1 : 1; vue.last = key; vue.since = vue.since || Date.now(); if (best[0] < .62 || vue.n < 2) return;
     const near = t.filter(x => x[0] > best[0] - .08).slice(0, 8), L = (await Promise.all(near.map(x => vCard(x).catch(() => null)))).filter(Boolean); if (!L.length || !$("#scanVideo")) return;
     const name = c => charKey(charOf(c.c.t, c.d.game) || c.c.t), same = L.every(x => name(x) === name(L[0])); if (!same && Date.now() - vue.since < 2500) return;   // deux cartes différentes trop proches : on regarde encore
-    vue.done = key; vue.n = 0; vue.since = 0; if (navigator.vibrate) navigator.vibrate(60); cardSeen(L, same);
+    vue.done = new Set(t.filter(x => x[0] > best[0] - .12).map(x => x[1].k + "|" + x[2])); vue.doneAt = Date.now(); vue.n = 0; vue.since = 0; if (navigator.vibrate) navigator.vibrate(60);
+    if (fr) { fr.classList.remove("got"); void fr.offsetWidth; fr.classList.add("got"); } cardSeen(L, same);
   } catch(e){ console.warn("scan carte", e); } finally { vue.busy = false; }
 }
 /* Carte reconnue : ajoutée tout de suite s'il n'y a aucun doute ; sinon « Laquelle ? » */
 function cardSeen(L, same){
-  const l = ui.cscan = ui.cscan || [], id = uid("v"), one = L.length === 1, r = { id, L, pick: one ? 0 : -1 }; l.unshift(r); if (one && chainOn()) takeCard(r, 0); else r.ask = true;
+  const l = ui.cscan = ui.cscan || [], id = uid("v"), one = L.length === 1, r = { id, L, pick: one ? 0 : -1, at: Date.now() }; l.unshift(r); if (one && chainOn()) takeCard(r, 0); else r.ask = true;
   if (ui.sess !== "c") ui.sess = "c"; drawCscan();
 }
 function takeCard(r, i){
   const x = r.L[i], was = ((S.series[x.d.id] || {}).cards || {})[x.c.id] || {}; r.pick = i; r.ask = false; r.had = !!was.o; if (!was.o) { setCard(x.d, x.c, { o: Date.now(), w: 0 }); setUni("cards", true); r.add = true; render(); }
 }
-const dropCard = r => { const x = r.L[r.pick]; if (r.add && x) { setCard(x.d, x.c, { o: 0 }); render(); } r.add = false; };
+const dropCard = r => { const x = r.L[r.pick]; if (r.add && x) { setCard(x.d, x.c, { o: 0 }); render(); } r.add = false; vue.done.clear(); };
 function cscanHtml(){
   const l = (ui.cscan || []).slice(0, 30); if (!l.length) return ""; const im = x => { const s = cImg(x.d.t, x.c.i); return `<span class="cth">${s ? `<img src="${esc(s)}" alt="" ${imgErr(x.c.i)}>` : ""}</span>`; }, n = l.filter(r => r.add).length;
   return (n ? `<div class="sess"><b>✓ ${plural(n, "carte ajoutée", "cartes ajoutées")}</b></div>` : "") + l.map(r => r.ask ? `<div class="cscan" style="display:block"><b>${r.L.length > 1 ? "Laquelle ?" : "C'est celle-ci ?"}</b><button class="linkish" style="float:right" data-act="vNo" data-id="${r.id}">Aucune</button><div class="which">${r.L.slice(0, 8).map((x, i) => `<button data-act="vPick" data-id="${r.id}" data-v="${i}">${im(x)}${esc(x.c.t)}<br>${esc([dName(x.d), cNum(x.c.n)].join(" · "))}</button>`).join("")}</div></div>`
-    : (x => `<div class="cscan">${im(x)}<div class="t tap" data-act="vOpen" data-id="${r.id}"><b>${esc(x.c.t)}</b><span>${esc([r.had ? "Tu l'as déjà" : "Ajoutée ✓", dName(x.d), cNum(x.c.n)].join(" · "))}</span></div><button class="linkish" data-act="vBad" data-id="${r.id}">${r.add ? "Annuler" : "OK"}</button></div>`)(r.L[r.pick])).join("");
+    : (x => `<div class="cscan${r.had ? " had" : ""}${Date.now() - r.at < 900 ? " new" : ""}">${im(x)}<div class="t tap" data-act="vOpen" data-id="${r.id}"><b>${esc(x.c.t)}</b><span>${esc([r.had ? "Tu l'as déjà" : "Ajoutée ✓", dName(x.d), cNum(x.c.n)].join(" · "))}</span></div>${r.add ? `<button class="linkish" data-act="vBad" data-id="${r.id}">Annuler</button>` : ""}</div>`)(r.L[r.pick])).join("");
 }
 const drawCscan = () => { const b = $("#cscan"); if (b) b.innerHTML = cscanHtml(); };
 /* Photo : la carte peut occuper plus ou moins de place */

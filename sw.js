@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.19";
+const SHELL = "pr-shell-v1.19.1";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - 3000))) await c.delete(r); }
