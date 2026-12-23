@@ -1,0 +1,45 @@
+"""Précieux 1.20 — objets scellés par leur code-barres : booster et mini-boîte de Mathieu (vrais codes, vraies réponses de l'agent eBay).
+Catalogue : copie complète de la branche « catalogue » (CATREPO, par défaut /home/claude/catrepo) ; sans elle, le test est sauté."""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from commun import *
+import commun
+CAT = os.environ.get("CATREPO", "/home/claude/catrepo")
+if not os.path.exists(CAT + "/index.json"): print("catalogue absent : test sauté"); sys.exit(0)
+def cata(route):
+    k = re.sub(r"^.*?(catalogue|[0-9a-f]{40})/", "", route.request.url).split("?")[0]; f = os.path.join(CAT, k)
+    route.fulfill(status=200, content_type="application/json", body=open(f, "rb").read(), headers=CORS) if os.path.isfile(f) else route.fulfill(status=404, body="", headers=CORS)
+BOOSTER, TIN, FILM = "0196214137134", "0196214139275", "3388337129463"
+commun.LOOK.update({
+    BOOSTER: {"found": True, "query": "Pokémon ME03 Équilibre Parfait", "format": "", "box": "standard", "publisher": "", "year": 2026, "src": "ebay", "ean": BOOSTER, "titles": ["lot de 4 boosters Pokémon Méga-Évolution – Équilibre Parfait, en version françai", "Booster Méga-Évolution – Équilibre Parfait - Pokémon FR", "Case Pokémon 6 Display 36 Boosters ME03 Équilibre Parfait Méga Évolution Neuf", "POKÉMON - ME 03 Équilibre Parfait - Booster de 10 cartes - FR", "6 Display Equilibre Parfait - Case Scellée - Pokémon ME03 - FR - Neuf"]},
+    TIN: {"found": True, "query": "Mini Pokébox Pokémon Illumis", "format": "", "box": "standard", "publisher": "The Pokémon Company", "year": None, "src": "ebay", "ean": TIN, "titles": ["Mini-Pokébox Pokémon - Illumis - Méganium & Mistigrix - Version française", "Mini-Pokébox Pokémon - Illumis - Roitiflam & Sepiatop - Version française", "POKÉMON - 5 x Mini Tin Illumis – Boites métal 2 Boosters TCG - FR NEUF SCELLÉS", "Mini tin Pokémon Illumis (mega) scellé français + 1 carte mystère offerte"]},
+    FILM: {"found": True, "kind": "film", "query": "Astérix Obélix Mission Cléopâtre", "format": "4k", "box": "standard", "publisher": "Pathé", "titles": ["Astérix et Obélix Mission Cléopâtre 4K"]}})
+with sync_playwright() as p:
+    br = p.chromium.launch(); page = session(br, cp(BASE), avant=lambda pg: [pg.route(h, cata) for h in ("https://cdn.jsdelivr.net/**", "https://raw.githubusercontent.com/**")] + [pg.route("https://tcgplayer-cdn.tcgplayer.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))])
+    w = page.wait_for_timeout; T = lambda s="#app": page.inner_text(s); tap = lambda s: page.locator(s).first.click(); w(2000)
+    seals = lambda: {(sid, cid): c.get("q", 1) for sid, s in page.evaluate("JSON.parse(JSON.stringify(window.__FAKEDB.series))").items() if s.get("universe") == "cards" for cid, c in s["cards"].items() if c.get("z") and c.get("o")}
+    zc = lambda: (page.evaluate("JSON.parse(JSON.stringify(window.__FAKEDB.meta||{}))").get("settings") or {}).get("zc", {})
+    def code(e):
+        page.fill("#scanCode", e); tap('[data-act="scanCodeOk"]')
+    def attend(f, s=20):
+        for _ in range(s * 5):
+            if f(): return True
+            w(200)
+        return False
+    print("Booster Équilibre Parfait, code inconnu")
+    tap('[data-act="openAdd"]'); w(300); tap('[data-act="scanAdd"]'); w(600); code(BOOSTER)
+    ok(attend(lambda: "C'est lequel ?" in T("#sheet")), "l'agent reconnaît un objet de cartes : « C'est lequel ? »"); first = page.locator('#sheet .res').first.inner_text()
+    ok(first.startswith("Booster") and "Équilibre Parfait" in first or "ME03" in first, f"le booster de la bonne série en premier ({first!r})")
+    ok("Ce n'est pas un objet de cartes" in T("#sheet") and "Chercher moi-même" in T("#sheet"), "sorties : chercher moi-même, ou ce n'est pas un objet de cartes")
+    tap('#sheet [data-act="zPick"]'); ok(attend(lambda: "scellé ajouté" in T("#sheet")), "choisi : retour au scanner, « 1 scellé ajouté »"); s1 = seals()
+    ok(len(s1) == 1 and list(s1.values()) == [1] and "me03" in list(s1)[0][0], f"le booster est dans la série Équilibre Parfait ({s1})"); ok(zc().get(BOOSTER, "").startswith("pokemon|me03|"), "le code est retenu")
+    ok(page.locator("#scanVideo").count() == 1, "toujours dans le scanner")
+    print("Le même code une deuxième fois"); code(BOOSTER); ok(attend(lambda: "2 en tout" in T("#sheet")), "ajouté tout seul : « 2 en tout »"); ok(list(seals().values()) == [2], "une seule pile de 2")
+    page.locator('#cscan .cscan').first.locator('[data-act="vBad"]').click(); w(500); ok(list(seals().values()) == [1], "Annuler : la pile revient à 1")
+    print("Mini-boîte Illumis"); code(TIN); ok(attend(lambda: "C'est lequel ?" in T("#sheet") or "Pas trouvé" in T("#sheet")), "mini-boîte : une question"); print("   ", T("#sheet").replace("\n", " | ")[:300])
+    if "Pas trouvé" in T("#sheet"): tap('#sheet [data-act="zFind"]'); w(1500); ok("Illumis" in page.input_value("#q"), "« Chercher moi-même » : la recherche est préremplie")
+    else: tap('#sheet [data-act="zPick"]'); ok(attend(lambda: len(seals()) == 2), "mini-boîte ajoutée")
+    page.evaluate("document.querySelector('#backdrop').click()"); w(400)
+    print("Un film n'est pas pris pour un scellé"); tap('[data-act="openAdd"]'); w(300); tap('[data-act="scanAdd"]'); w(600); code(FILM)
+    ok(attend(lambda: "C'est lequel ?" not in T("#sheet") and "Je cherche" not in T("#sheet"), 10) and "C'est lequel ?" not in T("#sheet"), "film : le parcours habituel")
+    ok(not page.errs, "aucune erreur " + str(page.errs[:3])); br.close()
+print("OK", commun.n_ok, "vérifications")
