@@ -37,7 +37,7 @@ with sync_playwright() as p:
     print("Le même code une deuxième fois"); code(BOOSTER); ok(attend(lambda: "2 en tout" in T("#sheet")), "ajouté tout seul : « 2 en tout »"); ok(list(seals().values()) == [2], "une seule pile de 2")
     page.locator('#cscan .cscan').first.locator('[data-act="vBad"]').click(); w(500); ok(list(seals().values()) == [1], "Annuler : la pile revient à 1")
     print("Mini-boîte Illumis (absente du catalogue)"); code(TIN); ok(attend(lambda: "Pas trouvé" in T("#sheet")), "mini-boîte : « Pas trouvé dans le catalogue »")
-    ok("Ajouter « Mini Pokébox Pokémon Illumis »" in T("#sheet"), "on peut l'ajouter telle quelle"); tap('#sheet [data-act="zLoose"]'); ok(attend(lambda: "2 scellés ajoutés" in T("#sheet")), "ajoutée, retour au scanner")
+    ok("Ajouter « Mini Pokébox Pokémon Illumis »" in T("#sheet"), "on peut l'ajouter telle quelle"); tap('#sheet [data-act="zLoose"]'); ok(attend(lambda: "2 scellés ajoutés" in T("#sheet") and "Mini Pokébox Pokémon Illumis" in page.locator("#cscan .cscan b").first.inner_text()), "ajoutée, retour au scanner")
     L = {k: v for k, v in seals().items() if k[0] == "k_pokemon__scelles"}; ok(L == {("k_pokemon__scelles", "zc" + TIN): 1}, f"rangée dans « Autres scellés » de Pokémon ({L})")
     sr = page.evaluate("JSON.parse(JSON.stringify(window.__FAKEDB.series.k_pokemon__scelles))"); c = sr["cards"]["zc" + TIN]; ok(sr.get("loose") and sr["name"] == "Autres scellés" and c["z"] == 5 and c["t"] == "Mini Pokébox Pokémon Illumis", "type « Boîte métal », nom trouvé par l'agent")
     ok(isinstance(zc().get(TIN), dict), "le code est retenu"); code(TIN); ok(attend(lambda: "2 en tout" in T("#cscan")), "rescannée : « 2 en tout »")
