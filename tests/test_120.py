@@ -10,8 +10,9 @@ def cata(route):
     route.fulfill(status=200, content_type="application/json", body=open(f, "rb").read(), headers=CORS) if os.path.isfile(f) else route.fulfill(status=404, body="", headers=CORS)
 BOOSTER, TIN, FILM = "0196214137134", "0196214139275", "3388337129463"
 commun.LOOK.update({
-    BOOSTER: {"found": True, "query": "Pokémon ME03 Équilibre Parfait", "format": "", "box": "standard", "publisher": "", "year": 2026, "src": "ebay", "ean": BOOSTER, "titles": ["lot de 4 boosters Pokémon Méga-Évolution – Équilibre Parfait, en version françai", "Booster Méga-Évolution – Équilibre Parfait - Pokémon FR", "Case Pokémon 6 Display 36 Boosters ME03 Équilibre Parfait Méga Évolution Neuf", "POKÉMON - ME 03 Équilibre Parfait - Booster de 10 cartes - FR", "6 Display Equilibre Parfait - Case Scellée - Pokémon ME03 - FR - Neuf"]},
+    BOOSTER: {"found": True, "query": "Pokémon ME03 Équilibre Parfait", "format": "", "box": "standard", "publisher": "", "year": 2026, "src": "ebay", "ean": BOOSTER, "cached": True},
     TIN: {"found": True, "query": "Mini Pokébox Pokémon Illumis", "format": "", "box": "standard", "publisher": "The Pokémon Company", "year": None, "src": "ebay", "ean": TIN, "titles": ["Mini-Pokébox Pokémon - Illumis - Méganium & Mistigrix - Version française", "Mini-Pokébox Pokémon - Illumis - Roitiflam & Sepiatop - Version française", "POKÉMON - 5 x Mini Tin Illumis – Boites métal 2 Boosters TCG - FR NEUF SCELLÉS", "Mini tin Pokémon Illumis (mega) scellé français + 1 carte mystère offerte"]},
+    "045496420055": {"found": True, "query": "Pokémon Écarlate Nintendo Switch", "format": "", "kind": None, "titles": ["Pokémon Écarlate Switch FR"]},
     FILM: {"found": True, "kind": "film", "query": "Astérix Obélix Mission Cléopâtre", "format": "4k", "box": "standard", "publisher": "Pathé", "titles": ["Astérix et Obélix Mission Cléopâtre 4K"]}})
 with sync_playwright() as p:
     br = p.chromium.launch(); page = session(br, cp(BASE), avant=lambda pg: [pg.route(h, cata) for h in ("https://cdn.jsdelivr.net/**", "https://raw.githubusercontent.com/**")] + [pg.route("https://tcgplayer-cdn.tcgplayer.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))])
@@ -41,5 +42,7 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('#backdrop').click()"); w(400)
     print("Un film n'est pas pris pour un scellé"); tap('[data-act="openAdd"]'); w(300); tap('[data-act="scanAdd"]'); w(600); code(FILM)
     ok(attend(lambda: "C'est lequel ?" not in T("#sheet") and "Je cherche" not in T("#sheet"), 10) and "C'est lequel ?" not in T("#sheet"), "film : le parcours habituel")
+    page.evaluate("document.querySelector('#backdrop').click()"); w(400); tap('[data-act="openAdd"]'); w(300); tap('[data-act="scanAdd"]'); w(600); code("045496420055")
+    ok(attend(lambda: "Je cherche" not in T("#sheet"), 10) and "C'est lequel ?" not in T("#sheet"), "jeu vidéo Pokémon : pas pris pour un scellé")
     ok(not page.errs, "aucune erreur " + str(page.errs[:3])); br.close()
 print("OK", commun.n_ok, "vérifications")
