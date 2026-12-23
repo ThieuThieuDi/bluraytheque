@@ -529,7 +529,7 @@ a.btn{color:inherit;text-decoration:none}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.door{padding:24px 12px 20px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);text-align:center;color:var(--text)}.door svg{width:34px!important;height:34px!important;margin:0 auto 12px!important;display:block}.door b{display:block;font-size:18px}.door span{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:var(--muted)}.door.gold{background:var(--gold);color:#241505;border-color:transparent}.door.gold span{color:#4a3413}
 .subh{margin:18px 0 0;color:var(--muted);font-size:14px;font-weight:600}.sph b{color:var(--text)}.swrow{width:100%;margin-top:16px;border-radius:14px;background:rgba(255,255,255,.06)}
 .scanbox.auto{aspect-ratio:3/4;max-height:47vh;margin-left:auto;margin-right:auto}.scanbox.auto .scanframe{left:auto;right:auto;top:50%;bottom:auto;left:50%;width:66%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:14px;transition:border-color .15s}.scanbox.auto .scanframe::after{display:none}.scanbox.auto .scanframe.hit{border-color:var(--ok);box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 24px var(--ok)}
-.cscan{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.cscan .cth,.which .cth{display:block}.cscan .cth img,.which .cth img{width:100%;height:100%;object-fit:cover;display:block}.cscan .t{flex:1;min-width:0}.cscan .t b,.cscan .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cscan .t span{color:var(--muted);font-size:13px}.cscan .linkish{font-size:13px;padding:8px 4px}.cscan.had{opacity:.55}.cscan .cth.zph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:700;line-height:1.15;padding:3px;color:var(--goldtext);background:linear-gradient(160deg,#3b3446,#17141d);border:1px solid rgba(227,180,92,.45);border-radius:6px}.cscan.new{animation:cnew .7s ease-out}@keyframes cnew{0%{opacity:0;transform:translateY(-14px) scale(.96);background:rgba(127,220,143,.25)}60%{opacity:1;transform:none;background:rgba(127,220,143,.12)}100%{background:transparent}}
+.cscan{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.cscan .cth,.which .cth{display:block}.cscan .cth img,.which .cth img{width:100%;height:100%;object-fit:cover;display:block}.cscan .t{flex:1;min-width:0}.cscan .t b,.cscan .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cscan .t span{color:var(--muted);font-size:13px}.cscan .linkish{font-size:13px;padding:8px 4px}.cscan.had{opacity:.55}.opening{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:14px;font-size:13.5px}.opening span{flex:1;min-width:0}.opening .btn{width:auto;margin:0;padding:8px 14px}.cscan .cacts{display:flex;flex-direction:column;align-items:flex-end}.zcode{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0}.cscan .cth.zph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:700;line-height:1.15;padding:3px;color:var(--goldtext);background:linear-gradient(160deg,#3b3446,#17141d);border:1px solid rgba(227,180,92,.45);border-radius:6px}.cscan.new{animation:cnew .7s ease-out}@keyframes cnew{0%{opacity:0;transform:translateY(-14px) scale(.96);background:rgba(127,220,143,.25)}60%{opacity:1;transform:none;background:rgba(127,220,143,.12)}100%{background:transparent}}
 .scanbox.auto .scanframe.got{animation:cgot .7s ease-out}.scanbox.auto .scanframe.got::after{display:flex;content:"✓";left:0;right:0;top:0;bottom:0;height:auto;background:none;box-shadow:none;align-items:center;justify-content:center;font-size:64px;font-weight:700;color:var(--ok);animation:cchk .7s ease-out forwards}@keyframes cgot{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.06);border-color:var(--ok)}100%{transform:translate(-50%,-50%) scale(1)}}@keyframes cchk{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
 .which{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.which button{color:var(--text);font-size:11.5px;line-height:1.25}.which .cth{width:100%;height:auto;aspect-ratio:63/88;margin-bottom:5px}
 /* v1.18 */
@@ -568,7 +568,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.21.2";
+const VERSION = "1.22";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1207,7 +1207,7 @@ async function onEan(ean){
     ui.scan.el = el; const m = !ui.scan.ok && mineLike(el, ed.format, baseSeasons(ed));
     return m ? haveSheet(m, ean) : foundSheet();
   }
-  if (mode.for === "add" && zMem(ean)) { const o = await zObj(zMem(ean)).catch(() => null); if (o) { scanSheet({ for: "add" }); cam.zl = ean; cam.zt = Date.now(); return sealSeen(o); } }
+  if (mode.for === "add" && zMem(ean)) { const o = await zObj(zMem(ean)).catch(() => null); if (o) { scanSheet({ for: "add" }); cam.zl = ean; cam.zt = Date.now(); return sealSeen(o, ean); } }
   if (mode.for === "add" && !offline) { const lk = await baseLookup(ean).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; ui.scan.lk = lk; if (tcgLike(lk)) return zCodeSheet(ean, lk); }
   ui.scan.auto = offline ? "" : "wait";
   contributeSheet(offline);
@@ -3819,11 +3819,14 @@ function deckCells(){
   if (!P) return warn + (l.length ? `<div class="cgrid">${l.map(cell).join("")}</div>` : "") + spe + zh;
   let h = warn; for (let i = 0; i < l.length; i += P) h += `<div class="pageh">Page ${i / P + 1}</div><div class="cgrid" style="grid-template-columns:repeat(${P === 4 ? 2 : P === 12 ? 4 : 3},1fr)">${l.slice(i, i + P).map(cell).join("")}</div>`; return h + spe + zh;
 }
+/* Historique des ouvertures d'une série (200 au plus). Une série vide n'existe plus : l'ouverture est notée à « Terminé ». */
+function openedLog(d, op){ const s = S.series[d.id]; if (!s) return; const l = (s.opened || []).filter(x => x.at !== op.at); put("series", { ...s, opened: [...l, op].slice(-200) }); }
 const deckHead = () => {
   const d = ui.deck, bar = (n, t) => `<div class="progbar"><i style="width:${t ? Math.round(n / t * 100) : 0}%"></i></div>`;
   if (d.char) { const l = charList(d) || [], n = l.filter(c => c.o).length; return `<div class="dprog"><b>${n}</b> / ${d.full ? l.length : "…"}</div>${bar(n, l.length)}`; }
   const s = S.series[d.id] || d, f = fileOf(d), F = f && facts(f), st = stats(F && !s.free ? { ...s, base: F.base, total: F.total, vtot: F.vtot } : s.free ? { ...d, ...s } : s);
-  return `<div class="dprog"><b>${st.n}</b> / ${st.t || "…"}${st.done ? " ✓" : ""}</div>${bar(st.n, st.t)}`;
+  const o = ui.open && ui.open.d === d.id ? ui.open : null, k = o ? gotOf(s).filter(c => c.o >= o.at).length : 0, op = s.opened || [];
+  return `<div class="dprog"><b>${st.n}</b> / ${st.t || "…"}${st.done ? " ✓" : ""}</div>${bar(st.n, st.t)}${o ? `<div class="opening glass"><span><b>${esc(o.t)}</b> ouvert · ${k ? plural(k, "carte cochée", "cartes cochées") : "touche les cartes que tu as eues"}</span><button class="linkish" data-act="openUndo">Annuler</button><button class="btn gold" data-act="openDone">Terminé</button></div>` : op.length ? `<p class="note-g">${plural(op.length, "paquet ouvert", "paquets ouverts")} · le dernier le ${new Date(op[op.length - 1].at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>` : ""}`;
 };
 function deckView(){
   const d = ui.deck; if (!d || (d.free && !S.series[d.id])) { ui.tab = "collection"; return collectionView(); }
@@ -3853,12 +3856,13 @@ function cardSheet(deck, card, more, back){
   const vv = row && row[5] || "", ra = row ? facts(f).ra(row) : c.a || "", vs = L => `<div class="lbl">${L.length > 1 && vv ? "Mes versions" : "Version"}</div><div class="chips wrap">${[...L].map(v => `<button class="chip ${versOf(c).includes(v) ? "on" : ""}" aria-pressed="${versOf(c).includes(v)}" data-act="cardVer" data-v="${v}">${VN[v]}</button>`).join("")}</div>`, ch = c.z || deck.free ? "" : charOf(c.t, deck.game), [gc, gn] = String(c.g || "").split(" "), here = ui.tab === "deck" && ui.deck;
   const photo = `<button class="btn" data-act="cardPhoto">${c.p ? "Changer ma photo" : "Mettre ma photo"}</button>${c.p ? `<button class="btn" data-act="cardNoPhoto">Enlever ma photo</button>` : ""}`, memo = `<div class="lbl">Note écrite</div><textarea class="field" id="cardMemo" rows="2" placeholder="Échange, cadeau…">${esc(c.m || "")}</textarea>`;
   openSheet(`<button class="dotsbtn ${more ? "on" : ""}" data-act="cardMore" aria-label="Détails" aria-expanded="${!!more}">${ICON.dots}</button>
-    <div class="bigcard"><div class="film card${c.z ? " seal" : ""}">${cardArt(src, c)}</div><h3>${esc(c.z ? zTitle(c, deck) : c.t || "Carte n° " + c.n)}</h3><div class="sub">${esc((c.z ? [sigle(deck).one ? deck.name : "", zNote(c), deck.gname] : [c.n, ra === c.n ? "" : ra, deck.name === c.n ? "" : deck.name, deck.gname]).filter(Boolean).join(" · "))}</div></div>
+    <div class="bigcard"><div class="film card${c.z ? " seal" : ""}">${cardArt(src, c)}</div><h3>${esc(c.z ? deck.loose ? c.t : zTitle(c, deck) : c.t || "Carte n° " + c.n)}</h3><div class="sub">${esc((c.z ? deck.loose ? [zName(c), deck.gname] : [sigle(deck).one ? deck.name : "", zNote(c), deck.gname] : [c.n, ra === c.n ? "" : ra, deck.name === c.n ? "" : deck.name, deck.gname]).filter(Boolean).join(" · "))}</div></div>
     <div class="perso"><button class="ic ${c.o ? "on" : ""}" data-act="cardHave" role="checkbox" aria-checked="${!!c.o}" aria-label="Je l'ai">${ICON.check}</button>${c.o ? "" : `<button class="ic ${c.w ? "on" : ""}" data-act="cardWish" role="checkbox" aria-checked="${!!c.w}" aria-label="Souhait">${ICON.heart}</button>`}${c.z ? "" : starsHtml(c.r || 0)}</div>
     ${c.z && (c.o || c.w) ? `<div class="qty" role="group" aria-label="Nombre d'exemplaires identiques"><button data-act="sealQty" data-v="-1" aria-label="Un de moins" ${nOf(c) < 2 ? "disabled" : ""}>−</button><span><b>${nOf(c)}</b> ${nOf(c) > 1 ? "exemplaires" : "exemplaire"}</span><button data-act="sealQty" data-v="1" aria-label="Un de plus">＋</button></div>` : ""}
     ${!c.z && vv.length > 1 ? vs(vv) : ""}
-    ${more ? (c.z ? `<div class="lbl">Langue</div>${lst("l", CL)}${memo}${photo}` : `${vv.length > 1 ? "" : vs("NRH1PA")}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
+    ${more ? (c.z ? `<div class="lbl">Langue</div>${lst("l", CL)}${memo}${photo}${(L => L.length ? `<div class="lbl">Code-barres retenu</div>${L.map(e => `<div class="zcode"><span>${esc(e)}</span><button class="linkish" data-act="zForget" data-v="${esc(e)}">Oublier</button></div>`).join("")}` : "")(zCodesOf(deck, id))}` : `${vv.length > 1 ? "" : vs("NRH1PA")}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
       <div class="lbl">Gradée (notée par un expert)</div><div class="chips wrap">${CG.map(x => `<button class="chip ${gc === x ? "on" : ""}" data-act="cardGrade" data-v="${x}">${x}</button>`).join("")}</div>${gc ? `<div class="chips wrap" style="margin-top:8px">${CGN.map(x => `<button class="chip ${gn === x ? "on" : ""}" data-act="cardGrade" data-v="${gc}" data-x="${x}">${nf(+x)}</button>`).join("")}</div>` : ""}${memo}${photo}`) : ""}
+    ${c.z && deck.loose && (c.o || c.w) ? `<button class="btn" data-act="zMove">Ranger dans une série</button>` : ""}
     ${c.z && c.o && !deck.free && c.z < 11 ? `<button class="btn" data-act="sealOpen">${nOf(c) > 1 ? "J'en ai ouvert un" : "Je l'ai ouvert"}</button>` : ""}
     ${ch && charKey(ch) && !(here && here.char === charKey(ch)) ? `<button class="btn" data-act="cardChar">Toutes les cartes « ${esc(ch)} »</button>` : ""}
     ${here && here.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}${ui.sheet.back ? `<button class="btn" data-act="cardBack">${ui.sheet.back === "scan" ? "← Retour au scan" : "← Retour à la recherche"}</button>` : ""}`);
@@ -3998,17 +4002,32 @@ const tcgLike = lk => { if (!lk || !lk.found || lk.format || lk.platform || lk.k
 const zGuess = lk => { const t = norm([lk.query, ...(lk.titles || [])].join(" ")), n = re => (t.match(re) || []).length, L = [[0, n(/booster/g)], [1, n(/display/g)], [2, n(/\betb\b|elite trainer|coffret dresseur/g)], [3, n(/coffret(?! dresseur)|collection premium|\bbox\b/g)], [4, n(/pokebox|\btin\b|boite metal|mini.?boite/g)], [5, n(/blister/g)], [6, n(/bundle/g)], [7, n(/\bdeck\b|starter/g)], [8, n(/\bkit\b/g)]]; L.sort((a, b) => b[1] - a[1]); return L[0][1] ? L[0][0] : 0; };
 const looseMeta = g => ({ id: deckId(g, "_scelles"), game: g, gname: (n => n && n !== g ? n : "Autres cartes")((gameOf(g) || {}).name), set: "_scelles", name: "Autres scellés", code: "", date: "", total: 0, loose: true });
 async function zObj(key){
-  if (key && typeof key === "object") { await cat("index.json").catch(() => null); return { sc: 1, d: looseMeta(key.g), c: { id: key.id, n: "", t: key.t, i: "", z: key.z }, key: "loose" }; }
+  if (key && typeof key === "object") { await cat("index.json").catch(() => null); let d = looseMeta(key.g);
+    if (key.set) { const f = await cat(`s/${key.g}/${key.set}.json`), x = ((await cat(`g/${key.g}.json`)) || []).find(x => x[0] === key.set); if (x) d = { ...setMeta(key.g, x), gname: gameOf(key.g).name, t: f.t }; }
+    const my = ((S.series[d.id] || {}).cards || {})[key.id] || {}; return { sc: 1, d, c: { id: key.id, n: "", t: key.t, i: my.i || "", z: key.z }, key: "loose" }; }
   const [k, set, id] = key.split("|"), f = await cat(`s/${k}/${set}.json`), x = ((await cat(`g/${k}.json`)) || []).find(x => x[0] === set), z = f && (f.z || []).find(z => z[0] === id);
   return x && z ? { sc: 1, d: { ...setMeta(k, x), gname: gameOf(k).name, t: f.t }, c: { id, n: "", t: z[2], i: z[3] ? cImg(f.zt, z[3], true) : "", z: z[1] + 1 }, key } : null;
 }
-function sealSeen(o){
+function sealSeen(o, ean){
   const l = ui.cscan = ui.cscan || [], same = l.find(x => x.add && x.L[x.pick] && x.L[x.pick].c.z && x.L[x.pick].d.id === o.d.id && x.L[x.pick].c.id === o.c.id);
-  if (same) l.splice(l.indexOf(same), 1); const r = same || { id: uid("v"), L: [o], pick: 0, n: 0 }; r.at = Date.now(); l.unshift(r); takeCard(r, 0); r.n = (r.n || 0) + 1; if (ui.sess !== "c") ui.sess = "c"; drawCscan();
+  if (same) l.splice(l.indexOf(same), 1); const r = same || { id: uid("v"), L: [o], pick: 0, n: 0 }; r.at = Date.now(); if (ean) r.ean = ean; l.unshift(r); takeCard(r, 0); r.n = (r.n || 0) + 1; if (ui.sess !== "c") ui.sess = "c"; drawCscan();
   const fr = $(".scanframe"); if (fr) { fr.classList.remove("got"); void fr.offsetWidth; fr.classList.add("got"); }
 }
-async function zAddCode(ean){ const o = await zObj(zMem(ean)).catch(() => null); if (o) sealSeen(o); }
+async function zAddCode(ean){ const o = await zObj(zMem(ean)).catch(() => null); if (o) sealSeen(o, ean); }
+/* Codes retenus qui mènent à un objet */
+const zCodesOf = (d, id) => Object.entries(settings().zc || {}).filter(([, v]) => typeof v === "string" ? v === `${d.game}|${d.set}|${id}` : v && v.id === id).map(([e]) => e);
+function zForget(ean){ const m = { ...(settings().zc || {}) }; delete m[ean]; saveSettings({ zc: m }); }
 async function zGame(q){ const I = await cat("index.json").catch(() => null), t = " " + norm(q).replace(/[^a-z0-9]+/g, " ") + " ", G = ((I && I.games) || []).map(g => [g, " " + norm(g.name).replace(/[^a-z0-9]+/g, " ").trim() + " "]).filter(([g, n]) => n.trim() && t.includes(n)).sort((a, b) => b[1].length - a[1].length); return G.length ? G[0][0].k : /pokebox|pokemon/.test(t) ? "pokemon" : "autres"; }
+function zMoveSheet(){
+  const m = ui.zmv; if (!m) return; ui.sheet = { type: "zmove" };
+  openSheet(`<h3>Ranger dans une série</h3><div class="sub">${esc(m.card.t)}</div><input class="field" id="zmq" type="search" placeholder="Nom ou sigle de la série (ex. ME03, Illumis)" value="${esc(ui.zmq || "")}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="results" id="zmr"></div><button class="btn" data-act="zMoveBack">Retour</button>`);
+  if (ui.zmq) zMoveFind();
+}
+async function zMoveFind(){
+  const q = ui.zmq, m = ui.zmv, box = () => $("#zmr"); if (!m || !box()) return; if (!q.trim()) { box().innerHTML = ""; return; }
+  let L = []; try { L = (await cardSearch(q)).filter(r => r.kind === "set").slice(0, 12); } catch(e){} if (ui.zmq !== q || !box()) return; m.rows = L;
+  box().innerHTML = L.length ? L.map((r, i) => `<div class="res"><div class="t tap" data-act="zMoveTo" data-v="${i}"><b>${esc(dName(xDeck(r.k, r.x)))}</b><span>${esc([r.x[1] !== dName(xDeck(r.k, r.x)) ? r.x[1] : "", r.gname, String(r.x[2] || "").slice(0, 4)].filter(Boolean).join(" · "))}</span></div><div class="acts"><button data-act="zMoveTo" data-v="${i}" aria-label="Ranger ici">＋</button></div></div>`).join("") : `<div class="sub">Aucune série trouvée.</div>`;
+}
 /* « C'est lequel ? » : les objets scellés qui correspondent au nom trouvé, le type le plus probable d'abord */
 async function zCodeSheet(ean, lk){
   ui.sheet = { type: "zcode" }; const typ = zGuess(lk); let rows = [];
@@ -4040,7 +4059,7 @@ function cscanHtml(){
   const l = (ui.cscan || []).slice(0, 30); if (!l.length) return ""; const im = x => { const s = x.c.z ? x.c.i : cImg(x.d.t, x.c.i); return `<span class="cth${s ? "" : " zph"}">${s ? `<img src="${esc(s)}" alt="" ${imgErr(x.c.i)}>` : esc(x.c.z ? zName(x.c) : "")}</span>`; }, n = l.filter(r => r.add).length;
   const zr = l.filter(r => r.add && r.L[r.pick] && r.L[r.pick].c.z), nz = zr.reduce((a, r) => a + (r.n || 1), 0), nc = n - zr.length;
   return (n ? `<div class="sess"><b>✓ ${[nc ? plural(nc, "carte ajoutée", "cartes ajoutées") : "", nz ? plural(nz, "scellé ajouté", "scellés ajoutés") : ""].filter(Boolean).join(", ")}</b></div>` : "") + l.map(r => r.ask ? `<div class="cscan" style="display:block"><b>${r.L.length > 1 ? "Laquelle ?" : "C'est celle-ci ?"}</b><button class="linkish" style="float:right" data-act="vNo" data-id="${r.id}">Aucune</button><div class="which">${r.L.slice(0, 8).map((x, i) => `<button data-act="vPick" data-id="${r.id}" data-v="${i}">${im(x)}${esc(x.c.t)}<br>${esc([dName(x.d), cNum(x.c.n)].join(" · "))}</button>`).join("")}</div></div>`
-    : (x => `<div class="cscan${r.had ? " had" : ""}${Date.now() - r.at < 900 ? " new" : ""}">${im(x)}<div class="t tap" data-act="vOpen" data-id="${r.id}"><b>${esc(x.c.z ? x.d.loose ? x.c.t : zTitle(x.c, x.d) : x.c.t)}</b><span>${esc(x.c.z ? [`Ajouté ✓${r.n > 1 ? ` ×${r.n}` : ""}${r.q > 1 ? ` (${r.q} en tout)` : ""}`, x.d.loose ? zName(x.c) : zLabel(x.c)].filter(Boolean).join(" · ") : [r.had ? "Tu l'as déjà" : "Ajoutée ✓", dName(x.d), cNum(x.c.n)].join(" · "))}</span></div>${r.add ? `<button class="linkish" data-act="vBad" data-id="${r.id}">Annuler</button>` : ""}</div>`)(r.L[r.pick])).join("");
+    : (x => `<div class="cscan${r.had ? " had" : ""}${Date.now() - r.at < 900 ? " new" : ""}">${im(x)}<div class="t tap" data-act="vOpen" data-id="${r.id}"><b>${esc(x.c.z ? x.d.loose ? x.c.t : zTitle(x.c, x.d) : x.c.t)}</b><span>${esc(x.c.z ? [`Ajouté ✓${r.n > 1 ? ` ×${r.n}` : ""}${r.q > 1 ? ` (${r.q} en tout)` : ""}`, x.d.loose ? zName(x.c) : zLabel(x.c)].filter(Boolean).join(" · ") : [r.had ? "Tu l'as déjà" : "Ajoutée ✓", dName(x.d), cNum(x.c.n)].join(" · "))}</span></div>${r.add ? `<span class="cacts">${r.ean ? `<button class="linkish" data-act="zWrong" data-id="${r.id}">Pas le bon ?</button>` : ""}<button class="linkish" data-act="vBad" data-id="${r.id}">Annuler</button></span>` : ""}</div>`)(r.L[r.pick])).join("");
 }
 const drawCscan = () => { const b = $("#cscan"); if (b) b.innerHTML = cscanHtml(); };
 /* Photo : la carte peut occuper plus ou moins de place */
@@ -4257,7 +4276,12 @@ const cardActions = {
   cardChar: () => { const h = ui.sheet, n = charOf(h.card.t, h.deck.game); setUni("cards", true); openDeck({ id: "char:" + h.deck.game + ":" + charKey(n), char: charKey(n), name: n, game: h.deck.game, gname: h.deck.gname }); },
   charOpen: (v, b) => openDeck({ id: "char:" + b.dataset.id + ":" + v, char: v, name: b.dataset.x, game: b.dataset.id, gname: gameOf(b.dataset.id).name }),
   sealQty: v => { const n = nOf(cardNow()) + Number(v); if (n > 0 && n < 1000) cardPut({ q: n }); },
-  sealOpen: () => { const h = ui.sheet, c = cardNow(), n = nOf(c); if (!confirm(n > 1 ? `Tu en as ouvert un ? Il t'en restera ${n - 1}, et tu coches les cartes obtenues.` : `Tu as ouvert ce ${zName(c).toLowerCase()} ? Il quitte tes scellés, et tu coches les cartes obtenues.`)) return; const d = h.deck; setCard(d, { ...h.card, id: h.id }, n > 1 ? { q: n - 1 } : c.p ? { o: 0, m: "", l: "", p: null } : { o: 0, m: "", l: "" }); setUni("cards", true); openDeck({ ...d, fil: "all" }); toast("Touche les cartes que tu as eues"); },
+  sealOpen: () => { const h = ui.sheet, c = cardNow(), n = nOf(c), d = h.deck; if (!confirm(n > 1 ? `Tu en as ouvert un ? Il t'en restera ${n - 1}${d.loose ? "" : ", et tu coches les cartes obtenues"}.` : `Tu as ouvert ce ${zName(c).toLowerCase()} ? Il quitte tes scellés${d.loose ? "" : ", et tu coches les cartes obtenues"}.`)) return;
+    const card = { ...h.card, id: h.id }, prev = { o: c.o, q: c.q || 0, m: c.m || "", l: c.l || "" }, at = Date.now(); setCard(d, card, n > 1 ? { q: n - 1 } : { o: 0, m: "", l: "" });   // sa photo est gardée : « Annuler » peut tout remettre
+    ui.open = { d: d.id, card, prev, at, t: d.loose ? c.t : zTitle(c, d) }; openedLog(d, { id: h.id, t: ui.open.t, at }); setUni("cards", true);
+    if (d.loose) { closeSheet(); render(); return toast(`${ui.open.t} ouvert ✓`); } openDeck({ ...d, fil: "all" }); },
+  openDone: () => { const o = ui.open; if (!o) return; const s = S.series[o.d], n = s ? gotOf(s).filter(c => c.o >= o.at).length : 0; openedLog({ id: o.d }, { id: o.card.id, t: o.t, at: o.at, n }); ui.open = null; render(); toast(n ? `${plural(n, "carte ajoutée", "cartes ajoutées")} ✓` : "Ouverture notée ✓"); },
+  openUndo: () => { const o = ui.open; if (!o) return; const d = ui.deck && ui.deck.id === o.d ? ui.deck : { ...(S.series[o.d] || {}), id: o.d }; setCard(d, o.card, o.prev); const s = S.series[o.d]; if (s && s.opened) put("series", { ...s, opened: s.opened.filter(x => x.at !== o.at) }); ui.open = null; render(); toast("Ouverture annulée"); },
   sealNew: () => { ui.sheet = null; sealSheet(); }, sealType: v => { const t = $("#sealN").value; ui.sheet.z = Number(v); sealSheet(); $("#sealN").value = t; },
   sealOk: () => { const z = ui.sheet.z, t = $("#sealN").value.trim(); setCard(ui.deck, { id: uid("zx"), n: "", t: t || "", i: "", z }, { o: Date.now() }); closeSheet(); render(); toast(`${ZK[z - 1]} ajouté ✓`); },
   deckGoal: v => { const s = S.series[ui.deck.id]; if (s) put("series", { ...s, goal: v }); else ui.deck.goal = v; render(); if (ui.sheet && ui.sheet.type === "dmore") deckMoreSheet(); },
@@ -4572,8 +4596,17 @@ const actions = {
   },
   /* ---- Scanner + Base Précieux ---- */
   scanAdd: () => scanSheet({ for: "add" }),
-  zPick: async v => { const z = ui.zc, row = z && z.rows[Number(v)]; if (!row) return; const h = cardHit(row); if (!h.c) return; const key = `${row.k}|${row.x[0]}|${h.c.id}`, o = await zObj(key).catch(() => null); if (!o) return toast("Réessaie dans un instant"); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: key } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o); ui.zc = null; },
-  zLoose: async () => { const z = ui.zc; if (!z) return; const v = { g: z.g, t: z.q, z: z.typ + 1, id: "zc" + z.ean }, o = await zObj(v); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: v } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o); ui.zc = null; },
+  zPick: async v => { const z = ui.zc, row = z && z.rows[Number(v)]; if (!row) return; const h = cardHit(row); if (!h.c) return; const key = `${row.k}|${row.x[0]}|${h.c.id}`, o = await zObj(key).catch(() => null); if (!o) return toast("Réessaie dans un instant"); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: key } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o, z.ean); ui.zc = null; },
+  zLoose: async () => { const z = ui.zc; if (!z) return; const v = { g: z.g, t: z.q, z: z.typ + 1, id: "zc" + z.ean }, o = await zObj(v); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: v } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o, z.ean); ui.zc = null; },
+  zWrong: async (v, b) => { const r = (ui.cscan || []).find(x => x.id === b.dataset.id); if (!r || !r.ean) return; const ean = r.ean; for (let i = 0; i < (r.n || 1); i++) { r.add = true; dropCard(r); } ui.cscan = ui.cscan.filter(x => x !== r); zForget(ean); cam.zl = ""; drawCscan();
+    ui.scan = { mode: { for: "add" }, ean }; openSheet(`<h3>Je cherche…</h3><div class="sub">${esc(ean)}</div>`); ui.sheet = { type: "scanWait" }; const lk = await baseLookup(ean).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; if (!lk || !lk.found) { toast("Pas de réseau : réessaie dans un instant"); return scanSheet({ for: "add" }); } zCodeSheet(ean, { ...lk, found: true }); },
+  zForget: v => { zForget(v); cardAgain(); toast("Code oublié : au prochain scan, je redemande"); },
+  zMove: () => { const h = ui.sheet; ui.zmv = { from: h.deck, card: { ...cardNow(), ...h.card, id: h.id }, back: h }; ui.zmq = ""; zMoveSheet(); },
+  zMoveTo: async v => { const m = ui.zmv, r = m && (m.rows || [])[Number(v)]; if (!r) return; let f; try { f = await cat(`s/${r.k}/${r.x[0]}.json`); } catch(e){ return toast("Pas de connexion au catalogue"); }
+    const to = { ...setMeta(r.k, r.x), gname: gameOf(r.k).name, t: f.t }, c = m.card, keep = Object.fromEntries(["o", "w", "q", "m", "l", "p"].filter(k => c[k]).map(k => [k, c[k]]));
+    setCard(to, { id: c.id, n: "", t: c.t, i: c.i || "", z: c.z }, keep); setCard(m.from, { id: c.id }, { o: 0, w: 0, q: 0, m: "", l: "", p: "" });   // « p: "" » : la photo change de série sans être effacée
+    const zc = { ...(settings().zc || {}) }; Object.keys(zc).forEach(e => { const x = zc[e]; if (x && typeof x === "object" && x.id === c.id) zc[e] = { ...x, g: r.k, set: r.x[0] }; }); saveSettings({ zc }); ui.zmv = null; render(); toast(`Rangé dans ${dName(xDeck(r.k, r.x))} ✓`); cardSheet(to, { id: c.id, n: "", t: c.t, i: c.i || "", z: c.z }); },
+  zMoveBack: () => { const m = ui.zmv; ui.zmv = null; if (m && m.back) cardSheet(m.back.deck, { ...m.back.card, id: m.back.id }); else closeSheet(); },
   zFind: () => { ui.query = (ui.zc && ui.zc.q) || ""; ui.addOnly = "cards"; ui.zc = null; manualSheet(); setTimeout(() => { const i = $("#q"); if (i) i.dispatchEvent(new Event("input", { bubbles: true })); }, 60); },
   zNotTcg: () => { const s = ui.scan; ui.zc = null; if (!s) return closeSheet(); s.auto = "wait"; contributeSheet(false); autoFill(s.ean); },
   scanComplete: () => scanSheet({ for: "complete", copyId: ui.sheet.id }),
@@ -4891,6 +4924,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.id === "zmq") { ui.zmq = t.value; clearTimeout(zMoveFind.t); zMoveFind.t = setTimeout(zMoveFind, 250); return; }
   if (t.id === "cq") { ui.q = t.value.trim(); $("#cbody").innerHTML = bodyHtml(); paint.last = ""; return; }
   if (t.id === "dq") { ui.dq = t.value; $("#dbody").innerHTML = deckCells(); paint.last = ""; return; }
   if (t.id === "cgq") { ui.cg = t.value; gamesList(); return; }
