@@ -568,7 +568,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.20.1";
+const VERSION = "1.21";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -3727,12 +3727,12 @@ function synced(s, f){
 function syncDeck(id, f){ const s = S.series[id]; if (!s || s.free) return; const n = synced(s, f), key = o => JSON.stringify([o.t, o.total, o.base, o.vtot, Object.entries(o.cards || {}).map(([i, c]) => [i, c.n, c.t, c.i || "", c.x || 0, c.a || ""])]); if (key(n) !== key(s)) put("series", n); }
 /* Une fois par ouverture : toutes mes séries, en arrière-plan */
 async function refreshDecks(){
-  if (refreshDecks.on || !DEMO && !settings().v118) return; refreshDecks.on = true; const l = decks().filter(s => !s.free); let i = 0;
+  if (refreshDecks.on || !DEMO && !settings().v118) return; refreshDecks.on = true; const l = decks().filter(s => !s.free && !s.loose); let i = 0;
   await Promise.all(Array.from({ length: 4 }, async () => { while (i < l.length) { const s = l[i++]; try { syncDeck(s.id, await cat(`s/${s.game}/${s.set}.json`)); } catch(e){} } })); render();
 }
 /* Change une carte ou un objet scellé. meta : la série (nécessaire si je n'y ai encore rien). Une carte sans rien (ni eue, ni souhaitée, ni notée) est retirée ; une série du catalogue vide aussi. */
 function setCard(meta, card, patch){
-  const old = S.series[meta.id], s = old || { id: meta.id, universe: "cards", sub: "", items: [], order: Math.max(-1, ...decks().map(x => x.order ?? 0)) + 1, name: meta.name, game: meta.game, gname: meta.gname, set: meta.set, code: meta.code || "", date: meta.date || "", t: meta.t || null, total: meta.total || 0, ...(meta.goal ? { goal: meta.goal } : {}), cards: {} };
+  const old = S.series[meta.id], s = old || { id: meta.id, universe: "cards", sub: "", items: [], order: Math.max(-1, ...decks().map(x => x.order ?? 0)) + 1, name: meta.name, game: meta.game, gname: meta.gname, set: meta.set, code: meta.code || "", date: meta.date || "", t: meta.t || null, total: meta.total || 0, ...(meta.goal ? { goal: meta.goal } : {}), ...(meta.loose ? { loose: true } : {}), cards: {} };
   const { id } = card, base = Object.fromEntries(["n", "t", "i", "z"].filter(k => card[k] !== undefined).map(k => [k, card[k]])), c = { ...base, ...((s.cards || {})[id] || {}), ...patch }, cards = { ...(s.cards || {}) }, ops = [];
   Object.keys(c).forEach(k => { if (c[k] === undefined || c[k] === "" || c[k] === null || (["w", "x", "z"].includes(k) && !c[k]) || k === "q" && !(c.q > 1)) delete c[k]; });
   if (patch.p === null && ((s.cards || {})[id] || {}).p) ops.push({ type: "del", col: "covers", id: s.cards[id].p });
@@ -3747,6 +3747,7 @@ const rowCard = (f, x, mine) => { const F = facts(f); return { n: x[1], t: x[2],
 function deckList(d){
   if (d.char) return charList(d);
   const s = S.series[d.id], mine = (s && s.cards) || {};
+  if (d.loose) return [];
   if (d.free) { const a = [], f = s || d; for (let n = f.from; n <= f.to; n++) a.push({ n: String(n), t: "", ...(mine["n" + n] || {}), id: "n" + n }); return a; }
   const c = fileOf(d); if (!c) return null; const F = facts(c);
   return c.c.map(x => rowCard(c, x, mine[x[0]])).concat(Object.entries(mine).filter(([i, x]) => !F.row.has(i) && !x.z).map(([id, x]) => ({ ...x, id })));
@@ -3779,12 +3780,12 @@ async function loadChar(d){
 }
 async function openDeck(d, keep){
   if (!keep) { ui.deckFrom = ui.tab === "deck" ? ui.deckFrom : { tab: ui.tab, y: scrollY }; ui.dq = ""; ui.dsearch = false; ui.dfil = d.fil || "all"; ui.drar = ""; }
-  ui.deck = d; ui.tab = "deck"; closeSheet(); render(); if (!keep) scrollTo(0, 0); if (d.free) return; if (d.char) return loadChar(d);
+  if (d.loose && !keep) ui.dfil = "seal"; ui.deck = d; ui.tab = "deck"; closeSheet(); render(); if (!keep) scrollTo(0, 0); if (d.free || d.loose) return; if (d.char) return loadChar(d);
   try { const c = await cat(`s/${d.game}/${d.set}.json`); d.t = c.t; d.total = c.c.length; d.err = false; syncDeck(d.id, c); if (!c.c.length && (c.z || []).length && !keep) ui.dfil = "seal"; }
   catch(e){ d.err = true; }
   if (ui.tab === "deck" && ui.deck === d) render();
 }
-const deckMeta = s => ({ id: s.id, game: s.game, gname: s.gname, set: s.set, name: s.name, code: s.code, date: s.date, t: s.t, total: s.total, free: s.free, from: s.from, to: s.to });
+const deckMeta = s => ({ id: s.id, game: s.game, gname: s.gname, set: s.set, name: s.name, code: s.code, date: s.date, t: s.t, total: s.total, free: s.free, from: s.from, to: s.to, loose: s.loose });
 /* Recherche dans une liste déjà à l'écran : mots dans le désordre, n° écrit comme on veut (« op10 3 », « op-10-003 », « 003 ») */
 const partsOf = t => (norm(t).match(/[a-z]+|\d+/g) || []).map(x => x.replace(/^0+(?=\d)/, "")), tight = t => norm(t).replace(/[^a-z0-9]/g, "");
 function within(P, N){ for (let i = 0; i + P.length <= N.length; i++) if (P.every((p, j) => p === N[i + j])) return true; return false; }
@@ -3994,8 +3995,10 @@ async function cardTick(v){
 const zMem = ean => (settings().zc || {})[ean];
 /* Objet de cartes : un nom de jeu de cartes, et l'agent n'y a vu ni un film (format) ni un jeu vidéo (console). La réponse gardée en mémoire par le relais n'a que « query ». */
 const tcgLike = lk => { if (!lk || !lk.found || lk.format || lk.platform || lk.kind === "film" || lk.kind === "game") return false; const t = norm([lk.query, ...(lk.titles || [])].join(" ")); return /pokemon|one piece|magic the gathering|\bmtg\b|lorcana|yu-?gi-?oh|riftbound|altered|dragon ball|digimon|star wars unlimited|flesh and blood|union arena|\btcg\b|\bjcc\b|cartes a collectionner/.test(t) && !/\b(dvd|blu-?ray|4k|film|switch|ps[45]|xbox|nintendo|wii|3ds|ds)\b/.test(t); };
-const zGuess = lk => { const t = norm([lk.query, ...(lk.titles || [])].join(" ")), n = re => (t.match(re) || []).length, L = [[0, n(/booster/g)], [1, n(/display/g)], [2, n(/\betb\b|elite trainer|coffret dresseur/g)], [4, n(/pokebox|\btin\b|boite metal/g)], [5, n(/blister/g)], [6, n(/bundle/g)]]; L.sort((a, b) => b[1] - a[1]); return L[0][1] ? L[0][0] : 0; };
+const zGuess = lk => { const t = norm([lk.query, ...(lk.titles || [])].join(" ")), n = re => (t.match(re) || []).length, L = [[0, n(/booster/g)], [1, n(/display/g)], [2, n(/\betb\b|elite trainer|coffret dresseur/g)], [3, n(/coffret(?! dresseur)|collection premium|\bbox\b/g)], [4, n(/pokebox|\btin\b|boite metal|mini.?boite/g)], [5, n(/blister/g)], [6, n(/bundle/g)], [7, n(/\bdeck\b|starter/g)], [8, n(/\bkit\b/g)]]; L.sort((a, b) => b[1] - a[1]); return L[0][1] ? L[0][0] : 0; };
+const looseMeta = g => ({ id: deckId(g, "_scelles"), game: g, gname: (n => n && n !== g ? n : "Autres cartes")((gameOf(g) || {}).name), set: "_scelles", name: "Autres scellés", code: "", date: "", total: 0, loose: true });
 async function zObj(key){
+  if (key && typeof key === "object") { await cat("index.json").catch(() => null); return { sc: 1, d: looseMeta(key.g), c: { id: key.id, n: "", t: key.t, i: "", z: key.z }, key: "loose" }; }
   const [k, set, id] = key.split("|"), f = await cat(`s/${k}/${set}.json`), x = ((await cat(`g/${k}.json`)) || []).find(x => x[0] === set), z = f && (f.z || []).find(z => z[0] === id);
   return x && z ? { sc: 1, d: { ...setMeta(k, x), gname: gameOf(k).name, t: f.t }, c: { id, n: "", t: z[2], i: z[3] ? cImg(f.zt, z[3], true) : "", z: z[1] + 1 }, key } : null;
 }
@@ -4004,6 +4007,7 @@ function sealSeen(o){
   const fr = $(".scanframe"); if (fr) { fr.classList.remove("got"); void fr.offsetWidth; fr.classList.add("got"); }
 }
 async function zAddCode(ean){ const o = await zObj(zMem(ean)).catch(() => null); if (o) sealSeen(o); }
+async function zGame(q){ const I = await cat("index.json").catch(() => null), t = " " + norm(q).replace(/[^a-z0-9]+/g, " ") + " ", G = ((I && I.games) || []).map(g => [g, " " + norm(g.name).replace(/[^a-z0-9]+/g, " ").trim() + " "]).filter(([g, n]) => n.trim() && t.includes(n)).sort((a, b) => b[1].length - a[1].length); return G.length ? G[0][0].k : /pokebox|pokemon/.test(t) ? "pokemon" : "autres"; }
 /* « C'est lequel ? » : les objets scellés qui correspondent au nom trouvé, le type le plus probable d'abord */
 async function zCodeSheet(ean, lk){
   ui.sheet = { type: "zcode" }; const typ = zGuess(lk); let rows = [];
@@ -4012,11 +4016,13 @@ async function zCodeSheet(ean, lk){
     if (!rows.length) { const st = (await cardSearch(lk.query)).find(r => r.kind === "set"); if (st) { const f = await cat(`s/${st.k}/${st.x[0]}.json`); rows = ((f && f.z) || []).map((z, zi) => ({ k: st.k, x: st.x, kind: "z", zi, z: z[1] + 1, title: `${ZK[z[1]]} ${dName(xDeck(st.k, st.x))}`, sub: z[2] })); } }
   } catch(e){}
   if (!ui.scan || ui.scan.ean !== ean) return;
-  rows = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.z - 1 !== typ) - (b.r.z - 1 !== typ) || a.i - b.i).map(x => x.r).slice(0, 8); ui.zc = { ean, rows, q: lk.query };
+  rows = rows.map((r, i) => ({ r, i })).sort((a, b) => (a.r.z - 1 !== typ) - (b.r.z - 1 !== typ) || a.i - b.i).map(x => x.r).slice(0, 8); ui.zc = { ean, rows, q: lk.query, typ, g: await zGame(lk.query) };
+  if (!ui.scan || ui.scan.ean !== ean) return;
   const pic = r => { const h = cardHit(r); return h.c && h.c.i ? `<img loading="lazy" src="${esc(h.c.i)}" alt="">` : ""; };
   openSheet(`<h3>${rows.length ? "C'est lequel ?" : "Pas trouvé dans le catalogue"}</h3><div class="sub">${esc(lk.query)} · ${esc(ean)}</div>
-    <div class="results">${rows.map((r, i) => `<div class="res"><div class="cth zth">${pic(r)}</div><div class="t tap" data-act="zPick" data-v="${i}"><b>${esc(r.title)}</b><span>${esc(r.sub || "")}</span></div><div class="acts"><button data-act="zPick" data-v="${i}" aria-label="C'est celui-là">＋</button></div></div>`).join("")}</div>
-    ${rows.length ? `<div class="sub" style="margin-top:10px">Je retiens ce code : la prochaine fois, il s'ajoute tout seul.</div>` : ""}
+    <div class="results">${rows.map((r, i) => `<div class="res"><div class="cth zth">${pic(r)}</div><div class="t tap" data-act="zPick" data-v="${i}"><b>${esc(r.title)}</b><span>${esc((h => h.c && zNote(h.c) || (/^booster pack$/i.test(r.sub || "") ? "Booster simple" : r.sub) || "")(cardHit(r)))}</span></div><div class="acts"><button data-act="zPick" data-v="${i}" aria-label="C'est celui-là">＋</button></div></div>`).join("")}</div>
+    ${rows.length ? `<div class="sub" style="margin-top:10px">Les photos sont celles des paquets anglais : le dessin peut changer. Je retiens ce code : la prochaine fois, il s'ajoute tout seul.</div>` : `<div class="sub" style="margin-top:10px">Le catalogue ne le connaît pas (c'est souvent le cas des produits vendus seulement en Europe).</div>`}
+    <button class="btn ${rows.length ? "" : "gold"}" data-act="zLoose">${rows.length ? "Il n'y est pas : l'ajouter tel quel" : `Ajouter « ${esc(lk.query)} »`}</button>
     <button class="btn" data-act="zFind">Chercher moi-même</button><button class="btn" data-act="zNotTcg">Ce n'est pas un objet de cartes</button>`);
 }
 /* Carte reconnue : ajoutée tout de suite s'il n'y a aucun doute ; sinon « Laquelle ? » */
@@ -4566,6 +4572,7 @@ const actions = {
   /* ---- Scanner + Base Précieux ---- */
   scanAdd: () => scanSheet({ for: "add" }),
   zPick: async v => { const z = ui.zc, row = z && z.rows[Number(v)]; if (!row) return; const h = cardHit(row); if (!h.c) return; const key = `${row.k}|${row.x[0]}|${h.c.id}`, o = await zObj(key).catch(() => null); if (!o) return toast("Réessaie dans un instant"); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: key } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o); ui.zc = null; },
+  zLoose: async () => { const z = ui.zc; if (!z) return; const v = { g: z.g, t: z.q, z: z.typ + 1, id: "zc" + z.ean }, o = await zObj(v); saveSettings({ zc: { ...(settings().zc || {}), [z.ean]: v } }); scanSheet({ for: "add" }); cam.zl = z.ean; cam.zt = Date.now(); sealSeen(o); ui.zc = null; },
   zFind: () => { ui.query = (ui.zc && ui.zc.q) || ""; ui.addOnly = "cards"; ui.zc = null; manualSheet(); setTimeout(() => { const i = $("#q"); if (i) i.dispatchEvent(new Event("input", { bubbles: true })); }, 60); },
   zNotTcg: () => { const s = ui.scan; ui.zc = null; if (!s) return closeSheet(); s.auto = "wait"; contributeSheet(false); autoFill(s.ean); },
   scanComplete: () => scanSheet({ for: "complete", copyId: ui.sheet.id }),
