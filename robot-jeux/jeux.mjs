@@ -1,6 +1,7 @@
 /* Précieux — robot des jeux de société (v1.23).
    Lit Wikidata (données libres, CC0) et prépare un seul fichier léger pour l'appli (branche « jeux ») :
    jeux.json { at, n, c: [catégories], g: [[n° BoardGameGeek ou 0, titre, autres noms « a|b », joueurs min, max, minutes min, max, âge, année, auteurs « a|b », éditeur, [places dans c], n° BGG du jeu de base (extension) ou -1 (extension sans base connue) ou 0, [codes-barres], popularité]] }
+   (Chaque « g » : voir aussi PLUS, quelques durées ajoutées à la main.)
    Sert de recherche tant que la clé BoardGameGeek n'est pas là, puis hors connexion. Si Wikidata tombe en panne ou répond trop peu, l'ancienne copie est gardée. */
 import fs from "node:fs";
 const UA = "Precieux/1.23 (https://github.com/ThieuThieuDi/bluraytheque; robot hebdomadaire du catalogue de jeux de societe)";
@@ -52,6 +53,18 @@ for (const o of [...G.values()].sort((a, b) => b.pop - a.pop)) {
   const mn = o.mn && o.mx ? Math.min(o.mn, o.mx) : o.mn || 0, mx = o.mn && o.mx ? Math.max(o.mn, o.mx) : o.mx || 0;
   rows.push([id, up(t), al.join("|"), mn, mx, o.t1 || 0, o.t2 || 0, o.age || 0, o.y || 0, [...o.who].slice(0, 3).join("|"), (o.pub || [""])[0], [...o.cat].map(c => cats.indexOf(c)), o.ext || 0, [...o.ean].slice(0, 8), o.pop]);
 }
+/* Compléments de Claude (de mémoire, d'après les boîtes) : durée, joueurs et âge des grands classiques quand Wikidata ne les a pas. Ne remplacent jamais une donnée présente.
+   n° BGG : [joueurs min, max, minutes min, max, âge] */
+const PLUS = { 39856: [3, 8, 30, 30, 8], 63268: [2, 8, 15, 15, 6], 230802: [2, 4, 30, 45, 8], 590: [2, 6, 30, 45, 7], 1353: [4, 12, 40, 40, 12], 822: [2, 5, 30, 45, 7], 30549: [2, 4, 45, 45, 8], 1406: [2, 8, 60, 180, 8], 1294: [2, 6, 45, 60, 8],
+  320: [2, 4, 90, 90, 10], 2223: [2, 10, 30, 30, 7], 2952: [2, 6, 60, 90, 16], 25821: [8, 18, 30, 30, 10], 8098: [2, 10, 10, 15, 7], 204583: [2, 4, 15, 20, 8], 432: [2, 10, 30, 45, 10], 25669: [2, 4, 45, 45, 6], 1797: [2, 6, 45, 60, 8], 3737: [1, 6, 10, 15, 6],
+  2719: [2, 2, 10, 10, 6], 4143: [2, 2, 15, 20, 6], 45: [2, 6, 15, 30, 8], 478: [2, 8, 30, 60, 10], 172225: [2, 5, 15, 15, 7], 181304: [2, 7, 42, 42, 10], 98778: [2, 5, 25, 25, 8], 70323: [2, 6, 30, 30, 8], 40692: [2, 5, 40, 80, 8], 31260: [1, 5, 30, 150, 12],
+  200680: [1, 4, 30, 120, 12], 36218: [2, 4, 30, 30, 13], 163412: [2, 2, 15, 30, 8], 28023: [2, 6, 30, 60, 8], 70919: [2, 4, 45, 45, 8], 295947: [1, 4, 30, 45, 10], 342942: [1, 4, 90, 150, 14], 352515: [3, 6, 15, 15, 7], 385761: [2, 6, 25, 25, 10], 2281: [3, 16, 60, 90, 8],
+  204135: [2, 8, 30, 30, 8], 199792: [1, 4, 40, 80, 10], 150145: [2, 8, 30, 30, 8], 129622: [2, 4, 20, 20, 10], 173346: [2, 2, 30, 30, 10], 4040: [2, 6, 30, 30, 6], 1219: [2, 4, 20, 20, 7], 1502: [2, 4, 60, 90, 8], 2921: [2, 6, 45, 60, 8], 2392: [2, 2, 20, 20, 8], 2425: [2, 2, 30, 30, 7],
+  171: [2, 2, 10, 60, 6], 463: [2, 2, 20, 20, 13], 9209: [2, 5, 30, 60, 8] };
+rows.forEach(r => { const p = PLUS[r[0]]; if (!p) return; if (!(r[3] && r[4])) [r[3], r[4]] = [p[0], p[1]]; if (!r[5]) [r[5], r[6]] = [p[2], p[3]]; if (!r[7]) r[7] = p[4]; });
+const amb = [cats.indexOf("Ambiance")];
+for (const [t, al, ...p] of [["Unlock!", "", 1, 6, 60, 60, 10], ["Blanc-manger Coco", "", 3, 20, 30, 45, 18], ["Mölkky", "", 2, 12, 30, 30, 6]]) if (!rows.some(r => r[1].toLowerCase() === t.toLowerCase())) rows.push([0, t, al, ...p, 0, "", "", amb, 0, [], 1]);
+
 const old = (() => { try { return JSON.parse(fs.readFileSync("out/jeux.json", "utf8")); } catch { return null; } })();
 console.log(rows.length, "jeux ; avant :", old ? old.n : 0);
 if (rows.length < 3000 || old && rows.length < old.n * .9) { console.error("Trop peu de jeux : ancienne copie gardée"); process.exit(old ? 0 : 1); }
