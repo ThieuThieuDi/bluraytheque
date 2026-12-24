@@ -12,11 +12,13 @@ async function ask(name, body){
       const t = await r.text(); if (!r.ok || t[0] !== "{") throw new Error(name + " : HTTP " + r.status + " " + t.slice(0, 120));
       const l = JSON.parse(t).results.bindings.map(b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value.replace("http://www.wikidata.org/entity/", "")])));
       console.log(name, l.length); await wait(2500); return l;
-    } catch (e) { if (i >= 3) throw e; console.warn(e.message); await wait(20000 * (i + 1)); }
+    } catch (e) { if (i >= 2) throw e; console.warn(e.message); await wait(15000 * (i + 1)); }
   }
 }
 const SET = "{ SELECT DISTINCT ?g WHERE { { ?g wdt:P2339 ?z } UNION { ?g wdt:P14579 ?z } } }";
-const q = (name, vars, rest) => ask(name, `SELECT ${vars} WHERE { ${SET} ${rest} }`);
+/* Une information secondaire qui manque n'empêche pas le reste ; sans les numéros ni les noms, on s'arrête */
+const must = ["numéros BGG", "noms français", "noms anglais"];
+const q = (name, vars, rest) => ask(name, `SELECT ${vars} WHERE { hint:Query hint:optimizer "None" . ${SET} ${rest} }`).catch(e => { console.log("::" + (must.includes(name) ? "error" : "warning") + "::" + name + " : " + e.message.replace(/\s+/g, " ").slice(0, 200)); if (must.includes(name)) throw e; return []; });
 const G = new Map(), at = g => { if (!G.has(g)) G.set(g, { al: new Set(), who: new Set(), cat: new Set(), ean: new Set(), pop: 0 }); return G.get(g); };
 const min = (a, b) => a === undefined ? b : Math.min(a, b), max = (a, b) => a === undefined ? b : Math.max(a, b);
 const clean = s => String(s || "").replace(/[|\r\n]+/g, " ").replace(/\s+/g, " ").trim();
@@ -34,7 +36,7 @@ for (const x of await q("durée (secondes)", "?g ?n", "?g p:P2047/psn:P2047/wiki
 for (const x of await q("âge", "?g ?n", "?g wdt:P2899 ?n")) { const n = Math.round(Number(x.n)); if (n > 0 && n < 100) at(x.g).age = min(at(x.g).age, n); }
 for (const x of await q("année", "?g ?d", "?g wdt:P577|wdt:P571 ?d")) { const n = Number(String(x.d).slice(0, 4)); if (n > 0 && n < 2100) at(x.g).y = min(at(x.g).y, n); }
 const NAME = 'OPTIONAL { ?w rdfs:label ?f FILTER(lang(?f) = "fr") } OPTIONAL { ?w rdfs:label ?m FILTER(lang(?m) = "mul") } OPTIONAL { ?w rdfs:label ?e FILTER(lang(?e) = "en") } BIND(COALESCE(?f, ?m, ?e) AS ?l) FILTER(BOUND(?l))';
-for (const x of await q("auteurs", "DISTINCT ?g ?l", `?g wdt:P287|wdt:P178|wdt:P50|wdt:P170|wdt:P61 ?w . ?w wdt:P31 wd:Q5 . ${NAME}`)) at(x.g).who.add(clean(x.l));
+for (const x of await q("auteurs", "DISTINCT ?g ?l", `VALUES ?p { wdt:P287 wdt:P178 wdt:P50 wdt:P170 wdt:P61 } ?g ?p ?w . ?w wdt:P31 wd:Q5 . ${NAME}`)) at(x.g).who.add(clean(x.l));
 for (const x of await q("éditeurs", "DISTINCT ?g ?l", `?g wdt:P123 ?w . ${NAME}`)) { const o = at(x.g); (o.pub = o.pub || []).push(clean(x.l)); }
 for (const x of await q("codes-barres", "?g ?n", "?g wdt:P3962 ?n")) { const n = String(x.n).replace(/\D/g, "").replace(/^0(?=\d{13}$)/, ""); if (n.length >= 12) at(x.g).ean.add(n.padStart(13, "0")); }
 /* Catégories en français (le reste est ignoré) */
