@@ -11,7 +11,7 @@ const FORMATS = ["dvd", "bd", "4k"];
 const PLAT = { 7: "ps1", 8: "ps2", 9: "ps3", 48: "ps4", 167: "ps5", 38: "psp", 46: "vita", 165: "ps4", 390: "ps5", 130: "switch", 508: "switch2", 41: "wiiu", 5: "wii", 21: "gc", 4: "n64",
   19: "snes", 58: "snes", 18: "nes", 99: "nes", 37: "3ds", 137: "3ds", 20: "ds", 159: "ds", 24: "gba", 22: "gbc", 33: "gb", 87: "vboy", 169: "xsx", 49: "xone", 12: "x360", 11: "xbox", 6: "pc", 13: "pc", 14: "mac",
   23: "dc", 32: "saturn", 29: "md", 64: "sms", 35: "gg", 78: "mcd", 30: "32x", 80: "neogeo", 79: "neogeo", 120: "ngpc", 119: "ngpc", 59: "a2600", 60: "a7800", 61: "lynx", 62: "jaguar", 86: "pce", 50: "3do", 57: "ws", 123: "ws", 16: "amiga", 63: "atarist", 15: "c64", 25: "cpc" };
-const GAME_FORMATS = [...new Set(Object.values(PLAT)), "autre"];
+const GAME_FORMATS = [...new Set(Object.values(PLAT)), "autre", "jds", "jdx"];   // jds, jdx (v1.10) : jeu de société, extension
 const BOXES = ["standard", "steelbook", "digibook", "mediabook", "collector", "coffret"];
 
 const SCHEMA = [
@@ -22,6 +22,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS contributors (uid TEXT PRIMARY KEY, total INTEGER DEFAULT 0, day TEXT, day_count INTEGER DEFAULT 0, blocked INTEGER DEFAULT 0)",
   // Agent de recherche (v1.6) : on garde seulement la déduction (titre, format, boîtier), jamais les annonces ni les images eBay
   "CREATE TABLE IF NOT EXISTS lookups (ean TEXT PRIMARY KEY, data TEXT, at INTEGER)",
+  // Fiches de BoardGameGeek (v1.10) : gardées pour ne pas redemander (t:<id> une fiche, q:<mots> une recherche, x:<id> les extensions d'un jeu)
+  "CREATE TABLE IF NOT EXISTS bgg (key TEXT PRIMARY KEY, data TEXT, at INTEGER)",
   "CREATE TABLE IF NOT EXISTS lookup_users (uid TEXT PRIMARY KEY, day TEXT, n INTEGER DEFAULT 0)"
 ];
 let ready = false;
@@ -70,7 +72,7 @@ function cleanTmdb(t) {
   if (!Array.isArray(t)) return [];
   // s : saisons d'une série contenues dans l'édition (v1.5), ex. [1, 2, 3]
   return t.slice(0, 40).map(x => {
-    const o = { id: Math.floor(Number(x && x.id)), kind: x && ["tv", "game"].includes(x.kind) ? x.kind : "movie" };
+    const o = { id: Math.floor(Number(x && x.id)), kind: x && ["tv", "game", "board"].includes(x.kind) ? x.kind : "movie" };
     if (o.kind === "tv" && Array.isArray(x.s)) { const s = [...new Set(x.s.map(n => Math.floor(Number(n))).filter(n => n >= 0 && n < 1000))].sort((a, b) => a - b).slice(0, 100); if (s.length) o.s = s; }
     return o;
   }).filter(x => x.id > 0);
@@ -224,7 +226,8 @@ export async function ebayLookup(env, ean, game) {
     const g = guess(titles, aspects);
     // v1.9 : une seule réponse pour tout ce qui se scanne → film ou jeu, avec les deux fiches devinées
     const film = titles.filter(t => Object.values(FMT_RX).some(rx => rx.test(t))).length / titles.length;
-    g.kind = v.platform && v.share >= .4 && (v.share > film || !g.format) ? "game" : g.format ? "film" : "";
+    const jeu = titles.filter(t => BOARD_RX.test(norm(t))).length / titles.length;
+    g.kind = !g.format && jeu >= .25 && !(v.platform && v.share >= .4) ? "board" : v.platform && v.share >= .4 && (v.share > film || !g.format) ? "game" : g.format ? "film" : "";
     if (v.platform) { g.game = { query: v.query, platform: v.platform, box: v.box, publisher: v.publisher }; if (!g.format) g.platform = v.platform; }
     return { found: !!g.query, ...g, n: items.length, mkt, titles: titles.slice(0, 5) };
   }
@@ -362,18 +365,108 @@ async function games(db, env, uid, u) {
   } catch (e) { return json({ error: "Base de jeux indisponible", why: String(e && e.message) }, 502); }
 }
 
+/* ---------- Jeux de société (v1.10) : BoardGameGeek (clé BGG_TOKEN) et GameUPC (clé GAMEUPC_KEY, code-barres → n° BoardGameGeek) ---------- */
+const BOARD_RX = /jeux? de (societe|plateau|cartes)|board ?game|brettspiel|gesellschaftsspiel|kartenspiel|(^|[^a-z])(asmodee|iello|ravensburger|gigamic|libellud|matagot|djeco|kosmos|days of wonder|cocktail games|space cowboys)([^a-z]|$)/;
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const unx = t => String(t || "").replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e.toLowerCase()] || m).trim();
+const attrs = t => { const o = {}; for (const m of t.matchAll(/([a-z_]+)="([^"]*)"/gi)) o[m[1]] = unx(m[2]); return o; };
+/* Une page XML de BoardGameGeek → les fiches de l'appli */
+export function bggThings(xml) {
+  return [...String(xml).matchAll(/<item\b([^>]*)>([\s\S]*?)<\/item>/g)].map(([, head, x]) => {
+    const h = attrs(head), val = k => Number((x.match(new RegExp("<" + k + "\\b[^>]*value=\"([^\"]*)\"")) || [])[1]) || 0, txt = k => unx((x.match(new RegExp("<" + k + ">([^<]*)</" + k + ">")) || [])[1]);
+    const N = [...x.matchAll(/<name\b([^>]*)\/>/g)].map(m => attrs(m[1])), name = (N.find(n => n.type === "primary") || N[0] || {}).value || "", L = [...x.matchAll(/<link\b([^>]*)\/>/g)].map(m => attrs(m[1])), of = t => L.filter(l => l.type === t);
+    const poll = (x.match(/<poll\b[^>]*name="suggested_numplayers"[\s\S]*?<\/poll>/) || [""])[0], best = [...poll.matchAll(/<results\b[^>]*numplayers="(\d+)"[^>]*>([\s\S]*?)<\/results>/g)].map(([, n, y]) => {
+      const v = k => Number((y.match(new RegExp('value="' + k + '"\\s+numvotes="(\\d+)"')) || [])[1]) || 0; return { n: Number(n), b: v("Best"), r: v("Recommended"), no: v("Not Recommended") }; }).filter(z => z.b > 2 && z.b > z.r && z.b > z.no).map(z => z.n);
+    const t1 = val("minplaytime") || val("playingtime"), t2 = val("maxplaytime") || val("playingtime"), ext = h.type === "boardgameexpansion";
+    return { id: Number(h.id), title: name, name, names: N.filter(n => n.type !== "primary").map(n => n.value).slice(0, 40), year: val("yearpublished") || null, mn: val("minplayers"), mx: Math.max(val("maxplayers"), val("minplayers")), t1: Math.min(t1, t2), t2: Math.max(t1, t2), age: val("minage"),
+      who: of("boardgamedesigner").map(l => l.value).filter(n => n !== "(Uncredited)").slice(0, 4), cats: of("boardgamecategory").map(l => l.value).slice(0, 6), ext, base: ext ? of("boardgameexpansion").filter(l => l.inbound === "true").map(l => Number(l.id)).slice(0, 20) : [], more: of("boardgameexpansion").filter(l => l.inbound !== "true").map(l => Number(l.id)),
+      img: txt("image") || null, th: txt("thumbnail") || null, best, w: Math.round(val("averageweight") * 10) / 10, pop: val("usersrated"), src: "bgg" };
+  }).filter(g => g.id && g.title);
+}
+let bggLast = 0;
+/* Une demande à la fois, espacées ; BoardGameGeek répond parfois « patientez » (202, 429, 5xx) */
+async function bggAsk(env, path) {
+  for (let k = 0; ; k++) {
+    const gap = bggLast + 600 - Date.now(); bggLast = Math.max(Date.now(), bggLast + 600); if (gap > 0) await new Promise(f => setTimeout(f, gap));
+    const r = await fetch("https://boardgamegeek.com/xmlapi2/" + path, { headers: { Authorization: "Bearer " + String(env.BGG_TOKEN).trim(), Accept: "application/xml" } });
+    if (r.status === 200) return r.text();
+    if (k < 3 && (r.status === 202 || r.status === 429 || r.status >= 500)) { await new Promise(f => setTimeout(f, 1200 * (k + 1))); continue; }
+    throw new Error("BGG " + r.status);
+  }
+}
+const BGG_TTL = 30 * 864e5;
+const held = async (db, key, ttl) => { const c = await db.prepare("SELECT data, at FROM bgg WHERE key = ?").bind(key).first(); return c && Date.now() - c.at < ttl ? JSON.parse(c.data) : null; };
+const hold = (db, key, v) => db.prepare("INSERT OR REPLACE INTO bgg (key, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(v), Date.now()).run();
+async function bggByIds(db, env, ids) {
+  const got = new Map(); for (const i of ids) { const c = await held(db, "t:" + i, BGG_TTL); if (c) got.set(i, c); }
+  const miss = ids.filter(i => !got.has(i));
+  for (let i = 0; i < miss.length; i += 20) for (const g of bggThings(await bggAsk(env, "thing?stats=1&id=" + miss.slice(i, i + 20).join(",")))) { got.set(g.id, g); await hold(db, "t:" + g.id, g); }
+  return ids.map(i => got.get(i)).filter(Boolean);
+}
+const slim = ({ more, ...g }) => ({ ...g, names: g.names.slice(0, 6) });
+async function bggSearch(db, env, q) {
+  const flat = s => norm(s).replace(/[^a-z0-9]+/g, " ").trim(), w = flat(q), key = "q:" + w; if (w.length < 2) return [];
+  let ids = await held(db, key, 7 * 864e5);
+  if (!ids) {
+    const xml = await bggAsk(env, "search?type=boardgame,boardgameexpansion&query=" + encodeURIComponent(q)), by = new Map();
+    for (const [, head, x] of xml.matchAll(/<item\b([^>]*)>([\s\S]*?)<\/item>/g)) { const id = Number(attrs(head).id), n = flat(attrs((x.match(/<name\b([^>]*)\/>/) || [])[1] || "").value || ""), s = n === w ? 3 : n.startsWith(w + " ") ? 2 : 1; if (id && s > ((by.get(id) || {}).s || 0)) by.set(id, { s, l: n.length }); }
+    ids = [...by].sort((a, b) => b[1].s - a[1].s || a[1].l - b[1].l || a[0] - b[0]).slice(0, 40).map(x => x[0]); await hold(db, key, ids);
+  }
+  const L = await bggByIds(db, env, ids);
+  return L.map(g => { const hit = [g.name, ...g.names].find(n => flat(n) === w); return { ...g, title: hit || g.name, s: (hit ? 6 : [g.name, ...g.names].some(n => flat(n).startsWith(w)) ? 2 : 0) + Math.log10(1 + g.pop) * 1.6 - (g.ext ? 1.5 : 0) }; }).sort((a, b) => b.s - a.s).slice(0, 25).map(({ s, ...g }) => slim(g));
+}
+async function boards(db, env, uid, u) {
+  if (!env.BGG_TOKEN) return json({ error: "BoardGameGeek pas encore branché", off: true }, 503);
+  const P = u.searchParams, ids = [...new Set((P.get("id") || "").split(",").map(Number).filter(n => Number.isInteger(n) && n > 0))].slice(0, 20), ext = Math.floor(Number(P.get("ext"))) || 0, q = clean(P.get("q"), 80);
+  if (!ids.length && !ext && !q) return json({ games: [] });
+  if (!await quota(db, "b:" + uid, uid.startsWith("ip:") ? 80 : 800)) return err("Limite de recherches du jour atteinte", 429);
+  try {
+    if (ids.length) return json({ games: (await bggByIds(db, env, ids)).map(slim) });
+    if (ext > 0) {
+      let l = await held(db, "x:" + ext, BGG_TTL);
+      if (!l) { const g = (await bggByIds(db, env, [ext]))[0]; l = g ? (await bggByIds(db, env, (g.more || []).slice(0, 100))).filter(x => x.ext).sort((a, b) => b.pop - a.pop).filter((x, i) => i < 12 || x.pop > 30).slice(0, 60).map(slim) : []; await hold(db, "x:" + ext, l); }
+      return json({ games: l });
+    }
+    return json({ games: await bggSearch(db, env, q) });
+  } catch (e) { return json({ error: "BoardGameGeek indisponible", why: String(e && e.message) }, 502); }
+}
+/* Code-barres → jeu. Certain (sure) seulement si quelqu'un l'a vérifié */
+async function gameUpc(env, ean) {
+  const r = await fetch("https://api.gameupc.com/v1/upc/" + ean.replace(/^0(?=\d{12}$)/, ""), { headers: { "x-api-key": String(env.GAMEUPC_KEY).trim(), Accept: "application/json" } });
+  if (!r.ok) return null; const j = await r.json(), L = (j.bgg_info || []).filter(x => x && x.id), a = L[0], sure = j.bgg_info_status === "verified";
+  return a && (sure || (a.confidence || 0) >= 60) ? { id: Number(a.id), name: clean(a.name), sure } : null;
+}
+
+/* ---------- Clé TMDB commune (v1.10, secret TMDB_KEY) : personne n'a de clé à coller. Seulement les adresses dont l'appli se sert. ---------- */
+const TM_OK = /^\/(search\/(movie|tv|multi|person|company|collection)|discover\/(movie|tv)|(movie|tv|person|collection)\/\d+(\/(images|credits|aggregate_credits|combined_credits|season\/\d+))?|configuration)$/;
+const tmUse = new Map();
+async function tmdbProxy(env, uid, path, u) {
+  if (!env.TMDB_KEY) return json({ error: "Clé TMDB commune pas encore en place", off: true }, 503);
+  if (!TM_OK.test(path)) return err("Adresse TMDB inconnue", 404);
+  const day = new Date().toISOString().slice(0, 10), c = tmUse.get(uid), n = c && c.day === day ? c.n + 1 : 1; if (n > (uid.startsWith("ip:") ? 400 : 6000)) return err("Limite de recherches du jour atteinte", 429);
+  if (tmUse.size > 5000) tmUse.clear(); tmUse.set(uid, { day, n });
+  const t = new URL("https://api.themoviedb.org/3" + path), key = String(env.TMDB_KEY).trim(), h = { Accept: "application/json" };
+  u.searchParams.forEach((v, k) => { if (k !== "api_key") t.searchParams.set(k, v.slice(0, 200)); });
+  if (key.startsWith("eyJ")) h.Authorization = "Bearer " + key; else t.searchParams.set("api_key", key);
+  const r = await fetch(t.toString(), { headers: h, cf: { cacheTtl: 21600, cacheEverything: true } });
+  return new Response(r.body, { status: r.status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": r.ok ? "private, max-age=3600" : "no-store" } });
+}
+
 async function lookup(db, env, uid, ean, game) {
-  const key = (game ? "g:" : "2:") + ean;
+  const key = (game ? "g:" : env.GAMEUPC_KEY ? "3:" : "2:") + ean;
   const row = await db.prepare("SELECT data, at FROM lookups WHERE ean = ?").bind(key).first();
   if (row) { const d = JSON.parse(row.data); if (Date.now() - row.at < (d.found ? LOOKUP_TTL : LOOKUP_TTL_NONE)) return json({ ...d, ean, cached: true }); }
   if (!env.EBAY_ID || !env.EBAY_SECRET) return json({ found: false, ean, off: true });
   // Limites par jour : compte Précieux, visiteur (mode démo, par adresse IP), et total (« * ») pour ménager le quota eBay
   for (const [who, max] of [[uid, uid.startsWith("ip:") ? LOOKUP_PER_DAY_ANON : LOOKUP_PER_DAY], ["*", LOOKUP_PER_DAY_ALL]])
     if (!await quota(db, who, max)) return err("Limite de recherches du jour atteinte", 429);
-  let res;
+  let res, bd = null;
+  if (!game && env.GAMEUPC_KEY) bd = await gameUpc(env, ean).catch(() => null);
+  if (bd && bd.sure) { const keep = { found: true, query: bd.name, format: "", box: "", publisher: "", year: null, src: "gameupc", kind: "board", board: bd }; await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run(); return json({ ...keep, ean, titles: [] }); }
   try { res = await ebayLookup(env, ean, game); } catch (e) { return json({ found: false, ean, error: "eBay indisponible", why: String(e && e.message) }, 502); }
   const keep = { found: res.found, query: res.query || "", format: res.format || "", box: res.box || "", publisher: res.publisher || "", year: res.year || null, src: "ebay" };
   ["platform", "kind", "game"].forEach(k => { if (res[k]) keep[k] = res[k]; });
+  if (bd && (!keep.kind || keep.kind === "board")) { keep.board = bd; keep.kind = "board"; if (!keep.found) { keep.found = true; keep.query = bd.name; } }
   await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run();
   return json({ ...keep, ean, n: res.n || 0, mkt: res.mkt || "", titles: res.titles || [] });
 }
@@ -410,6 +503,18 @@ export default {
       const r = await fetch("https://images.igdb.com/igdb/image/upload/t_cover_big_2x/" + id + ".jpg");
       if (!r.ok) return err("Image introuvable", 404);
       return new Response(r.body, { headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+    }
+    // Ce qui est branché : l'appli s'adapte toute seule (v1.10)
+    if (req.method === "GET" && path === "/caps") return json({ v: "1.10", board: true, tmdb: !!env.TMDB_KEY, bgg: !!env.BGG_TOKEN, upc: !!env.GAMEUPC_KEY });
+    // Image d'un jeu de société, seulement pour la recopier dans la collection de l'utilisateur
+    if (req.method === "GET" && path.startsWith("/bimg/")) {
+      const id = path.slice(6); if (!env.BGG_TOKEN || !/^[\w=\-]+\/[\w=\-/().:,%]+\.(jpe?g|png|webp)$/i.test(id) || id.includes("..")) return err("Image inconnue", 400);
+      const r = await fetch("https://cf.geekdo-images.com/" + id); if (!r.ok || !/^image\//.test(r.headers.get("Content-Type") || "")) return err("Image introuvable", 404);
+      return new Response(r.body, { headers: { ...cors, "Content-Type": r.headers.get("Content-Type"), "Cache-Control": "public, max-age=31536000, immutable" } });
+    }
+    if (req.method === "GET" && (path === "/bgg" || path.startsWith("/tmdb/"))) {
+      const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), uid = (auth && await verifyToken(auth, env)) || "ip:" + (req.headers.get("CF-Connecting-IP") || "?");
+      return path === "/bgg" ? boards(db, env, uid, u) : tmdbProxy(env, uid, path.slice(5), u);
     }
     if (req.method === "GET" && path === "/games") {
       const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");

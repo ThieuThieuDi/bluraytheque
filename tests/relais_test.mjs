@@ -150,4 +150,41 @@ if (g) {
   globalThis.fetch = real;
 }
 
+// ---------- Jeux de société et clé TMDB commune (v1.10) ----------
+if (mod.bggThings) {
+  const real = globalThis.fetch, seen = [], T = (s, h) => new Response(s, { status: 200, headers: h || {} });
+  const thing = (id, type, name, alt, rated, extra = "") => `<item type="${type}" id="${id}"><thumbnail>https://cf.geekdo-images.com/a__thumb/img/x=/fit-in/200x150/filters:strip_icc()/pic${id}.jpg</thumbnail><image>https://cf.geekdo-images.com/a__original/img/y=/0x0/filters:format(jpeg)/pic${id}.jpg</image><name type="primary" sortindex="1" value="${name}" />${alt.map(a => `<name type="alternate" sortindex="1" value="${a}" />`).join("")}<description>Un &lt;b&gt;jeu&lt;/b&gt; value=&quot;9&quot;</description><yearpublished value="1995" /><minplayers value="3" /><maxplayers value="4" /><poll name="suggested_numplayers" title="x" totalvotes="100"><results numplayers="3"><result value="Best" numvotes="20" /><result value="Recommended" numvotes="60" /><result value="Not Recommended" numvotes="3" /></results><results numplayers="4"><result value="Best" numvotes="80" /><result value="Recommended" numvotes="15" /><result value="Not Recommended" numvotes="1" /></results><results numplayers="4+"><result value="Best" numvotes="0" /></results></poll><playingtime value="120" /><minplaytime value="60" /><maxplaytime value="120" /><minage value="10" /><link type="boardgamecategory" id="1026" value="Negotiation" /><link type="boardgamedesigner" id="11" value="Klaus Teuber" />${extra}<statistics page="1"><ratings ><usersrated value="${rated}" /><average value="7.1" /><averageweight value="2.2852" /></ratings></statistics></item>`;
+  const X = { 13: thing(13, "boardgame", "CATAN", ["Les Colons de Catane", "Catan &amp; Cie &#039;95"], 120000, '<link type="boardgameexpansion" id="926" value="Catan: Cities &amp; Knights" /><link type="boardgameexpansion" id="999" value="Fan" />'),
+    926: thing(926, "boardgameexpansion", "CATAN: Cities &amp; Knights", ["Catan : Villes et Chevaliers"], 25000, '<link type="boardgameexpansion" id="13" value="CATAN" inbound="true" />'), 999: thing(999, "boardgameexpansion", "Fan", [], 3, '<link type="boardgameexpansion" id="13" value="CATAN" inbound="true" />'), 55: thing(55, "boardgame", "Catan Dice Game", [], 9000) };
+  let busy = 1;
+  globalThis.fetch = async (url, o) => { url = String(url); seen.push([url, (o && o.headers) || {}]);
+    if (url.includes("/xmlapi2/")) { if (o.headers.Authorization !== "Bearer cle-bgg") return new Response("", { status: 401 }); if (busy-- > 0) return new Response("", { status: 202 });
+      if (url.includes("/search?")) return T('<items total="3"><item type="boardgame" id="55"><name type="primary" value="Catan Dice Game"/></item><item type="boardgame" id="13"><name type="alternate" value="Catan"/></item><item type="boardgameexpansion" id="926"><name type="primary" value="CATAN: Cities &amp; Knights"/></item><item type="boardgame" id="13"><name type="primary" value="CATAN"/></item></items>');
+      return T("<items>" + url.split("id=")[1].split(",").map(i => X[i] || "").join("") + "</items>"); }
+    if (url.includes("api.gameupc.com")) return url.endsWith("/029877030712") ? T(JSON.stringify({ bgg_info_status: "verified", bgg_info: [{ id: 13, name: "Catan", confidence: 96 }] })) : T(JSON.stringify({ bgg_info_status: "choose_from_bgg_info_or_search", bgg_info: [{ id: 7, name: "Hasard", confidence: 5 }] }));
+    if (url.includes("cf.geekdo-images.com")) return T("img", { "Content-Type": "image/jpeg" });
+    if (url.includes("api.themoviedb.org")) return T(JSON.stringify({ results: [{ id: 603 }] }));
+    if (url.includes("/oauth2/token")) return T(JSON.stringify({ access_token: "T", expires_in: 7200 }));
+    return T(JSON.stringify({ itemSummaries: url.includes("3558380021858") ? [{ title: "Splendor jeu de société Asmodee" }, { title: "Splendor - Jeu de plateau neuf" }] : [] })); };
+  const e5 = { DB: fakeD1(), TEST_JWKS: [jwk], BGG_TOKEN: " cle-bgg ", GAMEUPC_KEY: "u", TMDB_KEY: "abc", EBAY_ID: "a", EBAY_SECRET: "b" };
+  const raw = async (path, e = e5) => worker.fetch(new Request(R + path, { headers: { Origin: O, Authorization: "Bearer " + await token("u5") } }), e, {}), get = async (p, e) => (await raw(p, e)).json();
+  let j = await get("/caps", { DB: fakeD1(), TEST_JWKS: [jwk] }); ok(j.board && !j.tmdb && !j.bgg && !j.upc, "ce qui est branché : rien " + JSON.stringify(j));
+  j = await get("/caps"); ok(j.tmdb && j.bgg && j.upc, "ce qui est branché : tout"); ok(!JSON.stringify(j).includes("cle-bgg"), "aucune clé montrée");
+  ok((await raw("/bgg?q=catan", { DB: fakeD1(), TEST_JWKS: [jwk] })).status === 503 && (await raw("/tmdb/configuration", { DB: fakeD1(), TEST_JWKS: [jwk] })).status === 503, "sans clé : réponse claire");
+  j = await get("/bgg?q=Catan"); ok(j.games[0].id === 13 && j.games.length === 3, "recherche : Catan d'abord " + j.games.map(g => g.title).join());
+  let g1 = j.games[0]; ok(g1.mn === 3 && g1.mx === 4 && g1.t1 === 60 && g1.t2 === 120 && g1.age === 10 && g1.year === 1995 && g1.best.join() === "4" && g1.w === 2.3 && g1.who[0] === "Klaus Teuber" && g1.cats[0] === "Negotiation" && !g1.ext, "fiche complète " + JSON.stringify(g1));
+  ok(g1.names.includes("Catan & Cie '95") && g1.img.endsWith("pic13.jpg") && !("more" in g1), "noms et image");
+  const n1 = seen.length; await get("/bgg?q=catan"); await get("/bgg?id=13,926"); ok(seen.length === n1, "fiches gardées : rien n'est redemandé");
+  j = await get("/bgg?id=926"); ok(j.games[0].ext && j.games[0].base.join() === "13", "extension reliée à son jeu");
+  j = await get("/bgg?ext=13"); ok(j.games.length === 2 && j.games[0].id === 926, "extensions, la plus connue d'abord " + JSON.stringify(j.games.map(g => g.id)));
+  ok((await raw("/bimg/a__original/img/y=/0x0/filters:format(jpeg)/pic13.jpg")).status === 200 && (await raw("/bimg/..%2f..%2fsecret")).status === 400 && (await raw("/bimg/x/y.html")).status === 400, "image recopiée, adresses bizarres refusées");
+  j = await get("/lookup?ean=0029877030712"); ok(j.found && j.kind === "board" && j.board.id === 13 && j.board.sure, "code vérifié → jeu " + JSON.stringify(j)); j = await get("/lookup?ean=0029877030712"); ok(j.cached && j.board.id === 13, "code gardé");
+  j = await get("/lookup?ean=3558380021858"); ok(j.found && j.kind === "board" && !j.board && /splendor/i.test(j.query), "code inconnu de GameUPC : annonces, jeu de société reconnu " + JSON.stringify(j));
+  j = await get("/tmdb/search/movie?query=matrix&api_key=vole"); const tu = seen[seen.length - 1][0]; ok(j.results[0].id === 603 && tu.includes("api_key=abc") && !tu.includes("vole"), "clé TMDB commune");
+  ok((await raw("/tmdb/account")).status === 404 && (await raw("/tmdb/movie/603/rating")).status === 404, "autres adresses TMDB refusées");
+  e5.TMDB_KEY = "eyJabc"; await raw("/tmdb/movie/603?language=fr-FR"); ok(seen[seen.length - 1][1].Authorization === "Bearer eyJabc", "clé TMDB longue");
+  await call("/edition", { ean: "3558380021858", title: "Splendor", tmdb: [{ id: 148228, kind: "board" }], format: "jds", box: "standard" }); j = await (await call("/edition?ean=3558380021858")).json(); ok(j.edition.format === "jds" && j.edition.tmdb[0].kind === "board", "jeu de société partagé dans la Base");
+  globalThis.fetch = real;
+}
+
 console.log("relais OK :", file.split("/").pop(), n, "vérifications");

@@ -5,6 +5,7 @@ import commun
 CATJ = ROOT + "/tests/catalogue/"; DOWN = {"on": False}; RECH = json.load(open(CATJ + "recherche.json"))
 def cata(route):
     if DOWN["on"]: return route.abort()
+    if "jeux/jeux.json" in route.request.url: return route.fulfill(status=200, content_type="application/json", body=open(ROOT + "/tests/jeux.json").read(), headers=CORS)   # v1.23
     k = route.request.url.split("catalogue/")[1]
     if k in RECH: return route.fulfill(status=200, content_type="application/json", body=RECH[k], headers=CORS)
     f = CATJ + route.request.url.split("catalogue/")[1].split("?")[0]

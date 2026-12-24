@@ -13,7 +13,7 @@ STEP = """async ([seed, n]) => {
   const note = (k) => { if (!bugs[k]) bugs[k] = log.slice(-6).join(" > "); };
   if (!window.__h) { window.__h = 1; window.__er = []; addEventListener("unhandledrejection", e => window.__er.push("promesse : " + (e.reason && e.reason.message || e.reason))); addEventListener("error", e => window.__er.push("erreur : " + e.message)); }
   const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; };
-  const skip = new Set(["signOut", "import", "export", "photoCover", "mePhoto", "scanPhoto", "shareCopy", "wishShare"]);
+  const skip = new Set([...(window.__stay ? ["setUni", "uniSheet", "tab", "cards", "cGame"] : []), "signOut", "import", "export", "photoCover", "mePhoto", "scanPhoto", "shareCopy", "wishShare"]);
   for (let i = 0; i < n; i++) {
     const viewer = document.querySelector("#viewer.on"), sh = document.querySelector("#sheet.on"), root = viewer || sh || document.body;
     let els = [...root.querySelectorAll("[data-act],.stars,input:not([type=file]),textarea,select")].filter(e => vis(e) && !skip.has(e.dataset.act) && (sh || viewer || !e.closest("#sheet,#viewer")));
@@ -21,7 +21,7 @@ STEP = """async ([seed, n]) => {
     else if (els.length) {
       const C = window.__cnt = window.__cnt || {}, key = x => x.dataset.act || x.id || x.className || x.tagName; els = [els[R(els.length)], els[R(els.length)], els[R(els.length)], els[R(els.length)]].sort((x, y) => (C[key(x)] || 0) - (C[key(y)] || 0)); const e = els[0]; C[key(e)] = (C[key(e)] || 0) + 1; const a = e.dataset.act || e.id || e.className || e.tagName;
       log.push(a + (e.dataset.v ? ":" + e.dataset.v : "") + (e.dataset.id ? "#" + e.dataset.id : ""));
-      if (/INPUT|TEXTAREA/.test(e.tagName) && !/checkbox|radio|range|date/.test(e.type)) { e.focus(); e.value = ["iron", "one piece", "asterix", "9782344068922", "", "a", "<b>x</b>", "Zelda", "12", "0045496420055", "é'\\"&", "x".repeat(90)][R(12)]; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (/INPUT|TEXTAREA/.test(e.tagName) && !/checkbox|radio|range|date/.test(e.type)) { e.focus(); e.value = ["iron", "one piece", "asterix", "catan", "3558380021858", "9782344068922", "", "a", "<b>x</b>", "Zelda", "12", "0045496420055", "é'\\"&", "x".repeat(90)][R(14)]; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }
       else if (e.classList.contains("stars")) { const b = e.getBoundingClientRect(), o = { bubbles: true, clientX: b.x + R(b.width), clientY: b.y + 5, pointerId: 1, isPrimary: true, button: 0 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); o.clientX = b.x + R(b.width * 1.3) - 20; e.dispatchEvent(new PointerEvent("pointermove", o)); e.dispatchEvent(new PointerEvent("pointerup", o)); }
       else if (e.tagName === "SELECT") { e.selectedIndex = R(e.options.length); e.dispatchEvent(new Event("change", { bubbles: true })); }
       else if (R(12) === 0 && e.dataset.id) { const b = e.getBoundingClientRect(), o = { bubbles: true, clientX: b.x + 5, clientY: b.y + 5, pointerId: 1, isPrimary: true, button: 0 }; e.dispatchEvent(new PointerEvent("pointerdown", o)); await new Promise(z => setTimeout(z, 450)); e.dispatchEvent(new PointerEvent("pointerup", o)); log.push("(appui long)"); }
@@ -42,17 +42,24 @@ STEP = """async ([seed, n]) => {
 import os as _o, re
 import zipfile as _z
 _Z = _z.ZipFile(_o.path.dirname(_o.path.abspath(__file__)) + "/catalogue18.zip"); _N = set(_Z.namelist())
-def cata(r):   # v1.18 : extrait du vrai catalogue
+def cata(r):   # v1.18 ; v1.23 : jeux de société
+    if "jeux/jeux.json" in r.request.url: return r.fulfill(status=200, content_type="application/json", body=open(ROOT + "/tests/jeux.json").read(), headers={"access-control-allow-origin": "*"})
+    return cata2(r)
+def cata2(r):   # v1.18 : extrait du vrai catalogue
     k = re.sub(r"^.*?(catalogue|[0-9a-f]{40})/", "", r.request.url).split("?")[0]; C = {"access-control-allow-origin": "*"}
     r.fulfill(status=200, content_type="application/json", body=_Z.read(k), headers=C) if k in _N else r.fulfill(status=404, body="", headers=C)
 DECKS = {"k_onepiece_OP-10": {"id": "k_onepiece_OP-10", "universe": "cards", "name": "Sang Royal", "game": "onepiece", "gname": "One Piece", "set": "OP-10", "code": "OP-10", "items": [], "order": 89, "total": 152, "cards": {"OP10-003": {"n": "OP10-003", "t": "Sugar", "i": "OP10-003", "o": 5, "v": "Holo"}, "zx1": {"n": "", "t": "Un booster au nom interminablement long pour voir", "i": "", "z": 1, "o": 6}, "zx2": {"n": "", "t": "", "i": "", "z": 2, "w": 1}}},
     "k_pokemon_base1": {"id": "k_pokemon_base1", "universe": "cards", "name": "Set de Base", "game": "pokemon", "gname": "Pokémon", "set": "base1", "code": "BS", "items": [], "order": 90, "total": 102, "t": ["https://assets.tcgdex.net/{}/low.webp", "https://assets.tcgdex.net/{}/high.webp"], "cards": {str(i): {"n": str(i), "t": f"Carte {i}", "i": f"fr/base/base1/{i}", **({"o": 1700000000000 + i} if i % 5 else {"w": 1})} for i in range(1, 40)}},
     "k_libre_x": {"id": "k_libre_x", "universe": "cards", "free": True, "name": "Une série au nom vraiment très très long pour voir si ça tient", "game": "libre-dragon-ball", "gname": "Dragon Ball", "set": "", "items": [], "order": 91, "from": 485, "to": 520, "total": 36, "cards": {"n485": {"n": "485", "o": 1700000000000, "r": 3.5}}}}
+from jeux_commun import jeu, DAY, NOW
+def ludo(D):
+    for i in range(14): jeu(D, f"j{i}", ["Catan", "Un jeu au nom vraiment beaucoup trop long pour tenir sur une boîte, avec Anticonstitutionnellement", "Uno", "7 Wonders Duel", "Mon jeu"][i % 5] + (f" {i}" if i > 4 else ""), i % 4, i % 4 + i % 5 if i % 4 else 0, i % 5 * 30, owned=i % 6 != 5, wish=i % 6 == 5, ext=i % 7 == 6, parent="j0" if i % 7 == 6 else "", bggId=13 if i == 0 else None, rating=i % 11 / 2, directors=["Klaus Teuber"], bcats=["Negotiation", "Stratégie"], pub="Asmodee", incomplete=i == 2, lack="un pion", plays=[{"id": f"z{i}{k}", "at": int(NOW - (k * 50 + i) * DAY), "who": ["Moi", "Léo", "Marie-Antoinette-Joséphine"][:k + 1], "win": ["Moi"][:k], "min": k * 30, "x": [], "note": "x" * k * 20} for k in range(i % 5)])
+    return D
 with sync_playwright() as p:
     br = p.chromium.launch(); allb = {}; seen = {}; done = 0; k = 0
     while done < N:
-        D = TD.data(); D["series"].update(__import__("json").loads(__import__("json").dumps(DECKS))); IMG = "data:image/png;base64," + __import__("base64").b64encode(PNG).decode(); [D.setdefault("covers", {}).update({"me_" + q: {"id": "me_" + q, "d": IMG, "src": "profil"}}) for q in ("avatar", "banner")]; [D[c].update(LIVRES[c]) for c in LIVRES]; D.setdefault("meta", {"info": {"id": "info", "transferredAt": 1}}).setdefault("settings", {"id": "settings", "tmdbKey": "k", "v13": 1, "lastBackup": 9e12, "lastExport": 9e12}).update({"v110": 1, "v113": 1, **({"uni": "books"} if k % 8 < 4 else {})})
-        page = session(br, D, LW, LH); page.route("https://catalogue.bnf.fr/**", bnf); page.route("https://openapi.bnf.fr/**", cov); page.route("https://covers.openlibrary.org/**", olib); page.route("https://cdn.jsdelivr.net/**", cata); page.route("https://raw.githubusercontent.com/**", cata); [page.route(f"https://{h}/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG)) for h in ("assets.tcgdex.net", "cards.scryfall.io", "api.lorcana.ravensburger.com")]; page.wait_for_timeout(6000); n = min(200, N - done)
+        D = ludo(TD.data()); D["series"].update(__import__("json").loads(__import__("json").dumps(DECKS))); IMG = "data:image/png;base64," + __import__("base64").b64encode(PNG).decode(); [D.setdefault("covers", {}).update({"me_" + q: {"id": "me_" + q, "d": IMG, "src": "profil"}}) for q in ("avatar", "banner")]; [D[c].update(LIVRES[c]) for c in LIVRES]; D.setdefault("meta", {"info": {"id": "info", "transferredAt": 1}}).setdefault("settings", {"id": "settings", "tmdbKey": "k", "v13": 1, "lastBackup": 9e12, "lastExport": 9e12}).update({"v110": 1, "v113": 1, **({"uni": os.environ["UNI"]} if os.environ.get("UNI") else {"uni": "books"} if k % 8 < 4 else {})})
+        page = session(br, D, LW, LH); page.evaluate("window.__stay = %s" % ("1" if os.environ.get("UNI") else "0")); page.route("https://catalogue.bnf.fr/**", bnf); page.route("https://openapi.bnf.fr/**", cov); page.route("https://covers.openlibrary.org/**", olib); page.route("https://cdn.jsdelivr.net/**", cata); page.route("https://raw.githubusercontent.com/**", cata); [page.route(f"https://{h}/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG)) for h in ("assets.tcgdex.net", "cards.scryfall.io", "api.lorcana.ravensburger.com")]; page.wait_for_timeout(6000); n = min(200, N - done)
         for j in range(4):
             try: b, lg = page.evaluate(STEP, [SEED * 100 + k, n // 4]); [seen.__setitem__(x, seen.get(x, 0) + 1) for x in lg]
             except Exception as e: b = {"plantage " + str(e)[:200]: ""}

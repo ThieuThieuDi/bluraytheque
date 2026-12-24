@@ -535,13 +535,40 @@ a.btn{color:inherit;text-decoration:none}
 /* v1.18 */
 .qb{position:absolute;left:4px;top:4px;padding:3px 7px;border-radius:8px;background:var(--gold);color:#241505;font-size:12px;font-weight:800;z-index:2}.film.card.pile{box-shadow:3px 3px 0 #b9b4c2,6px 6px 0 #77717f}
 .qty{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}.qty button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text);font-size:22px;line-height:1}.qty button:disabled{opacity:.3}.qty span{min-width:118px;text-align:center;color:var(--muted)}.qty b{color:var(--text);font-size:20px}
-.btn{overflow-wrap:anywhere}
+.btn,.sub{overflow-wrap:anywhere}
 .goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 14px 0}.goal{padding:10px 8px 9px;border-radius:16px;text-align:center;border:1.5px solid transparent;color:var(--muted)}.goal.on{border-color:var(--gold)}.goal small{display:block;font-size:12px}.goal b{color:var(--text);font-size:20px}.goal span{font-size:13px}.goal .progbar{margin:6px 6px 0!important;height:3px!important}
 .vs{position:absolute;right:3px;top:3px;display:flex;gap:2px;z-index:2}.vs i{min-width:15px;padding:2px 3px;border-radius:5px;background:rgba(0,0,0,.7);color:#8f8a98;font:700 9.5px/1 system-ui;text-align:center}.vs i.on{background:var(--gold);color:#241505}
 .film.card.seal{background:#fff}.film.card.seal .art img{object-fit:contain;background:#fff}.film.card.seal.missing{background:rgba(255,255,255,.16)}.film.card.seal.missing .art img{background:transparent}.zth img{object-fit:contain;background:#fff}
 .pageh{margin:18px 14px 0;color:var(--muted);font-size:13px;font-weight:600}.pageh+.cgrid{padding-top:8px}
 .setr{width:100%;text-align:left}.setr .cth{display:flex;align-items:center;justify-content:center}.setr .cth svg{margin:0!important;color:var(--goldtext)}.setr>svg{flex:none;width:18px;height:18px;color:var(--muted)}.setr .t b,.setr .t span{display:block}
 .ft{display:flex;align-items:center;gap:10px}.ft .field{min-width:0}
+/* v1.23 — jeux de société */
+.film.sq{aspect-ratio:1}.c3.bg{aspect-ratio:1}.c3.bg .art{top:0}.c3.bg .spine{width:5%;opacity:.4}
+.bdph{container-type:inline-size;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;padding:7%;text-align:center;background:radial-gradient(circle at 18% 14%,rgba(255,255,255,.16) 0 7%,transparent 7.5%),radial-gradient(circle at 86% 88%,rgba(255,255,255,.1) 0 7%,transparent 7.5%),linear-gradient(155deg,var(--a),var(--b))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.bdph b{font-size:var(--fs,12cqw);line-height:1.1;font-weight:800;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%;text-shadow:0 1px 2px rgba(0,0,0,.35)}.bdph span{font-size:8.5cqw;font-weight:600;opacity:.82}
+@container (max-width:74px){.bdph span{display:none}}
+.film.missing .bdph{background:linear-gradient(155deg,var(--a),var(--b))!important;color:#fff;opacity:.38}
+.mk i.w{width:auto;padding:0 6px 0 4px;gap:3px;font-size:11px;font-weight:750}
+.bth{position:relative;flex:none;width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--glass2)}.res .bth img,.bth img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+.bfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.bfacts button{padding:11px 4px 10px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge);text-align:center;min-width:0}
+.bfacts svg{width:20px;height:20px;color:var(--gold);display:block;margin:0 auto 5px}.bfacts b{display:block;font-size:16.5px;font-weight:750;white-space:nowrap}.bfacts span{font-size:11.5px;color:var(--muted)}.bfacts .q{border-style:dashed}.bfacts .q b{color:var(--goldtext)}
+.bplay,.tonight{display:flex;align-items:center;justify-content:center;gap:9px}.bplay{margin-top:18px}.bplay svg{width:21px;height:21px}
+.tonight{width:calc(100% - 36px);margin:14px 18px 0;padding:15px 16px;border-radius:20px;background:linear-gradient(100deg,#e9bf6c,#d29a3a);color:#241505;font-size:16.5px;font-weight:750;text-align:left;box-shadow:0 8px 22px rgba(227,180,92,.22)}.tonight span{flex:1}.tonight svg{width:24px;height:24px}.tonight svg:last-child{width:18px;height:18px;opacity:.6}.tonight:active{transform:scale(.985)}
+.lbl i{font-style:normal;float:right;text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px;color:var(--goldtext);max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbl::after{content:"";display:block;clear:both}
+.nbs .chip{min-width:46px;text-align:center;padding:10px 12px;font-size:14.5px}.nbs .chip.mid{background:rgba(227,180,92,.24);border-color:transparent;color:var(--text)}.nbs.big .chip{min-width:52px;font-size:17px;font-weight:650}
+.xrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px}.xrow::-webkit-scrollbar{display:none}.xc{flex:none;width:92px}.xc .film{width:92px}.xc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:11.5px;line-height:1.25;color:var(--soft)}
+.addx{border:1.5px dashed var(--muted);background:transparent;box-shadow:none;color:var(--muted);font-size:22px;display:flex;align-items:center;justify-content:center}
+.bnhead{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;margin-top:10px}.bnhead .linkish{padding:9px 0;font-size:13.5px}
+.dchip{position:relative;overflow:hidden}.dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.chip.pl{padding:10px 15px;font-size:14.5px}.chip.pl.in{background:var(--segon);color:var(--segontext);font-weight:650;border-color:transparent}.plus2{width:48px;height:46px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge);font-size:20px;flex:none}.ft .field{flex:1}
+.padl{padding:12px 18px 0}.lbl.padl{margin-bottom:0}.jrn{margin-top:8px}#cbody .jrn{margin:8px 14px 0}.jrn .lrow{justify-content:flex-start;padding:10px 14px;gap:12px}.jrn .t2{flex:1;min-width:0}.jrn .lrow>.val{margin-left:auto}.lrow .t2 small{display:block;margin-top:2px;overflow-wrap:anywhere}
+.jnum{grid-template-columns:repeat(3,1fr);margin:14px 14px 0}.jnum b{font-size:20px}
+.wins{padding:4px 14px 6px}.wins div{display:grid;grid-template-columns:minmax(0,88px) 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}.wins span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wins i{height:8px;border-radius:5px;background:var(--glass2);overflow:hidden}.wins u{display:block;height:100%;background:var(--gold);border-radius:5px}.wins b{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tnpick{text-align:center;margin-top:20px;padding:18px 14px 14px;border-radius:24px;background:var(--glass2);border:1px solid var(--edge)}.tnpick .c3{width:150px;margin:0 auto 14px}.tnpick h3{font-size:22px}.tnpick .row2{margin-top:12px}.tnpick.roll .c3{animation:roll .6s cubic-bezier(.2,1.3,.4,1)}@keyframes roll{0%{transform:perspective(700px) rotateY(-200deg) scale(.6);opacity:0}100%{transform:perspective(700px) rotateY(-4deg)}}
+.ideal{flex:none;padding:4px 9px;border-radius:99px;background:rgba(227,180,92,.2);color:var(--goldtext);font-size:12px;font-weight:700}
+.nbars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:104px}.nbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.nbars i{width:100%;border-radius:6px 6px 2px 2px;background:var(--gold)}.nbars b{font-size:13px}.nbars span{font-size:11.5px;color:var(--muted);margin-top:5px}
+.copyrow .film.sq{border-radius:8px}
+@media (prefers-reduced-motion:reduce){.tnpick.roll .c3{animation:none}}
 </style>
 </head>
 <body>
@@ -568,7 +595,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.22";
+const VERSION = "1.23";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -608,10 +635,17 @@ Object.assign(FMT, GP);
 const BT = Object.fromEntries([["manga", "Manga", "#b3263a"], ["album", "BD", "#1f7a8c"], ["comic", "Comics", "#c9701a"], ["book", "Livre", "#6b5340"]].map(([k, label, bg]) => [k, { label, short: label, badge: label.toUpperCase(), band: "", cls: "bk", bg, ink: "#fff" }]));
 const BTK = Object.keys(BT);
 Object.assign(FMT, BT);
+/* v1.23 : une boîte de jeu de société, ou une extension */
+const JT = Object.fromEntries([["jds", "Jeux", "JEU", "#2f7d5b"], ["jdx", "Extensions", "EXTENSION", "#7a4fa3"]].map(([k, label, badge, bg]) => [k, { label, short: label, badge, band: "", cls: "bg", bg, ink: "#fff" }]));
+Object.assign(FMT, JT);
 const pfStyle = f => f && f.bg ? ` style="--pf:${f.bg};--pi:${f.ink}"` : "";
 const bandHtml = f => `<div class="band${f.bg ? " gp" : ""}"${pfStyle(f)}>${f.band}</div>`;
 /* v1.9 : constructeurs. Pictogrammes et couleurs dessinés pour Précieux (les vrais logos sont des marques protégées). */
 const PIC = {
+  dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.300 8.300h.01M15.700 8.300h.01M12 12h.01M8.300 15.700h.01M15.700 15.700h.01" stroke-width="2.800"/></svg>',
+  crew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.300"/><path d="M2.800 19.500a6.200 6.200 0 0112.400 0M16 4.900a3.300 3.300 0 010 6.200M18.200 14a6.200 6.200 0 013 5.500"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.300 2"/></svg>',
+  cake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6.500a2 2 0 012-2h12a2 2 0 012 2V20zM4 16c1.800 0 1.800 1.300 4 1.300S10.200 16 12 16s1.800 1.300 4 1.300 2.200-1.300 4-1.300M12 11.500V7.500M12 4.200v.01"/></svg>',
   pad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.500h10a5 5 0 014.800 6.300l-.6 2.200a2.400 2.400 0 01-4.200.9L15.400 15H8.600L7 16.900a2.400 2.400 0 01-4.200-.9l-.6-2.200A5 5 0 017 7.500z"/><path d="M8 9.800v3M6.500 11.300h3M15.500 10.400h.01M17.600 12.300h.01"/></svg>',
   hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6.500" width="20" height="11" rx="3.500"/><rect x="7" y="9" width="10" height="6" rx="1"/><path d="M4.600 12h.01M19.400 10.800h.01M19.400 13.200h.01"/></svg>',
   pc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>',
@@ -619,7 +653,7 @@ const PIC = {
   disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 6a6 6 0 016 6" stroke-linecap="round"/></svg>'
 };
 const HANDHELD = new Set(["psp", "vita", "switch", "switch2", "3ds", "ds", "gba", "gbc", "gb", "gg", "ngpc", "ws", "lynx"]);
-const picOf = f => ["pc", "mac", "atarist", "amiga", "c64", "cpc"].includes(f) ? PIC.pc : HANDHELD.has(f) ? PIC.hand : GP[f] ? PIC.pad : BT[f] ? PIC.book : PIC.disc;
+const picOf = f => ["pc", "mac", "atarist", "amiga", "c64", "cpc"].includes(f) ? PIC.pc : HANDHELD.has(f) ? PIC.hand : GP[f] ? PIC.pad : BT[f] ? PIC.book : JT[f] ? PIC.dice : PIC.disc;
 const MAKERS = [
   { k: "sony", name: "PlayStation", by: "Sony", bg: "#1257b9", p: ["ps5", "ps4", "ps3", "ps2", "ps1", "vita", "psp"] },
   { k: "nintendo", name: "Nintendo", by: "", bg: "#d3161d", pic: "hand", p: ["switch2", "switch", "wiiu", "wii", "gc", "n64", "snes", "nes", "3ds", "ds", "gba", "gbc", "gb", "vboy"] },
@@ -632,7 +666,7 @@ const MAKERS = [
 ];
 /* Étiquette « officielle » d'un format ou d'une console */
 const FMT_STYLE = { bd: ["#1257b9", "#fff"], "4k": ["#0b0b0d", "#e3b45c"], dvd: ["#3a3a42", "#fff"] };
-const plogo = f => { const [bg, ink] = FMT_STYLE[f] || [(GP[f] || BT[f] || GP.autre).bg, (GP[f] || BT[f] || GP.autre).ink]; return `<span class="plogo" style="--pf:${bg};--pi:${ink}">${picOf(f)}${f === "4k" ? "4K ULTRA HD" : esc((FMT[f] || GP.autre).badge)}</span>`; };
+const plogo = f => { const [bg, ink] = FMT_STYLE[f] || [(GP[f] || BT[f] || JT[f] || GP.autre).bg, (GP[f] || BT[f] || JT[f] || GP.autre).ink]; return `<span class="plogo" style="--pf:${bg};--pi:${ink}">${picOf(f)}${f === "4k" ? "4K ULTRA HD" : esc((FMT[f] || GP.autre).badge)}</span>`; };
 /* v1.9 : le studio général, pas ses branches (Rockstar North → Rockstar Games). [ce qu'on reconnaît, nom affiché, noms cherchés dans IGDB] */
 const STUDIOS = [
   [/^rockstar/i, "Rockstar Games", "Rockstar"], [/^(ubisoft|ubi soft|blue byte)/i, "Ubisoft", "Ubisoft|Ubi Soft"], [/^nintendo/i, "Nintendo", "Nintendo"],
@@ -654,7 +688,7 @@ const genreFr = g => GENRES[g] || g;
 /* Genres de TMDB (films et séries) */
 const TMG = { 28: "Action", 12: "Aventure", 16: "Animation", 35: "Comédie", 80: "Crime", 99: "Documentaire", 18: "Drame", 10751: "Famille", 14: "Fantastique", 36: "Histoire", 27: "Horreur", 10402: "Musique", 9648: "Mystère", 10749: "Romance", 878: "Science-fiction", 10770: "Téléfilm", 53: "Thriller", 10752: "Guerre", 37: "Western",
   10759: "Action et aventure", 10762: "Enfants", 10763: "Infos", 10764: "Téléréalité", 10765: "Science-fiction et fantastique", 10766: "Feuilleton", 10767: "Talk-show", 10768: "Guerre et politique" };
-const genresOf = el => isBook(el) ? [] : (isGame(el) ? (el.gnames || []).map(genreFr) : (el.genres || []).map(g => TMG[g])).filter(Boolean);
+const genresOf = el => isBook(el) ? [] : isBoard(el) ? [...new Set((el.bcats || []).map(bcatFr).filter(Boolean))] : (isGame(el) ? (el.gnames || []).map(genreFr) : (el.genres || []).map(g => TMG[g])).filter(Boolean);
 /* Studio (ou réalisateur) et genre : on touche, on voit les autres */
 function tagsHtml(el){
   const who = isGame(el) ? gameStudios(el) : el.directors || [], t = (by, l) => `<button class="tag" data-act="openGroup" data-by="${by}" data-id="${esc(l)}">${esc(l)}</button>`;
@@ -663,15 +697,15 @@ function tagsHtml(el){
 }
 /* Image d'un jeu (IGDB) */
 const gImg = (id, size) => id ? `https://images.igdb.com/igdb/image/upload/${size === "w185" || size === "w92" ? "t_cover_big" : "t_cover_big_2x"}/${id}.jpg` : null;
-const isGame = el => !!el && el.universe === "games", isBook = el => !!el && el.universe === "books", isCards = s => !!s && s.universe === "cards";
-const uniOf = el => isGame(el) ? "games" : isBook(el) ? "books" : isCards(el) ? "cards" : "films", isFilm = el => !!el && uniOf(el) === "films";
-const uni = () => ["games", "books", "cards"].includes(settings().uni) ? settings().uni : "films";
+const isGame = el => !!el && el.universe === "games", isBook = el => !!el && el.universe === "books", isBoard = el => !!el && el.universe === "boards", isCards = s => !!s && s.universe === "cards";
+const uniOf = el => isGame(el) ? "games" : isBook(el) ? "books" : isBoard(el) ? "boards" : isCards(el) ? "cards" : "films", isFilm = el => !!el && uniOf(el) === "films";
+const uni = () => ["games", "boards", "books", "cards"].includes(settings().uni) ? settings().uni : "films";
 const inUni = (x, u = uni()) => !!x && uniOf(x) === u;
 /* Le bon mot pour chaque collection */
-const UW = { films: ["film", "films"], games: ["jeu", "jeux"], books: ["livre", "livres"], cards: ["carte", "cartes"] }, uw = (u, n = 1) => UW[u][n > 1 ? 1 : 0];
+const UW = { films: ["film", "films"], games: ["jeu", "jeux"], boards: ["jeu", "jeux"], books: ["livre", "livres"], cards: ["carte", "cartes"] }, uw = (u, n = 1) => UW[u][n > 1 ? 1 : 0];
 const uniEls = u => Object.values(S.elements).filter(e => inUni(e, u));
 const uniCopies = u => Object.values(S.copies).filter(c => inUni(S.elements[c.elementId], u));
-const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["books", "Mangas, BD et livres"], ["cards", "Cartes"]];
+const UNIS = [["films", "Films et séries"], ["games", "Jeux vidéo"], ["boards", "Jeux de société"], ["books", "Mangas, BD et livres"], ["cards", "Cartes"]];
 
 const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook", mediabook: "Mediabook", collector: "Collector", coffret: "Coffret" };
 
@@ -743,7 +777,7 @@ function seasonText(list, el){
 const missOf = c => Array.isArray(c.miss) ? c.miss : [];
 const missText = c => missOf(c).length ? missOf(c).map(k => k === "boite" ? "Sans boîte" : "Sans notice").join(", ") : c.incomplete ? "Incomplet" : "";
 function objLine(c){
-  const el = S.elements[c.elementId];
+  const el = S.elements[c.elementId]; if (isBoard(el)) return [el.ext ? "Extension" : "", edOf(c).publisher, edOf(c).label, c.incomplete ? "Incomplet" : ""].filter(Boolean).join(" · ") || "Jeu de société";
   return [seasonText(seasonsOf(c), el), edLine(c.format, boxOf(c), edOf(c).label), isBox(c) ? plural(itemsOf(c).length, isBook(el) ? "tome" : "film") : "", missText(c)].filter(Boolean).join(" · ");
 }
 /* v1.10 : vu / joué. Une série se coche saison par saison (element.seenS) ; un coffret est vu quand tous ses films le sont. */
@@ -782,7 +816,7 @@ function copySrc(c, size = "w185"){
   if (st && st.d && st.src && st.src !== "tmdb") return st.d;          // vraie jaquette choisie par moi
   if (c.coverShared) return RELAIS + "/cover/" + encodeURIComponent(c.coverShared);   // jaquette de la Base Précieux
   if (st && st.d) return st.d;
-  const el = S.elements[c.elementId]; if (isGame(el)) return gImg(el.gcover, size); if (isBook(el)) return bSrc(size, ...eansOf(el, c));
+  const el = S.elements[c.elementId]; if (isGame(el)) return gImg(el.gcover, size); if (isBook(el)) return bSrc(size, ...eansOf(el, c)); if (isBoard(el)) return bImg(el, size);
   const p = c.cover || (el || {}).poster; return p ? IMG + size + p : null;
 }
 /* Jaquette « automatique » (affiche TMDB), que l'appli peut remplacer : jamais une vraie jaquette collée, photographiée ou partagée */
@@ -800,6 +834,7 @@ function autoCoverOps(c, path){
 function elSrc(el, size = "w185"){
   if (isGame(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : gImg(el.gcover, size); }
   if (isBook(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : bSrc(size, el.ean, ...(el.alt || [])); }
+  if (isBoard(el)) { const c = directOf(el.id)[0]; return c ? copySrc(c, size) : bImg(el, size); }
   const ds = directOf(el.id), d = ds.find(c => !seasonsOf(c).length);
   if (d) return copySrc(d, size);
   return el.poster ? IMG + size + el.poster : ds.length ? copySrc(ds[0], size) : null;
@@ -812,12 +847,12 @@ const sagasOf = elId => allSeries().filter(s => (s.items || []).includes(elId));
 const countable = els => els.filter(el => owned(el) || !el.noPhys);
 const relDate = el => el.date || (el.year ? el.year + "-12-31" : "9999-12-31");
 /* Film « nu » : pas possédé, pas souhaité, sans note (créé par une saga, un modèle) → peut disparaître sans rien perdre */
-const bareEl = (el, exceptSaga) => el && !owned(el) && !el.wish && !el.done && !(el.seenS || []).length && !el.rating && !String(el.note || "").trim() && !sagasOf(el.id).some(s => s.id !== exceptSaga);
-const tmKey = el => isBook(el) ? "book:" + el.vol : isGame(el) ? "game:" + el.igdbId : (el.kind === "tv" ? "tv:" : "movie:") + el.tmdbId;
+const bareEl = (el, exceptSaga) => el && !owned(el) && !el.wish && !el.done && !(el.seenS || []).length && !(el.plays || []).length && !el.rating && !String(el.note || "").trim() && !sagasOf(el.id).some(s => s.id !== exceptSaga);
+const tmKey = el => isBook(el) ? "book:" + el.vol : isBoard(el) ? "board:" + el.bggId : isGame(el) ? "game:" + el.igdbId : (el.kind === "tv" ? "tv:" : "movie:") + el.tmdbId;
 const looseIds = () => { const inS = new Set(seriesList().flatMap(s => s.items || [])); return Object.keys(S.elements).filter(id => !inS.has(id) && inUni(S.elements[id])); };
 const coverOfCopy = c => c.cover || (S.elements[c.elementId] || {}).poster || null;   // chemin TMDB (pour les images hors ligne)
-function kindOf(el){ return isBook(el) ? "book" : isGame(el) ? "game" : el.animation ? "anim" : el.kind === "tv" ? "tv" : "movie"; }
-const KIND = { book: "Livre", game: "Jeu", movie: "Film", tv: "Série", anim: "Dessin animé" };
+function kindOf(el){ return isBook(el) ? "book" : isBoard(el) ? "board" : isGame(el) ? "game" : el.animation ? "anim" : el.kind === "tv" ? "tv" : "movie"; }
+const KIND = { board: "Jeu de société", book: "Livre", game: "Jeu", movie: "Film", tv: "Série", anim: "Dessin animé" };
 const KINDS = { movie: "Films", tv: "Séries", anim: "Dessins animés" };
 const state = el => owned(el) ? "owned" : el.wish ? "wish" : el.noPhys ? "nophys" : "missing";
 
@@ -901,10 +936,10 @@ function parseFile(d){
 function counts(data){
   const els = Object.values(data.elements), cps = Object.values(data.copies);
   const ownedIds = new Set(cps.flatMap(c => { const it = ((data.editions || {})[c.editionId] || {}).items; return Array.isArray(it) && it.length ? it : [c.elementId]; }));
-  return { films: els.length, games: els.filter(isGame).length, books: els.filter(isBook).length, bcopies: cps.filter(c => isBook(data.elements[c.elementId])).length, gcopies: cps.filter(c => isGame(data.elements[c.elementId])).length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
+  return { films: els.length, games: els.filter(isGame).length, books: els.filter(isBook).length, boards: els.filter(isBoard).length, plays: els.reduce((n, e) => n + (isBoard(e) ? (e.plays || []).length : 0), 0), jcopies: cps.filter(c => isBoard(data.elements[c.elementId])).length, bcopies: cps.filter(c => isBook(data.elements[c.elementId])).length, gcopies: cps.filter(c => isGame(data.elements[c.elementId])).length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
     k4: cps.filter(c => c.format === "4k").length, dvd: cps.filter(c => c.format === "dvd").length, wish: els.filter(e => e.wish).length, series: Object.keys(data.series).length, cards: Object.values(data.series).filter(isCards).reduce((n, s) => n + gotOf(s).length, 0), seal: Object.values(data.series).filter(isCards).reduce((n, s) => n + sealedOf(s).length, 0) };
 }
-const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}${c.seal ? `, ${plural(c.seal, "objet scellé", "objets scellés")}` : ""}`;
+const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0) - (c.boards || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}${c.boards ? `, ${plural(c.boards, "jeu de société", "jeux de société")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}${c.jcopies ? `, ${plural(c.jcopies, "jeu de société", "jeux de société")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}${c.seal ? `, ${plural(c.seal, "objet scellé", "objets scellés")}` : ""}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
 const hasAny = () => Object.keys(S.elements).length > 0 || Object.keys(S.series).length > 0;
 function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
@@ -931,7 +966,7 @@ async function replaceAll(data, why){
 async function verifyOnline(expected){
   const got = {}; for (const c of COLS) got[c] = await api.serverDocs(user.uid, c);
   const c = counts(got), e = counts(expected);
-  return { ok: c.films === e.films && c.cards === e.cards && c.seal === e.seal && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
+  return { ok: c.films === e.films && c.plays === e.plays && c.cards === e.cards && c.seal === e.seal && c.copies === e.copies && c.wish === e.wish && c.series === e.series, c };
 }
 
 /* Firestore refuse un envoi de plus de 10 Mo (et 500 écritures) : on découpe bien avant */
@@ -944,7 +979,8 @@ function packs(ops, max = 6e6){
 /* ---------- Copies de sécurité ---------- */
 const PART = 800000;
 async function makeBackup(label){
-  const str = JSON.stringify(exportData(true)), id = "b" + Date.now(), n = Math.ceil(str.length / PART) || 1;
+  let at = Date.now(); while (S.backups["b" + at]) at++;   // deux copies dans la même milliseconde : jamais l'une sur l'autre
+  const str = JSON.stringify(exportData(true)), id = "b" + at, n = Math.ceil(str.length / PART) || 1;
   const ops = [];
   for (let i = 0; i < n; i++) ops.push({ type: "set", col: "backupParts", id: `${id}_${i}`, data: { d: str.slice(i * PART, (i + 1) * PART) } });
   ops.push({ type: "set", col: "backups", id, data: { at: Date.now(), label: label || "Copie de la semaine", n, counts: counts(snapshot()) } });
@@ -997,7 +1033,8 @@ async function afterServer(){
   }
   if (!DEMO && hasAny() && settings().v113 && !settings().v116) { try { await makeBackup("Avant Précieux 1.16"); await saveSettings({ v116: Date.now() }); } catch(e){ console.error(e); } }
   if (!DEMO && hasAny() && !settings().v118) { try { if (decks().length) await makeBackup("Avant Précieux 1.18"); await saveSettings({ v118: Date.now() }); refreshDecks(); } catch(e){ console.error(e); } }
-  resolvePosters(); scheduleRender();
+  if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now() }); } catch(e){ console.error(e); } }
+  loadCaps().then(() => { resolvePosters(); enrichBoards(); }); if (boardEls().length || uni() === "boards") boardCat().catch(() => {}); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (et rangement automatique de tout ce que j'ai)
   setTimeout(() => enrichGames().then(refreshAutoSagas).then(refreshGameSagas).then(sweepSagas).then(refreshBookSagas).catch(e => console.error(e)).then(() => { troOn = true; checkTrophies(); }), 1500);
@@ -1046,6 +1083,10 @@ async function keepCovers(){
     }
     if (isBook(g)) {   // couverture de la BnF (image automatique, remplaçable)
       try { const im = await fetchCover(eansOf(g, c)); if (im) await keep(c.id, im, "tmdb", null); } catch(e){ if (!navigator.onLine) break; }
+      continue;
+    }
+    if (isBoard(g)) {   // image de BoardGameGeek, recopiée en passant par le relais
+      const im = g.bimg && caps.bgg && String(g.bimg).split("geekdo-images.com/")[1]; if (im) try { await keep(c.id, await toJpeg(RELAIS + "/bimg/" + im), "tmdb", null); } catch(e){ console.warn("image du jeu non recopiée", c.id); }
       continue;
     }
     const p = coverOfCopy(c); if (!p) continue;
@@ -1137,7 +1178,7 @@ async function eanFromPhoto(file){
 }
 
 /* Écran du scanner. mode : { for: "add" } ou { for: "complete", copyId } */
-const SCANMSG = "Place une carte dans le cadre, ou vise un code-barres (livre, film, jeu, booster…).";
+const SCANMSG = "Place une carte dans le cadre, ou vise un code-barres (film, jeu, livre, booster…).";
 function scanSheet(mode){
   clearTimeout(cam.timer);
   ui.scan = { mode: mode || { for: "add" } };
@@ -1146,7 +1187,7 @@ function scanSheet(mode){
   openSheet(`<h3>Scanner</h3>${c ? `<div class="sub">${esc((S.elements[c.elementId] || {}).title || "")}</div>` : ""}
     <div class="scanbox${c ? "" : " auto"}"><video id="scanVideo" playsinline muted autoplay></video><div class="scanframe"></div></div>
     <div class="sub" id="scanMsg" style="margin-top:8px"${c || vue.G ? "" : " data-wait=\"1\""}>${c ? "" : vue.G ? SCANMSG : "Je prépare la reconnaissance des cartes (une seule fois)…"}</div>${c ? "" : `<div id="cscan">${cscanHtml()}</div>`}
-    ${c ? "" : `<button class="chaint" id="chainT" data-act="chainTog" role="switch" aria-checked="${chainOn()}"><span>Ajout direct (cartes et livres)</span><span class="sw ${chainOn() ? "on" : ""}"></span></button><div id="sess">${sessionBar()}${chainMiss()}</div>`}
+    ${c ? "" : `<button class="chaint" id="chainT" data-act="chainTog" role="switch" aria-checked="${chainOn()}"><span>Ajout direct, sans confirmer</span><span class="sw ${chainOn() ? "on" : ""}"></span></button><div id="sess">${sessionBar()}${chainMiss()}</div>`}
     <div class="codein"><button class="ic" data-act="scanPhoto" aria-label="Prendre une photo du code">${ICON.photo}</button><input class="field" id="scanCode" inputmode="numeric" placeholder="Ou tape le code" autocomplete="off"><button class="btn gold" data-act="scanCodeOk">OK</button></div>
     ${c ? `<button class="btn" data-act="editCopy" data-id="${esc(c.id)}">← Retour</button>` : `<button class="btn" data-act="manualAdd">Ajout manuel</button>`}`);
   startCamera();
@@ -1155,7 +1196,7 @@ function scanSheet(mode){
 /* Collection de l'objet scanné : reconnue par le code, sinon celle affichée */
 const sUni = () => (ui.scan && ui.scan.uni) || (uni() === "books" ? "films" : uni());
 /* Code inconnu : on peut toujours corriger la catégorie */
-const uniSeg = () => `<div class="seg seg2" style="margin:4px 0 10px">${[["films", "Film ou série"], ["games", "Jeu vidéo"]].map(([v, l]) => `<button class="${sUni() === v ? "on" : ""}" data-act="scanUni" data-v="${v}">${l}</button>`).join("")}</div>`;
+const uniSeg = cur => `<div class="seg seg3" style="margin:4px 0 10px">${[["films", "Film, série"], ["games", "Jeu vidéo"], ["boards", "Jeu de société"]].map(([v, l]) => `<button class="${(cur || sUni()) === v ? "on" : ""}" data-act="scanUni" data-v="${v}">${l}</button>`).join("")}</div>`;
 /* Objet ajouté : retour au scanner (ou à la recherche) pour enchaîner */
 function afterAdd(cid, msg){
   const c = S.copies[cid], el = c && S.elements[c.elementId], scanned = ui.scan && ui.scan.ean;
@@ -1168,11 +1209,11 @@ function mineLike(el, fmt, seasons = []){
   return el && copiesOf(el.id).find(c => c.format === fmt && (el.kind !== "tv" || seasons.length && seasons.every(n => seasonsOf(c).includes(n)))) || null;
 }
 /* Sinon : ce que j'ai de ce titre (« Tu l'as en Blu-ray ») */
-const haveTag = el => el && owned(el) ? `<span class="mine warn">Tu l'as en ${esc([...new Set(copiesOf(el.id).map(c => c.format === "4k" ? "4K" : (FMT[c.format] || {}).label))].join(" et "))}</span>` : "";
+const haveTag = el => isBoard(el) && owned(el) ? `<span class="mine warn">Tu l'as déjà</span>` : el && owned(el) ? `<span class="mine warn">Tu l'as en ${esc([...new Set(copiesOf(el.id).map(c => c.format === "4k" ? "4K" : (FMT[c.format] || {}).label))].join(" et "))}</span>` : "";
 function haveSheet(c, ean){
   stopCamera(); const el = S.elements[c.elementId]; ui.sheet = { type: "dup", id: c.id };
   openSheet(`<h3>Tu l'as déjà</h3>
-    <button class="copyrow" style="width:100%;text-align:left" data-act="openCopy" data-id="${esc(c.id)}"><div class="film"><div class="art">${imgTag(copySrc(c), titleOf(c))}</div></div><div class="ct"><b>${esc(titleOf(c))}</b><span class="objline" style="margin:0">${esc(objLine(c))}${!isBox(c) && el && el.rating ? ` · ★ ${nf(el.rating)}` : ""}</span></div></button>
+    <button class="copyrow" style="width:100%;text-align:left" data-act="openCopy" data-id="${esc(c.id)}"><div class="film${isBoard(el) ? " sq" : ""}"><div class="art">${artOf(el, copySrc(c), titleOf(c))}</div></div><div class="ct"><b>${esc(titleOf(c))}</b><span class="objline" style="margin:0">${esc(objLine(c))}${!isBox(c) && el && el.rating ? ` · ★ ${nf(el.rating)}` : ""}</span></div></button>
     <button class="btn gold" data-act="scanAdd">Scanner le suivant</button>
     ${edOf(c).barcode ? "" : `<button class="btn" data-act="dupLink" data-v="${esc(ean)}">C'est mon exemplaire</button>`}
     <button class="btn" data-act="dupAdd" data-v="${esc(ean)}">C'est une autre édition</button>`);
@@ -1181,8 +1222,10 @@ function haveSheet(c, ean){
 async function onEan(ean){
   const mode = (ui.scan && ui.scan.mode) || { for: "add" };
   ui.scan = { mode, ean };
-  if (mode.for === "complete" && S.copies[mode.copyId] && isBook(S.elements[S.copies[mode.copyId].elementId])) {
-    const c = S.copies[mode.copyId]; put("editions", { ...edOf(c), id: c.editionId, barcode: ean }); toast("Code enregistré ✓"); return editCopySheet(c.id); }
+  if (mode.for === "complete" && S.copies[mode.copyId] && ["books", "boards"].includes(uniOf(S.elements[S.copies[mode.copyId].elementId]))) {
+    const c = S.copies[mode.copyId]; put("editions", { ...edOf(c), id: c.editionId, barcode: ean }); toast("Code enregistré ✓");
+    const e = S.elements[c.elementId]; if (isBoard(e) && e.bggId && caps.board) shareBody(ean, { title: e.title, format: c.format, box: "standard", publisher: edOf(c).publisher || "", year: e.year }, { id: e.bggId, kind: "board" }).then(y => basePost("/edition", y)).catch(() => {});
+    return editCopySheet(c.id); }
   if (mode.for === "complete"){
     const c = S.copies[mode.copyId]; if (!c) return closeSheet();
     const ed = S.editions[c.editionId] || { elementId: c.elementId, format: c.format };
@@ -1200,6 +1243,7 @@ async function onEan(ean){
   try { ed = await baseGet(ean); } catch(e){ offline = true; }
   if (!ui.scan || ui.scan.ean !== ean) return;
   ui.scan.ed = ed;
+  if (mode.for === "add" && ed && (JT[ed.format] || (ed.tmdb || []).some(t => t.kind === "board"))) { await boardCat().catch(() => {}); const t = (ed.tmdb || [])[0], g = t && await boardById(t.id, ed.title); if (!ui.scan || ui.scan.ean !== ean) return; return boardScan(ean, { publisher: ed.publisher }, g ? { ...g, title: ed.title || g.title } : { id: 0, title: ed.title, mn: 0, mx: 0, t1: 0, t2: 0, ext: ed.format === "jdx" }); }
   if (mode.for === "add" && ed) ui.scan.uni = (ed.tmdb || []).some(t => t.kind === "game") ? "games" : "films";
   if (mode.for === "complete") return ed ? completeFoundSheet() : shareSheet(offline);
   if (ed) {
@@ -1208,7 +1252,8 @@ async function onEan(ean){
     return m ? haveSheet(m, ean) : foundSheet();
   }
   if (mode.for === "add" && zMem(ean)) { const o = await zObj(zMem(ean)).catch(() => null); if (o) { scanSheet({ for: "add" }); cam.zl = ean; cam.zt = Date.now(); return sealSeen(o, ean); } }
-  if (mode.for === "add" && !offline) { const lk = await baseLookup(ean).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; ui.scan.lk = lk; if (tcgLike(lk)) return zCodeSheet(ean, lk); }
+  if (mode.for === "add" && !offline) { const lk = await baseLookup(ean).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; ui.scan.lk = lk; await boardCat().catch(() => {}); if (!ui.scan || ui.scan.ean !== ean) return; if (boardLike(ean, lk)) return boardScan(ean, lk); if (tcgLike(lk)) return zCodeSheet(ean, lk);
+    if (uni() === "boards" && lk && lk.found && (lk.kind || lk.format || lk.platform)) ui.scan.uni = lk.kind === "game" || !lk.kind && lk.platform && !lk.format ? "games" : "films"; }
   ui.scan.auto = offline ? "" : "wait";
   contributeSheet(offline);
   if (!offline) autoFill(ean);
@@ -1234,8 +1279,9 @@ function contributeSheet(offline){
   const s = ui.scan; ui.sheet = { type: "contribute" };
   if (offline !== undefined) s.offline = !!offline;
   if (sUni() === "games") return gameContribSheet();
+  if (sUni() === "boards" && s.ean) return startBoard({ ean: s.ean, q: s.q || "" });
   s.fmt = s.fmt || ""; s.box = s.box || "standard"; s.films = s.films || []; s.seasons = s.seasons || [];
-  const noKey = !settings().tmdbKey, fix = !!s.ed, manual = !s.ean, coffret = s.box === "coffret";
+  const noKey = !tmOk(), fix = !!s.ed, manual = !s.ean, coffret = s.box === "coffret";
   const one = s.films[0], tv = !coffret && one && one.media_type === "tv";
   const thumb = r => `<div class="film"><div class="art">${imgTag(r.poster_path ? IMG + "w92" + r.poster_path : null, r.title)}</div></div>`;
   const search = noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>`
@@ -1311,6 +1357,7 @@ async function autoFill(ean){
   const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
   // Film ou jeu ? Le code décide, sauf si j'ai déjà choisi moi-même
   const touched = s.films && s.films.length || s.fmt || s.game || s.uniSet, game = res && (res.kind === "game" || !res.kind && res.platform && !res.format);
+  if (ui.sheet && ui.sheet.type === "bnew") return;
   if (!touched && game) { s.uni = "games"; return gameAutoFill(ean, res.game ? { ...res.game, alt: res.query } : null); }
   if (!touched && res && res.found && (res.kind === "film" || res.format)) s.uni = "films";
   if (sUni() === "games") return gameAutoFill(ean, res && res.game ? { ...res.game, alt: res.query } : null);
@@ -1322,7 +1369,7 @@ async function autoFill(ean){
   s.auto = "found";
   const box = $("#scanQ"), typed = box && box.value.trim();
   if (typed) s.q = box.value;
-  if (s.films.length || typed || !settings().tmdbKey) return redraw();
+  if (s.films.length || typed || !tmOk()) return redraw();
   // Recherche TMDB : la requête entière, puis en retirant le dernier mot (2 essais de plus)
   const words = res.query.split(/\s+/).filter(Boolean);
   let list = [], q = res.query;
@@ -1394,7 +1441,7 @@ async function addOwned(elId, f, ean, coverShared, more = {}){
 async function shareBody(ean, f, tms, coverImg, seasons){
   const list = (Array.isArray(tms) ? tms : [tms]).filter(t => t && t.id);
   const s = Array.isArray(seasons) && seasons.length ? seasons : null;
-  return { ean, title: f.title, tmdb: list.map(t => ({ id: t.id, kind: ["tv", "game"].includes(t.kind) ? t.kind : "movie", ...(t.kind === "tv" && s ? { s } : {}) })),
+  return { ean, title: f.title, tmdb: list.map(t => ({ id: t.id, kind: ["tv", "game", "board"].includes(t.kind) ? t.kind : "movie", ...(t.kind === "tv" && s ? { s } : {}) })),
     format: f.format, box: f.box, label: f.label, publisher: f.publisher, discs: f.discs, year: f.year, cover: coverImg || undefined };
 }
 /* Saisons d'une fiche de la Base : champ « s » de la série, sinon lues dans le nom de l'édition (« Saison 2 », « Saisons 1 à 3 ») */
@@ -1542,6 +1589,7 @@ const AUTH_ERR = {
 const imgTag = (src, title) => src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" data-t="${esc(title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.dataset.t}))">` : `<div class="ph">${esc(title)}</div>`;
 function badgeOf(fm, el){
   if (isBook(el)) return el.vol != null ? `<div class="badge vol">${el.vol}</div>` : "";
+  if (isBoard(el)) return "";
   const gp = GPK.filter(f => fm.includes(f));
   if (gp.length) return `<div class="badge" style="background:${GP[gp[0]].bg};color:${GP[gp[0]].ink}">${gp.slice(0, 2).map(f => GP[f].short).join(" + ")}${gp.length > 2 ? " +" : ""}</div>`;
   const u = FMTS.filter(f => fm.includes(f));
@@ -1549,15 +1597,15 @@ function badgeOf(fm, el){
   if (u.length) return `<div class="badge ${FMT[u[0]].cls}">${FMT[u[0]].badge}</div>`; return "";
 }
 /* Sur une jaquette : œil (ou manette) si vu / joué, et ma note */
-const seenIcon = el => isBook(el) ? PIC.book : isGame(el) ? PIC.pad : ICON.eye;
+const seenIcon = el => isBook(el) ? PIC.book : isBoard(el) ? PIC.dice : isGame(el) ? PIC.pad : ICON.eye;
 function marks(el, c){
-  const s = c ? seenCopy(c) : isDone(el), n = c && isBox(c) ? 0 : el.rating || 0;
-  return s || n ? `<div class="mk">${s ? `<i>${seenIcon(el)}</i>` : "<span></span>"}${n ? `<b>★ ${nf(n)}</b>` : ""}</div>` : "";
+  const s = c ? seenCopy(c) : isDone(el), n = c && isBox(c) ? 0 : el.rating || 0, k = isBoard(el) ? (el.plays || []).length : 0;
+  return s || n ? `<div class="mk">${s ? `<i${k > 1 ? ' class="w"' : ""}>${seenIcon(el)}${k > 1 ? k : ""}</i>` : "<span></span>"}${n ? `<b>★ ${nf(n)}</b>` : ""}</div>` : "";
 }
 function filmCase(el, act = true, size = "w185"){
   const fm = fmtsOf(el), st = state(el), n = copiesOf(el.id).length;
-  return `<div class="film ${st === "owned" ? "" : "missing"}${st === "nophys" ? " nophys" : ""}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
-    <div class="art">${isBook(el) ? bookArt(elSrc(el, size), el) : imgTag(elSrc(el, size), el.title)}</div>${badgeOf(fm, el)}${st === "nophys" ? '<div class="np">Pas en physique</div>' : ""}${el.wish && st !== "owned" ? `<div class="star">${ICON.heart}</div>` : ""}${n > 1 ? `<div class="cnt">${n}</div>` : ""}${act ? marks(el) : ""}</div>`;
+  return `<div class="film ${isBoard(el) ? "sq " : ""}${st === "owned" ? "" : "missing"}${st === "nophys" ? " nophys" : ""}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
+    <div class="art">${artOf(el, elSrc(el, size))}</div>${badgeOf(fm, el)}${st === "nophys" ? '<div class="np">Pas en physique</div>' : ""}${el.wish && st !== "owned" ? `<div class="star">${ICON.heart}</div>` : ""}${n > 1 ? `<div class="cnt">${n}</div>` : ""}${act ? marks(el) : ""}</div>`;
 }
 const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && st.d && st.src && st.src !== "tmdb") || !!c.coverShared; };
 /* Une case d'étagère = un objet que je possède. Steelbook : bandeau métal. */
@@ -1565,6 +1613,7 @@ function copyCase(c, size = "w185", act = true){
   if (c.pile) return pileCase(c);
   const el = S.elements[c.elementId]; if (!el) return "";
   if (isBook(el)) return `<div class="c3 bk real" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}><div class="art">${bookArt(copySrc(c, size), el, isBox(c) ? titleOf(c) : "")}</div><div class="spine"></div><div class="gloss"></div>${act ? marks(el, c) : ""}</div>`;
+  if (isBoard(el)) { const n = el.ext ? 0 : extsOf(el).filter(owned).length; return `<div class="c3 bg real" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}><div class="art">${boardArt(copySrc(c, size), el)}</div><div class="spine"></div><div class="gloss"></div>${n && act ? `<div class="cnt" aria-label="${plural(n, "extension")}">+${n}</div>` : ""}${act ? marks(el, c) : ""}</div>`; }
   const f = FMT[c.format] || FMT.bd, steel = boxOf(c) === "steelbook";
   // Vraie jaquette (collée ou photo) : elle montre déjà le haut du boîtier → pas de bandeau ni de pastille ajoutés
   const real = isRealCover(c);
@@ -1599,11 +1648,12 @@ const SORTS = [
   ["watch", "Par saga"], ["recent", "Derniers ajouts"], ["rating", "Mes notes"], ["title", "A → Z"], ["titleDesc", "Z → A"],
   ["yearDesc", "Récents"], ["yearAsc", "Anciens"], ["todo", "Pas encore vus"], ["format", "4K d'abord"], ["director", "Réalisateur"]
 ];
+const SORTS_J = [["title", "A → Z"], ["recent", "Derniers ajouts"], ["rating", "Mes notes"], ["plays", "Les plus joués"], ["dusty", "Pas sortis depuis longtemps"], ["todo", "Pas encore joués"], ["nb", "Nombre de joueurs"], ["time", "Durée"], ["yearDesc", "Récents"], ["yearAsc", "Anciens"]];
 /* v1.9 : chaque catégorie garde son propre tri, pour les films et pour les jeux */
 const SORT_DEF = { shelf: "watch", director: "yearDesc", actor: "yearDesc", decade: "yearDesc", pub: "title", platform: "title", genre: "title", type: "title", wish: "recent" };
 const sortKey = () => ui.tab === "wish" ? "wish" : uni() + "_" + ui.view;
 const curSort = () => (settings().sorts || {})[sortKey()] || (ui.tab !== "wish" && ui.view === "shelf" && uni() === "films" && settings().sort) || defSort();
-const defSort = () => uni() === "books" && ui.tab !== "wish" ? "title" : SORT_DEF[ui.tab === "wish" ? "wish" : ui.view] || "title";
+const defSort = () => ["books", "boards"].includes(uni()) && ui.tab !== "wish" ? "title" : SORT_DEF[ui.tab === "wish" ? "wish" : ui.view] || "title";
 /* Compare deux films selon le tri choisi */
 function cmpEls(a, b, pos){
   const t = (x, y) => x.title.localeCompare(y.title, "fr", { sensitivity: "base", numeric: true });
@@ -1613,6 +1663,10 @@ function cmpEls(a, b, pos){
     case "yearDesc": return (b.year || 0) - (a.year || 0) || t(a, b);
     case "yearAsc": return (a.year || 0) - (b.year || 0) || t(a, b);
     case "recent": return lastAdded(b) - lastAdded(a);
+    case "plays": return (b.plays || []).length - (a.plays || []).length || t(a, b);
+    case "dusty": { const l = e => Math.max(0, ...(e.plays || []).map(p => p.at)); return l(a) - l(b) || t(a, b); }
+    case "nb": return ((a.mx || 99) - (b.mx || 99)) || t(a, b);
+    case "time": return ((a.t2 || 9999) - (b.t2 || 9999)) || t(a, b);
     case "rating": return (b.rating || 0) - (a.rating || 0) || t(a, b);
     case "todo": return (isDone(a) ? 1 : 0) - (isDone(b) ? 1 : 0) || t(a, b);
     case "format": if (isBook(a)) return BTK.indexOf(a.btype) - BTK.indexOf(b.btype) || t(a, b); if (isGame(a)) { const k = el => { const i = GPK.findIndex(f => fmtsOf(el).includes(f)); return i < 0 ? 99 : i; }; return k(a) - k(b) || t(a, b); } return (fmtsOf(b).includes("4k") ? 1 : 0) - (fmtsOf(a).includes("4k") ? 1 : 0) || t(a, b);
@@ -1632,6 +1686,8 @@ function shelfBody(){
   if (ui.filter === "top") list = list.filter(c => contentsOf(c).some(e => (e.rating || 0) >= 4));
   if (ui.box) list = list.filter(c => boxOf(c) === ui.box);
   if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode].some(t => norm(t).includes(norm(ui.q))));
+  // Une extension se range avec son jeu (« +2 » sur la boîte), sauf si je les demande ou si je cherche
+  if (uni() === "boards" && !ui.q && ui.fmt !== "jdx") list = list.filter(c => !tucked(S.elements[c.elementId]));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || (seasonsOf(a)[0] || 0) - (seasonsOf(b)[0] || 0) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
   if (!list.length && !ui.q && ["todo", "done", "top"].includes(ui.filter)) return emptyMsg();
   // En magasin : ce que j'ai, puis ce que je connais sans l'avoir (manquants, souhaits), sinon « tu ne l'as pas »
@@ -1642,7 +1698,7 @@ function shelfBody(){
       + (other.length ? `<section class="saga glass"><div class="saga-head"><h2>${list.length ? "Pas encore" : "Dans tes sagas et souhaits"}</h2></div>${shelves(other, true)}</section>` : "") + (list.length ? "" : lookBtn());
   }
   if (!list.length && (ui.box || ui.filter !== "all" || ui.fmt)) return emptyMsg();
-  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ton premier ${{ games: "jeu", books: "livre" }[uni()] || "disque"}.</div></div>`;
+  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ton premier ${{ games: "jeu", boards: "jeu", books: "livre" }[uni()] || "disque"}.</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
 
@@ -1650,7 +1706,7 @@ function shelfBody(){
 const G_ = { mine: "Mon ordre", maker: "Constructeur", recent: "Récents", old: "Anciens", progress: "Les plus complets", owned: "Les plus fournis", rating: "Mieux notés", name: "A → Z" };
 const GSORTS = Object.fromEntries(Object.entries({ collection: "mine progress owned rating name", director: "owned rating progress recent name", actor: "owned rating progress recent name",
   platform: "maker owned rating name", pub: "owned rating name", genre: "owned rating name", decade: "recent old owned rating", type: "owned rating name" }).map(([k, v]) => [k, v.split(" ").map(x => [x, G_[x]])]));
-const gkey = by => ({ games: "g_", books: "b_" }[uni()] || "") + by;
+const gkey = by => ({ games: "g_", boards: "j_", books: "b_" }[uni()] || "") + by;
 const gsortOf = by => (settings().gsort || {})[gkey(by)] || (uni() === "books" && by === "collection" ? "name" : GSORTS[by][0][0]);   // des dizaines de séries : de A à Z d'office
 function sortGroups(by, out){
   const v = gsortOf(by), got = g => g.els.filter(owned).length, tot = g => countable(g.els).length || 1, avg = g => { const l = g.els.filter(e => e.rating); return l.length ? l.reduce((n, e) => n + e.rating, 0) / l.length : 0; };
@@ -1667,6 +1723,7 @@ function sortGroups(by, out){
 /* Groupes de « Classer par » */
 const VIEWS_G = [["shelf", "Étagère"], ["collection", "Sagas"], ["platform", "Consoles"], ["director", "Studios"], ["genre", "Genres"], ["decade", "Années"]];
 const VIEWS_B = [["shelf", "Étagère"], ["collection", "Séries"], ["director", "Auteurs"], ["pub", "Éditeurs"], ["decade", "Années"]];
+const VIEWS_J = [["shelf", "Étagère"], ["plays", "Parties"], ["genre", "Genres"], ["director", "Auteurs"], ["decade", "Années"]];
 const GROUPS = [["collection", "Saga"], ["director", "Réalisateur"], ["actor", "Acteur"], ["type", "Type"], ["decade", "Année"]];
 function groupsOf(by){
   const out = [];
@@ -1678,11 +1735,12 @@ function groupsOf(by){
   }
   const m = new Map(), add = (k, el) => { if (!m.has(k)) m.set(k, []); m.get(k).push(el); };
   uniEls().forEach(el => {
+    if (isBoard(el) && tucked(el)) return;
     if (by === "platform") (owned(el) ? fmtsOf(el).map(f => GP[f] ? f : "autre") : ["_none"]).forEach(k => add(k, el));
     else if (by === "genre") (genresOf(el).length ? genresOf(el) : ["Genre inconnu"]).forEach(k => add(k, el));
     else if (by === "director" && isGame(el)) (gameStudios(el).length ? gameStudios(el) : ["Studio inconnu"]).forEach(d => add(d, el));
     else if (by === "pub") add(el.pub || "Éditeur inconnu", el);
-    else if (by === "director" && isBook(el)) (el.directors && el.directors.length ? el.directors : ["Auteur inconnu"]).forEach(d => add(d, el));
+    else if (by === "director" && (isBook(el) || isBoard(el))) (el.directors && el.directors.length ? el.directors : ["Auteur inconnu"]).forEach(d => add(d, el));
     else if (by === "director") (el.directors && el.directors.length ? el.directors : [el.infoV ? "Réalisateur inconnu" : "En cours de recherche…"]).forEach(d => add(d, el));
     else if (by === "actor") (el.cast || []).forEach(a => add(a, el));
     else if (by === "type") add(KINDS[kindOf(el)], el);
@@ -1735,7 +1793,7 @@ function groupBody(by){
   const gs = groupsOf(by), films = uni() === "films";
   if (by === "actor" && !Object.values(S.elements).some(el => el.cast)) return `<div class="empty">Les acteurs arrivent…</div>`;
   let body = by === "platform" && gsortOf(by) === "maker" ? makersBody(gs) : gs.map(g => section(by, g)).join("");
-  if (!body) body = by === "collection" && !ui.q && ui.filter === "all" ? `<div class="empty">Tes ${uni() === "books" ? "séries" : "sagas"} se créent toutes seules quand tu ajoutes ${{ films: "un film", games: "un jeu", books: "un tome" }[uni()]}.</div>` : emptyMsg();
+  if (!body) body = by === "collection" && !ui.q && ui.filter === "all" ? `<div class="empty">Tes ${uni() === "books" ? "séries" : "sagas"} se créent toutes seules quand tu ajoutes ${{ films: "un film", games: "un jeu", boards: "un jeu", books: "un tome" }[uni()]}.</div>` : emptyMsg();
   if (by === "collection") setTimeout(() => { films ? refreshAutoSagas() : uni() === "books" ? refreshBookSagas() : enrichGames().then(refreshGameSagas); }, 800);
   return body;
 }
@@ -1751,7 +1809,7 @@ function makersBody(gs){
 }
 const emptyMsg = () => ui.q ? `<div class="noown">Tu ne l'as pas.</div>${lookBtn()}` : `<div class="empty">Rien à afficher avec ce filtre.</div>`;
 const lookBtn = () => `<button class="btn padx" data-act="lookFor">${ICON.search.replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px;margin-right:7px"')}Chercher « ${esc(ui.q)} »</button>`;
-function bodyHtml(){ return uni() === "cards" ? cardsBody() : ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
+function bodyHtml(){ return uni() === "cards" ? cardsBody() : uni() === "boards" && ui.view === "plays" ? playsBody() : ui.view === "shelf" ? shelfBody() : groupBody(ui.view); }
 
 const svg = (d, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -1810,8 +1868,8 @@ function onboardingCard(){
 /* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["genre", "Genres"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
-  const games = uni() === "games", books = uni() === "books", cards = uni() === "cards", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
-  const tiles = books ? BTK.filter(n).map(f => [f, BT[f].label]) : games ? GPK.filter(n).map(f => [f, GP[f].label])   // toutes mes consoles, toujours dans le même ordre (la rangée défile)
+  const games = uni() === "games", books = uni() === "books", cards = uni() === "cards", boards = uni() === "boards", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
+  const tiles = boards ? Object.keys(JT).filter(n).map(f => [f, JT[f].label]) : books ? BTK.filter(n).map(f => [f, BT[f].label]) : games ? GPK.filter(n).map(f => [f, GP[f].label])   // toutes mes consoles, toujours dans le même ordre (la rangée défile)
      : [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
   const hasN = notifs().length > 0, custom = false;
   return `
@@ -1823,19 +1881,20 @@ function collectionView(){
     <button class="hbtn glass" data-act="toggleSearch" aria-label="Chercher">${ICON.search}</button>
   </header>
   ${uni() === "films" ? onboardingCard() : ""}
-  <div class="counters">${cards ? cardTiles().map(([k, x]) => `<button class="counter glass${ui.fmt === k ? " on" : ""}" data-act="fmtFilter" data-v="${esc(k)}"><b>${x[1]}</b><span class="gn">${esc(x[0])}</span></button>`).join("") : tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${plogo(f)}</button>`).join("")}</div>
+  <div class="counters">${cards ? cardTiles().map(([k, x]) => `<button class="counter glass${ui.fmt === k ? " on" : ""}" data-act="fmtFilter" data-v="${esc(k)}"><b>${x[1]}</b><span class="gn">${esc(x[0])}</span></button>`).join("") : tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${boards && n(f) > 1 ? plogo(f).replace(JT[f].badge, JT[f].badge + (f === "jds" ? "X" : "S")) : plogo(f)}</button>`).join("")}</div>
   ${!cards && ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   ${ui.box && ui.view === "shelf" ? `<p class="note-g">${esc(BOX[ui.box])} · <button class="linkish" data-act="boxFilter" data-v="${ui.box}">tout voir</button></p>` : ""}
+  ${boards && ui.view !== "plays" && !ui.searchOpen ? tonightBtn() : ""}
   <div class="toolbar">
-    <div class="chips viewchips">${(cards ? VIEWS_C : books ? VIEWS_B : games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
-    <button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>
+    <div class="chips viewchips">${(cards ? VIEWS_C : boards ? VIEWS_J : books ? VIEWS_B : games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
+    ${boards && ui.view === "plays" ? "" : `<button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>`}
   </div>
-  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${cards ? "Carte, numéro, série…" : books ? "Série, titre, auteur, « one piece 43 »…" : games ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
+  ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${cards ? "Carte, numéro, série…" : boards ? "Jeu, extension, auteur, joueur…" : books ? "Série, titre, auteur, « one piece 43 »…" : games ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
   ${!cards && (ui.view !== "shelf" || ["todo", "done", "top"].includes(ui.filter)) && ui.filter !== "all" ? `<p class="note-g">${esc(filterLabel(ui.filter))} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
   <div id="cbody">${bodyHtml()}</div>`;
 }
 const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"]];
-const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "games" ? l.replace("vus", "joués") : uni() === "books" ? l.replace("vus", "lus") : l; };
+const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "games" || uni() === "boards" ? l.replace("vus", "joués") : uni() === "books" ? l.replace("vus", "lus") : l; };
 
 function settingsView(){
   const s = settings(), bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
@@ -1852,11 +1911,11 @@ function settingsView(){
       ${row("import", "Importer un fichier")}
     </div>
     <div class="lgroup glass">
-      ${row("openKey", "Clé TMDB", s.tmdbKey ? "✓" : "à ajouter")}
+      ${row("openKey", "Clé TMDB", s.tmdbKey ? "✓" : caps.tmdb ? "fournie par Précieux ✓" : "à ajouter")}
       ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
       ${row("refetch", "Actualiser les films")}
     </div>
-    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux : IGDB.com · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
+    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux vidéo : IGDB.com · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
   </div>`;
 }
 
@@ -1893,7 +1952,7 @@ function profileView(){
 }
 /* Une collection en un coup d'œil : formats, réalisateur ou studio, genre, décennie */
 function uniCard(u, label){
-  if (u === "cards") return cardUniCard();
+  if (u === "cards") return cardUniCard(); if (u === "boards") return boardUniCard();
   const cps = uniCopies(u); if (!cps.length) return "";
   const g = u === "games", mine = uniEls(u).filter(owned), bk = u === "books", keys = bk ? BTK : g ? GPK : ["4k", "bd", "dvd"], col = f => bk ? BT[f].bg : g ? GP[f].bg : { "4k": "#e3b45c", bd: "#1f6fd8", dvd: "#8a8794" }[f];
   const fm = keys.map(f => [f, cps.filter(c => c.format === f).length]).filter(x => x[1]);
@@ -1908,7 +1967,7 @@ function trophies(){
   const el = Object.values(S.elements), cps = Object.values(S.copies), own = el.filter(owned), F = own.filter(isFilm), G = own.filter(isGame), B = own.filter(isBook), K = cardCount();
   return [["Collectionneur", ICON.shelf, cps.length + K, [10, 50, 150, 500], "objets dans ma collection"], ["Critique", ICON.star, el.filter(e => e.rating).length, [5, 25, 100, 300], "titres notés"],
     ["Complétiste", ICON.check, UNIS.reduce((n, [u]) => n + fullSagas(u), 0) + fullDecks(), [1, 3, 10, 25], "sagas complètes"], K && ["Dresseur de classeurs", ICON.deck.replace(/ style="[^"]*"/, ""), K, [50, 250, 1000, 3000], "cartes"], F.length && ["Cinéphile", ICON.eye, F.filter(isDone).length, [10, 50, 150, 400], "films et séries vus"],
-    G.length && ["Joueur", PIC.pad, G.filter(isDone).length, [5, 20, 60, 150], "jeux joués"], B.length && ["Lecteur", PIC.book, B.filter(isDone).length, [10, 50, 200, 500], "livres lus"], F.length && ["Ultra HD", PIC.disc, cps.filter(c => c.format === "4k").length, [5, 20, 60, 150], "4K"],
+    G.length && ["Joueur", PIC.pad, G.filter(isDone).length, [5, 20, 60, 150], "jeux joués"], allPlays().length && ["Maître du jeu", PIC.dice, allPlays().length, [5, 25, 100, 300], "parties jouées"], B.length && ["Lecteur", PIC.book, B.filter(isDone).length, [10, 50, 200, 500], "livres lus"], F.length && ["Ultra HD", PIC.disc, cps.filter(c => c.format === "4k").length, [5, 20, 60, 150], "4K"],
     ["Métal", ICON.gbox, cps.filter(c => boxOf(c) === "steelbook").length, [1, 5, 15, 40], "steelbooks"], ["Éclectique", ICON.mask, new Set(own.flatMap(genresOf)).size, [5, 10, 15, 20], "genres différents"]]
     .filter(Boolean).map(([name, ic, n, st, what]) => { const lv = Math.max(st.filter(x => n >= x).length, (profile().tro || {})[name] || 0); return { name, ic, n, what, st, lv, next: st[lv] || 0 }; });
 }
@@ -1994,7 +2053,7 @@ const wishSorts = [["recent", "Derniers ajoutés"], ["title", "Titre A → Z"], 
 const wishCell = c => `<div class="ccell"><div class="film card${c.z ? " seal" : ""}${c.z && c.q > 1 ? " pile" : ""}" data-act="cardOpen" data-id="${esc(c.s.id)}" data-v="${esc(c.id)}" role="button" aria-label="${esc(c.z ? zName(c) + " " + c.s.name : c.t || c.n)}">${cardArt(cSrc(c.s, c), c)}${cMarks(c)}</div><small><b>${esc(c.z ? zName(c) : cNum(c.n))}</b> ${esc(c.z ? "" : c.t || c.s.name)}</small>${c.z ? `<small>${esc(dName(c.s))}</small>` : ""}</div>`;
 function wishView(){
   const secs = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => cmpEls(a, b, {})); return els.length ? `<div class="sech"><b>${l}</b><span class="prog">${els.length}</span></div>
-    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${isBook(el) ? bookArt(elSrc(el), el) : imgTag(elSrc(el), el.title)}</div><div class="star">${ICON.heart}</div></div><small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small>${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">autre édition</small>` : ""}</div>`).join("")}</div>` : ""; }).join("") + (W => { const grid = l => l.length ? `<div class="cgrid" style="padding:0;margin-top:8px">${l.map(wishCell).join("")}</div>` : "", z = W.filter(c => c.z); return W.length ? `<div class="sech"><b>Cartes à collectionner</b><span class="prog">${qSum(W)}</span></div>${grid(W.filter(c => !c.z))}${z.length ? `<div class="subh">Objets scellés</div>${grid(z)}` : ""}` : ""; })(cardWishes());
+    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film${isBoard(el) ? " sq" : ""}" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${artOf(el, elSrc(el))}</div><div class="star">${ICON.heart}</div></div><small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small>${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">autre édition</small>` : ""}</div>`).join("")}</div>` : ""; }).join("") + (W => { const grid = l => l.length ? `<div class="cgrid" style="padding:0;margin-top:8px">${l.map(wishCell).join("")}</div>` : "", z = W.filter(c => c.z); return W.length ? `<div class="sech"><b>Cartes à collectionner</b><span class="prog">${qSum(W)}</span></div>${grid(W.filter(c => !c.z))}${z.length ? `<div class="subh">Objets scellés</div>${grid(z)}` : ""}` : ""; })(cardWishes());
   return `<header class="hero">
     ${meBtn()}
     <h1 class="brand">Souhaits</h1>${secs ? `<button class="hbtn glass" data-act="openSort" aria-label="Trier">${ICON.sort}</button>` : ""}</header>
@@ -2020,7 +2079,7 @@ function refreshSheet(passive){
   openSheet.passive = !!passive; try { sheetAgain(passive); } finally { openSheet.passive = false; }
 }
 function sheetAgain(passive){
-  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "quick") quickSheet(ui.sheet.id); else if (ui.sheet.type === "copy") reCopy(); else if (ui.sheet.type === "saga" && !(document.activeElement && /sagaName|sagaSub/.test(document.activeElement.id))) sagaSheet(ui.sheet.id); else if (ui.sheet.type === "group") groupSheet(ui.sheet.by, ui.sheet.id); else if (ui.sheet.type === "backups") backupsSheet(); else if (ui.sheet.type === "notifs") notifSheet(); else if (ui.sheet.type === "add" && passive) renderResults(); else if (ui.sheet.type === "boxAdd" && passive) renderBoxResults();
+  if (ui.sheet.type === "el") elSheet(ui.sheet.id); else if (ui.sheet.type === "quick") quickSheet(ui.sheet.id); else if (ui.sheet.type === "copy") reCopy(); else if (ui.sheet.type === "tonight") tonightSheet(); else if (ui.sheet.type === "play") rePlay(); else if (ui.sheet.type === "binfo") boardInfoSheet(ui.sheet.id); else if (ui.sheet.type === "saga" && !(document.activeElement && /sagaName|sagaSub/.test(document.activeElement.id))) sagaSheet(ui.sheet.id); else if (ui.sheet.type === "group") groupSheet(ui.sheet.by, ui.sheet.id); else if (ui.sheet.type === "backups") backupsSheet(); else if (ui.sheet.type === "notifs") notifSheet(); else if (ui.sheet.type === "add" && passive) renderResults(); else if (ui.sheet.type === "boxAdd" && passive) renderBoxResults();
 }
 
 
@@ -2048,6 +2107,7 @@ function persoBlock(el, c){
   const lab = (b, l) => `<span class="icw">${b}<small>${l}</small></span>`;
   const stars = starsHtml(n);
   const heart = have ? "" : ic("wish", "", ICON.heart, "Souhait", el.wish);
+  if (isBoard(el)) return `<div class="perso">${lab(ic("done", "", PIC.dice, "Joué", isDone(el)), "Joué")}${c ? lab(ic("whole", "", ICON.gbox, "Boîte complète", !c.incomplete), "Complet") : lab(ic("wish", "", ICON.heart, "Souhait", el.wish), "Souhait")}<span class="brk"></span>${stars}</div>`;
   if (g && c) return `<div class="perso">${lab(ic("done", "", PIC.pad, "Joué", on), "Joué")}${lab(ic("miss", "boite", ICON.gbox, "Boîte", !missOf(c).includes("boite")), "Boîte")}${lab(ic("miss", "notice", ICON.book, "Notice", !missOf(c).includes("notice")), "Notice")}<span class="brk"></span>${stars}</div>`;
   return `<div class="perso">${ic("done", "", seenIcon(el), g ? "Joué" : isBook(el) ? "Lu" : "Vu", on)}${heart}${stars}</div>`;
 }
@@ -2057,7 +2117,7 @@ function quickSheet(id){
   ui.sheet = { type: "quick", id, el: el.id };
   const line = c ? objLine(c) : owned(el) ? fmtsOf(el).map(f => (FMT[f] || {}).label).filter(Boolean).join(" · ") : String(el.year || "");
   openSheet(`<div class="quick">${c ? copyCase(c, "w185", false) : filmCase(el, false)}<div><h3>${esc(c ? titleOf(c) : el.title)}</h3><div class="objline">${esc(line)}</div></div></div>
-    ${c && isBox(c) ? boxRows(c) : persoBlock(el, c || (owned(el) && directOf(el.id).length === 1 ? directOf(el.id)[0] : null))}`);
+    ${isBoard(el) ? `<button class="btn gold bplay" data-act="played" data-id="${esc(el.id)}">${PIC.dice}On y a joué</button>` : ""}${c && isBox(c) ? boxRows(c) : persoBlock(el, c || (owned(el) && directOf(el.id).length === 1 ? directOf(el.id)[0] : null))}`);
 }
 /* Films d'un coffret, chacun avec son œil */
 const boxRows = c => `<div class="lgroup glass">${contentsOf(c).map(e => `<div class="lrow"><button class="eyeb ${isDone(e) ? "on" : ""}" data-act="seenEl" data-id="${esc(e.id)}" role="checkbox" aria-checked="${isDone(e)}" aria-label="${isBook(e) ? "Lu" : "Vu"}">${seenIcon(e)}</button><button class="grow" data-act="openEl" data-id="${esc(e.id)}">${esc(e.title)}</button><span class="val">${e.rating ? `<span class="avg">★ ${nf(e.rating)}</span>` : ""}${e.year || ""}</span></div>`).join("")}</div>`;
@@ -2066,6 +2126,7 @@ const boxRows = c => `<div class="lgroup glass">${contentsOf(c).map(e => `<div c
 function copySheet(id, opt = {}){
   const c = S.copies[id], el = c && S.elements[c.elementId]; if (!el) return closeSheet();
   stopCamera(); if (uniOf(el) !== uni()) setUni(uniOf(el), true);
+  if (isBoard(el)) return boardSheet(c, el, opt);
   const more = !!opt.more, box = isBox(c);
   ui.sheet = { type: "copy", id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "" };
   const src = copySrc(c, "w342"), big = copySrc(c, "w780"), others = box ? [] : copiesOf(el.id).filter(x => x.id !== id);
@@ -2146,7 +2207,7 @@ function boxAddSheet(copyId){
   if (!ui.boxq || ui.boxq.id !== copyId) ui.boxq = { id: copyId, q: "", results: [] };
   openSheet(`<h3>Ajouter au coffret</h3><div class="sub">${esc(titleOf(c))} · ${esc(plural(itemsOf(c).length, "film"))}</div>
     <div id="collSug"></div>
-    ${settings().tmdbKey ? `<input class="field" id="boxQ" type="search" placeholder="Titre du film" autocomplete="off" enterkeyhint="search" value="${esc(ui.boxq.q)}">` : `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>`}
+    ${tmOk() ? `<input class="field" id="boxQ" type="search" placeholder="Titre du film" autocomplete="off" enterkeyhint="search" value="${esc(ui.boxq.q)}">` : `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>`}
     <div class="results" id="boxResults"></div>
     <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">← Retour</button>`);
   renderBoxResults(); boxCollSug(copyId);
@@ -2184,6 +2245,7 @@ function elSheet(id){
   const el = S.elements[id]; if (!el) return closeSheet();
   const ds = directOf(id); if (ds.length) return copySheet(ds[0].id);
   stopCamera(); if (uniOf(el) !== uni()) setUni(uniOf(el), true);
+  if (isBoard(el)) return boardSheet(null, el, {});
   const inBox = copiesOf(id);
   ui.sheet = { type: "el", id };
   const bg = elSrc(el, "w342");
@@ -2213,7 +2275,7 @@ function addEdSheet(elId){
 async function coverSheet(copyId){
   const c = S.copies[copyId], el = c && S.elements[c.elementId]; if (!el) return;
   ui.sheet = { type: "cover", id: copyId };
-  if (isGame(el)) return gameCoverSheet(c, el); if (isBook(el)) return bookCoverSheet(c, el);
+  if (isGame(el) || isBoard(el)) return gameCoverSheet(c, el); if (isBook(el)) return bookCoverSheet(c, el);
   const sec = c.format === "dvd" ? "dvdmovies" : "bluraymovies";
   const bluray = `https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=FR&section=${sec}&quicksearch_keyword=${encodeURIComponent(el.q || el.title)}`;
   openSheet(`<h3>Jaquette de ton objet</h3><div class="sub">${esc(el.title)} · ${esc(objLine(c))}</div>
@@ -2252,12 +2314,12 @@ function groupSheet(by, key){
   const g = groupsOf(by).find(x => String(x.key) === String(key)); if (!g) return closeSheet();
   ui.sheet = { type: "group", by, id: key };
   const els = groupEls(g), got = els.filter(owned).length, np = els.length - countable(els).length;
-  const games = uni() === "games", books = uni() === "books", person = !books && (by === "director" || (!games && by === "actor")), fl = !person ? null : games ? studioCache[g.key] || null : filmo(by, g);
+  const games = uni() === "games", books = uni() === "books", boards = uni() === "boards", person = !books && !boards && (by === "director" || (!games && by === "actor")), fl = !person ? null : games ? studioCache[g.key] || null : filmo(by, g);
   // Filmographie complète : les films de TMDB que l'appli ne connaît pas encore
   const extra = fl && fl.list ? fl.list.filter(r => games ? !findGame(r.id) : !findByTmdb(r.media_type, r.id)) : [];
   const total = countable(els).length + extra.length;
   openSheet(`${g.saga ? `<button class="dotsbtn" data-act="openSaga" data-id="${esc(g.key)}" aria-label="Gérer la ${books ? "série" : "saga"}">${ICON.dots}</button>` : ""}<h3 style="padding-right:44px">${esc(g.title)}</h3>
-    <div class="sub"><b style="color:var(--text)">${books && by === "director" ? plural(got, "livre") : `${got} / ${total}`}</b>${avgOf(els) ? ` · ${avgTag(els)}` : ""}${np ? ` · ${np} pas en physique` : ""}</div>
+    <div class="sub"><b style="color:var(--text)">${boards ? plural(got, "jeu", "jeux") : books && by === "director" ? plural(got, "livre") : `${got} / ${total}`}</b>${avgOf(els) ? ` · ${avgTag(els)}` : ""}${np ? ` · ${np} pas en physique` : ""}</div>
     <div class="progbar" style="margin:0 0 14px"><i style="width:${total ? Math.round(got / total * 100) : 0}%"></i></div>
     ${g.saga && orderDiffers(S.series[g.key]) ? `<div class="seg seg2"><button class="${g.release ? "" : "on"}" data-act="sagaSort" data-v="watch">${uni() === "games" ? "Mon ordre" : "Visionnage"}</button><button class="${g.release ? "on" : ""}" data-act="sagaSort" data-v="release">Sortie</button></div>` : ""}
     ${person ? personBlocks(els, fl, extra) : books && !g.saga ? `${by === "director" ? `<div class="fhead"><b>Dans ta collection</b></div>` : ""}<div class="ggrid">${bookTiles(els).map(x => `<div class="gitem">${x}</div>`).join("")}</div>${by === "director" ? authorBlock(g.key) : ""}` : `${g.saga && books ? `<button class="btn" style="margin:0 0 14px" data-act="moreTomes" data-id="${esc(g.key)}">J'ai plusieurs tomes</button>` : ""}<div class="ggrid">${els.map((el, i) => books ? `<div class="gitem">${filmCase(el)}<small>${esc(el.vol != null ? el.stitle || `Tome ${el.vol}` : el.title)}</small></div>` : `<div class="gitem">${g.saga ? `<span class="num">${i + 1}</span>` : ""}${filmCase(el)}<small>${esc(el.title)}${el.year ? ` · ${el.year}` : ""}</small></div>`).join("")}</div>`}
@@ -2289,7 +2351,7 @@ function sortSheet(){
     ${shelf && mine.length ? row("Boîtier", Object.keys(BOX).filter(b => mine.includes(b)).map(b => opt("boxFilter", b, BOX[b], ui.box === b))) : ""}
     ${GSORTS[ui.view] ? row("Ranger", GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, l, gsortOf(ui.view) === v))) : ""}
     ${ui.view === "collection" ? (nh ? `<button class="btn" data-act="propReset">Réafficher les ${uni() === "books" ? "séries" : "sagas"} masquées (${nh})</button>` : "")
-      : row(shelf ? "Trier" : `Trier les ${uw(uni(), 2)}`, (uni() === "books" ? SORTS.filter(([v]) => v !== "watch").map(([v, l]) => [v, { format: "Type", director: "Auteur", todo: "Pas encore lus" }[v] || l]) : g ? SORTS.map(([v, l]) => [v, { format: "Console", director: "Studio", todo: "Pas encore joués" }[v] || l]) : SORTS).filter(([v]) => shelf || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)))}`);
+      : row(shelf ? "Trier" : `Trier les ${uw(uni(), 2)}`, (uni() === "boards" ? SORTS_J : uni() === "books" ? SORTS.filter(([v]) => v !== "watch").map(([v, l]) => [v, { format: "Type", director: "Auteur", todo: "Pas encore lus" }[v] || l]) : g ? SORTS.map(([v, l]) => [v, { format: "Console", director: "Studio", todo: "Pas encore joués" }[v] || l]) : SORTS).filter(([v]) => shelf || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)))}`);
 }
 
 function backupsSheet(){
@@ -2303,7 +2365,7 @@ function backupsSheet(){
 function keySheet(){
   ui.sheet = { type: "key" };
   const k = settings().tmdbKey || "";
-  openSheet(`<h3>Clé TMDB</h3><div class="sub">Sert aux jaquettes, réalisateurs et acteurs.</div>
+  openSheet(`<h3>Clé TMDB</h3><div class="sub">${caps.tmdb ? "Précieux fournit déjà une clé : tu n'as rien à faire ici." : "Sert aux jaquettes, réalisateurs et acteurs."}</div>
     <textarea class="field" id="tmdbKey" rows="3" placeholder="Colle ta clé ici" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(k)}</textarea>
     <button class="btn gold" data-act="saveKey">Enregistrer et tester</button>
     <p id="keyStatus" class="sub" style="margin-top:10px"></p>`);
@@ -2331,20 +2393,20 @@ function sagaSheet(id){
 /* + : deux portes, pour toutes les collections (demande du 20 déc.) */
 function addSheet(){
   if (ui.addSaga && S.series[ui.addSaga]) return manualSheet(); ui.addSaga = ""; stopCamera(); ui.sheet = { type: "door" };
-  openSheet(`<h3>Ajouter</h3><div class="doors"><button class="door gold" data-act="scanAdd">${ICON.scan}<b>Scanner</b><span>Film, jeu, livre ou carte : reconnu tout seul</span></button><button class="door" data-act="manualAdd">${ICON.search}<b>Manuel</b><span>Chercher par nom ou numéro</span></button></div>`);
+  openSheet(`<h3>Ajouter</h3><div class="doors"><button class="door gold" data-act="scanAdd">${ICON.scan}<b>Scanner</b><span>Film, jeu, livre, carte : reconnu tout seul</span></button><button class="door" data-act="manualAdd">${ICON.search}<b>Manuel</b><span>Chercher par nom ou numéro</span></button></div>`);
 }
 /* Ce que je viens d'ajouter, pour enchaîner sans quitter l'écran */
 function sessionBar(){
   const l = (ui.session || []).filter(id => S.copies[id]); if (!l.length) return "";
-  return `<div class="sess"><b>✓ ${plural(l.length, "ajouté")}${ui.sheet && ui.sheet.type === "scan" ? `<button class="linkish" data-act="chainUndo">Annuler le dernier</button>` : ""}</b><div class="row">${l.slice().reverse().map(id => { const c = S.copies[id]; return `<button class="mini" data-act="openCopy" data-id="${esc(id)}" aria-label="${esc(titleOf(c))}"><div class="film"><div class="art">${isBook(S.elements[c.elementId]) ? bookArt(copySrc(c, "w185"), S.elements[c.elementId], isBox(c) ? titleOf(c) : "") : imgTag(copySrc(c, "w185"), titleOf(c))}</div></div></button>`; }).join("")}</div></div>`;
+  return `<div class="sess"><b>✓ ${plural(l.length, "ajouté")}${ui.sheet && ui.sheet.type === "scan" ? `<button class="linkish" data-act="chainUndo">Annuler le dernier</button>` : ""}</b><div class="row">${l.slice().reverse().map(id => { const c = S.copies[id]; return `<button class="mini" data-act="openCopy" data-id="${esc(id)}" aria-label="${esc(titleOf(c))}"><div class="film${isBoard(S.elements[c.elementId]) ? " sq" : ""}"><div class="art">${artOf(S.elements[c.elementId], copySrc(c, "w185"), isBox(c) || isBoard(S.elements[c.elementId]) || !isBook(S.elements[c.elementId]) ? titleOf(c) : "")}</div></div></button>`; }).join("")}</div></div>`;
 }
 const logAdd = cid => { ui.session = [...(ui.session || []), cid]; return cid; };
 function manualSheet(){
   stopCamera(); ui.sheet = { type: "add" }; ui.allPlat = false;
   const sg = S.series[ui.addSaga], who = ui.addBy === "who", only = ui.addOnly || "all";
   openSheet(`<h3>Ajouter</h3>
-    <div class="findrow"><input class="field" id="q" type="search" placeholder="${who ? "Réalisateur, acteur, studio, auteur…" : only === "cards" ? "Nom ou numéro de carte" : "Film, jeu, livre, carte…"}" value="${esc(ui.query)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="scanb" data-act="scanAdd" aria-label="Scanner un code-barres">${ICON.scan}</button></div>
-    <div class="chips" style="margin:10px 0 0">${[["all", "Tout"], ["films", "Films"], ["games", "Jeux"], ["books", "Livres"], ["cards", "Cartes"]].filter(([v]) => !sg || v !== "cards").map(([v, l]) => `<button class="chip ${!who && only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}<button class="chip ${who ? "on" : ""}" data-act="addBy" data-v="${who ? "title" : "who"}">Par personne</button></div>
+    <div class="findrow"><input class="field" id="q" type="search" placeholder="${who ? "Réalisateur, acteur, studio, auteur…" : only === "cards" ? "Nom ou numéro de carte" : only === "boards" ? "Nom du jeu de société" : "Film, jeu, livre, carte…"}" value="${esc(ui.query)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="scanb" data-act="scanAdd" aria-label="Scanner un code-barres">${ICON.scan}</button></div>
+    <div class="chips" style="margin:10px 0 0">${[["all", "Tout"], ["films", "Films"], ["games", "Jeux vidéo"], ["boards", "Jeux de société"], ["books", "Livres"], ["cards", "Cartes"]].filter(([v]) => !sg || v !== "cards").map(([v, l]) => `<button class="chip ${!who && only === v ? "on" : ""}" data-act="addOnly" data-v="${v}">${l}</button>`).join("")}<button class="chip ${who ? "on" : ""}" data-act="addBy" data-v="${who ? "title" : "who"}">Par personne</button></div>
     ${sg ? `<div class="pill-saga">Dans la saga <b>${esc(sg.name)}</b><button data-act="addSagaOff" aria-label="Ne plus ranger dans cette saga">✕</button></div>` : ""}
     <div id="sess">${sessionBar()}</div>
     <div class="results" id="results"></div>`);
@@ -2356,26 +2418,27 @@ const sgNo = () => !(ui.addSaga && S.series[ui.addSaga]);
 function renderResults(){
   const box = $("#results"); if (!box) return;
   const ss = $("#sess"); if (ss) ss.innerHTML = sessionBar();
-  const q = ui.query.trim(), only = ui.addOnly || "all", noKey = !settings().tmdbKey;
+  const q = ui.query.trim(), only = ui.addOnly || "all", noKey = !tmOk();
   if (!q) { box.innerHTML = `${sgNo() ? `<button class="btn" data-act="cards">${ICON.deck}Parcourir les cartes par jeu</button>` : ""}<button class="btn" data-act="newBox">${ICON.box.replace("aria-hidden", 'style="width:20px;height:20px;vertical-align:-4px;margin-right:6px" aria-hidden')} Un coffret (plusieurs films)</button>`; return; }
   const sec = (u, label, list, row, busy, err) => {
     if (only !== "all" && only !== u) return "";
-    const n0 = { films: ui.rf, games: ui.rg, books: ui.rb, cards: ui.rc }[u] || [], weak = only === "all" && !fits(u, n0) && UNIS.some(([k]) => k !== u && fits(k, { films: ui.rf, games: ui.rg, books: ui.rb, cards: ui.rc }[k] || []));
+    const n0 = { films: ui.rf, games: ui.rg, boards: ui.rj, books: ui.rb, cards: ui.rc }[u] || [], weak = only === "all" && !fits(u, n0) && UNIS.some(([k]) => k !== u && fits(k, { films: ui.rf, games: ui.rg, boards: ui.rj, books: ui.rb, cards: ui.rc }[k] || []));
     if (weak && list.length) return `<div class="sech"><b>${label}</b><button data-act="addOnly" data-v="${u}" data-all="1">Voir (${list.length})</button></div>`;   // vaguement ressemblant, alors qu'on a trouvé mieux ailleurs : une seule ligne
     const max = only === "all" ? 5 : 40;
     // Livres : les éditions principales (et ce que j'ai déjà), le reste derrière « Voir tout »
     const short = u === "books" && only === "books" && ui.addBy !== "who" && list.length > 9 && ui.allB !== q, keep = (r, i) => !short || i < 6 || bookMine(r);
-    if (only === "all" && !list.length && !busy && !err && (ui.rf || []).length + (ui.rg || []).length + (ui.rb || []).length + (ui.rc || []).length) return "";   // rien ici, mais trouvé à côté : on se tait
+    if (only === "all" && !list.length && !busy && !err && (ui.rf || []).length + (ui.rg || []).length + (ui.rj || []).length + (ui.rb || []).length + (ui.rc || []).length) return "";   // rien ici, mais trouvé à côté : on se tait
     return `<div class="sech"><b>${label}</b>${only === "all" && list.length > max ? `<button data-act="addOnly" data-v="${u}" data-all="1">Tout voir (${list.length})</button>` : ""}</div>` +
       (list.slice(0, max).map((r, i) => keep(r, i) ? row(r, i) : "").join("") + (short ? `<button class="btn" data-act="allBooks">Voir tout (${list.length})</button>` : "") || `<div class="sub" style="margin:8px 0 0">${busy ? "Recherche…" : err || "Rien trouvé."}</div>`);
   };
   const F = sec("films", "Films et séries", ui.rf || [], filmRow, ui.busyF, noKey ? "Ajoute ta clé TMDB dans Profil → Réglages." : ui.ferr), G = sec("games", "Jeux vidéo", ui.rg || [], gameRow, ui.busyG, ui.gerr ? GERR[ui.gerr] || GERR.net : "");
+  const J = sgNo() ? sec("boards", "Jeux de société", ui.rj || [], boardRow, ui.busyJ, ui.jerr ? JERR : "") : "";
   const B = sec("books", "Mangas, BD et livres", ui.rb || [], bookRow, ui.busyB, ui.berr ? "Pas de connexion à la BnF : réessaie." : "");
   const C = sgNo() && ui.addBy !== "who" ? sec("cards", "Cartes à collectionner", ui.rc || [], cardRow, ui.busyC, ui.cerr ? "Pas de connexion au catalogue : réessaie." : "") + (only === "cards" && !ui.busyC ? `<button class="btn" data-act="cards">Parcourir par jeu</button>` : "") : "";
   // Ce qui correspond vraiment d'abord, puis la collection affichée, puis le reste
-  const L = { films: ui.rf || [], games: ui.rg || [], books: ui.rb || [], cards: C ? ui.rc || [] : [] }, H = { films: F, games: G, books: B, cards: C }, sc = k => (fits(k, L[k]) ? 4 : 0) + (L[k].length ? 2 : 0) + (k === uni() ? 1 : 0);
-  box.innerHTML = UNIS.map(x => x[0]).sort((a, b) => sc(b) - sc(a)).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyB || ui.busyC || ui.addBy === "who" || only === "cards" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
-  if (C && only !== "films" && only !== "games" && only !== "books") cardThumbs();
+  const L = { films: ui.rf || [], games: ui.rg || [], boards: J ? ui.rj || [] : [], books: ui.rb || [], cards: C ? ui.rc || [] : [] }, H = { films: F, games: G, boards: J, books: B, cards: C }, sc = k => (fits(k, L[k]) ? 4 : 0) + (L[k].length ? 2 : 0) + (k === uni() ? 1 : 0);
+  box.innerHTML = UNIS.map(x => x[0]).sort((a, b) => sc(b) - sc(a)).map(k => H[k]).join("") + (ui.busyF || ui.busyG || ui.busyJ || ui.busyB || ui.busyC || ui.addBy === "who" || only === "cards" ? "" : `<button class="btn" data-act="manualPick">Ajouter « ${esc(q)} » à la main</button>`);
+  if (C && only !== "films" && only !== "games" && only !== "boards" && only !== "books") cardThumbs();
 }
 function filmRow(r){
   const el = findByTmdb(r.media_type, r.id), fm = el ? fmtsOf(el) : [], sg = S.series[ui.addSaga], b = (c, v, l, on, x = "") => `<button class="${c} ${on ? "on" : ""}" data-act="addEl" data-v="${v}" data-id="${r.id}" data-k="${r.media_type}" ${x}>${l}</button>`;
@@ -2403,7 +2466,7 @@ function setUni(v, quiet){
 }
 function uniSheet(){
   ui.sheet = { type: "uni" };
-  const ic = { films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/>', cards: '<rect x="9" y="3.500" width="11" height="15" rx="1.800"/><path d="M9 6.500l-4.700 1.300 3.200 12.400 8-2"/>', books: '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500v13"/>', games: '<path d="M7 8h10a5 5 0 014.8 6.4l-.5 1.7a2.3 2.3 0 01-4 .8L15.500 15h-7l-1.800 1.900a2.300 2.300 0 01-4-.8l-.5-1.700A5 5 0 017 8z"/><path d="M8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"/>' };
+  const ic = { boards: '<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.300 8.300h.01M15.700 8.300h.01M12 12h.01M8.300 15.700h.01M15.700 15.700h.01" stroke-width="2.600" stroke-linecap="round"/>', films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/>', cards: '<rect x="9" y="3.500" width="11" height="15" rx="1.800"/><path d="M9 6.500l-4.700 1.300 3.200 12.400 8-2"/>', books: '<path d="M12 6.500C10 5 7 4.700 4 5v13c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500v13"/>', games: '<path d="M7 8h10a5 5 0 014.8 6.4l-.5 1.7a2.3 2.3 0 01-4 .8L15.500 15h-7l-1.800 1.900a2.300 2.300 0 01-4-.8l-.5-1.700A5 5 0 017 8z"/><path d="M8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"/>' };
   openSheet(`<h3>Mes collections</h3><div class="lgroup glass uni">${UNIS.map(([k, l]) => { const n = k === "cards" ? cardCount() : uniCopies(k).length;
     return `<button class="lrow" data-act="setUni" data-v="${k}"><span><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic[k]}</svg>${l}</span><span class="val">${plural(n, k === "cards" ? "carte" : "objet")}${uni() === k ? " ✓" : ""}</span></button>`; }).join("")}</div>
     `);
@@ -2470,14 +2533,14 @@ function gameSheet(r, from){
     <button class="btn" data-act="gBack">← Retour</button>`);
 }
 function gameCoverSheet(c, el){
-  const q = `https://www.google.com/search?udm=2&q=${encodeURIComponent(`${el.title} ${(GP[c.format] || {}).label || ""} jaquette`)}`;
-  openSheet(`<h3>Jaquette de ton objet</h3><div class="sub">${esc(el.title)} · ${esc(objLine(c))}</div>
-    <div class="lbl">La vraie jaquette de ton édition</div>
+  const q = `https://www.google.com/search?udm=2&q=${encodeURIComponent(isBoard(el) ? `${el.title} ${el.ext ? "extension " : ""}jeu de société boîte ${edOf(c).publisher || ""}`.trim() : `${el.title} ${(GP[c.format] || {}).label || ""} jaquette`)}`;
+  openSheet(`<h3>${isBoard(el) ? "Image de la boîte" : "Jaquette de ton objet"}</h3><div class="sub">${esc(el.title)}${isBoard(el) ? "" : ` · ${esc(objLine(c))}`}</div>
+    ${isBoard(el) ? `<button class="btn gold" data-act="photoCover">Prendre ma boîte en photo</button><div class="lbl">Ou une image d'Internet</div>` : `<div class="lbl">La vraie jaquette de ton édition</div>`}
     <div class="sub" style="margin-bottom:8px">Appui long sur une image → <b>Copier</b>, puis reviens ici : appui long dans le cadre → <b>Coller</b>.</div>
     <a class="btn" href="${esc(q)}" target="_blank" rel="noopener">Chercher une image ↗</a>
     <div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Appui long ici → <b>Coller</b></div>
-    <button class="btn" data-act="photoCover">Ou choisir dans mes photos</button>
-    ${el.gcover && isRealCover(c) ? `<button class="btn" data-act="gCoverReset">Remettre l'image d'origine du jeu</button>` : ""}
+    ${isBoard(el) ? "" : `<button class="btn" data-act="photoCover">Ou choisir dans mes photos</button>`}
+    ${(el.gcover || isBoard(el)) && isRealCover(c) ? `<button class="btn" data-act="gCoverReset">Remettre l'image d'origine du jeu</button>` : ""}
     <button class="btn" data-act="editCopy" data-id="${esc(c.id)}">← Retour</button>`);
 }
 /* Code-barres inconnu : fiche du jeu, préremplie par l'agent */
@@ -3120,7 +3183,11 @@ function later(key, fn, ms = 600){ clearTimeout(debounced[key]); debounced[key] 
 
 /* ---------- TMDB ---------- */
 async function tmdb(path, params = {}){
-  const k = (settings().tmdbKey || "").trim(); if (!k) throw new Error("nokey");
+  const k = (settings().tmdbKey || "").trim();
+  // Pas de clé à moi : celle de Précieux, gardée par le relais (personne ne la voit)
+  if (!k) { if (!caps.tmdb) throw new Error("nokey"); const u = new URL(RELAIS + "/tmdb" + path), t = api && api.idToken ? await api.idToken().catch(() => null) : null;
+    Object.entries(params).forEach(([a, b]) => b !== undefined && b !== "" && u.searchParams.set(a, b));
+    const r = await fetch(u, { headers: t ? { Authorization: "Bearer " + t } : {} }); if (!r.ok) throw new Error(String(r.status === 401 ? 503 : r.status)); return r.json(); }
   const u = new URL("https://api.themoviedb.org/3" + path);
   Object.entries(params).forEach(([a, b]) => b !== undefined && b !== "" && u.searchParams.set(a, b));
   const h = { accept: "application/json" };
@@ -3129,12 +3196,12 @@ async function tmdb(path, params = {}){
 }
 /* Cherche partout à la fois : films et séries (TMDB), jeux (IGDB). Chaque liste s'affiche dès qu'elle arrive. */
 async function search(q){
-  ui.query = q; ui.rf = []; ui.rg = []; ui.rb = []; ui.rc = []; ui.gerr = ui.ferr = ui.berr = ui.cerr = "";
-  if (!q.trim()) { ui.busyF = ui.busyG = ui.busyB = ui.busyC = false; return renderResults(); }
+  ui.query = q; ui.rf = []; ui.rg = []; ui.rj = []; ui.rb = []; ui.rc = []; ui.gerr = ui.ferr = ui.jerr = ui.berr = ui.cerr = "";
+  if (!q.trim()) { ui.busyF = ui.busyG = ui.busyJ = ui.busyB = ui.busyC = false; return renderResults(); }
   const who = ui.addBy === "who", same = () => ui.query === q && (ui.addBy === "who") === who;
-  ui.busyF = !!settings().tmdbKey; ui.busyG = true; ui.busyB = q.trim().length > 1; ui.busyC = !who && sgNo() && q.trim().length > 1; renderResults();
+  ui.busyF = tmOk(); ui.busyG = true; ui.busyJ = sgNo() && q.trim().length > 1; ui.busyB = q.trim().length > 1; ui.busyC = !who && sgNo() && q.trim().length > 1; renderResults();
   const F = async () => {
-    if (!settings().tmdbKey) return;
+    if (!tmOk()) return;
     try { const l = who ? await filmsBy(q) : (await tmSearch(q)).slice(0, 20); if (same()) ui.rf = l; }
     catch(e){ if (same()) ui.ferr = e.message === "401" ? "Clé TMDB refusée." : "Pas de connexion à TMDB."; }
     if (same()) { ui.busyF = false; renderResults(); }
@@ -3155,7 +3222,12 @@ async function search(q){
     try { const l = await cardSearch(q); if (same()) ui.rc = l; } catch(e){ if (same()) ui.cerr = "net"; if (!/HTTP|fetch|network|Load/i.test(e.message)) console.error(e); }
     if (same()) { ui.busyC = false; renderResults(); }
   };
-  await Promise.all([F(), G(), B(), C()]);
+  const J = async () => {
+    if (!ui.busyJ) return;
+    try { const l = await boardSearch(q, who); if (same()) ui.rj = l; } catch(e){ if (same()) ui.jerr = "net"; if (e.message !== "net") console.error(e); }
+    if (same()) { ui.busyJ = false; renderResults(); }
+  };
+  await Promise.all([F(), G(), J(), B(), C()]);
 }
 /* Films et séries d'une personne (réalisateur, acteur), sinon d'un studio */
 async function filmsBy(q){
@@ -3172,7 +3244,7 @@ async function filmsBy(q){
 }
 let resolving = false;
 async function resolvePosters(force){
-  if (resolving || !settings().tmdbKey || !navigator.onLine) return;
+  if (resolving || !tmOk() || !navigator.onLine) return;
   resolving = true;
   for (const el of Object.values(S.elements).filter(e => isFilm(e) && e.kind !== "tv" && (force || (!e.tmdbId && !e.noMatch)))){
     try {
@@ -3312,7 +3384,7 @@ async function autoSagas(){
   if (autoSagas.busy) { autoSagas.again = true; return; } autoSagas.busy = true; const made = [];
   try {
     // 1. Les univers officiels (Marvel, Star Wars…) passent avant les sagas de TMDB
-    if (!DEMO && settings().tmdbKey && (Object.values(S.elements).some(e => isFilm(e) && owned(e)))) {
+    if (!DEMO && tmOk() && (Object.values(S.elements).some(e => isFilm(e) && owned(e)))) {
       await ensureTemplates();
       for (const p of tplMatches()) { if (p.into && !canConvert()) continue; const n = await applyTemplate(p.t.id, p.into ? p.into.id : ""); if (n) made.push(n); }
     }
@@ -3329,7 +3401,7 @@ async function autoSagas(){
         if (s) { if (!(s.items || []).includes(id)) put("series", { ...s, items: byDate([...(s.items || []), id]), skip: (s.skip || []).filter(k => k !== tmKey(el)) }); }
         else if (!inOne() && await createGameSaga(c.id, c.name)) made.push(c.name);
       } else {
-        if (!el.tmdbId || !settings().tmdbKey) { fresh.delete(id); continue; }
+        if (!el.tmdbId || !tmOk()) { fresh.delete(id); continue; }
         if (el.infoV !== infoWanted(el)) continue;                       // infos TMDB pas encore là : resolveInfo rappellera
         fresh.delete(id); if (inOne() || masked.has(tmKey(el)) || !el.coll || (settings().noColl || []).includes(el.coll.id)) continue;
         const s = seriesList("films").find(x => x.tmdbColl === el.coll.id);
@@ -3373,7 +3445,7 @@ async function createCollSaga(collId){
 /* Sagas automatiques : un nouveau film sorti dans la saga TMDB s'ajoute tout seul (une vérification par ouverture de l'appli) */
 const autoChecked = new Set();
 async function refreshAutoSagas(){
-  if (DEMO || refreshAutoSagas.busy || !settings().tmdbKey || !navigator.onLine) return;
+  if (DEMO || refreshAutoSagas.busy || !tmOk() || !navigator.onLine) return;
   const todo = seriesList("films").filter(s => s.tmdbColl && !autoChecked.has(s.id)); if (!todo.length) return;
   refreshAutoSagas.busy = true;
   for (const s of todo){
@@ -3499,7 +3571,7 @@ function tplMatches(){
 }
 /* Résout les modèles en arrière-plan (une fois), puis complète les sagas faites d'après un modèle si le modèle a grandi */
 function ensureTemplates(){
-  if (DEMO || !settings().tmdbKey || !navigator.onLine) return Promise.resolve();
+  if (DEMO || !tmOk() || !navigator.onLine) return Promise.resolve();
   return ensureTemplates.p || (ensureTemplates.p = runTemplates().then(ok => { if (!ok) ensureTemplates.p = null; }));
 }
 async function runTemplates(){
@@ -3610,7 +3682,7 @@ function initDrag(){
 }
 /* Réalisateurs, acteurs, genre (dessin animé) */
 async function resolveInfo(force){
-  if (!settings().tmdbKey) return;
+  if (!tmOk()) return;
   if (informing) { resolveInfo.again = true; return; }
   informing = true;
   const seen = new Set(), pend = new Map(); let last = Date.now();
@@ -4313,9 +4385,424 @@ const cardActions = {
     write([{ type: "del", col: "series", id: s.id }, ...anyOf(s).filter(c => c.p).map(c => ({ type: "del", col: "covers", id: c.p }))]); closeSheet(); ui.tab = "collection"; render(); scrollTo(0, 0); }
 };
 
+/* ---------- v1.23 : jeux de société ----------
+   Un jeu = un élément (universe « boards ») : mn, mx (joueurs), t1, t2 (minutes), age, best (nombre de joueurs idéal), directors (auteurs), bcats (genres), bggId (n° BoardGameGeek),
+   ext (c'est une extension), parent (id du jeu de base chez moi) ou base (n° BGG des jeux de base), exts (extensions connues), man (ce que j'ai réglé moi-même : jamais remplacé),
+   plays : mes parties { id, at, who: [joueurs], win: [gagnants], min, x: [extensions], note }. L'exemplaire dit si la boîte est complète (incomplete, lack).
+   Sources : catalogue libre (Wikidata, branche « jeux », lu une fois et gardé sur le téléphone) ; BoardGameGeek par le relais dès que la clé est en place (caps.bgg). */
+const boardEls = () => uniEls("boards"), bKeyOf = t => flat(t).replace(/^(le|la|les|l|the) (?=.)/, "").replace(/ /g, "");
+/* Ce que le relais sait faire (clés en place ou non). Ancien relais ou pas de réseau : ce qu'on savait déjà. */
+const caps = local.get("caps") || {};
+async function loadCaps(){
+  if (!navigator.onLine) return;
+  try { const r = await fetch(RELAIS + "/caps", { cache: "no-store" }), j = r.ok ? await r.json() : r.status === 404 ? {} : null; if (!j) return; Object.keys(caps).forEach(k => delete caps[k]); Object.assign(caps, j); if (!DEMO) local.set("caps", caps); } catch(e){}
+}
+const tmOk = () => !!(settings().tmdbKey || caps.tmdb);
+
+/* Index refait seulement quand la collection change */
+const jx = { rev: -1 };
+function boardIdx(){
+  if (jx.rev === rev) return jx;
+  jx.rev = rev; jx.bgg = new Map(); jx.ext = new Map(); jx.base = new Map(); jx.plays = [];
+  const B = boardEls(); B.forEach(e => { if (e.bggId && !(jx.bgg.has(e.bggId) && owned(jx.bgg.get(e.bggId)))) jx.bgg.set(e.bggId, e); (e.plays || []).forEach(p => jx.plays.push({ ...p, el: e })); });
+  B.filter(e => e.ext).forEach(e => { const p = S.elements[e.parent], l = (e.base || []).map(i => jx.bgg.get(i)).filter(x => x && x.id !== e.id), b = isBoard(p) && p.id !== e.id ? p : l.find(owned) || l[0]; if (!b) return; jx.base.set(e.id, b); if (!jx.ext.has(b.id)) jx.ext.set(b.id, []); jx.ext.get(b.id).push(e); });
+  jx.plays.sort((a, b) => b.at - a.at); return jx;
+}
+const findBoard = id => id ? boardIdx().bgg.get(Number(id)) || null : null, baseOf = e => boardIdx().base.get(e.id) || null, extsOf = el => boardIdx().ext.get(el.id) || [], allPlays = () => boardIdx().plays;
+const playsOf = el => (el.plays || []).slice().sort((a, b) => b.at - a.at);
+/* Une extension dont j'ai le jeu se range avec lui, pas à côté */
+const tucked = el => { if (!el.ext) return false; const b = baseOf(el); return !!b && owned(b) && !b.ext; };
+/* Joueurs : une extension que j'ai peut en ajouter (Catan 5-6 joueurs) */
+const rangeOf = el => { if (!el.mn && !el.mx) return [0, 0]; const a = el.mn || 1; return [a, Math.max(el.mx || a, ...extsOf(el).filter(owned).map(x => x.mx || 0))]; };
+/* Durée : la moyenne de mes vraies parties si j'en ai au moins deux, sinon celle de la boîte */
+function timeOf(el){ const l = (el.plays || []).map(p => p.min).filter(Boolean); return l.length > 1 ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : el.t2 || el.t1 || 0; }
+const dur = m => m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? "\u00a0" + String(m % 60).padStart(2, "0") : ""}`;
+const nbShort = (a, b) => !a && !b ? "" : a === b ? String(a) : b >= 20 ? `${a}+` : `${a}–${b}`;
+const nbText = (a, b) => !a && !b ? "" : a === b ? plural(a, "joueur") : b >= 20 ? `${a} joueurs et plus` : `${a} à ${b} joueurs`;
+const tText = (a, b) => !a && !b ? "" : !b || a === b ? dur(a || b) : `${dur(a)} à ${dur(b)}`;
+const ago = at => { const d = Math.floor((Date.now() - at) / 864e5); return d < 1 ? "aujourd'hui" : d < 2 ? "hier" : d < 31 ? `il y a ${d} jours` : d < 365 ? `il y a ${Math.floor(d / 30.4)} mois` : `il y a ${plural(Math.floor(d / 365), "an")}`; };
+
+/* Boîte dessinée, tant qu'il n'y a pas d'image */
+const BP = [["#23698f", "#0e2c40"], ["#a5472f", "#45170f"], ["#2f7d5b", "#10301f"], ["#7a4fa3", "#2d1a42"], ["#b07a24", "#48300a"], ["#3f5aa8", "#161f45"], ["#a03a5e", "#401126"], ["#4d7a3a", "#1b2f12"]];
+function boxDrawn(el, t){
+  t = String(t || el.title || ""); const h = [...bKeyOf(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), [a, b] = BP[((h ^ h >>> 7 ^ h >>> 15) >>> 0) % BP.length], long = Math.max(1, ...t.split(/[\s-]+/).map(w => w.length));
+  const fs = Math.max(6.5, Math.min(17, 128 / long, 66 / Math.sqrt(t.length || 1))).toFixed(1), n = nbShort(el.mn, el.mx);
+  return `<div class="ph bdph" style="--a:${a};--b:${b};--fs:${fs}cqw"><b>${esc(t)}</b><span>${el.ext ? "Extension" : [n && `${n} j.`, el.t2 || el.t1 ? dur(el.t2 || el.t1) : ""].filter(Boolean).join(" · ")}</span></div>`;
+}
+const boardArt = (src, el, t) => src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" data-f="${esc(boxDrawn(el, t))}" onerror="this.outerHTML=this.dataset.f">` : boxDrawn(el, t);
+const bImg = (el, size) => (size === "w185" || size === "w92" ? el.bth || el.bimg : el.bimg || el.bth) || null;
+/* L'image d'un titre, dans n'importe quelle collection */
+const artOf = (el, src, t) => isBook(el) ? bookArt(src, el, t) : isBoard(el) ? boardArt(src, el, t) : imgTag(src, t || el.title);
+
+/* Genres de BoardGameGeek en français (les autres restent tels quels) */
+const BCAT = { "Abstract Strategy": "Abstrait", "Action / Dexterity": "Adresse", Adventure: "Aventure", "American West": "Far West", Ancient: "Antiquité", Animals: "Animaux", Bluffing: "Bluff", "Card Game": "Cartes", "Children's Game": "Enfants", "City Building": "Construction de ville", Civilization: "Civilisation", "Collectible Components": "À collectionner",
+  "Comic Book / Strip": "BD", Deduction: "Déduction", Dice: "Dés", Economic: "Économie", Educational: "Éducatif", Environmental: "Nature", "Expansion for Base-game": "", Exploration: "Exploration", Fantasy: "Fantastique", Farming: "Agriculture", Fighting: "Combat", "Game System": "", Horror: "Horreur", Humor: "Humour", "Industry / Manufacturing": "Industrie",
+  Mafia: "Mafia", Math: "Calcul", "Maze": "Labyrinthe", Medical: "Médecine", Medieval: "Moyen Âge", Memory: "Mémoire", Miniatures: "Figurines", "Movies / TV / Radio theme": "Cinéma et télé", "Murder/Mystery": "Enquête", Music: "Musique", Mythology: "Mythologie", Nautical: "Mer", Negotiation: "Négociation", "Novel-based": "Roman", "Party Game": "Ambiance", Pirates: "Pirates", Political: "Politique",
+  Prehistoric: "Préhistoire", "Print & Play": "", Puzzle: "Réflexion", Racing: "Course", "Real-time": "Temps réel", Religious: "Religion", Renaissance: "Renaissance", "Science Fiction": "Science-fiction", "Space Exploration": "Espace", "Spies/Secret Agents": "Espionnage", Sports: "Sport", "Territory Building": "Territoires", Trains: "Trains", Transportation: "Transport", Travel: "Voyage", Trivia: "Quiz", "Video Game Theme": "Jeu vidéo", Wargame: "Guerre", "Word Game": "Lettres et mots", Zombies: "Zombies" };
+const bcatFr = c => c in BCAT ? BCAT[c] : c;
+
+/* ---------- Catalogue libre ---------- */
+const jc = { p: null, L: [], by: new Map(), ean: new Map() };
+function boardCat(){
+  return jc.p = jc.p || (async () => {
+    let err; for (const b of [CAT_R, CAT_J]) try {
+      const r = await fetch(b + "jeux/jeux.json"); if (!r.ok) throw new Error("HTTP " + r.status); const d = await r.json();
+      jc.L = d.g.map(x => ({ id: x[0] || 0, title: x[1], names: x[2] ? x[2].split("|") : [], mn: x[3], mx: x[4], t1: x[5], t2: x[6], age: x[7], year: x[8] || null, who: x[9] ? x[9].split("|") : [], cats: (x[11] || []).map(i => d.c[i]).filter(Boolean), ext: !!x[12], base: x[12] > 0 ? [x[12]] : [], eans: x[13] || [], pop: x[14] || 0 }));
+      jc.L.forEach(r => { r.K = [r.title, ...r.names].map(bKeyOf); r.W = [...new Set(wordsOf([r.title, ...r.names].join(" ")))]; if (r.id) jc.by.set(r.id, r); r.eans.forEach(e => jc.ean.set(e, r)); });
+      return jc.L;
+    } catch(e){ err = e; } throw err;
+  })().catch(e => { jc.p = null; console.warn("catalogue des jeux", e.message); throw new Error("net"); });
+}
+const bare_ = ({ K, W, ...r }) => r;
+/* Fautes de frappe, accents et ordre des mots acceptés ; les jeux les plus connus d'abord */
+function jcatSearch(q, who){
+  const w = keyWords(q), k = bKeyOf(q); if (!w.length || !k) return [];
+  if (who) return jc.L.filter(r => r.who.length && w.every(x => wordHit(x, wordsOf(r.who.join(" "))) > 1)).sort((a, b) => b.pop - a.pop).slice(0, 40).map(bare_);
+  const out = [];
+  for (const r of jc.L) {
+    const i = r.K.indexOf(k); let s = i >= 0 ? 100 : 0;
+    if (!s) { let n = 0; for (const x of w) { const h = wordHit(x, r.W); if (!h) { n = 0; break; } n += h; } if (n) s = n / w.length * 10 + (k.length > 2 && r.K.some(x => x.startsWith(k)) ? 25 : 0); }
+    if (s) out.push({ s: s + Math.min(24, r.pop) * .7 - (r.ext ? 6 : 0), r, i });
+  }
+  const seen = new Map();
+  return out.sort((a, b) => b.s - a.s).filter(({ r }) => { const t = r.K[0] + r.ext, x = seen.get(t); if (x && x.pop > r.pop * 2 + 2) return false; seen.set(t, x || r); return true; }).slice(0, 40)
+    .map(({ r, i }) => i > 0 ? { ...bare_(r), title: r.names[i - 1].replace(/^\p{Ll}/u, c => c.toUpperCase()), names: [r.title, ...r.names] } : bare_(r));   // le nom écrit sur ma boîte (« Catan ») plutôt que l'autre
+}
+/* BoardGameGeek, par le relais */
+async function bggGet(qs){
+  const t = api && api.idToken ? await api.idToken().catch(() => null) : null;
+  const r = await fetch(RELAIS + "/bgg?" + qs, { headers: t ? { Authorization: "Bearer " + t } : {} }).catch(() => { throw new Error("net"); });
+  if (!r.ok) throw new Error(r.status === 429 ? "limite" : "net"); return (await r.json()).games || [];
+}
+async function boardSearch(q, who){
+  const free = boardCat().then(() => jcatSearch(q, who));
+  if (!caps.bgg || who || !navigator.onLine) return free;
+  const [a, b] = await Promise.all([bggGet("q=" + encodeURIComponent(q)).catch(() => []), free.catch(() => [])]); if (!a.length && !b.length) return free;
+  const k = bKeyOf(q); a.forEach(r => { const w = jc.by.get(r.id); if (w && bKeyOf(r.title) !== k) r.title = w.title; });
+  const have = new Set(a.map(r => r.id)); return [...a, ...b.filter(r => !r.id || !have.has(r.id))].slice(0, 40);
+}
+
+/* ---------- Ajouter ---------- */
+function elFromBoard(r, extra = {}){
+  const ex = r.id ? findBoard(r.id) : null; if (ex) return { id: ex.id, ops: [] };
+  const id = uid("j");
+  return { id, ops: [{ type: "set", col: "elements", id, data: { id, universe: "boards", kind: "board", title: r.title, q: [...new Set([r.name, ...(r.names || [])].filter(Boolean))].slice(0, 5).join(" · "), year: r.year || null, bggId: r.id ? Number(r.id) : null, mn: r.mn || 0, mx: r.mx || 0, t1: r.t1 || 0, t2: r.t2 || 0, age: r.age || 0,
+    best: r.best || [], weight: r.w || 0, directors: r.who || [], bcats: r.cats || [], ext: !!r.ext, base: r.base || [], parent: "", exts: r.exts || [], bimg: r.img || null, bth: r.th || null, man: [], plays: [], binfo: r.src === "bgg" ? Date.now() : 0, poster: null, wish: false, note: "", createdAt: Date.now(), ...extra } }] };
+}
+/* Le même jeu déjà chez moi, avec ou sans numéro */
+const sameBoard = (title, ext, id) => findBoard(id) || boardEls().find(e => (!id || !e.bggId) && !!e.ext === !!ext && bKeyOf(e.title) === bKeyOf(title)) || null;
+const boardCopy = el => directOf(el.id)[0] || null;
+const boardLine = r => [r.ext ? "Extension" : "", nbText(r.mn, r.mx), tText(r.t1, r.t2), r.year].filter(Boolean).join(" · ");
+function boardRow(r, i){
+  const el = sameBoard(r.title, r.ext, r.id), on = !!el && owned(el);
+  return `<div class="res"><div class="bth">${boardArt(r.th || null, r)}</div><div class="t tap" data-act="bOpen" data-v="${i}"><b>${esc(r.title)}</b><span>${esc(boardLine(r))}</span></div>
+    <div class="acts"><button class="gp ${on ? "on" : ""}"${pfStyle(JT.jds)} data-act="bAdd" data-v="have" data-id="${i}" aria-label="${on ? "Je l'ai déjà" : "Je l'ai"}">${on ? "✓" : "J'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="bAdd" data-v="wish" data-id="${i}" aria-label="Souhait">${ICON.heart}</button></div></div>`;
+}
+const JERR = "Catalogue indisponible sans réseau : ajoute ton jeu à la main.";
+
+/* Choix du nombre de joueurs et de la durée : un toucher pour une valeur, un deuxième pour aller « jusqu'à » */
+const NBS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12], TMS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240], AGES = [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18];
+const pickRange = (a, b, n) => !a || a !== b ? [n, n] : n === a ? [0, 0] : [Math.min(a, n), Math.max(a, n)];
+const rngChips = (L, a, b, act, f) => `<div class="boxes nbs">${[...new Set([...L, a, b].filter(Boolean))].sort((x, y) => x - y).map(n => `<button class="chip ${n === a || n === b ? "on" : n > a && n < b ? "mid" : ""}" data-act="${act}" data-v="${n}">${f(n)}</button>`).join("")}</div>`;
+const infoChips = (o, age) => `<div class="lbl">Joueurs<i>${nbText(o.mn, o.mx) || "touche le minimum, puis le maximum"}</i></div>${rngChips(NBS, o.mn, o.mx, "bNb", n => n)}
+  <div class="lbl">Durée<i>${tText(o.t1, o.t2)}</i></div>${rngChips(TMS, o.t1, o.t2, "bT", dur)}${age ? `<div class="lbl">Âge<i>${o.age ? `dès ${o.age} ans` : ""}</i></div><div class="boxes nbs">${[...new Set([...AGES, o.age].filter(Boolean))].sort((x, y) => x - y).map(n => `<button class="chip ${o.age === n ? "on" : ""}" data-act="bAge" data-v="${n}">${n}+</button>`).join("")}</div>` : ""}`;
+/* Extension : de quel jeu ? */
+function baseSelect(o, self){
+  const l = boardEls().filter(e => !e.ext && e.id !== self).sort((a, b) => owned(b) - owned(a) || a.title.localeCompare(b.title, "fr"));
+  return `<button class="chaint" data-act="bExt" role="switch" aria-checked="${!!o.ext}"><span>C'est une extension</span><span class="sw ${o.ext ? "on" : ""}"></span></button>${o.ext && l.length ? `<select class="field" id="bBase" aria-label="Jeu de base"><option value="">De quel jeu ?</option>${l.map(e => `<option value="${esc(e.id)}" ${o.parent === e.id ? "selected" : ""}>${esc(e.title)}</option>`).join("")}</select>` : ""}`;
+}
+/* Nouveau jeu : trouvé par le code, par la recherche, ou écrit à la main. ui.bn : { ean, r (fiche trouvée), title, q, results, state, mn, mx, t1, t2, age, ext, parent, pub, back } */
+function startBoard(o){
+  const r = o.r; ui.bn = { ean: "", q: "", results: [], state: "", pub: "", parent: "", ext: false, mn: 0, mx: 0, t1: 0, t2: 0, age: 0, title: "", ...(r ? { title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: r.ext } : {}), ...o };
+  const b = ui.bn; if (r && r.ext && !b.parent) { const p = (r.base || []).map(findBoard).find(Boolean); if (p) b.parent = p.id; }
+  boardNewSheet();
+}
+function boardNewSheet(){
+  const b = ui.bn; if (!b) return closeSheet(); stopCamera(); ui.sheet = { type: "bnew" };
+  const r = b.r, wait = b.state === "wait", el = b.title && sameBoard(b.title, b.ext, r && r.id), pick = !r && !b.free;
+  openSheet(`<h3>${b.ext ? "Nouvelle extension" : "Nouveau jeu"}</h3>${b.ean ? `<div class="sub">${wait ? `<span class="autoline" style="margin:0">Je cherche…</span>` : r ? `<span class="autoline ok">Trouvé ✨</span>` : b.named ? "Nom trouvé, à vérifier." : "Dis-moi quel jeu c'est."}</div>` : ""}
+    ${b.ean && !r ? uniSeg("boards") : ""}
+    ${pick ? `<input class="field" id="bnQ" type="search" placeholder="${b.ext ? "Nom de l'extension" : "Nom du jeu"}" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(b.q)}"><div class="results" id="bnRes"></div>`
+      : `<div class="bnhead"><div class="c3 bg real"><div class="art">${boardArt(r && (r.img || r.th) || null, { ...b, title: b.title || "?" }, b.title || "?")}</div><div class="spine"></div><div class="gloss"></div></div><div><label><span class="flabel">Nom écrit sur la boîte</span><input class="field" id="bnT" value="${esc(b.title)}" autocomplete="off"></label><button class="linkish" data-act="bnChange">Ce n'est pas lui</button></div></div>${el && owned(el) ? `<span class="mine warn">Tu l'as déjà</span>` : ""}`}
+    ${pick && !b.ext ? "" : baseSelect(b)}
+    ${pick ? "" : infoChips(b)}
+    ${pick ? "" : `<div class="acts2"><button class="btn gold" data-act="bnAdd">Ajouter</button><button class="ic" data-act="bnWish" aria-label="Souhaiter">${ICON.heart}</button></div>`}
+    ${b.back ? `<button class="btn" data-act="openEl" data-id="${esc(b.back)}">← Retour</button>` : b.ean ? "" : `<button class="btn" data-act="manualAdd">← Retour</button>`}`);
+  if (pick) boardNewResults();
+}
+function boardNewResults(){
+  const box = $("#bnRes"), b = ui.bn; if (!box || !b) return; const q = b.q.trim();
+  box.innerHTML = b.results.slice(0, 8).map((r, i) => `<div class="res"><div class="bth">${boardArt(r.th || null, r)}</div><div class="t"><b>${esc(r.title)}</b><span>${esc(boardLine(r))}</span></div><div class="acts"><button class="k4" data-act="bnPick" data-v="${i}">Choisir</button></div></div>`).join("")
+    + (q ? (b.busy ? `<div class="sub" style="margin-top:10px">Recherche…</div>` : (b.results.length ? "" : `<div class="sub" style="margin-top:10px">${b.err ? JERR : "Rien trouvé."}</div>`) + `<button class="btn" data-act="bnFree">Ajouter « ${esc(q)} »</button>`) : "");
+}
+async function boardNewSearch(q){
+  const b = ui.bn; if (!b) return; b.q = q; b.err = false; if (!q.trim()) { b.results = []; return boardNewResults(); } b.busy = true; boardNewResults(); let l = []; try { l = await boardSearch(q); } catch(e){ if (b.q === q) b.err = true; }
+  if (ui.bn !== b || b.q !== q) return; b.busy = false; b.results = b.ext ? [...l.filter(r => r.ext), ...l.filter(r => !r.ext)] : l; boardNewResults();
+}
+/* Enregistre le jeu de ui.bn. Renvoie l'exemplaire, ou rien pour un souhait. */
+async function boardSave(b, wish){
+  const title = String(b.title || "").trim(), r = { ...(b.r || {}), title, mn: b.mn, mx: b.mx, t1: b.t1, t2: b.t2, age: b.age, ext: b.ext }, o = b.r || {};
+  const man = [b.mn !== (o.mn || 0) || b.mx !== (o.mx || 0) ? "nb" : "", b.t1 !== (o.t1 || 0) || b.t2 !== (o.t2 || 0) ? "t" : "", b.ext !== !!o.ext ? "ext" : ""].filter(Boolean);
+  const ex = sameBoard(title, b.ext, r.id), x = ex ? { id: ex.id, ops: [] } : elFromBoard(r, { man, parent: b.ext ? b.parent || "" : "" });
+  if (ex) { const n = { ...ex }; if (!n.bggId && r.id) n.bggId = Number(r.id); if (b.ext && b.parent) n.parent = b.parent; if (!n.mn && b.mn) Object.assign(n, { mn: b.mn, mx: b.mx }); if (!n.t1 && b.t1) Object.assign(n, { t1: b.t1, t2: b.t2 }); if (JSON.stringify(n) !== JSON.stringify(ex)) x.ops.push({ type: "set", col: "elements", id: ex.id, data: n }); }
+  if (x.ops.length) await write([...x.ops, ...(S.meta.info ? [] : [{ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } }])]);
+  if (wish) { put("elements", { ...S.elements[x.id], wish: true }); later("enrichB", enrichBoards, 800); return null; }
+  const f = { title, format: b.ext ? "jdx" : "jds", box: "standard", publisher: b.pub || "", year: r.year || null }, cid = await addOwned(x.id, f, b.ean || "", null);
+  if (b.ean && r.id && caps.board) shareBody(b.ean, f, { id: Number(r.id), kind: "board" }).then(y => basePost("/edition", y)).then(e => { const c = S.copies[cid], ed = c && S.editions[c.editionId]; if (e && ed) put("editions", { ...ed, base: e.status }); }).catch(() => {});
+  later("enrichB", enrichBoards, 800); return cid;
+}
+
+/* ---------- Scanner une boîte ---------- */
+const BOARD_RX = /jeux? de (societe|plateau|cartes|des|strategie|ambiance)|jeu (societe|plateau|famille)|board ?game|brettspiel|gesellschaftsspiel|kartenspiel|\b(asmodee|iello|ravensburger|cocktail games|gigamic|days of wonder|libellud|repos production|matagot|djeco|haba|blue orange|space cowboys|lucky duck|bombyx|ludonaute|funforge|kosmos|goliath|megableu|dujardin|cranio|schmidt|amigo|piatnik|smart ?games|winning moves|topi games|hasbro gaming|mattel games|spin master games|zygomatic|zman|z-man|fantasy flight|catch up games|studio h|grrre|ankama|jumbo|tactic|buzzy|scorpion masque|le droit de perdre)\b/;
+const BNOISE = new Set(("jeu jeux de des du societe plateau cartes strategie ambiance famille familial enfant enfants board boardgame game games brettspiel gesellschaftsspiel kartenspiel spiel edition editions version vf fr francais francaise francaises neuf neuve new sous blister scelle complet complete tbe etat tres bon boite occasion rare vintage ancien asmodee iello ravensburger cocktail gigamic libellud repos production matagot djeco haba kosmos goliath megableu dujardin schmidt amigo hasbro gaming mattel zygomatic " +
+  "joueurs joueur ans age partir livraison gratuite envoi rapide lot deutsch englisch english ovp neu und the").split(" "));
+/* Titre d'annonce → nom du jeu : les mots de vente partent au bord, jamais au milieu (« Le Jeu de la Vie » reste entier s'il ne reste rien d'autre) */
+function boardName(t){
+  let w = String(t || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b\d+\s*(à|-|a)\s*\d+\s*joueurs?\b|\bd[èe]s\s*\d+\s*ans\b|\b\d+\s*(ans|\+)/gi, " ").split(/\s+/).filter(x => /[\p{L}\d]/u.test(x)); const all = w.join(" "), no = x => BNOISE.has(norm(x).replace(/[^a-z0-9]/g, ""));
+  while (w.length > 1 && no(w[0])) w = w.slice(1); while (w.length > 1 && no(w[w.length - 1])) w = w.slice(0, -1);
+  return w.length === 1 && no(w[0]) ? all : w.join(" ").replace(/[\s:–-]+$/, "");
+}
+function boardLike(ean, lk){
+  if (jc.ean.has(ean) || lk && lk.board) return true; if (!lk || !lk.found) return uni() === "boards" && !!lk; if (lk.kind === "board") return true;
+  if (lk.format || lk.platform || lk.kind === "film" || lk.kind === "game") return false;
+  const t = norm([lk.query, lk.publisher, ...(lk.titles || [])].join(" ")); if (BOARD_RX.test(t)) return true; if (tcgLike(lk)) return false;
+  const k = bKeyOf(boardName(lk.query)), r = k.length > 2 && jc.L.find(x => x.K.includes(k)); return uni() === "boards" || !!r && r.pop > 2;
+}
+/* La fiche qui va avec un code : certaine (sure), ou des propositions */
+async function boardByCode(ean, lk){
+  await boardCat().catch(() => {}); const known = jc.ean.get(ean); if (known) return { r: bare_(known), sure: true };
+  const B = lk && lk.board; if (B && B.id) { const r = await boardById(B.id, B.name); if (r) return { r, sure: !!B.sure }; }
+  const name = boardName(lk && lk.query), W = name.split(/\s+/).filter(Boolean); let l = [], q = name;
+  for (let k = 0; k < 3 && W.length > k && !l.length; k++) { q = W.slice(0, W.length - k).join(" "); l = await boardSearch(q).catch(() => []); }
+  const k = bKeyOf(q), same = l.filter(r => [r.title, r.name, ...(r.names || [])].some(t => t && bKeyOf(t) === k)); return { r: same.length === 1 || same.length > 1 && (same[0].pop || 0) > (same[1].pop || 0) * 2 ? same[0] : null, l, q: name };
+}
+async function boardById(id, name){
+  if (caps.bgg) { const l = await bggGet("id=" + id).catch(() => []); if (l[0]) { const w = jc.by.get(l[0].id); if (w) l[0].title = w.title; else if (name) l[0].title = name; return l[0]; } }
+  const w = jc.by.get(Number(id)); return w ? bare_(w) : name ? { id: Number(id), title: name, names: [], mn: 0, mx: 0, t1: 0, t2: 0, age: 0, year: null, who: [], cats: [], ext: false, base: [] } : null;
+}
+async function boardScan(ean, lk, from){
+  const s = ui.scan, force = s && s.ok; startBoard({ ean, state: "wait", pub: lk && lk.publisher ? tidyName(lk.publisher).slice(0, 60) : "" }); const b = ui.bn;
+  const f = from ? { r: from, sure: true } : await boardByCode(ean, lk); if (ui.bn !== b || !ui.sheet || ui.sheet.type !== "bnew") return;
+  b.state = ""; if (b.free || b.r) return;
+  if (f.r) {
+    const el = sameBoard(f.r.title, f.r.ext, f.r.id), c = el && boardCopy(el); if (c && !force) return haveSheet(c, ean);
+    if (f.sure && (local.get("chain") ?? true) && f.r.mn) { startBoardQuiet(b, f.r); const cid = await boardSave(b).catch(() => null); ui.bn = null; if (cid) return afterAdd(cid); }
+    startBoardQuiet(b, f.r); return boardNewSheet();
+  }
+  const typed = b.q.trim(); if (!typed) { b.q = f.q || ""; b.results = f.l || []; if (b.q && !b.results.length) { b.free = b.named = true; b.title = tidyName(b.q).replace(/^\p{Ll}/u, c => c.toUpperCase()); } } boardNewSheet(); if (typed) boardNewSearch(b.q);
+}
+const startBoardQuiet = (b, r) => { Object.assign(b, { r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: !!r.ext }); const p = (r.base || []).map(findBoard).find(Boolean); if (r.ext && p) b.parent = p.id; };
+
+/* ---------- Fiche ---------- */
+const bFacts = el => { const [a, b] = rangeOf(el), t = timeOf(el), f = (ic, v, l) => `<button class="${v ? "" : "q"}" data-act="bInfo">${ic}<b>${v || "?"}</b><span>${l}</span></button>`;
+  return `<div class="bfacts">${f(PIC.crew, nbShort(a, b), a === b && a === 1 ? "joueur" : "joueurs")}${f(PIC.clock, el.t1 || el.t2 ? (el.t1 && el.t1 !== el.t2 ? `${el.t1 < 60 ? el.t1 : dur(el.t1)}–${dur(el.t2)}` : dur(t)) : "", "durée")}${f(PIC.cake, el.age ? el.age + "+" : "", "âge")}</div>`; };
+const playLine = p => { const w = p.win || [], o = (p.who || []).filter(n => !w.includes(n)); return [w.length ? `🏆 ${w.join(", ")}` : "", o.length ? (w.length ? "avec " : "") + o.join(", ") : "", p.min ? dur(p.min) : ""].filter(Boolean).join(" · "); };
+function playsBlock(el){
+  const P = playsOf(el); return `<button class="btn gold bplay" data-act="played" data-id="${esc(el.id)}">${PIC.dice}On y a joué</button>` + (P.length ? `<div class="lbl">${plural(P.length, "partie")}<i>dernière ${ago(P[0].at)}</i></div><div class="lgroup glass" style="margin-top:0">${P.slice(0, ui.sheet && ui.sheet.allP ? 500 : 3).map(p => `<button class="lrow" data-act="playOpen" data-id="${esc(el.id)}" data-v="${esc(p.id)}"><span class="t2"><b>${day(p.at)}</b>${playLine(p) || p.note ? `<small>${esc(playLine(p) || p.note)}</small>` : ""}</span><span class="val">${ICON.chev}</span></button>`).join("")}${P.length > 3 && !(ui.sheet && ui.sheet.allP) ? `<button class="lrow" data-act="playAll"><span>Toutes les parties</span><span class="val">${P.length}${ICON.chev}</span></button>` : ""}</div>` : "");
+}
+/* Les extensions : les miennes, mes souhaits, puis celles qui manquent (grisées) */
+function extBlock(el){
+  if (el.ext) { const b = baseOf(el); return b ? `<div class="lgroup glass"><button class="lrow" data-act="openEl" data-id="${esc(b.id)}"><span>Extension de <b>${esc(b.title)}</b></span><span class="val">${ICON.chev}</span></button></div>` : ""; }
+  const mine = extsOf(el).slice().sort((a, b) => owned(b) - owned(a) || (a.year || 9999) - (b.year || 9999)), ids = new Set(mine.map(e => e.bggId).filter(Boolean)), keys = new Set(mine.map(e => bKeyOf(e.title)));
+  const known = el.exts && el.exts.length ? el.exts : el.bggId ? jc.L.filter(r => r.ext && r.base.includes(el.bggId)).sort((a, b) => b.pop - a.pop).map(bare_) : [];
+  const miss = known.filter(r => !ids.has(r.id) && !keys.has(bKeyOf(r.title))), max = ui.sheet && ui.sheet.allX ? 200 : 11; ui.bx = miss; const got = mine.filter(owned).length;
+  if (el.bggId && !jc.p && !(el.exts || []).length) boardCat().then(() => refreshSheet(true)).catch(() => {});
+  return `<div class="lbl">Extensions<i>${mine.length + miss.length ? `${got} / ${mine.length + miss.length}` : ""}</i></div><div class="xrow">${mine.map(e => `<div class="xc">${filmCase(e)}<small>${esc(shortExt(e.title, el.title))}</small></div>`).join("")}${miss.slice(0, max).map((r, i) => `<div class="xc"><div class="film sq missing" data-act="bxOpen" data-v="${i}"><div class="art">${boardArt(r.th || null, r)}</div></div><small>${esc(shortExt(r.title, el.title))}</small></div>`).join("")}<div class="xc"><button class="film sq addx" data-act="${miss.length > max ? "extAll" : "extNew"}" aria-label="${miss.length > max ? "Toutes les extensions" : "Ajouter une extension"}">${miss.length > max ? `+ ${miss.length - max}` : "＋"}</button></div></div>`;
+}
+/* « Catan : Villes et Chevaliers » → « Villes et Chevaliers » sous le jeu Catan */
+const shortExt = (t, base) => { const m = String(t).split(/\s*[:–]\s+/); return m.length > 1 && (bKeyOf(m[0]).includes(bKeyOf(base)) || bKeyOf(base).includes(bKeyOf(m[0]))) ? m.slice(1).join(" : ") : t; };
+function boardSheet(c, el, opt){
+  const more = !!opt.more, src = c ? copySrc(c, "w342") : elSrc(el, "w342"), big = c ? copySrc(c, "w780") : elSrc(el, "w780"), ed = c ? edOf(c) : {}, others = c ? copiesOf(el.id).filter(x => x.id !== c.id) : [];
+  const old = ui.sheet && ui.sheet.el === el.id ? ui.sheet : {}; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "", allP: old.allP, allX: old.allX };
+  const line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+    <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq missing"><div class="art">${boardArt(src, el)}</div></div>`}</div>
+      <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}${tagsHtml(el)}</div></div>
+    ${bFacts(el)}
+    ${persoBlock(el, c)}
+    ${c && c.incomplete ? `<input class="field" style="margin-top:14px" id="bLack" placeholder="Ce qui manque : 2 pions rouges, la règle…" value="${esc(c.lack || "")}">` : ""}
+    ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : édition, langue…" value="${esc(el.note || "")}">` : ""}
+    ${c ? "" : `<button class="btn gold" data-act="haveFmt" data-v="${el.ext ? "jdx" : "jds"}">Je l'ai</button>`}
+    ${playsBlock(el)}
+    ${extBlock(el)}
+    ${others.length ? `<div class="lbl">Autres exemplaires</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(objLine(o) || "Autre édition")}</span><span class="val">${ICON.chev}</span></button>`).join("")}</div>` : ""}
+    ${c && more ? boardDetails(c, el) : ""}
+    ${c ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}
+    ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
+  if (caps.bgg && el.bggId && !el.ext) loadExts(el.id);
+}
+function boardDetails(c, el){
+  const ed = edOf(c), f = (k, label, ph, extra = "") => `<label class="full"><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`;
+  return `<div class="fgrid" style="margin-top:18px"><label class="full"><span class="flabel">Nom du jeu</span><input class="field" id="bTitle" value="${esc(el.title)}" autocomplete="off"></label></div>
+    ${infoChips(el, true)}
+    ${baseSelect(el, el.id)}
+    <div class="copyrow" style="margin-top:16px"><div class="film sq"><div class="art">${boardArt(copySrc(c, "w185"), el)}</div></div><div class="ct"><b>Image de la boîte</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ La tienne" : copySrc(c) ? "BoardGameGeek" : "Dessinée"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
+    <div class="fgrid" style="margin-top:14px">${f("publisher", "Éditeur", "Ex : Asmodee")}${f("label", "Nom de l'édition", "Ex : 10e anniversaire, voyage…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Remarque", "Ex : cartes protégées, règle en anglais…")}</div>
+    <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
+    ${el.bggId ? `<a class="btn" href="https://boardgamegeek.com/boardgame/${el.bggId}" target="_blank" rel="noopener">Voir sur BoardGameGeek ↗</a>` : ""}
+    <button class="btn" data-act="bOther">＋ J'ai un autre exemplaire</button>
+    <button class="btn danger" data-act="delCopy">Retirer de ma collection</button>`;
+}
+function boardInfoSheet(id, back){
+  const el = S.elements[id]; if (!el) return closeSheet(); ui.sheet = { type: "binfo", id, back: back || (ui.sheet && ui.sheet.type === "binfo" ? ui.sheet.back : "") };
+  openSheet(`<h3>${esc(el.title)}</h3>${infoChips(el, true)}<div class="sheet-done"><button class="btn gold" data-act="bInfoOk">OK</button></div>`);
+}
+/* Ce que je règle moi-même n'est plus jamais remplacé (man) */
+function boardSet(patch, mark){
+  const s = ui.sheet; if (!s) return; if (s.type === "bnew") { Object.assign(ui.bn, patch); return boardNewSheet(); }
+  const el = S.elements[s.type === "binfo" ? s.id : s.el]; if (!el) return; put("elements", { ...el, ...patch, man: [...new Set([...(el.man || []), mark])] }); s.type === "binfo" ? boardInfoSheet(s.id) : refreshSheet(); render();
+}
+const boardNow = () => ui.sheet && ui.sheet.type === "bnew" ? ui.bn : S.elements[ui.sheet && (ui.sheet.type === "binfo" ? ui.sheet.id : ui.sheet.el)] || {};
+
+/* ---------- Parties ---------- */
+const playerNames = () => { const n = new Map([["Moi", 1]]); allPlays().forEach(p => (p.who || []).forEach(w => n.set(w, (n.get(w) || 0) + 1))); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")).map(x => x[0]); };
+const setPlay = (elId, pid, patch) => { const el = S.elements[elId]; if (el) put("elements", { ...el, plays: (el.plays || []).map(p => p.id === pid ? { ...p, ...patch } : p) }); };
+const isoDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/* Un toucher = la partie est notée. Le reste est facultatif. */
+function addPlay(elId){
+  const el = S.elements[elId]; if (!el) return; const p = { id: uid("p"), at: Date.now(), who: [], win: [], min: 0, x: [], note: "" }, back = ui.sheet ? { ...ui.sheet } : null;
+  put("elements", { ...el, done: true, doneAt: Date.now(), plays: [...(el.plays || []), p] }); if (navigator.vibrate) navigator.vibrate(15); playSheet(elId, p.id, { isNew: true, back, was: !!el.done }); render();
+}
+function playSheet(elId, pid, opt = {}){
+  const el = S.elements[elId], p = el && (el.plays || []).find(x => x.id === pid); if (!p) return closeSheet();
+  ui.sheet = { type: "play", id: elId, pid, isNew: !!opt.isNew, back: opt.back || null, was: opt.was, names: opt.names || [] };
+  const who = p.who || [], win = p.win || [], L = [...new Set([...who, ...playerNames(), ...ui.sheet.names])].slice(0, 24), D = isoDay(p.at), T = isoDay(Date.now()), Y = isoDay(Date.now() - 864e5), last = playsOf(el).concat(allPlays()).find(x => x.id !== pid && (x.who || []).length), X = extsOf(el).filter(owned);
+  openSheet(`<h3>${opt.isNew ? "Partie notée ✓" : "Partie"}</h3><div class="sub">${esc(el.title)}</div>
+    <div class="boxes"><button class="chip ${D === T ? "on" : ""}" data-act="plDay" data-v="0">Aujourd'hui</button><button class="chip ${D === Y ? "on" : ""}" data-act="plDay" data-v="1">Hier</button><label class="chip dchip ${D !== T && D !== Y ? "on" : ""}">${D !== T && D !== Y ? day(p.at) : "Autre jour"}<input type="date" id="plDate" max="${T}" value="${D}" aria-label="Autre jour"></label></div>
+    <div class="lbl">Qui a joué ?<i>${who.length ? (win.length ? `🏆 ${esc(win.join(", "))}` : "retouche un nom : gagnant") : ""}</i></div>
+    <div class="boxes">${L.map(n => `<button class="chip pl ${win.includes(n) ? "on" : who.includes(n) ? "in" : ""}" data-act="plWho" data-v="${esc(n)}" aria-pressed="${who.includes(n)}">${win.includes(n) ? "🏆 " : ""}${esc(n)}</button>`).join("")}${!who.length && last ? `<button class="chip" data-act="plSame" data-v="${esc(last.id)}">Comme la dernière fois</button>` : ""}</div>
+    <div class="ft" style="margin-top:10px"><input class="field" id="plName" maxlength="24" placeholder="Ajouter un prénom" autocomplete="off" enterkeyhint="done"><button class="pick plus2" data-act="plAdd" aria-label="Ajouter ce joueur">＋</button></div>
+    <div class="lbl">Durée<i>${p.min ? dur(p.min) : ""}</i></div><div class="boxes nbs">${[...new Set([...TMS, p.min].filter(Boolean))].sort((a, b) => a - b).map(n => `<button class="chip ${p.min === n ? "on" : ""}" data-act="plMin" data-v="${n}">${dur(n)}</button>`).join("")}</div>
+    ${X.length ? `<div class="lbl">Avec</div><div class="boxes">${X.map(e => `<button class="chip ${(p.x || []).includes(e.id) ? "on" : ""}" data-act="plExt" data-v="${esc(e.id)}">${esc(shortExt(e.title, el.title))}</button>`).join("")}</div>` : ""}
+    <input class="field" style="margin-top:16px" id="plNote" placeholder="Un souvenir, un score…" value="${esc(p.note || "")}" autocomplete="off">
+    <div class="sheet-done"><button class="btn gold" data-act="plOk">OK</button></div>
+    <button class="btn danger" data-act="plDel">${opt.isNew ? "Annuler cette partie" : "Supprimer cette partie"}</button>`);
+}
+const rePlay = () => playSheet(ui.sheet.id, ui.sheet.pid, ui.sheet), playNow = () => { const e = S.elements[ui.sheet.id]; return e && (e.plays || []).find(p => p.id === ui.sheet.pid) || {}; };
+/* Après une partie, on revient là d'où l'on vient */
+function playBack(){ const b = ui.sheet.back, id = ui.sheet.id; if (b && b.type === "tonight") return tonightSheet(); if (b && (b.type === "copy" || b.type === "el") && S.elements[id]) return elSheet(id); closeSheet(); }
+/* Vue « Parties » : chiffres, champions, journal */
+function playsBody(){
+  const all = allPlays(), names = playerNames().filter(n => all.some(p => (p.who || []).includes(n))); if (ui.pwho && !names.includes(ui.pwho)) ui.pwho = "";
+  const P = ui.pwho ? all.filter(p => (p.who || []).includes(ui.pwho)) : all, q = norm(ui.q), L = q ? P.filter(p => norm([p.el.title, ...(p.who || []), p.note].join(" ")).includes(q)) : P;
+  if (!all.length) return `<div class="empty">Tes parties s'affichent ici.<br>Ouvre un jeu et touche « On y a joué ».</div>`;
+  const by = new Map(); L.forEach(p => by.set(p.el, (by.get(p.el) || 0) + 1)); const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 8), mins = L.reduce((n, p) => n + (p.min || 0), 0);
+  const W = names.map(n => { const g = all.filter(p => (p.who || []).includes(n) && (p.win || []).length); return { n, g: g.length, w: g.filter(p => p.win.includes(n)).length }; }).filter(x => x.w).sort((a, b) => b.w - a.w || b.w / b.g - a.w / a.g).slice(0, 6), max = Math.max(1, ...W.map(x => x.w));
+  let m = ""; const lim = ui.pmax || 40, rows = L.slice(0, lim).map(p => { const t = new Date(p.at).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), h = t !== m ? `${m ? "</div>" : ""}<div class="lbl padl">${t}</div><div class="lgroup glass jrn">` : ""; m = t;
+    return h + `<button class="lrow" data-act="playOpen" data-id="${esc(p.el.id)}" data-v="${esc(p.id)}"><span class="bth">${boardArt(elSrc(p.el), p.el)}</span><span class="t2"><b>${esc(p.el.title)}</b><small>${esc([new Date(p.at).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }), playLine(p) || p.note].filter(Boolean).join(" · "))}</small></span></button>`; }).join("") + (m ? "</div>" : "");
+  return `${names.length > 1 ? `<div class="chips padl">${["", ...names.slice(0, 12)].map(n => `<button class="chip ${(ui.pwho || "") === n ? "on" : ""}" data-act="pWho" data-v="${esc(n)}">${esc(n || "Tout le monde")}</button>`).join("")}</div>` : ""}
+    ${L.length ? `<div class="pnum glass jnum">${[[L.length, L.length > 1 ? "parties" : "partie"], [by.size, by.size > 1 ? "jeux" : "jeu"], [mins ? dur(mins) : "–", "de jeu"]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+    <section class="saga glass"><div class="saga-head"><h2>Les plus joués</h2></div><div class="row">${top.map(([e, n]) => `<div class="xc">${filmCase(e)}<small>${plural(n, "partie")}</small></div>`).join("")}</div></section>
+    ${W.length && !ui.pwho ? `<section class="saga glass"><div class="saga-head"><h2>Victoires</h2></div><div class="wins">${W.map(x => `<div><span>${esc(x.n)}</span><i><u style="width:${Math.round(x.w / max * 100)}%"></u></i><b>${x.w} / ${x.g}</b></div>`).join("")}</div></section>` : ""}
+    ${rows}${L.length > lim ? `<button class="btn padx" data-act="pMore">Voir la suite (${L.length - lim})</button>` : ""}` : `<div class="empty">Aucune partie trouvée.</div>`}`;
+}
+
+/* ---------- On joue à quoi ce soir ? ---------- */
+const TN = [[30, "30 min"], [60, "1 h"], [120, "2 h"], [0, "Peu importe"]];
+const tn = () => ui.tn = ui.tn || { n: 2, t: 0, age: 0, ...(local.get("soir") || {}) };
+/* Mes jeux qui conviennent, du plus tentant au moins tentant. « à compléter » : il manque le nombre de joueurs, ou la durée quand je la demande */
+function tonightList(){
+  const o = tn(), G = boardEls().filter(e => owned(e) && !e.ext), ok = [], blank = [], now = Date.now();
+  G.forEach(e => {
+    const [a, b] = rangeOf(e), t = timeOf(e); if (a && (o.n < a || o.n > b)) return; if (o.t && t && (e.t1 && timeOf(e) === e.t2 ? e.t1 : t) > o.t) return; if (o.age && e.age && e.age > o.age) return;
+    if (!a || o.t && !t) return blank.push(e);
+    const P = playsOf(e), d = P.length ? (now - P[0].at) / 864e5 : null, c = boardCopy(e), best = (e.best || []).includes(o.n), why = [];
+    if (d === null) why.push(e.done ? "Déjà joué" : "Jamais joué"); else if (d > 60) why.push(`Pas sorti depuis ${d > 365 ? "plus d'un an" : Math.floor(d / 30.4) + " mois"}`);
+    if (best) why.push(`Idéal à ${o.n}`); if ((e.rating || 0) >= 4) why.push(`★ ${nf(e.rating)}`); if (c && c.incomplete) why.push("Incomplet"); if (d !== null && d <= 60) why.push(`Joué ${ago(P[0].at)}`);
+    ok.push({ e, why, s: (best ? 3 : 0) + (d === null ? e.done ? .8 : 2 : d > 180 ? 2 : d > 60 ? 1.2 : d > 14 ? 0 : d > 2 ? -1 : -2.5) + (e.rating ? (e.rating - 3) * .9 : 0) - (c && c.incomplete ? 2 : 0) - (o.t && t > o.t ? .6 : 0) });
+  });
+  return { ok: ok.sort((a, b) => b.s - a.s || a.e.title.localeCompare(b.e.title, "fr")), blank, all: G.length };
+}
+function tonightSheet(){
+  stopCamera(); const o = tn(), { ok, blank, all } = tonightList(), pick = ok.find(x => x.e.id === ui.tnPick); ui.sheet = { type: "tonight" };
+  const chip = (act, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}">${l}</button>`;
+  openSheet(`<h3>On joue à quoi ?</h3>
+    <div class="lbl">On est</div><div class="boxes nbs big">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => chip("tnN", n, n, o.n === n)).join("")}${o.n > 8 ? chip("tnN", o.n, o.n, true) : ""}${chip("tnN", Math.max(9, o.n + 1), "＋", false)}</div>
+    <div class="lbl">On a</div><div class="boxes">${TN.map(([v, l]) => chip("tnT", v, l, o.t === v)).join("")}</div>
+    <div class="lbl">Avec un enfant de</div><div class="boxes">${[[0, "Non"], [4, "4 ans"], [6, "6"], [8, "8"], [10, "10"]].map(([v, l]) => chip("tnA", v, l, o.age === v)).join("")}</div>
+    ${pick ? `<div class="tnpick"><div class="c3 bg real" data-act="openEl" data-id="${esc(pick.e.id)}"><div class="art">${boardArt(elSrc(pick.e, "w342"), pick.e)}</div><div class="spine"></div><div class="gloss"></div></div><h3>${esc(pick.e.title)}</h3><div class="objline">${esc(pick.why.slice(0, 2).join(" · "))}</div><div class="row2"><button class="btn gold" data-act="played" data-id="${esc(pick.e.id)}">On y joue</button><button class="btn" data-act="tnRoll">Un autre</button></div></div>`
+      : ok.length > 1 ? `<button class="btn gold bplay" style="margin-top:20px" data-act="tnRoll">${PIC.dice}Choisis pour nous</button>` : ""}
+    <div class="lbl">${ok.length ? plural(ok.length, "jeu possible", "jeux possibles") : ""}</div>
+    ${ok.length ? `<div class="lgroup glass jrn" style="margin-top:0">${ok.slice(0, ui.tnAll ? 500 : 12).map(({ e, why }) => `<button class="lrow" data-act="openEl" data-id="${esc(e.id)}"><span class="bth">${boardArt(elSrc(e), e)}</span><span class="t2"><b>${esc(e.title)}</b><small>${esc([why[0], tText(e.t1, e.t2)].filter(Boolean).join(" · "))}</small></span>${why.some(x => x.startsWith("Idéal")) ? `<span class="ideal">Idéal</span>` : ""}</button>`).join("")}${ok.length > 12 && !ui.tnAll ? `<button class="lrow" data-act="tnMore"><span>Tout voir</span><span class="val">${ok.length}${ICON.chev}</span></button>` : ""}</div>`
+      : `<div class="empty" style="padding:18px 10px">${all ? "Aucun de tes jeux ne convient. Essaie avec plus de temps." : "Ajoute d'abord tes jeux avec +."}</div>`}
+    ${blank.length ? `<div class="lbl">À compléter</div><div class="lgroup glass" style="margin-top:0">${blank.slice(0, 8).map(e => `<button class="lrow" data-act="bInfo" data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="val">${rangeOf(e)[0] ? "Durée ?" : "Joueurs ?"}${ICON.chev}</span></button>`).join("")}</div>` : ""}`);
+}
+const setTn = p => { Object.assign(tn(), p); ui.tnPick = ""; ui.tnAll = false; local.set("soir", ui.tn); tonightSheet(); };
+/* Tirage : les jeux les mieux placés ont plus de chances, et on ne retombe pas sur le même */
+function tnRoll(){
+  const { ok } = tonightList(), L = ok.length > 1 ? ok.filter(x => x.e.id !== ui.tnPick) : ok; if (!L.length) return;
+  const w = L.map((x, i) => 1 / (i + 1.5)), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, i = 0; while (i < L.length - 1 && (r -= w[i]) > 0) i++;
+  ui.tnPick = L[i].e.id; if (navigator.vibrate) navigator.vibrate(20); tonightSheet(); const p = $("#sheet .tnpick"); if (p) { p.classList.add("roll"); p.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+const tonightBtn = () => boardEls().some(e => owned(e) && !e.ext) ? `<button class="tonight" data-act="tonight">${PIC.dice}<span>On joue à quoi ce soir ?</span>${ICON.chev}</button>` : "";
+
+/* ---------- Données officielles : arrivent toutes seules dès que la clé BoardGameGeek est en place ---------- */
+const bAsked = new Set(), DAY = 864e5;
+function boardPatch(el, r){
+  const m = new Set(el.man || []); return { ...el, bggId: Number(r.id), q: [...new Set([r.name, ...(r.names || [])].filter(Boolean))].slice(0, 5).join(" · ") || el.q, year: el.year || r.year || null, ...(m.has("nb") || !r.mn ? {} : { mn: r.mn, mx: r.mx || r.mn }), ...(m.has("t") || !(r.t1 || r.t2) ? {} : { t1: r.t1 || r.t2, t2: r.t2 || r.t1 }), ...(m.has("age") || !r.age ? {} : { age: r.age }),
+    ...(m.has("ext") ? {} : { ext: !!r.ext }), best: r.best || [], weight: r.w || 0, directors: r.who && r.who.length ? r.who : el.directors || [], bcats: r.cats && r.cats.length ? r.cats : el.bcats || [], base: r.base && r.base.length ? r.base : el.base || [], bimg: r.img || el.bimg || null, bth: r.th || el.bth || null, binfo: Date.now() };
+}
+async function enrichBoards(){
+  if (!caps.bgg || enrichBoards.busy || !navigator.onLine) return; enrichBoards.busy = true;
+  try {
+    const todo = boardEls().filter(e => (e.binfo || 0) < Date.now() - 90 * DAY && !bAsked.has(e.id)); todo.forEach(e => bAsked.add(e.id));
+    // Sans numéro : seulement si un seul jeu porte exactement ce nom
+    for (const e of todo.filter(e => !e.bggId)) { const k = bKeyOf(e.title), l = (await bggGet("q=" + encodeURIComponent(e.title))).filter(r => !!r.ext === !!e.ext && [r.title, r.name, ...(r.names || [])].some(t => t && bKeyOf(t) === k)); if (l.length === 1 && !findBoard(l[0].id) && S.elements[e.id]) put("elements", boardPatch(S.elements[e.id], l[0])); }
+    const ids = todo.filter(e => e.bggId).map(e => e.bggId);
+    for (let i = 0; i < ids.length; i += 20) { const got = new Map((await bggGet("id=" + ids.slice(i, i + 20).join(","))).map(r => [Number(r.id), r])), ops = boardEls().filter(e => got.has(e.bggId)).map(e => ({ type: "set", col: "elements", id: e.id, data: boardPatch(e, got.get(e.bggId)) })); if (ops.length) await write(ops); }
+    if (todo.length && !DEMO) setTimeout(keepCovers, 1500);
+  } catch(e){ console.warn("fiches des jeux de société", e.message); }
+  enrichBoards.busy = false; if (boardEls().some(e => (e.binfo || 0) < Date.now() - 90 * DAY && !bAsked.has(e.id))) enrichBoards();
+}
+/* Toutes les extensions d'un jeu, les plus connues d'abord (gardées avec le jeu : visibles sans réseau) */
+async function loadExts(id){
+  const el = S.elements[id]; if (!el || bAsked.has("x" + id) || (el.extsAt || 0) > Date.now() - 30 * DAY || !navigator.onLine) return; bAsked.add("x" + id);
+  try { const l = await bggGet("ext=" + el.bggId), e = S.elements[id]; if (e) put("elements", { ...e, extsAt: Date.now(), exts: l.slice(0, 40).map(r => ({ id: r.id, title: (jc.by.get(r.id) || r).title, year: r.year || null, mn: r.mn || 0, mx: r.mx || 0, t1: r.t1 || 0, t2: r.t2 || 0, age: r.age || 0, th: r.th || null, img: r.img || null, ext: true, base: [el.bggId] })) }); } catch(e){ bAsked.delete("x" + id); }
+}
+function boardUniCard(){
+  const E = boardEls().filter(owned); if (!E.length) return ""; const G = E.filter(e => !e.ext), P = allPlays(), top = topOf(P.map(p => p.el.title)), who = topOf(E.flatMap(e => e.directors || [])), gen = topOf(G.flatMap(genresOf)), day0 = Date.now() - 365 * DAY, never = G.filter(e => !isDone(e)).length;
+  const N = [["1", 1], ["2", 2], ["3–4", 4], ["5–6", 6], ["7+", 7]].map(([l, n]) => [l, G.filter(e => { const [a, b] = rangeOf(e); return a && a <= n && b >= n; }).length]), mx = Math.max(1, ...N.map(x => x[1]));
+  return `<div class="ptop"><h2>Jeux de société</h2><span>${plural(G.length, "jeu", "jeux")}${E.length > G.length ? `, ${plural(E.length - G.length, "extension")}` : ""}</span></div><div class="card glass" style="margin:0"><div class="flabel" style="margin:0 0 4px">Combien de jeux selon le nombre de joueurs</div><div class="nbars">${N.map(([l, n]) => `<div><b>${n}</b><i style="height:calc((100% - 38px) * ${Math.max(.04, n / mx).toFixed(2)})"></i><span>${l}</span></div>`).join("")}</div>
+    <div class="facts">${P.length ? `<button data-act="goPlays"><span>Parties, 12 derniers mois</span><b>${P.filter(p => p.at > day0).length}</b></button>` : ""}${top ? `<button data-act="goPlays"><span>Le plus joué</span><b>${esc(top[0])}</b></button>` : ""}${never ? `<div><span>Jamais joués</span><b>${never}</b></div>` : ""}${who ? `<button data-act="goGroup" data-v="boards" data-by="director" data-id="${esc(who[0])}"><span>Auteur favori</span><b>${esc(who[0])}</b></button>` : ""}${gen ? `<button data-act="goGroup" data-v="boards" data-by="genre" data-id="${esc(gen[0])}"><span>Genre favori</span><b>${esc(gen[0])}</b></button>` : ""}</div></div>`;
+}
+const boardActions = {
+  bOpen: v => { const r = (ui.rj || [])[v]; if (!r) return; const el = sameBoard(r.title, r.ext, r.id), c = el && boardCopy(el); c ? copySheet(c.id, { back: "manual" }) : startBoard({ r }); },
+  bAdd: async (v, b) => {
+    const r = (ui.rj || [])[Number(b.dataset.id)]; if (!r) return; const el = sameBoard(r.title, r.ext, r.id), c = el && boardCopy(el);
+    if (v === "wish") { if (el) { put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré des souhaits" : `« ${el.title} » dans tes souhaits`); } else { const x = elFromBoard(r, { wish: true }); write(x.ops); toast(`« ${r.title} » dans tes souhaits`); later("enrichB", enrichBoards, 800); } renderResults(); return render(); }
+    if (c) return copySheet(c.id, { back: "manual" }); if (!r.mn) return startBoard({ r });   // nombre de joueurs inconnu : deux touchers de plus
+    const n = { ean: "", pub: "", parent: "" }; startBoardQuiet(n, r); const cid = await boardSave(n); logAdd(cid); setUni("boards", true); toast(`« ${r.title} » ajouté ✓`); renderResults(); render(); },
+  bManual: () => startBoard({ free: true, title: ui.query.trim() }),
+  bnPick: v => { const b = ui.bn, r = b && b.results[v]; if (r) startBoard({ ...b, r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: b.ext || !!r.ext }); },
+  bnFree: () => { const b = ui.bn; b.free = true; b.title = b.q.trim(); boardNewSheet(); },
+  bnChange: () => { const b = ui.bn; b.q = b.title; b.r = null; b.free = false; b.results = []; Object.assign(b, { mn: 0, mx: 0, t1: 0, t2: 0, age: 0 }); boardNewSheet(); boardNewSearch(b.q); setTimeout(() => $("#bnQ")?.focus(), 200); },
+  bnAdd: async () => { const b = ui.bn; if (!b || b.busyAdd) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); b.busyAdd = true;
+    try { const cid = await boardSave(b), t = titleOf(S.copies[cid]); ui.bn = null; if (b.back) { toast(`« ${t} » ajouté ✓`); render(); return elSheet(b.back); } if (b.ean) { ui.scan = { ...(ui.scan || { mode: { for: "add" } }), ean: b.ean }; return afterAdd(cid); } ui.scan = null; afterAdd(cid); }
+    catch(e){ console.error(e); b.busyAdd = false; toast("Ajout impossible : réessaie"); } },
+  bnWish: async () => { const b = ui.bn; if (!b) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); await boardSave(b, true); ui.bn = null; toast(`« ${b.title.trim()} » dans tes souhaits`); render(); b.back ? elSheet(b.back) : b.ean ? scanSheet({ for: "add" }) : manualSheet(); },
+  bNb: v => { const o = boardNow(), [mn, mx] = pickRange(o.mn, o.mx, Number(v)); boardSet({ mn, mx }, "nb"); }, bT: v => { const o = boardNow(), [t1, t2] = pickRange(o.t1, o.t2, Number(v)); boardSet({ t1, t2 }, "t"); }, bAge: v => boardSet({ age: boardNow().age === Number(v) ? 0 : Number(v) }, "age"),
+  bExt: () => { const o = boardNow(), on = !o.ext; boardSet({ ext: on, ...(on ? {} : { parent: "" }) }, "ext"); const c = ui.sheet && ui.sheet.type === "copy" && S.copies[ui.sheet.id]; if (c) write([{ type: "set", col: "copies", id: c.id, data: { ...c, format: on ? "jdx" : "jds" } }, { type: "set", col: "editions", id: c.editionId, data: { ...edOf(c), format: on ? "jdx" : "jds" } }]); },
+  bInfo: (v, b) => { const s = ui.sheet || {}; boardInfoSheet(b.dataset.id || s.el, b.dataset.id ? "tonight" : "el"); }, bInfoOk: () => { const s = ui.sheet; s.back === "tonight" ? tonightSheet() : elSheet(s.id); render(); },
+  bxOpen: v => { const r = (ui.bx || [])[v], id = ui.sheet.el; if (r) startBoard({ r: { ...r, ext: true }, parent: id, back: id }); },
+  extAll: () => { ui.sheet.allX = true; refreshSheet(); }, extNew: () => { const id = ui.sheet.el; startBoard({ ext: true, parent: id, back: id }); setTimeout(() => $("#bnQ")?.focus(), 250); },
+  bOther: () => { const el = S.elements[ui.sheet.el]; if (!el) return; const cid = addCopy(el.id, el.ext ? "jdx" : "jds"); toast("Autre exemplaire ajouté ✓"); copySheet(cid, { more: true }); render(); },
+  whole: () => { const c = S.copies[ui.sheet.id]; if (!c) return; put("copies", { ...c, incomplete: !c.incomplete }); refreshSheet(); render(); if (!c.incomplete) setTimeout(() => $("#bLack")?.focus(), 60); },
+  played: (v, b) => addPlay(b.dataset.id), playOpen: (v, b) => playSheet(b.dataset.id, v, { back: ui.sheet ? { ...ui.sheet } : null }), playAll: () => { ui.sheet.allP = true; refreshSheet(); },
+  plDay: v => { setPlay(ui.sheet.id, ui.sheet.pid, { at: Date.now() - Number(v) * DAY }); rePlay(); },
+  plWho: v => { const p = playNow(), who = p.who || [], win = p.win || []; setPlay(ui.sheet.id, ui.sheet.pid, !who.includes(v) ? { who: [...who, v] } : !win.includes(v) ? { win: [...win, v] } : { who: who.filter(n => n !== v), win: win.filter(n => n !== v) }); if (!ui.sheet.names.includes(v)) ui.sheet.names.push(v); rePlay(); },
+  plAdd: () => { const v = $("#plName").value.replace(/\s+/g, " ").trim(), p = playNow(); if (!v) return; const n = playerNames().find(x => norm(x) === norm(v)) || v; if (!(p.who || []).includes(n)) setPlay(ui.sheet.id, ui.sheet.pid, { who: [...(p.who || []), n] }); $("#plName").value = ""; rePlay(); },
+  plSame: v => { const p = allPlays().find(x => x.id === v); if (p) { setPlay(ui.sheet.id, ui.sheet.pid, { who: [...p.who] }); rePlay(); } },
+  plMin: v => { setPlay(ui.sheet.id, ui.sheet.pid, { min: playNow().min === Number(v) ? 0 : Number(v) }); rePlay(); },
+  plExt: v => { const x = playNow().x || []; setPlay(ui.sheet.id, ui.sheet.pid, { x: x.includes(v) ? x.filter(i => i !== v) : [...x, v] }); rePlay(); },
+  plOk: () => { const i = $("#plName"); if (i && i.value.trim()) boardActions.plAdd(); ui.tnPick = ""; playBack(); render(); },
+  plDel: () => { const s = ui.sheet, el = S.elements[s.id]; if (!s.isNew && !confirm("Supprimer cette partie ?")) return; const l = (el.plays || []).filter(p => p.id !== s.pid); put("elements", { ...el, plays: l, ...(s.isNew && !l.length && !s.was ? { done: false, doneAt: null } : {}) }); toast(s.isNew ? "Partie annulée" : "Partie supprimée"); playBack(); render(); },
+  pWho: v => { ui.pwho = v; ui.pmax = 0; render(); }, pMore: () => { ui.pmax = (ui.pmax || 40) + 100; render(); }, goPlays: () => { setUni("boards", true); ui.tab = "collection"; ui.view = "plays"; closeSheet(); render(); scrollTo(0, 0); },
+  tonight: () => { ui.tnPick = ""; ui.tnAll = false; tonightSheet(); }, tnN: v => setTn({ n: Number(v) }), tnT: v => setTn({ t: Number(v) }), tnA: v => setTn({ age: Number(v) }), tnMore: () => { ui.tnAll = true; tonightSheet(); }, tnRoll: () => tnRoll()
+};
+
 /* ---------- Actions ---------- */
 const actions = {
-  ...cardActions,
+  ...cardActions, ...boardActions,
   signIn: () => auth("signIn"), signUp: () => auth("signUp"),
   resetPw: async () => {
     const e = $("#email").value.trim(); if (!e) { ui.authMsg = "Entre d'abord ton e-mail."; ui.authOk = false; return updateLogin(); }
@@ -4423,7 +4910,7 @@ const actions = {
     if (c.coverRef && S.covers[c.coverRef]) ops.push({ type: "del", col: "covers", id: c.coverRef });
     await write(ops); if (!DEMO) setTimeout(keepCovers, 1500); editCopySheet(c.id);
   },
-  openAdd: () => { Object.assign(ui, { addSaga: "", session: [], query: "", cscan: [], rf: [], rg: [], rb: [], rc: [], addOnly: "all", addBy: "title" }); addSheet(); },
+  openAdd: () => { Object.assign(ui, { addSaga: "", session: [], query: "", cscan: [], rf: [], rg: [], rj: [], rb: [], rc: [], addOnly: "all", addBy: "title" }); addSheet(); },
   manualAdd: () => manualSheet(),
   addBy: v => { ui.addBy = v; manualSheet(); if (ui.query.trim()) search(ui.query); },
   addOnly: (v, b) => { const who = ui.addBy === "who"; ui.addBy = "title"; ui.addOnly = v; if (who && ui.query.trim()) { manualSheet(); return search(ui.query); } if (b && b.dataset.all) ui.allB = ui.query.trim(); manualSheet(); },
@@ -4488,7 +4975,7 @@ const actions = {
   view: v => { ui.view = v; ui.cmax = 0; if (v !== "shelf" && uni() !== "cards") ui.fmt = ui.box = ""; render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
   /* « Je l'ai » (film pas encore possédé) ou « une autre édition » : crée l'objet et ouvre sa fiche */
-  haveFmt: v => { const elId = ui.sheet.id, cid = addCopy(elId, v); toast(`${FMT[v].label} ajouté ✓`); fresh.add(elId); autoSagas(); copySheet(cid, { isNew: true }); render(); },
+  haveFmt: v => { const elId = ui.sheet.id, cid = addCopy(elId, v); toast(JT[v] ? "Ajouté à ta collection ✓" : `${FMT[v].label} ajouté ✓`); fresh.add(elId); autoSagas(); copySheet(cid, { isNew: true }); render(); },
   editCopy: (v, b) => editCopySheet(b.dataset.id),
   addEdSheet: (v, b) => addEdSheet(b.dataset.id),
   copyFmt: v => {
@@ -4545,10 +5032,10 @@ const actions = {
     const c = S.copies[ui.sheet.id], el = c && S.elements[c.elementId]; if (!c) return;
     const last = !isBox(c) && copiesOf(el.id).length === 1, inSaga = sagasOf(el.id).length > 0;
     if (!confirm(isBox(c) ? `Retirer le coffret « ${titleOf(c)} » de ta collection ?\n\nSes ${itemsOf(c).length} ${isBook(el) ? "tomes" : "films"} restent dans leurs sagas (comme manquants s'ils ne sont pas ailleurs).`
-      : `Retirer « ${el.title} » (${objLine(c)}) de ta collection ?${last ? (inSaga ? `\n\nIl reste dans ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}, comme manquant.` : el.wish ? "\n\nIl reste dans tes souhaits." : "") : ""}`)) return;
+      : `Retirer « ${el.title} » (${objLine(c)}) de ta collection ?${last ? (inSaga ? `\n\nIl reste dans ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}, comme manquant.` : el.wish ? "\n\nIl reste dans tes souhaits." : (el.plays || []).length ? "\n\nTes parties sont gardées." : "") : ""}`)) return;
     removeCopy(c.id);
     // Dernier exemplaire d'un film qui n'est dans aucune saga ni dans les souhaits : il quitte l'appli (sinon il traînerait en « manquant » dans Hors saga)
-    if (last && !inSaga && !el.wish && !el.done && !(el.seenS || []).length && !el.rating && !String(el.note || "").trim()) write([{ type: "del", col: "elements", id: el.id }]);
+    if (last && !inSaga && !el.wish && !el.done && !(el.seenS || []).length && !(el.plays || []).length && !el.rating && !String(el.note || "").trim()) write([{ type: "del", col: "elements", id: el.id }]);
     closeSheet(); render(); toast("Objet retiré");
   },
   wish: () => { const el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, wish: !el.wish }); refreshSheet(); render(); },
@@ -4567,7 +5054,7 @@ const actions = {
   delEl: () => {
     const el = S.elements[ui.sheet.id];
     const boxes = copiesOf(el.id).filter(isBox);
-    if (!confirm(`Retirer « ${el.title} » de l'appli ? Ses exemplaires seront retirés aussi.${boxes.length ? `\n\nIl sera aussi retiré de ${boxes.length > 1 ? "tes coffrets" : "ton coffret"} (le coffret reste).` : ""}`)) return;
+    if (!confirm(`Retirer « ${el.title} » de l'appli ? Ses exemplaires${(el.plays || []).length ? ` et ${plural(el.plays.length, "partie")}` : ""} seront retirés aussi.${boxes.length ? `\n\nIl sera aussi retiré de ${boxes.length > 1 ? "tes coffrets" : "ton coffret"} (le coffret reste).` : ""}`)) return;
     const ops = [{ type: "del", col: "elements", id: el.id }];
     copiesOf(el.id).forEach(c => {
       if (isBox(c)) { const rest = itemsOf(c).filter(x => x !== el.id), ed = S.editions[c.editionId] || {};
@@ -4610,7 +5097,7 @@ const actions = {
   zFind: () => { ui.query = (ui.zc && ui.zc.q) || ""; ui.addOnly = "cards"; ui.zc = null; manualSheet(); setTimeout(() => { const i = $("#q"); if (i) i.dispatchEvent(new Event("input", { bubbles: true })); }, 60); },
   zNotTcg: () => { const s = ui.scan; ui.zc = null; if (!s) return closeSheet(); s.auto = "wait"; contributeSheet(false); autoFill(s.ean); },
   scanComplete: () => scanSheet({ for: "complete", copyId: ui.sheet.id }),
-  scanUni: v => { const s = ui.scan; if (sUni() === v) return; Object.assign(s, { uni: v, uniSet: true, fmt: "", box: "standard", q: s.autoQ || "", results: [], films: [], game: null }); contributeSheet(); if (s.q) v === "games" ? gameScanSearch(s.q) : scanSearch(s.q); },
+  scanUni: v => { let s = ui.scan; if (ui.sheet && ui.sheet.type === "bnew") { if (v === "boards") return; const b = ui.bn; s = ui.scan = { ...(s || { mode: { for: "add" } }), ean: b.ean, uni: "boards", autoQ: b.q || (s && s.lk && s.lk.query) || "", auto: "none", lk: s && s.lk }; ui.bn = null; } if (v === "boards") { Object.assign(s, { uni: v, uniSet: true }); return boardScan(s.ean, s.lk || { query: s.q || s.autoQ || "" }); } if (sUni() === v) return; Object.assign(s, { uni: v, uniSet: true, fmt: "", box: "standard", q: s.autoQ || "", results: [], films: [], game: null }); contributeSheet(); if (s.q) v === "games" ? gameScanSearch(s.q) : scanSearch(s.q); },
   dupAdd: v => { ui.dupOk = v; ui.scan = { mode: { for: "add" } }; onEan(v); },
   /* C'est bien le mien : je garde son code (et la vraie jaquette de la Base s'il n'en a pas) */
   dupLink: v => {
@@ -4631,8 +5118,8 @@ const actions = {
     } catch(e){ toast("Pas de connexion : réessaie"); }
   },
   scanMore: () => { ui.scan.more = !ui.scan.more; contributeSheet(); },
-  manualPick: () => { const only = ui.addOnly || "all"; if (only === "games") return actions.gManual(); if (only === "films") return actions.fManual(); if (only === "books") return actions.bookManual();
-    openSheet(`<h3>${esc(ui.query.trim())}</h3><div class="big2"><button data-act="fManual">Film ou série</button><button data-act="gManual">Jeu vidéo</button></div><button class="btn" data-act="bookManual">Manga, BD ou livre</button>`); ui.sheet = { type: "pick" }; },
+  manualPick: () => { const only = ui.addOnly || "all"; if (only === "games") return actions.gManual(); if (only === "films") return actions.fManual(); if (only === "books") return actions.bookManual(); if (only === "boards") return actions.bManual();
+    openSheet(`<h3>${esc(ui.query.trim())}</h3><div class="big2"><button data-act="fManual">Film ou série</button><button data-act="gManual">Jeu vidéo</button><button data-act="bManual">Jeu de société</button><button data-act="bookManual">Manga, BD ou livre</button></div>`); ui.sheet = { type: "pick" }; },
   scanPhoto: () => $("#scanFile").click(),
   scanCodeOk: () => {
     const raw = ($("#scanCode") || {}).value, ean = isbnOf(raw) || validEan(raw);
@@ -4828,7 +5315,7 @@ const actions = {
     if (st) st.innerHTML = ok === paths.length ? `<span class="ok">✓ ${ok}</span>` : `<span class="ko">${ok} / ${paths.length}</span>`;
     toast(ok === paths.length ? "Toutes les images sont sur le téléphone ✓" : `${ok} / ${paths.length} images enregistrées : relance avec une bonne connexion`);
   },
-  refetch: () => { if (!settings().tmdbKey) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche en cours…"); resolvePosters(true); }
+  refetch: () => { if (!tmOk()) return toast("Ajoute d'abord ta clé TMDB"); toast("Recherche en cours…"); resolvePosters(true); }
 };
 
 async function auth(kind){
@@ -4927,6 +5414,11 @@ document.addEventListener("input", e => {
   if (t.id === "zmq") { ui.zmq = t.value; clearTimeout(zMoveFind.t); zMoveFind.t = setTimeout(zMoveFind, 250); return; }
   if (t.id === "cq") { ui.q = t.value.trim(); $("#cbody").innerHTML = bodyHtml(); paint.last = ""; return; }
   if (t.id === "dq") { ui.dq = t.value; $("#dbody").innerHTML = deckCells(); paint.last = ""; return; }
+  if (t.id === "bnQ" && ui.bn) { const q = t.value; ui.bn.q = q; clearTimeout(boardNewSearch.t); boardNewSearch.t = setTimeout(() => { if (ui.sheet && ui.sheet.type === "bnew") boardNewSearch(q); }, 300); return; }
+  if (t.id === "bnT" && ui.bn) { ui.bn.title = t.value; return; }
+  if (t.id === "bTitle") { const id = ui.sheet.el, v = t.value.trim(); if (v) later("bt" + id, () => { const el = S.elements[id]; if (el) put("elements", { ...el, title: v }); }); return; }
+  if (t.id === "bLack") { const id = ui.sheet.id, v = t.value; later("lack" + id, () => { const c = S.copies[id]; if (c) put("copies", { ...c, lack: v }); }); return; }
+  if (t.id === "plNote") { const { id, pid } = ui.sheet, v = t.value; later("pn" + pid, () => setPlay(id, pid, { note: v.trim() }), 400); return; }
   if (t.id === "cgq") { ui.cg = t.value; gamesList(); return; }
   if (t.id === "csq") { clearTimeout(setsList._t); ui.cs = t.value; ui.csn = 40; setsList._t = setTimeout(() => { if (ui.sheet && ui.sheet.type === "csets") setsList(); }, 250); return; }
   if (t.id === "cardMemo") { const h = ui.sheet, v = t.value; if (h && h.type === "card") later("card" + h.id, () => setCard(h.deck, { ...h.card, id: h.id }, { m: v.trim() })); return; }
@@ -4967,6 +5459,8 @@ document.addEventListener("paste", async e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.id === "plDate" && ui.sheet && ui.sheet.type === "play") { const d = t.value && new Date(t.value + "T12:00:00"); if (d && d <= Date.now() + 432e5 && d.getFullYear() > 1950) { setPlay(ui.sheet.id, ui.sheet.pid, { at: Math.min(+d, Date.now()) }); t.blur(); rePlay(); } }
+  if (t.id === "bBase") { if (ui.sheet.type === "bnew") { ui.bn.parent = t.value; } else boardSet({ parent: t.value }, "ext"); }
   if (t.id === "coverFile") {
     const f = t.files[0]; t.value = "";
     if (f && ui.sheet && ui.sheet.type === "cover") saveCoverFrom(ui.sheet.id, f, "photo");
@@ -5007,6 +5501,8 @@ document.addEventListener("keydown", e => {
   if (["cq", "dq", "cgq", "csq"].includes(e.target.id)) e.target.blur();
   if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
   if (e.target.id === "pw") auth("signIn");
+  if (e.target.id === "plName") actions.plAdd();
+  if (["bnQ", "bnT", "plNote"].includes(e.target.id)) e.target.blur();
 });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(scheduleRender, 150); });
 addEventListener("online", () => { if (user) resolvePosters(); });

@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.22";
+const SHELL = "pr-shell-v1.23";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - 3000))) await c.delete(r); }
@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
 
   // Images : depuis le cache d'abord, puis Internet
-  if (url.hostname === "image.tmdb.org" || url.hostname === "images.igdb.com") {
+  if (url.hostname === "image.tmdb.org" || url.hostname === "images.igdb.com" || url.hostname === "cf.geekdo-images.com") {
     // Recopie d'une jaquette dans la collection (v1.3) : demande « cors », jamais servie depuis l'ancien cache
     if (e.request.mode === "cors") { e.respondWith(fetch(e.request)); return; }
     e.respondWith(caches.open(IMAGES).then(async c => {
