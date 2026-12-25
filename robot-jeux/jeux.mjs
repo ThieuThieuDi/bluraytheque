@@ -70,9 +70,21 @@ for (const lg of ["fr", "en"]) {
         else if (["nb", "t", "age"].includes(k)) { rap.wiki[lg]["compares " + k] = (rap.wiki[lg]["compares " + k] || 0) + 1; if (JSON.stringify(v) !== JSON.stringify(h[k])) { rap.wiki[lg]["differents " + k] = (rap.wiki[lg]["differents " + k] || 0) + 1; if (des.length < 60) des.push([t, k, h[k], v]); } } }
     }
   }
+  /* Jeux qui ont un encadré sur Wikipédia en français mais que Wikidata ne relie pas à BoardGameGeek */
+  if (lg === "fr") try {
+    const api = async o => { const r = await fetch("https://fr.wikipedia.org/w/api.php", { method: "POST", signal: AbortSignal.timeout(60000), headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "query", format: "json", formatversion: "2", maxlag: "5", ...o }) }), d = await r.json(); if (!r.ok || d.error) throw new Error(d.error ? d.error.code : "HTTP " + r.status); await wait(700); return d; };
+    const L = []; for (let c = {}; ;) { const d = await api({ list: "embeddedin", eititle: "Modèle:Infobox Jeu", einamespace: "0", eilimit: "500", ...c }); L.push(...d.query.embeddedin.map(x => x.title)); if (!d.continue || L.length > 6000) break; c = d.continue; }
+    const seenT = new Set(T), miss = L.filter(t => !seenT.has(t)); st.autresPages = miss.length; st.ajoutes = 0; rap.exemples.ajoutes = [];
+    for (let i = 0; i < miss.length; i += 50) { const d = await api({ prop: "revisions", rvprop: "content", rvslots: "main", titles: miss.slice(i, i + 50).join("|") });
+      for (const p of d.query.pages || []) { const txt = p.revisions && p.revisions[0].slots.main.content, f = txt && facts(txt.slice(0, 20000)); if (!f || !f.nb && !f.t) continue; const t = clean(f.title && f.title.length < 70 ? f.title : p.title.replace(/\s*\([^)]*\)$/, "")); if (!t) continue;
+        const o = at("w:" + p.title); o.fr = t; o.pop = 2; o.seul = true; f.names.forEach(n => o.al.add(clean(n))); if (f.nb) [o.mn, o.mx] = f.nb; if (f.t) [o.t1, o.t2] = f.t; if (f.age) o.age = f.age; if (f.y) o.y = f.y; f.who.forEach(x => o.who.add(x)); if (f.pub) o.pub = [f.pub]; f.cat.forEach(x => o.cat.add(x)); st.ajoutes++; if (rap.exemples.ajoutes.length < 80) rap.exemples.ajoutes.push(t); } }
+  } catch (e) { st.erreurs++; rap.exemples.panne = e.message; console.warn("autres pages", e.message); }
   st.champs = Object.fromEntries(Object.entries(st.champs).sort((a, b) => b[1] - a[1]).slice(0, 60)); console.log("Wikipédia", lg, st.encadres, "encadrés");
 }
 
+/* Pas de doublon : un jeu venu seulement de Wikipédia s'efface devant celui qui porte déjà ce nom */
+const key = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(le|la|les|l'|the) ?/, "").replace(/[^a-z0-9]/g, ""), names = new Set([...G.values()].filter(o => !o.seul).flatMap(o => [o.fr, o.en, o.mul, ...o.al]).filter(Boolean).map(key));
+for (const [g, o] of G) if (o.seul && names.has(key(o.fr))) { G.delete(g); rap.doublonsEcartes = (rap.doublonsEcartes || 0) + 1; }
 const cats = [...new Set([...Object.values(CAT), ...GENRES])], rows = [], seen = new Set();
 for (const o of [...G.values()].sort((a, b) => b.pop - a.pop)) {
   const t = o.fr || o.mul || o.en; if (!t || /^Q\d+$/.test(t)) continue;
