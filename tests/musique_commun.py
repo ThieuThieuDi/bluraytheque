@@ -101,7 +101,7 @@ def mprep(page):
     page.route("https://musicbrainz.org/**", mb); page.route("https://coverartarchive.org/**", caa); page.route("https://catalogue.bnf.fr/**", lambda r: r.fulfill(status=200, content_type="text/xml", body="<x/>", headers=CORS))
     for h in ("cdn.jsdelivr.net", "raw.githubusercontent.com"): page.route(f"https://{h}/**", lambda r: r.fulfill(status=404, body="", headers=CORS))
 def base(uni="music", **k):
-    return {**cp(BASE), "covers": {}, "meta": {"settings": {"id": "settings", "tmdbKey": "x", "v110": 1, "v113": 1, "v116": 1, "v118": 1, "v123": 1, "v1231": 1, "v124": 1, "uni": uni, "lastBackup": NOW, "lastExport": NOW, **k}, "info": {"id": "info", "transferredAt": 1}}, "backups": {}, "backupParts": {}}
+    return {**cp(BASE), "covers": {}, "meta": {"settings": {"id": "settings", "tmdbKey": "x", "v110": 1, "v113": 1, "v116": 1, "v118": 1, "v123": 1, "v1231": 1, "v124": 1, "v125": 1, "uni": uni, "lastBackup": NOW, "lastExport": NOW, **k}, "info": {"id": "info", "transferredAt": 1}}, "backups": {}, "backupParts": {}}
 def disque(o, i, key, f="cd", owned=True, mi=1, ed=None, **k):
     g = G[key]; a = [{"i": c["artist"]["id"], "n": "Artistes divers" if c["name"] == "Various Artists" else c["name"]} for c in g["artist-credit"]]; s = g["secondary-types"]
     o["elements"][i] = {"id": i, "universe": "music", "kind": "album", "title": g["title"], "q": "", "year": int(g["first-release-date"][:4]), "date": g["first-release-date"], "rg": g["id"], "mk": "c" if "Compilation" in s else "l" if "Live" in s else "o" if "Soundtrack" in s else "a", "artist": " & ".join(x["n"] for x in a), "artists": a, "directors": [x["n"] for x in a], "mgen": [], "poster": None, "wish": False, "note": "", "createdAt": 1, **k}

@@ -1,8 +1,8 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.24.2";
-const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1";
+const SHELL = "pr-shell-v1.25";
+const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1", LIMG = "pr-lego-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
-async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - 3000))) await c.delete(r); }
+async function trim(c, max = 3000) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - max))) await c.delete(r); }
 const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./carte-vue.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -11,7 +11,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => ![SHELL, IMAGES, CARDS, CIMG, "pr-vue-v1"].includes(k)).map(k => caches.delete(k))
+    keys.filter(k => ![SHELL, IMAGES, CARDS, CIMG, LIMG, "pr-vue-v1"].includes(k)).map(k => caches.delete(k))
   )).then(() => self.clients.claim()));
 });
 
@@ -42,6 +42,25 @@ self.addEventListener("fetch", e => {
       const res = await fetch(e.request.url, { mode: "cors", credentials: "omit" });
       if (res.ok) c.put(e.request.url, res.clone());
       return res;
+    }));
+    return;
+  }
+
+  // v1.25 : catalogue des sets LEGO — la copie du téléphone d'abord (il ne change que deux fois par semaine), renouvelée en arrière-plan après un jour. « reload » : copie ignorée (abîmée).
+  if ((url.hostname === "cdn.jsdelivr.net" || url.hostname === "raw.githubusercontent.com") && /\/bluraytheque[@/]lego\//.test(url.pathname)) {
+    e.respondWith(caches.open(CARDS).then(async c => {
+      const key = "/cartes/lego/" + url.pathname.replace(/^.*\/bluraytheque[@/]lego\//, ""), hit = await c.match(key);
+      const get = async () => { const res = await fetch(e.request); if (!res.ok) return res; const b = await res.blob(), h = { "content-type": "application/json", "x-le": String(Date.now()) }; c.put(key, new Response(b, { headers: h })).catch(() => {}); return new Response(b, { headers: h }); };
+      if (hit && e.request.cache !== "reload") { if (!(Date.now() - Number(hit.headers.get("x-le")) < 864e5)) e.waitUntil(get().catch(() => {})); return hit; }
+      try { const res = await get(); return res.ok || !hit ? res : hit; } catch (err) { if (hit) return hit; throw err; }
+    }));
+    return;
+  }
+  // Photos des sets : affichées depuis Rebrickable, gardées une fois vues (1 500 au plus), jamais téléchargées d'avance
+  if (url.hostname === "cdn.rebrickable.com" && e.request.destination === "image") {
+    e.respondWith(caches.open(LIMG).then(async c => {
+      const hit = await c.match(e.request.url); if (hit) return hit;
+      const res = await fetch(e.request); if (res.ok || res.type === "opaque") { c.put(e.request.url, res.clone()).catch(() => {}); if (Math.random() < .03) trim(c, 1500).catch(() => {}); } return res;
     }));
     return;
   }
