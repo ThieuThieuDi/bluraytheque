@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.23.1";
+const SHELL = "pr-shell-v1.24";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - 3000))) await c.delete(r); }
@@ -33,8 +33,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Couvertures de la BnF et d'Open Library : gardées seulement si elles existent (une absence répond « erreur 500 »)
-  if (url.hostname === "openapi.bnf.fr" || url.hostname === "covers.openlibrary.org") {
+  // Couvertures de la BnF et d'Open Library, pochettes de disques (v1.24) : gardées seulement si elles existent (une absence répond « erreur »)
+  if (url.hostname === "openapi.bnf.fr" || url.hostname === "covers.openlibrary.org" || url.hostname === "coverartarchive.org") {
     if (e.request.mode === "cors") return;
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(e.request.url);

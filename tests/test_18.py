@@ -65,7 +65,7 @@ def session(br, old=False):
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); page = ctx.new_page()
     page.route("https://api.themoviedb.org/**", tmdb)
     for h in ("https://image.tmdb.org/**", "https://images.igdb.com/**"): page.route(h, lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
-    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais); page.add_init_script(FAKE)
+    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais); page.route("https://musicbrainz.org/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}", headers={"access-control-allow-origin": "*"})); page.add_init_script(FAKE)   # v1.24
     page.goto(f"http://127.0.0.1:{PORT}/index.html"); page.wait_for_selector(".gshelf"); page.wait_for_timeout(1200)
     return ctx, page
 
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     scan("0711719506133"); ok("Tu l'as déjà" in T("#sheet") and "God of War" in T("#sheet"), "titre d'annonce nettoyé, et jeu déjà possédé signalé"); tap('[data-act="scanAdd"]')
     scan("5026555423045"); ok("Red Dead Redemption" in T("#sheet") and page.locator("#gscanQ").count() == 0 and page.locator('#sheet [data-act="gScanChange"]').count() == 1, "titre d'annonce nettoyé : Red Dead Redemption choisi tout seul")
     ok(page.locator('#sheet [data-act="scanWish"]').count() == 1, "pas encore à moi : le cœur est proposé"); tap('[data-act="scanWish"]', 900); ok(game(10) and game(10)["wish"] and page.locator("#scanCode").count() == 1, "scanné en magasin → souhait, et le scanner se rouvre")
-    scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 3, "code inconnu : je peux dire film, jeu vidéo ou jeu de société"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
+    scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 4, "code inconnu : je peux dire film, jeu vidéo, jeu de société ou musique"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
 
     print("Fiche : on coche directement")
     tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); shot("09-etagere-jeux")

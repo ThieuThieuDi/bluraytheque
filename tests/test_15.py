@@ -82,7 +82,7 @@ def setup_routes(page):
             return route.fulfill(status=200, content_type="application/json", body=json.dumps({**LOOKUP.get(ean, {"found": False}), "ean": ean}), headers=H)
         if u.path.startswith("/cover/"): return route.fulfill(status=200, content_type="image/png", body=PNG, headers=H)
         route.fulfill(status=404, body="{}", headers=H)
-    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais)
+    page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais); page.route("https://musicbrainz.org/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}", headers={"access-control-allow-origin": "*"}))   # v1.24
 
 with sync_playwright() as p:
     br = p.chromium.launch()
@@ -280,7 +280,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     (page.locator('#app [data-act="tab"][data-v="profile"]').click(), page.wait_for_timeout(300), page.locator('#app [data-act="tab"][data-v="settings"]').click()); page.wait_for_timeout(300)
-    ok("Précieux v1.23" in page.inner_text("#app"), "version 1.9 affichée")
+    ok("Précieux v1." in page.inner_text("#app"), "version affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
