@@ -12,6 +12,8 @@ R = []      # éditions
 def credit(l): return [{"name": n, "joinphrase": (" & " if i < len(l) - 1 else ""), "artist": {"id": A[n]["id"], "name": n, "sort-name": n, "disambiguation": A[n]["disambiguation"]}} for i, n in enumerate(l)]
 def alb(key, title, who, date, typ="Album", sec=(), count=None, genres=(), inc=()):
     G[key] = {"id": uid_("g" + key), "title": title, "primary-type": typ, "secondary-types": list(sec), "first-release-date": date, "artist-credit": credit(who if isinstance(who, list) else [who]), "disambiguation": "", "_n": count, "genres": [{"name": g, "count": n} for g, n in genres], "_inc": list(inc)}
+for _i in range(130): art(f"Groupe {_i}"); alb(f"leg{_i}", "Legend", f"Groupe {_i}", "2015")   # un mot courant : le bon album n'est pas dans les 100 premières réponses
+art("Bob Marley & The Wailers", "", "JM"); alb("marley", "Legend: The Best of Bob Marley and The Wailers", "Bob Marley & The Wailers", "1984-05-08", sec=["Compilation"], count=76); art("Metallica", "", "US"); alb("metal", "Metallica", "Metallica", "1991-08-12", count=59); G["metal"]["_al"] = "the black album"; art("Prince"); alb("blackp", "The Black Album", "Prince", "1994", count=2)
 def rel(key, fmt, date="", co="", ean="", lab="", cat="", status="Official", dis="", front=True, tracks=0, title=None, pack="Jewel Case"):
     f = fmt if isinstance(fmt, list) else [fmt]; g = G[key]
     R.append({"_g": key, "id": uid_(f"r{len(R)}"), "title": title or g["title"], "status": status, "date": date, "country": co, "barcode": ean, "disambiguation": dis, "packaging": pack, "artist-credit": g["artist-credit"], "label-info": [{"catalog-number": cat, "label": {"name": lab}}] if lab or cat else [],
@@ -82,7 +84,7 @@ def mb(route):
     if p == "release-group" and "artist" in q:
         o = int(q.get("offset", 0)); l = [pub(g) for g in G.values() if any(c["artist"]["id"] == q["artist"] for c in g["artist-credit"]) and g["primary-type"].lower() in q["type"].split("|")]; return send({"release-group-count": len(l), "release-groups": l[o:o + 100]})
     if p == "release-group":
-        l = [{**pub(g), "count": g["_n"] or max(1, sum(r["_g"] == k for r in R)), "score": 100} for k, g in G.items() if terms(Q, (nrm(g["title"]) + " " + " ".join(nrm(c["name"]) for c in g["artist-credit"])).split()) and ("primarytype" not in Q or g["primary-type"] in ("Album", "EP"))]; return send({"count": len(l), "release-groups": l[:100]})
+        l = [{**pub(g), "count": g["_n"] or max(1, sum(r["_g"] == k for r in R)), "score": 100} for k, g in G.items() if terms(Q, (nrm(g["title"]) + " " + " ".join(nrm(c["name"]) for c in g["artist-credit"]) + (" " + g.get("_al", "") if "alias:" in Q else "")).split()) and ("releases:[6 TO" not in Q or (g["_n"] or 1) >= 6) and ("primarytype" not in Q or g["primary-type"] in ("Album", "EP"))]; return send({"count": len(l), "release-groups": l[:100]})
     m = re.match(r"artist/([0-9a-f-]+)$", p)
     if m: a = next((a for a in A.values() if a["id"] == m[1]), {"id": m[1], "name": "?", "rel": []}); return send({"id": a["id"], "name": a["name"], "relations": [{"type": t, "direction": "backward", "artist": {"id": A[n]["id"], "name": n}} for t, n in a["rel"]]})
     if p == "artist":

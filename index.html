@@ -625,7 +625,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.24";
+const VERSION = "1.24.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -5241,7 +5241,14 @@ async function mSearch(q, who, alive, part){
   const code = validEan(q); if (code) { const x = await mByCode(code, { alive }); return x.groups.map(y => ({ ...y.g, code, eds: y.eds })); }
   const W = mTok(q); if (!W.length) return []; let A = [], L = [], bad = null;
   const show = () => [...mRankA(A, W, who), ...(who ? [] : mRank(L, W, q))], fA = async () => { const d = await mbGet(`artist?limit=${who ? 12 : 6}&query=${enc(W.map(w => `(artist:${mLu(w)} OR alias:${mLu(w)})`).join(" AND "))}`, { alive }); A = (d || {}).artists || []; if (part) part(show()); };
-  const fL = async () => { if (who) return; const s = W.map(w => `(releasegroup:${mLu(w)} OR artist:${mLu(w)})`).join(" AND "), ask = x => mbGet(`release-group?limit=100&query=${enc(x)}`, { alive }); let d = await ask(`(${s}) AND primarytype:(album OR ep)`); L = ((d || {})["release-groups"] || []).map(g => mGroup(g)); if (part) part(show()); if (L.length < 4) { d = await ask(s); const h = new Set(L.map(x => x.rg)); L.push(...((d || {})["release-groups"] || []).map(g => mGroup(g)).filter(g => !h.has(g.rg))); } };
+  // Mots courts ou courants (« Legend », « Greatest Hits ») : des milliers de réponses, et le bon n'est pas dans les 100 premières. On demande alors à part les albums qui existent en 6 éditions ou plus.
+  const fL = async () => {
+    if (who) return; const w3 = al => W.map(w => `(releasegroup:${mLu(w)} OR artist:${mLu(w)}${al ? ` OR alias:${mLu(w)}` : ""})`).join(" AND "), s = w3(), H = new Set();
+    const ask = async (x, pop) => { const d = await mbGet(`release-group?limit=100&query=${enc(x)}`, { alive }) || {}; (d["release-groups"] || []).forEach(g => { if (g.id && !H.has(g.id)) { H.add(g.id); L.push({ ...mGroup(g), pop }); } }); if (part) part(show()); return d.count || 0; };
+    const all = () => ask(`(${s}) AND primarytype:(album OR ep)`), famous = () => ask(`(${w3(1)}) AND primarytype:(album OR ep) AND releases:[6 TO 9999]`, 1);
+    if (W.length < 3) { await famous(); await all(); } else if (await all() > 100) await famous();
+    if (L.length < 4) await ask(s);
+  };
   const r = await Promise.allSettled([fL(), fA()]); r.forEach(x => { if (x.status === "rejected") bad = x.reason; }); if (bad && !L.length && !(who && A.length)) throw bad; return show();
 }
 const mRankA = (A, W, who) => A.filter(a => a.id !== VARIOUS).map(a => { const N = flat(a.name).split(" "), al = (a.aliases || []).map(x => flat(x.name)), all = l => W.every(w => wordHit(w, l) > 0); return { a, s: (all(N) ? 40 : al.some(x => all(x.split(" "))) ? 30 : 0) + (N.length === W.length ? 20 : 0) + (a.score || 0) / 10 + (mIdx().art.has(a.id) ? 15 : 0) }; }).filter(x => who ? x.s > 5 : x.s >= 50).sort((x, y) => y.s - x.s).slice(0, who ? 12 : 2).map(({ a }) => ({ art: { id: a.id, name: a.name, dis: a.disambiguation || "", co: a.country || "" }, title: a.name }));
@@ -5249,7 +5256,8 @@ const COVERBAND = /tribute|karaoke|made famous|string quartet|8.?bit|lullab|in t
 function mRank(L, W, q){
   const k = flat(q), seen = new Set();
   return L.filter(g => g.rg && !seen.has(g.rg) && seen.add(g.rg)).map(g => { const T = flat(g.title), C = flat(g.credit), H = (T + " " + C).split(" "), h = W.map(w => wordHit(w, H)), t = T.replace(/^(the|les|la|le|l) (?=.)/, "");
-    return { g, s: (h.includes(0) ? -30 : 0) + (h.every(x => x === 3) ? 14 : 0) + (T === k || C === k || t === k ? 26 : T + " " + C === k || C + " " + T === k ? 30 : 0) + Math.min(60, g.n) * .75 + ({ a: 6, o: 3, e: 1, l: 0, c: 0, s: -8, x: -14 }[g.kind] || 0) - (COVERBAND.test(g.title + " " + g.credit) && !COVERBAND.test(q) ? 40 : 0) + (mIdx().rg.has(g.rg) ? 12 : 0) }; }).sort((a, b) => b.s - a.s).map(x => x.g).slice(0, 60);
+    const T0 = flat(String(g.title).split(/ ?[:([]| - /)[0]);   // « Interstellar: Original Motion Picture Soundtrack » répond à « interstellar »
+    return { g, s: (h.includes(0) ? g.pop ? -10 : -30 : 0) + (h.every(x => x === 3) ? 14 : 0) + (T === k || C === k || t === k ? 26 : T0 && T0 === k ? 24 : T + " " + C === k || C + " " + T === k ? 30 : 0) + Math.min(60, g.n) * .75 + ({ a: 6, o: 3, e: 1, l: 0, c: 0, s: -8, x: -14 }[g.kind] || 0) - (COVERBAND.test(g.title + " " + g.credit) && !COVERBAND.test(q) ? 40 : 0) + (mIdx().rg.has(g.rg) ? 12 : 0) }; }).sort((a, b) => b.s - a.s).map(x => x.g).slice(0, 60);
 }
 const mLine = g => [g.credit, g.year, g.kind && g.kind !== "a" ? MK[g.kind][0] : ""].filter(Boolean).join(" · ");
 const mThumb = (rg, g) => `<div class="bth">${albumArt((mCovs("w92", null, rg)[0] || [])[0], g)}</div>`;
