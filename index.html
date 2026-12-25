@@ -625,7 +625,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.24.1";
+const VERSION = "1.24.2";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -5240,7 +5240,8 @@ const mTok = q => flat(q).split(" ").filter(w => w.length > 1 || /[\d\p{L}]/u.te
 async function mSearch(q, who, alive, part){
   const code = validEan(q); if (code) { const x = await mByCode(code, { alive }); return x.groups.map(y => ({ ...y.g, code, eds: y.eds })); }
   const W = mTok(q); if (!W.length) return []; let A = [], L = [], bad = null;
-  const show = () => [...mRankA(A, W, who), ...(who ? [] : mRank(L, W, q))], fA = async () => { const d = await mbGet(`artist?limit=${who ? 12 : 6}&query=${enc(W.map(w => `(artist:${mLu(w)} OR alias:${mLu(w)})`).join(" AND "))}`, { alive }); A = (d || {}).artists || []; if (part) part(show()); };
+  // L'artiste passe devant s'il a fait un des trois premiers albums (« pink floyd ») ; sinon après quatre albums (un groupe inconnu nommé « Interstellar »)
+  const show = () => { const a = mRankA(A, W, who); if (who) return a; const l = mRank(L, W, q), top = new Set(l.slice(0, 3).flatMap(g => (g.artists || []).map(x => x.i))), of = a.filter(x => top.has(x.art.id) || mIdx().art.has(x.art.id)); return [...of, ...l.slice(0, 4), ...a.filter(x => !of.includes(x)), ...l.slice(4)]; }, fA = async () => { const d = await mbGet(`artist?limit=${who ? 12 : 6}&query=${enc(W.map(w => `(artist:${mLu(w)} OR alias:${mLu(w)})`).join(" AND "))}`, { alive }); A = (d || {}).artists || []; if (part) part(show()); };
   // Mots courts ou courants (« Legend », « Greatest Hits ») : des milliers de réponses, et le bon n'est pas dans les 100 premières. On demande alors à part les albums qui existent en 6 éditions ou plus.
   const fL = async () => {
     if (who) return; const w3 = al => W.map(w => `(releasegroup:${mLu(w)} OR artist:${mLu(w)}${al ? ` OR alias:${mLu(w)}` : ""})`).join(" AND "), s = w3(), H = new Set();
