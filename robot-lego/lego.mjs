@@ -28,7 +28,8 @@ export function table(name, t){
   return L.filter(r => r.length === head.length).map(r => Object.fromEntries(Object.entries(at).map(([c, i]) => [c, r[i]])));
 }
 const txt = s => String(s || "").replace(/\s+/g, " ").trim(), int = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
-export const short = n => String(n).toLowerCase().replace(/-1$/, "");
+/* « 75257-1 » → « 75257 » ; « 375-2 » et « kc-1-1 » restent entiers, pour toujours retrouver le numéro complet */
+export const short = n => { const k = String(n).toLowerCase(), b = k.replace(/-1$/, ""); return /-\d+$/.test(b) ? k : b; };
 /* https://cdn…/media/sets/<numéro>/<n° d'image>.jpg → n° d'image ; ancienne forme <numéro>.jpg → -1 */
 export const imgOf = (u, num) => { const m = String(u || "").match(/\/media\/sets\/([^/]+?)(?:\/(\d+))?\.jpg$/i); return !m || m[1].toLowerCase() !== String(num).toLowerCase() ? 0 : m[2] ? Number(m[2]) : -1; };
 export const bucket = n => { let h = 7; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(h % 64).padStart(2, "0"); };
