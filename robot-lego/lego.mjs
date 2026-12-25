@@ -3,8 +3,9 @@
    lego.json   { v, at, n, th: [[n° de thème, nom, n° du thème parent ou 0]], s: [[numéro (sans « -1 »), nom, année, n° de thème, pièces, minifigurines, n° d'image ou 0, [sets contenus]]] }
    lf/NN.json  { numéro: [[n° de minifigurine, nom, combien, dans combien de sets, n° d'image ou 0]] }   (64 fichiers, choisis par bucket())
    rapport.json : ce qui a été lu, ce qui manque, les écarts avec la copie d'avant.
-   Conditions lues le 25 déc. 2026 : Rebrickable permet tout usage de ses données, commercial compris, et demande de le citer ; pas de téléchargement automatique d'images : ce robot n'en télécharge aucune,
-   il garde seulement leur numéro (l'appli affiche l'image depuis leur site, ce qu'ils permettent). Le contenu ne doit pas servir à entraîner une IA.
+   Conditions de Rebrickable, lues en entier le 25 déc. 2026 : données utilisables pour tout usage, commercial compris, à condition de citer la source (5.1) ; la page « Downloads » est la voie qu'ils préfèrent ;
+   images affichables depuis leur site avec l'adresse donnée dans les fichiers, mais jamais téléchargées en masse (5.2) ; aucun autre trafic automatique (5.3) : ce robot ne touche donc qu'aux fichiers à télécharger,
+   et garde seulement le numéro des images ; rien ne doit servir à entraîner une IA (5.4). Certaines photos viennent de LEGO et restent soumises à ses règles.
    Codes-barres : aucune source libre assez fournie (essai du 25 déc. 2026 : Open Products Facts, 52 438 produits, 32 codes LEGO utilisables). L'appli passe par l'agent du relais, puis par le numéro écrit sur la boîte.
    Un doute sur les fichiers (colonne disparue, trop peu de lignes, set témoin faux) : rien n'est publié, l'ancienne copie reste en ligne et le passage est marqué en erreur. */
 import fs from "node:fs";
@@ -65,14 +66,11 @@ async function main(){
   for (const n of Object.keys(COLS)) { const r = await get(`${CDN}downloads/${n}.csv.gz`), b = Buffer.from(await r.arrayBuffer()); T[n] = table(n, (b[0] === 0x1f ? zlib.gunzipSync(b) : b).toString("utf8")); rap.fichiers[n] = { lignes: T[n].length, date: r.headers.get("last-modified"), octets: b.length }; console.log(n, T[n].length); await wait(1500); }
   const c = build(T), E = check(c, old); rap.total = c.info; if (E.length) { console.error("::error::Catalogue douteux, ancienne copie gardée : " + E.join(" ; ")); process.exit(1); }
   const was = new Set((old && old.s || []).map(r => r[0])); rap.nouveaux = old ? c.s.filter(r => !was.has(r[0])).map(r => r.slice(0, 3)).slice(0, 200) : [];
-  /* L'adresse des images est-elle toujours la bonne ? On demande seulement si elles existent (aucune n'est téléchargée). */
-  rap.images = {}; for (const [n] of WIT) { const r = c.s.find(x => x[0] === n), u = `${CDN}sets/${/-\d+$/.test(n) ? n : n + "-1"}${r[6] > 0 ? "/" + r[6] : ""}.jpg`; try { const h = await fetch(u, { method: "HEAD", headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) }); rap.images[n] = [h.status, Number(h.headers.get("content-length")) || 0, h.headers.get("cache-control")]; } catch (e) { rap.images[n] = [0, e.message]; } await wait(500); }
-  if (!Object.values(rap.images).some(x => x[0] === 200)) { rap.attention.push("aucune image témoin ne répond"); console.log("::warning::aucune image témoin ne répond : l'adresse a peut-être changé"); }
   fs.rmSync("out", { recursive: true, force: true }); fs.mkdirSync("out/lf", { recursive: true });
   const at = rap.at.slice(0, 10), nl = o => JSON.stringify(o).replace(/\],\[(?=")/g, "],\n[");
   fs.writeFileSync("out/lego.json", nl({ v: 1, at, n: c.s.length, th: c.th, s: c.s })); for (const [k, v] of Object.entries(c.F)) fs.writeFileSync(`out/lf/${k}.json`, JSON.stringify(v));
   rap.taille = fs.statSync("out/lego.json").size; fs.writeFileSync("out/rapport.json", JSON.stringify(rap, null, 1));
   fs.writeFileSync("out/README.md", `# Catalogue de sets pour Précieux\n\nFabriqué automatiquement le ${at}, ne pas modifier à la main.\n\n\`lego.json\`, \`lf/\` : d'après les fichiers de [Rebrickable](https://rebrickable.com/downloads/). Les images restent chez eux et appartiennent à leurs ayants droit.\n\nLEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve ce projet.\n`);
-  console.log(JSON.stringify(rap.total), rap.taille, "octets ;", rap.nouveaux.length, "nouveaux ; images", JSON.stringify(rap.images));
+  console.log(JSON.stringify(rap.total), rap.taille, "octets ;", rap.nouveaux.length, "nouveaux");
 }
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) main().catch(e => { console.error("::error::" + e.message.replace(/\s+/g, " ")); process.exit(1); });
