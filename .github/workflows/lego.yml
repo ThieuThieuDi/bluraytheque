@@ -1,0 +1,24 @@
+# Robot des sets LEGO : le lundi et le jeudi, prépare le catalogue (fichiers de Rebrickable, codes-barres d'Open Products Facts) dans la branche « lego ».
+# Fichiers douteux ou source en panne : le passage s'arrête en erreur et l'ancienne copie reste en ligne.
+name: Catalogue des sets LEGO
+on:
+  schedule: [{ cron: "43 4 * * 1,4" }]
+  workflow_dispatch:
+  push: { paths: ["robot-lego/**", ".github/workflows/lego.yml"] }
+permissions: { contents: write }
+concurrency: lego
+jobs:
+  lego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Reprend l'ancienne copie
+        run: git clone -q --depth 1 -b lego "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
+      - run: node tests/lego_robot_test.mjs && node robot-lego/lego.mjs
+      - name: Range la copie
+        run: |
+          cd out && git init -q -b lego && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
+          git add -A && git commit -qm "Sets LEGO du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lego
