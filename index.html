@@ -638,7 +638,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.25";
+const VERSION = "1.25.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -5675,7 +5675,7 @@ const LFR = Object.fromEntries(("faucon:falcon,hawk;millenium:millennium;etoile:
   "petit:small,mini,little;petite:small,mini;grand:grand,great,large,big;grande:great,grand,large;noir:black;noire:black;blanc:white;blanche:white;rouge:red;bleu:blue;bleue:blue;jaune:yellow;vert:green;verte:green;dore:golden,gold;or:gold,golden;argent:silver;royaume:kingdom,kingdoms;armee:army;guerre:war,wars,battle;monstre:monster,monsters;zombie:zombie;sirene:mermaid;licorne:unicorn;fee:fairy;elfe:elf,elves;nain:dwarf;araignee:spider;homme:man,men;femme:woman;enfant:child,kids;bebe:baby;amis:friends,friend;amie:friends,friend;ami:friend,friends;tortues:turtles,turtle").split(";").map(x => { const [k, v] = x.split(":"); return [k, v.split(",")]; }));
 const LSTOP = new Set("lego legos set sets le la les l de du des d un une et a au aux en the of and an in to n no numero ref reference boite neuf neuve scelle scellee".split(" ")), LALIAS = { ucs: "ultimate collector series", hp: "harry potter", sw: "star wars", cmf: "collectible minifigures", lotr: "lord rings", mcu: "marvel", got: "", bttf: "back future", jp: "jurassic park" };
 const LPHR = [[/\bdark vador\b/g, "darth vader"], [/\bvador\b/g, "vader"], [/\bmachines? a ecrire\b/g, "typewriter"], [/\b(baby|bebe) yoda\b/g, "babyyoda"], [/\bsous marins?\b/g, "sousmarin"], [/\bcamping cars?\b/g, "camping"]];   // expressions à ne pas traduire mot à mot
-const lgAlt = w => { const s = w.replace(/(?<=..)[sx]$/, ""), a = LFR[w] || LFR[s] || LFR[s.replace(/au$/, "al")] || LFR[s.replace(/e$/, "")]; return [...new Set([w, ...(a || [])])]; };
+const lgAlt = w => { const s = w.length > 2 ? w.replace(/[sx]$/, "") : w, a = LFR[w] || LFR[s] || LFR[s.replace(/au$/, "al")] || LFR[s.replace(/e$/, "")]; return [...new Set([w, ...(a || [])])]; };
 function lgIndex(){
   if (lc.ix) return lc.ix; const V = new Map(), T = new Map(), add = (w, i) => { const l = V.get(w); if (!l) V.set(w, [i]); else if (l[l.length - 1] !== i) l.push(i); };
   lc.S.forEach((r, i) => { const W = wordsOf(r[1]); W.forEach(w => add(w, i)); if (r[1].includes("-")) wordsOf(r[1].replace(/-/g, "")).forEach(w => add(w, i)); });
@@ -5926,10 +5926,12 @@ function lgFigsBody(){
 const isLegoEan = e => /^(57020[01]\d|0673419)/.test(e);
 const lgLook = lk => !!lk && lk.found && !lk.format && !lk.platform && !["film", "game", "board"].includes(lk.kind) && /\blego\b/i.test([lk.query, lk.publisher, ...(lk.titles || [])].join(" "));
 const LG_NOISE = /\b(lego|legos|set|neuf|neuve|new|sealed|scelle|scellee|boite|box|notice|complet|complete|incomplet|occasion|rare|retired|ovp|misb|nib|mint|building|toys?|jouets?|jeu|construction|briques?|bricks?|pieces?|pcs|teile|ans|years?|kit|edition|avec|with|et|and|sans|tres|bon|etat|bei|neu|envoi|rapide|gratuit|livraison|ref|minifigs?|minifigurines?|figurines?)\b/g;
+/* Les nombres d'un texte. Pas de « lookbehind » dans les expressions : les iPhone d'avant iOS 16.4 refuseraient toute l'appli. */
+const lgNums = (t, rx) => [...String(t).matchAll(rx)].map(m => m[2]);
 /* { rows, sure, fr } d'après la réponse de l'agent */
 function lgGuess(lk){
   const T = [lk && lk.query, ...((lk && lk.titles) || [])].map(x => String(x || "")).filter(Boolean), votes = new Map(), txt = flat(T.join(" ")), W = new Set(txt.split(" "));
-  T.forEach(t => new Set((t.match(/(?<![\d.,/])\d{3,7}(?!\d|[.,]\d|\s*(?:pi[èe]ces?|pcs|pzs?|teile|parts?|briques|bricks|ans|years|cm|mm|g\b|€|eur))/gi) || []).filter(n => lc.base.has(n) && !(n.length === 4 && /^(19[5-9]\d|20[0-4]\d)$/.test(n) && T.some(x => new RegExp(`\\b(?!${n}\\b)\\d{4,6}\\b`).test(x))) && (n.length > 3 || new RegExp(`(lego|ref|n°|set)\\W{0,4}(\\w+\\W+)?${n}\\b`, "i").test(t)))).forEach(n => votes.set(n, (votes.get(n) || 0) + 1)));
+  T.forEach(t => new Set(lgNums(t, /(^|[^\d.,/])(\d{3,7})(?!\d|[.,]\d|\s*(?:pi[èe]ces?|pcs|pzs?|teile|parts?|briques|bricks|ans|years|cm|mm|g\b|€|eur))/gi).filter(n => lc.base.has(n) && !(n.length === 4 && /^(19[5-9]\d|20[0-4]\d)$/.test(n) && T.some(x => new RegExp(`\\b(?!${n}\\b)\\d{4,6}\\b`).test(x))) && (n.length > 3 || new RegExp(`(lego|ref|n°|set)\\W{0,4}(\\w+\\W+)?${n}\\b`, "i").test(t)))).forEach(n => votes.set(n, (votes.get(n) || 0) + 1)));
   const V = [...votes].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length); if (!V.length) return { rows: [], sure: false };
   const old = r => r[2] && r[2] < 1980, rows = (lc.base.get(V[0][0]) || []).filter((r, i, l) => !old(r) || l.every(old)), words = r => new Set([...wordsOf(r[1]), ...wordsOf(`${lgRoot(r)} ${lgTh(r[3])} ${lgFr(lgRoot(r))}`)].filter(w => w.length > 2 && !LSTOP.has(w))), agree = r => { const N = words(r); return [...W].some(w => w.length > 2 && !LSTOP.has(w) && lgAlt(w).some(a => N.has(a))); };
   const clear = V.length < 2 || V[0][1] >= V[1][1] * 2, real = rows.filter(r => !(r[7] && r[7].length) && lgKind(r) !== "n"), one = real.length === 1 ? real : rows; return { rows: clear ? one : V.slice(0, 4).flatMap(([n]) => lc.base.get(n) || []), sure: clear && one.length === 1 && (V[0][1] > 1 || agree(one[0])), fr: lgFrName(lk && lk.titles, V[0][0], rows[0]) };
@@ -5964,8 +5966,9 @@ function lgFound(r, ean){
   openSheet(`<div class="head-film"><div class="bigcase"><div class="film sq lgf"><div class="art">${legoArt(elSrc(d), d, true)}</div></div></div><div><h3>${esc(d.title)}</h3>${lgFacts(d)}<div class="sub" style="margin:2px 0 0">${esc(lgThOf(d))}</div>${haveTag(el)}${el && el.wish ? `<span class="mine">Dans tes souhaits</span>` : ""}</div></div>${acts2("lgFoundAdd", "Ajouter", !(el && owned(el)))}${lgSeg("lgFoundAdd", "")}<button class="btn" data-act="lgFoundNo">Ce n'est pas ça</button>`);
 }
 function lgWhich(ean, x){
+  if (!x.q) x.rows = x.rows.slice().sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }));   // même numéro : dans l'ordre de la série
   stopCamera(); ui.lw = { ean, x }; ui.sheet = { type: "lwhich" };
-  openSheet(`<h3>C'est lequel ?</h3><div class="sub">${x.q ? "Le code ne donne qu'un nom : regarde le numéro sur ta boîte." : "Plusieurs sets possibles pour ce code."}</div>${x.rows.slice(0, 40).map((r, i) => `<div class="res lres">${lgThumb(r)}<div class="t"><b>${esc(r[1])}</b><span>${esc(lgLine(r))}</span></div><div class="acts"><button class="k4" data-act="lwPick" data-v="${i}">C'est lui</button></div></div>`).join("")}<button class="btn" data-act="lwNone">Aucun de ceux-là</button>`);
+  openSheet(`<h3>C'est lequel ?</h3><div class="sub">${x.q ? "Le code ne donne qu'un nom : regarde le numéro sur ta boîte." : "Plusieurs sets possibles pour ce code."}</div>${x.rows.slice(0, 40).map((r, i) => `<div class="res lres">${lgThumb(r)}<div class="t"><b>${esc(r[1])}</b><span>${esc(lgLine(r))}</span></div><div class="acts"><button class="k4" data-act="lwPick" data-v="${i}">C'est lui</button></div></div>`).join("")}<button class="btn" data-act="lwNone">${x.q ? "Taper le numéro" : "Aucun de ceux-là"}</button><button class="btn" data-act="scanAdd">← Continuer de scanner</button>`);
 }
 /* Le numéro, écrit sur la boîte. ui.la : { ean, q, name (chercher par nom), fix (fiche à corriger), results } */
 function lgAsk(o){ ui.la = { ean: "", q: "", results: [], ...o }; ui.la.name = !!ui.la.q || !!o.name; lgAskSheet(); if (ui.la.q) lgAskFind(ui.la.q); }
@@ -5994,7 +5997,7 @@ function lgParse(t){
   const out = [], bad = [], seen = new Set(), yr = n => /^(19[3-9]\d|20[0-4]\d)$/.test(n);
   lines.forEach(l => {
     // une ligne avec un nom (tableau, phrase) parle d'un seul set ; une ligne de numéros en donne plusieurs
-    const named = /\p{L}{3}/u.test(l.replace(/\b(legos?|sets?|et|and|puis|ref)\b/gi, "").replace(/\b[a-z]{1,4}\d/gi, "")), full = l.match(/(?<![\w-])[a-z]{0,4}\d{3,7}-\d{1,2}(?![\w-])/gi) || [], T = named ? (full.length ? full : (l.match(/(?<![\d.,/])\d{3,7}(?![\d]|\s*(?:pi[èe]ces?|pcs|parts?|p\b))/gi) || []).filter(n => lc.base.has(n)).sort((a, b) => yr(a) - yr(b))).slice(0, 1) : l.match(/(?<![\w-])[a-z]{0,4}\d{3,7}(?:-\d{1,2})?(?![\w-])/gi) || [];
+    const named = /\p{L}{3}/u.test(l.replace(/\b(legos?|sets?|et|and|puis|ref)\b/gi, "").replace(/\b[a-z]{1,4}\d/gi, "")), full = lgNums(l, /(^|[^\w-])([a-z]{0,4}\d{3,7}-\d{1,2})(?![\w-])/gi), T = named ? (full.length ? full : lgNums(l, /(^|[^\d.,/])(\d{3,7})(?!\d|\s*(?:pi[èe]ces?|pcs|parts?|p\b))/gi).filter(n => lc.base.has(n)).sort((a, b) => yr(a) - yr(b))).slice(0, 1) : lgNums(l, /(^|[^\w-])([a-z]{0,4}\d{3,7}(?:-\d{1,2})?)(?![\w-])/gi);
     T.forEach(n => { const k = n.toLowerCase().replace(/-1$/, ""), r = lc.by.get(k) || (lc.base.get(k) || [])[0]; if (seen.has(k)) return; seen.add(k); r ? out.push(r) : bad.push(n); });
   });
   return { out: [...new Set(out)], bad };
