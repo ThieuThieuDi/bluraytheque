@@ -1,0 +1,2576 @@
+{
+ "at": "2026-12-25T16:03:28.475Z",
+ "wiki": {
+  "fr": {
+   "pages": 747,
+   "encadres": 574,
+   "erreurs": 0,
+   "noms": {
+    "Infobox Jeu": 565,
+    "Infobox Jeu de cartes": 9
+   },
+   "champs": {
+    "nom": 559,
+    "durée": 544,
+    "joueurs mini": 543,
+    "physique": 530,
+    "âge mini": 529,
+    "hasard": 529,
+    "combinatoire": 528,
+    "info": 527,
+    "image": 509,
+    "mécanisme1": 506,
+    "format1": 471,
+    "éditeur": 438,
+    "joueurs maxi": 386,
+    "thème1": 376,
+    "légende": 359,
+    "auteur1": 325,
+    "année": 322,
+    "mécanisme2": 310,
+    "type": 267,
+    "distributeur fr": 267,
+    "distributeur be": 241,
+    "distributeur ca": 241,
+    "distributeur ch": 241,
+    "illustrateur1": 241,
+    "année0": 240,
+    "fondimage": 206,
+    "domaine public": 201,
+    "autre éditeur1": 178,
+    "thème2": 173,
+    "auteur0": 172,
+    "gamme éditeur": 169,
+    "taille": 156,
+    "auteur2": 152,
+    "autre1": 152,
+    "mécanisme3": 149,
+    "autre éditeur2": 145,
+    "autre éditeur3": 132,
+    "format2": 129,
+    "illustrateur0": 129,
+    "autre éditeur4": 122,
+    "autre éditeur5": 117,
+    "autre éditeur6": 115,
+    "illustrateur2": 105,
+    "licence": 101,
+    "autre2": 98,
+    "mécanisme4": 85,
+    "format3": 83,
+    "thème3": 82,
+    "image2": 79,
+    "illustrateur3": 78,
+    "légende2": 78,
+    "format4": 77,
+    "format5": 76,
+    "format6": 76,
+    "auteur3": 72,
+    "illustrateur4": 70,
+    "mécanisme5": 69,
+    "mécanisme6": 69,
+    "illustrateur5": 68,
+    "fondimage2": 67
+   },
+   "compares age": 187,
+   "differents age": 54,
+   "compares nb": 289,
+   "differents nb": 54,
+   "compares t": 161,
+   "differents t": 88,
+   "autresPages": 279,
+   "ajoutes": 102
+  },
+  "en": {
+   "pages": 2201,
+   "encadres": 1148,
+   "erreurs": 0,
+   "noms": {
+    "Infobox game": 816,
+    "Infobox Game": 147,
+    "Infobox_Game": 19,
+    "Infobox card game": 105,
+    "Infobox CardGame": 43,
+    "infobox game": 4,
+    "Infobox Wargame": 4,
+    "infobox card game": 2,
+    "Infobox_game": 3,
+    "Infobox wargame": 2,
+    "infobox wargame": 2,
+    "Infobox game\n<!-- from previous state -->": 1
+   },
+   "champs": {
+    "players": 1037,
+    "playing time": 1009,
+    "skills": 885,
+    "random chance": 883,
+    "publisher": 828,
+    "designer": 810,
+    "setup time": 744,
+    "ages": 670,
+    "image caption": 622,
+    "image link": 616,
+    "footnotes": 604,
+    "image": 518,
+    "genre": 510,
+    "date": 510,
+    "title": 491,
+    "illustrator": 474,
+    "name": 402,
+    "subtitle": 395,
+    "caption": 369,
+    "years": 287,
+    "subject name": 259,
+    "image size": 208,
+    "manufacturer": 193,
+    "related": 184,
+    "italic title": 173,
+    "website": 167,
+    "type": 138,
+    "num cards": 135,
+    "deck": 133,
+    "origin": 126,
+    "other names": 125,
+    "aka": 123,
+    "alt names": 120,
+    "play": 120,
+    "image alt": 116,
+    "language": 116,
+    "width": 111,
+    "materials": 111,
+    "label width": 110,
+    "web": 107,
+    "system": 104,
+    "strategy": 88,
+    "card rank": 88,
+    "media type": 86,
+    "actor": 78,
+    "complexity": 76,
+    "voice over": 76,
+    "blank label": 76,
+    "blank data": 76,
+    "director": 73,
+    "logo": 69,
+    "logo size": 59,
+    "series": 55,
+    "writer": 52,
+    "isbn": 51,
+    "parent game": 49,
+    "logo caption": 47,
+    "family": 46,
+    "isbn note": 43,
+    "logo alt": 42
+   },
+   "compares nb": 512,
+   "compares t": 326,
+   "differents t": 213,
+   "compares age": 225,
+   "differents age": 76,
+   "differents nb": 97
+  }
+ },
+ "remplis": {
+  "t fr": 321,
+  "age fr": 287,
+  "y fr": 202,
+  "cat fr": 169,
+  "who fr": 242,
+  "pub fr": 165,
+  "nb fr": 79,
+  "y en": 252,
+  "nb en": 457,
+  "t en": 482,
+  "who en": 417,
+  "pub en": 388,
+  "cat en": 155,
+  "age en": 307
+ },
+ "desaccords": {
+  "fr": [
+   [
+    "Backgammon",
+    "age",
+    5,
+    9
+   ],
+   [
+    "Monopoly",
+    "nb",
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   [
+    "Les Aventuriers du Rail",
+    "t",
+    [
+     30,
+     60
+    ],
+    [
+     45,
+     45
+    ]
+   ],
+   [
+    "Intrigues à Venise",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     45,
+     45
+    ]
+   ],
+   [
+    "Dames chinoises",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   [
+    "Taboo",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   [
+    "Taboo",
+    "age",
+    16,
+    13
+   ],
+   [
+    "La Guerre de l'Anneau (jeu de société)",
+    "t",
+    [
+     120,
+     120
+    ],
+    [
+     180,
+     180
+    ]
+   ],
+   [
+    "Scotland Yard (jeu)",
+    "nb",
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   [
+    "Scotland Yard (jeu)",
+    "age",
+    8,
+    10
+   ],
+   [
+    "Key Largo (jeu)",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     45,
+     45
+    ]
+   ],
+   [
+    "Key Largo (jeu)",
+    "age",
+    8,
+    10
+   ],
+   [
+    "Blokus",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   [
+    "Villa Paletti",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     25,
+     25
+    ]
+   ],
+   [
+    "Medina (jeu)",
+    "nb",
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   [
+    "Twister (jeu)",
+    "nb",
+    [
+     2,
+     99
+    ],
+    [
+     14,
+     14
+    ]
+   ],
+   [
+    "Mr. Jack (jeu de société)",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     5,
+     45
+    ]
+   ],
+   [
+    "Race for the Galaxy",
+    "t",
+    [
+     40,
+     40
+    ],
+    [
+     45,
+     45
+    ]
+   ],
+   [
+    "Race for the Galaxy",
+    "age",
+    12,
+    10
+   ],
+   [
+    "7 Wonders",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     40,
+     40
+    ]
+   ],
+   [
+    "Cyclades (jeu)",
+    "age",
+    13,
+    14
+   ],
+   [
+    "Château Combo",
+    "t",
+    [
+     10,
+     25
+    ],
+    [
+     30,
+     30
+    ]
+   ],
+   [
+    "Puerto Rico (jeu)",
+    "nb",
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   [
+    "Dungeon Twister",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     45,
+     60
+    ]
+   ],
+   [
+    "Dungeon Twister",
+    "age",
+    10,
+    12
+   ],
+   [
+    "Mégawatts (jeu)",
+    "t",
+    [
+     120,
+     120
+    ],
+    [
+     150,
+     150
+    ]
+   ],
+   [
+    "Le Trône de Fer (jeu de société)",
+    "t",
+    [
+     150,
+     150
+    ],
+    [
+     120,
+     180
+    ]
+   ],
+   [
+    "Le Trône de Fer (jeu de société)",
+    "age",
+    14,
+    12
+   ],
+   [
+    "Britannia (jeu de société)",
+    "t",
+    [
+     240,
+     240
+    ],
+    [
+     300,
+     300
+    ]
+   ],
+   [
+    "Sankt Petersburg",
+    "nb",
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   [
+    "Louis XIV (jeu)",
+    "t",
+    [
+     100,
+     100
+    ],
+    [
+     90,
+     90
+    ]
+   ],
+   [
+    "San Juan (jeu)",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     40,
+     60
+    ]
+   ],
+   [
+    "Tempête sur l'échiquier",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     30,
+     60
+    ]
+   ],
+   [
+    "Marrakech (jeu)",
+    "age",
+    8,
+    6
+   ],
+   [
+    "Trésor des dragons",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   [
+    "Trésor des dragons",
+    "age",
+    5,
+    4
+   ],
+   [
+    "Warhammer Quest",
+    "age",
+    14,
+    12
+   ],
+   [
+    "Terra Mystica",
+    "t",
+    [
+     60,
+     150
+    ],
+    [
+     120,
+     120
+    ]
+   ],
+   [
+    "Complots (jeu de société)",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     15,
+     30
+    ]
+   ],
+   [
+    "Ligretto",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   [
+    "Heroes of Normandie",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     30,
+     30
+    ]
+   ],
+   [
+    "Heroes of Normandie",
+    "age",
+    10,
+    14
+   ],
+   [
+    "Codenames",
+    "nb",
+    [
+     4,
+     8
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   [
+    "Great Western Trail",
+    "nb",
+    [
+     2,
+     4
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   [
+    "Great Western Trail",
+    "t",
+    [
+     120,
+     120
+    ],
+    [
+     75,
+     150
+    ]
+   ],
+   [
+    "Duplik",
+    "nb",
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   [
+    "Duplik",
+    "t",
+    [
+     45,
+     45
+    ],
+    [
+     40,
+     40
+    ]
+   ],
+   [
+    "Duplik",
+    "age",
+    12,
+    8
+   ],
+   [
+    "Talisman (jeu)",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     180,
+     180
+    ]
+   ],
+   [
+    "Talisman (jeu)",
+    "age",
+    14,
+    10
+   ],
+   [
+    "Formule Dé",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     60,
+     240
+    ]
+   ],
+   [
+    "Formule Dé",
+    "age",
+    10,
+    12
+   ],
+   [
+    "L'Oncle d'Amérique (jeu)",
+    "nb",
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   [
+    "Neuroshima Hex!",
+    "nb",
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   [
+    "Allez les escargots",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     15,
+     20
+    ]
+   ],
+   [
+    "Twilight Imperium",
+    "t",
+    [
+     367,
+     367
+    ],
+    [
+     240,
+     480
+    ]
+   ],
+   [
+    "Zombicide",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     30,
+     240
+    ]
+   ],
+   [
+    "Colt Express",
+    "t",
+    [
+     40,
+     40
+    ],
+    [
+     45,
+     45
+    ]
+   ],
+   [
+    "Colt Express",
+    "age",
+    10,
+    8
+   ],
+   [
+    "Bruxelles 1893",
+    "nb",
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     4
+    ]
+   ]
+  ],
+  "en": [
+   [
+    "Risk (game)",
+    "t",
+    [
+     120,
+     120
+    ],
+    [
+     60,
+     480
+    ]
+   ],
+   [
+    "Nine men's morris",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     5,
+     60
+    ]
+   ],
+   [
+    "Nine men's morris",
+    "age",
+    6,
+    5
+   ],
+   [
+    "Scotland Yard (board game)",
+    "nb",
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   [
+    "Scotland Yard (board game)",
+    "t",
+    [
+     45,
+     45
+    ],
+    [
+     60,
+     60
+    ]
+   ],
+   [
+    "Scotland Yard (board game)",
+    "age",
+    8,
+    10
+   ],
+   [
+    "Go (game)",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     20,
+     90
+    ]
+   ],
+   [
+    "Pay Day (board game)",
+    "t",
+    [
+     40,
+     60
+    ],
+    [
+     45,
+     60
+    ]
+   ],
+   [
+    "Taboo (game)",
+    "nb",
+    [
+     4,
+     99
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   [
+    "Taboo (game)",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     20,
+     60
+    ]
+   ],
+   [
+    "Taboo (game)",
+    "age",
+    16,
+    13
+   ],
+   [
+    "Cranium (board game)",
+    "nb",
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     99
+    ]
+   ],
+   [
+    "Cranium (board game)",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     35,
+     35
+    ]
+   ],
+   [
+    "A Game of Thrones (board game)",
+    "t",
+    [
+     150,
+     150
+    ],
+    [
+     180,
+     300
+    ]
+   ],
+   [
+    "Arkham Horror",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     120,
+     240
+    ]
+   ],
+   [
+    "Through the Desert",
+    "t",
+    [
+     30,
+     45
+    ],
+    [
+     20,
+     45
+    ]
+   ],
+   [
+    "Lord of the Rings (board game)",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     45,
+     75
+    ]
+   ],
+   [
+    "6 nimmt!",
+    "age",
+    10,
+    8
+   ],
+   [
+    "Enchanted Forest (game)",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     30,
+     60
+    ]
+   ],
+   [
+    "No Thanks! (game)",
+    "nb",
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     7
+    ]
+   ],
+   [
+    "Catan",
+    "t",
+    [
+     75,
+     75
+    ],
+    [
+     60,
+     120
+    ]
+   ],
+   [
+    "Tigris and Euphrates",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     90,
+     90
+    ]
+   ],
+   [
+    "Can't Stop (board game)",
+    "age",
+    8,
+    10
+   ],
+   [
+    "Conquest of the Empire",
+    "t",
+    [
+     180,
+     180
+    ],
+    [
+     180,
+     240
+    ]
+   ],
+   [
+    "El Grande",
+    "age",
+    10,
+    12
+   ],
+   [
+    "Classic BattleTech",
+    "nb",
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     99
+    ]
+   ],
+   [
+    "Battle Masters",
+    "t",
+    [
+     45,
+     45
+    ],
+    [
+     60,
+     60
+    ]
+   ],
+   [
+    "Battle Masters",
+    "age",
+    10,
+    9
+   ],
+   [
+    "Tsuro",
+    "t",
+    [
+     20,
+     20
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   [
+    "Railways of the World",
+    "t",
+    [
+     117,
+     117
+    ],
+    [
+     120,
+     120
+    ]
+   ],
+   [
+    "Drunter und Drüber",
+    "t",
+    [
+     38,
+     38
+    ],
+    [
+     30,
+     45
+    ]
+   ],
+   [
+    "Mystery of the Abbey",
+    "t",
+    [
+     60,
+     60
+    ],
+    [
+     60,
+     90
+    ]
+   ],
+   [
+    "Mystery of the Abbey",
+    "age",
+    10,
+    8
+   ],
+   [
+    "Café International",
+    "t",
+    [
+     45,
+     45
+    ],
+    [
+     20,
+     60
+    ]
+   ],
+   [
+    "James Bond (card game)",
+    "t",
+    [
+     45,
+     45
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   [
+    "James Bond (card game)",
+    "age",
+    10,
+    4
+   ],
+   [
+    "Telestrations",
+    "age",
+    8,
+    12
+   ],
+   [
+    "Great Western Trail (board game)",
+    "t",
+    [
+     120,
+     120
+    ],
+    [
+     75,
+     150
+    ]
+   ],
+   [
+    "Captain Sonar",
+    "age",
+    14,
+    12
+   ],
+   [
+    "Mexica (board game)",
+    "t",
+    [
+     90,
+     90
+    ],
+    [
+     60,
+     75
+    ]
+   ],
+   [
+    "Illuminati (game)",
+    "nb",
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   [
+    "ZÈRTZ",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     30,
+     30
+    ]
+   ],
+   [
+    "ZÈRTZ",
+    "age",
+    9,
+    8
+   ],
+   [
+    "Operation (game)",
+    "nb",
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   [
+    "Operation (game)",
+    "t",
+    [
+     10,
+     30
+    ],
+    [
+     10,
+     20
+    ]
+   ],
+   [
+    "Dungeon!",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     90,
+     90
+    ]
+   ],
+   [
+    "Neuroshima Hex!",
+    "nb",
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   [
+    "Neuroshima Hex!",
+    "t",
+    [
+     30,
+     60
+    ],
+    [
+     20,
+     120
+    ]
+   ],
+   [
+    "Ricochet Robots",
+    "nb",
+    [
+     1,
+     20
+    ],
+    [
+     2,
+     99
+    ]
+   ],
+   [
+    "Ricochet Robots",
+    "t",
+    [
+     30,
+     30
+    ],
+    [
+     15,
+     45
+    ]
+   ],
+   [
+    "Ricochet Robots",
+    "age",
+    10,
+    9
+   ],
+   [
+    "Schotten Totten",
+    "t",
+    [
+     15,
+     15
+    ],
+    [
+     30,
+     30
+    ]
+   ],
+   [
+    "Marrakech (game)",
+    "age",
+    8,
+    6
+   ],
+   [
+    "Santorini (game)",
+    "t",
+    [
+     20,
+     20
+    ],
+    [
+     15,
+     20
+    ]
+   ],
+   [
+    "Mansions of Madness",
+    "t",
+    [
+     150,
+     150
+    ],
+    [
+     120,
+     180
+    ]
+   ],
+   [
+    "Um Reifenbreite",
+    "age",
+    10,
+    8
+   ],
+   [
+    "Scythe (board game)",
+    "t",
+    [
+     115,
+     115
+    ],
+    [
+     90,
+     115
+    ]
+   ],
+   [
+    "Cluedo",
+    "t",
+    [
+     15,
+     45
+    ],
+    [
+     10,
+     60
+    ]
+   ],
+   [
+    "Cluedo",
+    "age",
+    9,
+    8
+   ],
+   [
+    "Netrunner",
+    "t",
+    [
+     30,
+     60
+    ],
+    [
+     45,
+     45
+    ]
+   ]
+  ]
+ },
+ "exemples": {
+  "fr": [
+   {
+    "t": "Backgammon",
+    "encadre": "{{Infobox Jeu\n|nom=Backgammon\n|type=Jeu de société\n|image=Backgammon lg.jpg\n|légende=Position de départ\n|fondimage=Blanc\n|domaine public=Oui\n|format1=[[Tablier (jeu)|tablier]]\n|mécanisme1=[[Jeu de hasard raisonné|hasard raisonné]]\n|mécanisme2=\n|joueurs mini=2\n|âge mini=9\n|durée=5-30 minutes\n|physique=Non\n|combinatoire=Oui\n|hasard=Oui\n|info=Oui\n}}\nLe '''backgammon''' est un [[jeu de hasard raisonné]] pour deux joueurs pratiqué sur un [[Tablier (jeu)|tablier]] avec des [[dé]]s. Un joueur gagne lorsqu'il retire tous ses pions du tablier. Le backgammon fait partie de la famille des [[jeu de tables|jeux de tables]], une des plus anciennes catégories de jeu de [[Tablier (jeu)|tablier]].\n\nMalgré la présence du hasard, la stratégie y tient un rôle important. À chaque jet de dés, le joueur doit choisir parmi un grand nombre d'options pour déplacer ses dames et anticiper les actions de son adversa",
+    "lu": {
+     "nb": null,
+     "t": [
+      5,
+      30
+     ],
+     "age": 9,
+     "y": 0,
+     "who": [],
+     "pub": "",
+     "cat": [],
+     "title": "Backgammon",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Stratego",
+    "encadre": "{{Infobox Jeu\n|nom=Stratego\n|type=jeu de société\n|image=\n|auteur0=Jacques Johan Mogendorff\n|éditeur=[[Jumbo (éditeur)|Jumbo]]\n|année=1947\n|distributeur be= |distributeur ca= |distributeur fr=[[Diset]] |distributeur ch=\n|format1=grande boîte |format2=jeu de voyage\n|mécanisme1=affrontement  |mécanisme2=[[bluff]]\n|thème1=bataille \n|joueurs mini=2\n|âge mini=8\n|durée=environ 30 minutes (cela peut durer plus longtemps en fonction du niveau des joueurs)\n|physique=non |combinatoire=oui |hasard=non |info=InfojeuOuiNon\n}}\n'''Stratego''' est un [[jeu de société]] de stratégie et de [[bluff]], créé en 1947 (dérivé du jeu [[L'Attaque (jeu)|L'Attaque]], breveté par [[Hermance Édan]] en 1909).\n\n== Règles du jeu de société de Stratego ==\nLe Stratego se joue à 2 joueurs (un joueur avec les pièces rouges, l'autre avec les pièces bleues) sur un plateau carré de 92 cases (10 cases de côté moins 2 lacs carré",
+    "lu": {
+     "nb": null,
+     "t": [
+      30,
+      30
+     ],
+     "age": 8,
+     "y": 1947,
+     "who": [
+      "Jacques Johan Mogendorff"
+     ],
+     "pub": "Jumbo",
+     "cat": [
+      "Bluff"
+     ],
+     "title": "Stratego",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Monopoly",
+    "encadre": "{{Infobox Jeu\n|nom=Monopoly\n|image=German Monopoly board in the middle of a game.jpg\n|légende=Plateau de Monopoly allemand, lors d'une partie.\n|fondimage=blanc\n|auteur1= \n|auteur2= \n|éditeur=[[Hasbro]]\n|autre éditeur1 = {{lang|en|[[Parker Brothers]]}}\n|année0=6 février [[1935 en jeu|1935]]\n|format1=grande boîte\n|mécanisme1=parcours |mécanisme2=commerce |mécanisme3=enchères\n|thème1=immobilier\n|joueurs mini=2  |joueurs maxi=6\n|âge mini=8\n|durée=1 à {{unité|5|heures}}\n|physique=non |combinatoire=oui |hasard=oui |info=oui\n|Journées internationales=Tous les 2 samedis du mois\n}}\n[[Fichier:Monopoly logo white border.svg|vignette|Logo du jeu Monopoly<ref>{{Lien web|lang=en |titre=Monopoly Game Official Website - Monopoly Board Game - Hasbro |url=http://www.hasbro.com/en-gb/brands/monopoly |site=www.hasbro.com |consulté le=2016-12-05}}.</ref>.]]\nLe '''''Monopoly''''' ({{litt.}} « [[monopole]] » e",
+    "lu": {
+     "nb": [
+      2,
+      6
+     ],
+     "t": [
+      60,
+      300
+     ],
+     "age": 8,
+     "y": 1935,
+     "who": [],
+     "pub": "Hasbro",
+     "cat": [
+      "Enchères",
+      "Négociation"
+     ],
+     "title": "Monopoly",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Blood Bowl",
+    "encadre": "{{Infobox Jeu\n|nom=Blood Bowl\n|type=jeu de société\n|domaine public=non\n|auteur1=Jervis Johnson\n|éditeur=[[Games Workshop]] |gamme éditeur=Gamme Spécialiste\n|année=1987\n|distributeur fr=\n|format1=plan de jeu, dés et figurines\n|mécanisme1=simulation sportive fantastique  |mécanisme2=[[jeu de figurines]] |mécanisme3=[[jeu de stratégie]]\n|thème1=[[Football américain]], [[rugby (sport)|rugby]] |thème2=Univers [[fantastique]]\n|joueurs maxi=2\n|âge mini=14\n|durée=1h à 3h selon l'expérience des joueurs\n|physique=non|combinatoire=oui|hasard=oui|info=oui\n}}\n\n'''''Blood Bowl''''' est un jeu de [[football américain]] fantastique, à la fois jeu de figurines et jeu de société, créé par [[Jervis Johnson]] en [[1987]]. L'action se situe dans l'univers de ''[[Warhammer Fantasy Battle]]'', un monde [[médiéval fantastique]] imaginé par la compagnie ''[[Games Workshop]]''.\n[[Fichier:Man playing Blood Bowl.jp",
+    "lu": {
+     "nb": null,
+     "t": [
+      60,
+      180
+     ],
+     "age": 14,
+     "y": 1987,
+     "who": [
+      "Jervis Johnson"
+     ],
+     "pub": "Games Workshop",
+     "cat": [
+      "Dés",
+      "Stratégie"
+     ],
+     "title": "Blood Bowl",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Tigre & Euphrate",
+    "encadre": "{{Infobox Jeu\n|nom=Tigre &#38; Euphrate\n|image=Deskohraní 2008 0109.jpg\n|auteur1=Reiner Knizia\n|illustrateur1=Doris Matthäus\n|éditeur=[[Top Licence]]\n|année=1997\n|autre éditeur1=[[Hans im Glück]] \n|distributeur be= |distributeur ca= |distributeur fr= |distributeur ch=\n|format1=grande boîte\n|mécanisme1=placement |mécanisme2=territoires \n|thème1=[[Antiquité]] |thème2=[[Mésopotamie]]\n|joueurs mini=2 |joueurs maxi=4\n|âge mini=12\n|durée=env. 60 minutes\n|physique=non |combinatoire=oui |hasard=oui |info=non\n}}\n'''Tigre & Euphrate''' est un [[jeu de société]] créé par [[Reiner Knizia]], avec des graphismes de [[Doris Matthäus]], édité par [[Hans im Glück]] en 1997. La version francophone est présentée par la société belge [[Top Licence]].\n\n== Thème ==\nLe jeu est nommé d'après les fleuves [[Tigre (fleuve)|Tigre]] et [[Euphrate]] dans la région appelée actuellement le [[Moyen-Orient]] et plus part",
+    "lu": {
+     "nb": [
+      2,
+      4
+     ],
+     "t": [
+      60,
+      60
+     ],
+     "age": 12,
+     "y": 1997,
+     "who": [
+      "Reiner Knizia"
+     ],
+     "pub": "Top Licence",
+     "cat": [],
+     "title": "Tigre &#38; Euphrate",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Puissance 4",
+    "encadre": "{{Infobox Jeu\n|nom=Puissance 4\n|image=Puissance4 01.svg |légende=Un début de partie de Puissance 4. |fondimage=Blanc\n|auteur0=Howard Wexler\n|éditeur=[[Milton Bradley Company|MB]] / [[Hasbro]]\n|année0=1974\n|format1=grande boîte |format2= jeu de voyage\n|mécanisme1=alignement\n|joueurs mini=2\n|âge mini=6\n|durée=env. 10 minutes\n|physique=non |combinatoire=oui |hasard=non|info=oui\n}}\n'''Puissance 4''' (appelé aussi parfois '''4 en ligne''') est un [[jeu de stratégie combinatoire abstrait]], commercialisé pour la première fois en 1974 par la [[Milton Bradley Company]], plus connue sous le nom de [[Milton Bradley Company|MB]] et détenue depuis 1984 par la société [[Hasbro]].\n\n== Règles du jeu ==\nLe but du jeu est d'aligner une suite de {{nobr|4 pions}} de même couleur sur une grille comptant {{nobr|6 rangées}} et {{nobr|7 colonnes}}.\nChaque joueur dispose de {{nobr|21 pions}} d'une couleur (par ",
+    "lu": {
+     "nb": null,
+     "t": [
+      10,
+      10
+     ],
+     "age": 6,
+     "y": 1974,
+     "who": [
+      "Howard Wexler"
+     ],
+     "pub": "MB",
+     "cat": [],
+     "title": "Puissance 4",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Chaturanga",
+    "encadre": "{{Infobox Jeu\n|nom=Chaturanga<br>Caturaṅga\n|image=Radha-Krishna chess.jpg\n|upright=1.5\n|légende=[[Krishna]] et [[Radha]] jouant au chaturanga sur un ''{{lien|langue=en|trad=Ashtapada|texte=Aṣṭāpada}}'' 8 x 8.\n|année=\n|format1=plateau\n|mécanisme1=[[Jeu de stratégie combinatoire abstrait|stratégie combinatoire abstrait]]\n|joueurs mini=2, 4 (''{{lien|chaturaji}})\n|âge mini=\n|durée=\n|physique=non\n|combinatoire=oui\n|hasard=non\n|info=nsp\n}}\n\nLe '''chaturanga''' ou '''caturaṅga''' ({{Indic|lang=sa|defaultipa=tɕɐtuˈɾɐŋɡɐ|trans=caturaṅga|indic=चतुरङ्ग}}, signifiant «quatre [[membre (anatomie)|membres]]» ou «quatre parties») est un ancien [[Jeu de stratégie combinatoire abstrait|jeu de stratégie]] [[Inde|indien]], considéré parfois comme l'un des ancêtres du jeu d'[[échecs]].\n\n== Histoire ==\nLe mot ''chaturanga'' figure dans les épopées classiques comme le ''[[Râmâyana]]'', composées avant notre è",
+    "lu": {
+     "nb": null,
+     "t": null,
+     "age": 0,
+     "y": 0,
+     "who": [],
+     "pub": "",
+     "cat": [
+      "Abstrait",
+      "Stratégie"
+     ],
+     "title": "Chaturanga",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Les Aventuriers du Rail",
+    "encadre": "{{Infobox Jeu\n|nom=Les Aventuriers du Rail\n|image= Ticket to Ride at JunaCon V.jpg\n|taille=   \n|légende= \n|autre1=''Ticket to Ride''\n|auteur1=Alan R. Moon\n|illustrateur0=[[Julien Delval]]\n|éditeur=Days of Wonder\n|année=2004\n|distributeur be=[[Hodin]]  |distributeur ca=  |distributeur fr=[[Asmodee Éditions|Asmodee]]  |distributeur ch=\n|format1=grande boîte\n|mécanisme1=objectif secret  |mécanisme2=arrangement de cartes  |mécanisme3=pose de pièces\n|thème1=[[Chemin de fer]]  |thème2=[[États-Unis]]\n|joueurs mini=2  |joueurs maxi=5\n|âge mini=8\n|durée=env. 45 minutes\n|physique=non  |combinatoire=oui  |hasard=oui  |info=non\n}}\n\n'''Les Aventuriers du Rail''' est un [[jeu de société]] créé par [[Alan R. Moon]] sur le thème des [[Chemin de fer|chemins de fer]]. Il a été illustré par [[Julien Delval]] et Cyrille Daujean, et publié par [[Days of Wonder]] en [[2004 en jeu|2004]].\n\nCe jeu a reçu le pri",
+    "lu": {
+     "nb": [
+      2,
+      5
+     ],
+     "t": [
+      45,
+      45
+     ],
+     "age": 8,
+     "y": 2004,
+     "who": [
+      "Alan R. Moon"
+     ],
+     "pub": "Days of Wonder",
+     "cat": [
+      "Cartes"
+     ],
+     "title": "Les Aventuriers du Rail",
+     "names": [
+      "Ticket to Ride"
+     ],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Intrigues à Venise",
+    "encadre": "{{Infobox Jeu\n|nom=Intrigues à Venise\n|image=\n|autre1=''Inkognito''\n|auteur1=Alex Randolph  \n|auteur2=Leo Colovini\n|éditeur=[[Milton Bradley Company|MB]], [[Iello]]\n|année0=1988\n|format1=grande boîte\n|mécanisme1=objectif secret |mécanisme2=déduction |mécanisme3=jeu d'équipe\n|thème1=[[Venise]]\n|joueurs mini=4 (3 possible)\n|âge mini=10\n|durée=env. 45 minutes\n|physique=non  |combinatoire=oui  |hasard=oui  |info=non\n}}\n'''''Intrigues à Venise''''' (''Inkognito'' en version originale) est un [[jeu de société]] créé par [[Alex Randolph]] et [[Leo Colovini]]. Il a été publié en France par [[Milton Bradley Company|MB]] en [[1988]]. Une nouvelle édition, avec quelques modifications, a été publiée chez [[Iello]] en 2013<ref>{{Lien web |auteur1=Docteur Mops |titre=Intrigues à Venise, le grand retour |url=http://trictrac.net/index.php3?id=jeux&rub=actualite&inf=detail&ref=12380 |site=trictrac.net |d",
+    "lu": {
+     "nb": null,
+     "t": [
+      45,
+      45
+     ],
+     "age": 10,
+     "y": 1988,
+     "who": [
+      "Alex Randolph",
+      "Leo Colovini"
+     ],
+     "pub": "MB",
+     "cat": [
+      "Déduction"
+     ],
+     "title": "Intrigues à Venise",
+     "names": [
+      "Inkognito"
+     ],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Les Chevaliers de la Table ronde (jeu)",
+    "encadre": "{{Infobox Jeu\n|nom=Les Chevaliers de la Table Ronde\n|image=\n|taille=\n|auteur0=[[Bruno Cathala (auteur de jeux)|Bruno Cathala]] |auteur2=Serge Laget\n|illustrateur0=[[Julien Delval]]\n|éditeur=[[Days of Wonder]]\n|année=2005\n|distributeur be= |distributeur ca= |distributeur fr= |distributeur ch=\n|format1=grande boîte\n|mécanisme1=coopération\n|thème1=[[Roi Arthur]]\n|joueurs mini=3 |joueurs maxi=7\n|âge mini=10\n|durée=env. 90 minutes\n|physique=non |combinatoire=oui |hasard=oui |info=non\n}}\n\n'''Les Chevaliers de la Table Ronde''' est un jeu de société créé par [[Bruno Cathala (auteur de jeux)|Bruno Cathala]] et Serge Laget, illustré par [[Julien Delval]] et sorti en 2005.\n\nCe jeu plonge le joueur au cœur du mythe du [[roi Arthur]].\n\n== Principe général ==\n\nPour 3 à 7 joueurs, à partir de 10 ans, pour environ 90 minutes.\n\nDans ce jeu, les joueurs endossent les rôles des personnages des [[légende a",
+    "lu": {
+     "nb": [
+      3,
+      7
+     ],
+     "t": [
+      90,
+      90
+     ],
+     "age": 10,
+     "y": 2005,
+     "who": [
+      "Bruno Cathala",
+      "Serge Laget"
+     ],
+     "pub": "Days of Wonder",
+     "cat": [
+      "Coopératif"
+     ],
+     "title": "Les Chevaliers de la Table Ronde",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Dames chinoises",
+    "encadre": "{{Infobox Jeu\n|nom=Dames chinoises\n|image=ChineseCheckersboard.jpeg\n|autre1=Étoile chinoise\n|domaine public=oui\n|année0=vers 1880\n|mécanisme1=permutation |mécanisme2=déplacement\n|joueurs mini=2, 3, 4 ou 6\n|âge mini=6\n|durée=20 minutes\n|physique=non  |combinatoire=oui  |hasard=non  |info=oui\n}}\nLes '''dames chinoises''' sont un [[jeu de société]] se jouant sur un [[tablier (jeu)]] généralement circulaire ou hexagonal, sur lequel une étoile à six branches est représentée, comportant 121 emplacements au total.\n\nLes pions sont disposés dans les six [[triangle]]s extérieurs d'une étoile à six branches, formant six groupes de dix pions, et permettant de jouer à deux, trois, quatre, ou six joueurs à la fois. Chaque groupe a une couleur différente. À deux ou trois joueurs, on peut jouer avec des groupes de quinze pions.\n\nChaque pion est toujours sur un emplacement, et un emplacement n'est occupé",
+    "lu": {
+     "nb": null,
+     "t": [
+      20,
+      20
+     ],
+     "age": 6,
+     "y": 1880,
+     "who": [],
+     "pub": "",
+     "cat": [],
+     "title": "Dames chinoises",
+     "names": [
+      "Étoile chinoise"
+     ],
+     "name": "Infobox Jeu"
+    }
+   },
+   {
+    "t": "Labyrinthe (jeu)",
+    "encadre": "{{Infobox Jeu\n|nom=Labyrinthe\n|image=Labyrinth-boardgame.jpg\n|auteur1= Max J. Kobbert\n|éditeur=[[Ravensburger]]\n|année0=1986\n|format1=boite\n|mécanisme1=déplacement de tuiles\n|joueurs mini=2 |joueurs maxi=4\n|âge mini=\n|durée=variable\n|physique=non |combinatoire=oui |hasard=oui |info=non\n}}\n\n'''Labyrinthe''' est un [[jeu de société]] créé par [[Max J. Kobbert]] et édité par [[Ravensburger]] en 1986, sur le thème des [[labyrinthes]].\n\n== Principe ==\nSur un plateau représentant un [[labyrinthe]], les joueurs doivent atteindre des objets dessinés sur les tuiles. La disposition des tuiles évolue à chaque tour de jeu.\n\nLe plateau de jeu comprend des tuiles fixes, et des rangées de tuiles mobiles. Il y a toujours une tuile hors du plateau. À son tour, le joueur utilise la tuile libre pour pousser une rangée de tuile du plateau, faisant ainsi évoluer le labyrinthe. Il dégage ainsi une tuile pour ",
+    "lu": {
+     "nb": [
+      2,
+      4
+     ],
+     "t": null,
+     "age": 0,
+     "y": 1986,
+     "who": [
+      "Max J. Kobbert"
+     ],
+     "pub": "Ravensburger",
+     "cat": [
+      "Tuiles"
+     ],
+     "title": "Labyrinthe",
+     "names": [],
+     "name": "Infobox Jeu"
+    }
+   }
+  ],
+  "ajoutes": [
+   "Le Jeu de rôle des Terres du Milieu",
+   "Jeu des petits chevaux",
+   "Mikado",
+   "Confrontation",
+   "Whist à la couleur",
+   "Duel Masters",
+   "Échecs cylindrique",
+   "Warmachine",
+   "Texas hold 'em",
+   "Stud à sept cartes",
+   "Paires",
+   "Rush hour",
+   "Dame de pique",
+   "Camelot",
+   "Stud à cinq cartes",
+   "Shadowrun",
+   "Mathable",
+   "Mölkky",
+   "AT-43",
+   "Mafia",
+   "Rubik's Magic",
+   "L",
+   "L'Épervier",
+   "Heroscape",
+   "Legend of the Five Rings",
+   "Oicho-kabu",
+   "Fais dodo",
+   "Micro Mutants",
+   "Jeu de cartes à collectionner Pokémon",
+   "Atmosfear",
+   "World of Warcraft - Trading Card Game",
+   "Reptyl",
+   "Parqués",
+   "Coucou",
+   "Jenga",
+   "Dominos abkhazes",
+   "Kay",
+   "Verso Recto",
+   "Cir Kis",
+   "Wakfu TCG",
+   "Sept et Demi",
+   "Cartes à jouer Digimon",
+   "Pathfinder, le jeu de rôle",
+   "Apagos",
+   "Question de scrupules",
+   "Le Jeu du logo et des marques",
+   "Joffre",
+   "Monopoly agricole",
+   "Minotaurus",
+   "Drakerz-Confrontation",
+   "Tic-tac-toe quantique",
+   "Tourne-case",
+   "Jeu d'évasion",
+   "Crimebox",
+   "Vitesse",
+   "Footmania",
+   "The X-Files Collectible Card Game",
+   "Theseus",
+   "Targets",
+   "Infinity",
+   "Sombre",
+   "Krosmaster",
+   "Archipelago",
+   "K2",
+   "Unlock!",
+   "Valiant Universe",
+   "Sit-tu-yin",
+   "Bagou",
+   "Escape Book",
+   "Century",
+   "Buraco",
+   "Nardy",
+   "Blades in the Dark",
+   "Les bâtisseurs",
+   "BannerWar",
+   "Bad bones",
+   "Squadro",
+   "Bouillotte",
+   "Black Angel",
+   "Kalooki"
+  ],
+  "en": [
+   {
+    "t": "Risk (game)",
+    "encadre": "{{Infobox game\n| title = ''Risk''\n| italic title = yes\n| logo_link = Risk logo.jpg\n| image = Amsterdam - Risk players - 1136 (cropped).jpg\n| caption = A game of ''Risk'' being played\n| publisher = [[Hasbro]]<br />Winning Moves Games USA\n| genre = [[Strategy game]] <br> [[Board game]] <br> [[Wargaming|War game]]\n| years = 1957–present\n| players = 2–6\n| ages = 10+\n| setup_time = 5–15&nbsp;minutes\n| playing_time = 1–8 hours\n| random_chance = Medium (5–6 dice, cards)\n| skills = [[Strategy game|Strategy]], [[Tactical war game|tactics]], [[negotiation]]\n}}\n\n'''''Risk''''' is a [[Strategy game|strategy]] [[board game]] of [[diplomacy]], [[Wargaming|conflict and conquest]]<ref>{{cite web|last1=Gordon|first1=David|title=Risk vs Diplomacy|url=http://www.cardboardrepublic.com/classics/risk-vs-diplomacy|website=TotalDiplomacy|date=4 October 2013|access-date=27 January 2017|archive-date=2 February 20",
+    "lu": {
+     "nb": [
+      2,
+      6
+     ],
+     "t": [
+      60,
+      480
+     ],
+     "age": 10,
+     "y": 1957,
+     "who": [],
+     "pub": "Hasbro",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Nine men's morris",
+    "encadre": "{{Infobox Game\n |title = Nine men's morris\n |italic title = no\n |image_link = [[Image:Nine Men's Morris board with coordinates.svg|300px]]\n |image_caption = A game of nine men's morris in phase two. Even if it is Black's turn, White can remove a black piece each time a mill is formed by moving e3-d3 and then back again d3-e3.\n |years = > 2000 years ago to present\n |genre = {{ubl|[[Board game]]|[[Abstract strategy game]]|[[Mind sport]]}}\n |players = 2\n |setup_time = < 1 minute\n |playing_time = 5–60 minutes\n |random_chance = None\n |ages = 5+\n |skills = [[Strategy game|Strategy]]\n |AKA = {{ubl|Nine-man morris|Mill, mills, or the mill game|Merels or merrills|Merelles, marelles, or morelles|Ninepenny marl|Cowboy checkers}}\n |footnotes =\n}}\n\n'''Nine men's morris''' is a [[Abstract strategy game|strategy]] [[Board games|board game]] for two players. It is an ancient game, dating back to at leas",
+    "lu": {
+     "nb": [
+      2,
+      2
+     ],
+     "t": [
+      5,
+      60
+     ],
+     "age": 5,
+     "y": 2000,
+     "who": [],
+     "pub": "",
+     "cat": [
+      "Abstrait"
+     ],
+     "title": "",
+     "names": [],
+     "name": "Infobox Game"
+    }
+   },
+   {
+    "t": "Kill Doctor Lucky",
+    "encadre": "{{Infobox game\n|title=Kill Doctor Lucky\n|image_link=TitanicKillDoctorLucky.jpg\n|caption=''Kill Doctor Lucky'' box cover from Titanic Games\n|designer=[[James Ernest]]\n|publisher=[[Cheapass Games]]<br>[[Titanic Games]]\n|players=3 to 7\n|setup_time=5 minutes\n|playing_time=40 minutes\n|random_chance=\n|skills=\n}}\n'''''Kill Doctor Lucky''''' is a humorous [[board game]] designed by [[James Ernest]] and released in [[1996 in games|1996]] by [[Cheapass Games]].  In 1998, ''Kill Doctor Lucky'' won the [[Origins Award]] for ''Best Abstract Board Game of 1997''.<ref>{{cite web\n |url=http://www.originsgamefair.com/awards/1997/list-of-winners \n |title=Origins Award Winners (1997) \n |publisher=Academy of Adventure Gaming Arts & Design \n |access-date=2008-06-03 \n |archive-url=https://web.archive.org/web/20080331064621/http://www.originsgamefair.com/awards/1997/list-of-winners \n |archive-date=2008-03-31 \n",
+    "lu": {
+     "nb": [
+      3,
+      7
+     ],
+     "t": [
+      40,
+      40
+     ],
+     "age": 0,
+     "y": 0,
+     "who": [
+      "James Ernest"
+     ],
+     "pub": "Cheapass Games",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Scotland Yard (board game)",
+    "encadre": "{{Infobox game\n|name=| subject_name = ''Scotland Yard''\n|image=| image_link = Scotland Yard game logo.png\n| image_caption = Logo\n| players = 3–6\n| ages = 10+\n| setup_time = 5–15 minutes\n| playing_time = 1 hour (player dependent)\n| random_chance = Initial set-up\n| skills = [[tactic (method)|Tactics]], [[strategy]], and [[Deception|bluffing]]\n| date = 1983\n}}\n'''''Scotland Yard''''' is a [[board game]] in which a team of players controlling different detectives cooperate to track down a player controlling a criminal as they move around a board representing the streets of [[London]]. It was first published in 1983 by [[Ravensburger]] and is named after [[Scotland Yard]] which is the headquarters of London's [[Metropolitan Police Service]] in real-life. ''Scotland Yard'' is an [[symmetric game|asymmetric]] board game, during which the detective players cooperatively solve a variant of the [[",
+    "lu": {
+     "nb": [
+      3,
+      6
+     ],
+     "t": [
+      60,
+      60
+     ],
+     "age": 10,
+     "y": 1983,
+     "who": [],
+     "pub": "",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Go (game)",
+    "encadre": "{{Infobox game\n| title = Go\n| italic title = no\n| image_link = FloorGoban.JPG\n| image_size = 300px\n| image_caption = Go is played on a grid (usually 19×19). Game pieces (''stones'') are placed on the grid line intersections.\n| years = 548 BCE (earliest record) to present\n| genre = {{ubl|[[Board game]]|[[Abstract strategy game]]|[[Mind sport]]}}\n| players = 2\n| setup_time = Minimal\n| playing_time = {{ubl|Casual: 20–90 minutes|Professional: 1–6 hours or more{{ref label|note1|a}}}}\n| random_chance = None\n| skills = [[Strategy]], [[Tactic (method)|tactics]], [[Arithmetic#Arithmetic operations|elementary arithmetic]]\n| AKA = {{ubl|{{audio|Zh-wéiqí.ogg|Weiqi|help=no}}|{{transliteration|ja|Igo}}|{{transliteration|ko|Paduk}} / {{transliteration|ko|Baduk}}}}\n| footnotes = {{note label|note1|a}}Some professional games exceed 16 hours and are played over two days.\n}}\n{{Infobox Chinese\n| t = {{linkt",
+    "lu": {
+     "nb": [
+      2,
+      2
+     ],
+     "t": [
+      20,
+      90
+     ],
+     "age": 0,
+     "y": 0,
+     "who": [],
+     "pub": "",
+     "cat": [
+      "Abstrait"
+     ],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Twister (game)",
+    "encadre": "{{Infobox game\n| name          = ''Twister''\n| logo          = Twister mb game logo.png \n| logo_size     = 200\n| image         = E3_2011_-_IndieCade_Twister_race_(5831107414).jpg\n| caption       = A group of people playing ''Twister''\n| date          = {{release date and age|1966}}\n| genre         = Physical skill game\n| players       = \n| ages          = 6+\n| publisher     = [[Hasbro]] <br>Winning Moves Games USA<br> [[Nintendo]]<ref name = \"Nintendo\">{{cite web|title=Nintendo ''Twister Game''|url=http://blog.beforemario.com/2012/04/nintendo-twister-1966.html?m=1|date=9 April 2012}}</ref>\n| setup_time    = \n| playing_time  = \n| random_chance = \n| skills        = \n| website       = \n}}\n\n'''''Twister''''' is a [[game of physical skill]] produced by [[Milton Bradley Company]] and Winning Moves Games USA. It is played on a large plastic mat that is spread on the floor or ground. The mat has",
+    "lu": {
+     "nb": null,
+     "t": null,
+     "age": 6,
+     "y": 0,
+     "who": [],
+     "pub": "Hasbro",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Puerto Rico (board game)",
+    "encadre": "{{Infobox game\n| subject_name=''Puerto Rico''\n| image_link=[[File:Puerto Rico game.jpg|180px]]\n| image_caption= The box cover\n| designer=[[Andreas Seyfarth]]\n| publisher=[[Alea (game publisher)|Alea]] (Germany)<br>[[Grow Jogos e Brinquedos|Grow]] (Brazil)<br/>[[Rio Grande Games]] (US)<br/>Κάισσα (Greece)<br/>Devir (Spain)<br/>Lacerta (Poland)\n| players=3 to 5\n| setup_time= 5&ndash;10 minutes\n| playing_time= 90&ndash;150 minutes\n| random_chance=Very Low\n| skills=[[Economics|Economic management]], [[Strategy|Strategic thought]]\n}}\n'''''Puerto Rico''''' is a [[Eurogame|Euro-style board game]] designed by German designer [[Andreas Seyfarth]] and published in 2002 in a [[German language|German-language ]] edition by [[Alea (game publisher)|Alea]].<ref name=\"Appelcline\">{{cite web\n | url=http://www.rpg.net/reviews/archive/9/9866.phtml\n | archive-url=https://web.archive.org/web/20031204191709/h",
+    "lu": {
+     "nb": [
+      3,
+      5
+     ],
+     "t": [
+      90,
+      150
+     ],
+     "age": 0,
+     "y": 0,
+     "who": [
+      "Andreas Seyfarth"
+     ],
+     "pub": "Alea",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Pay Day (board game)",
+    "encadre": "{{Infobox game\n| title = ''Pay Day''\n| image_link = [[Image:Payday.gif]]\n| image_caption = Box cover and game layout, Winning Moves 30th Anniversary edition\n| designer = Paul J. Gruen\n| illustrator = \n| publisher = [[Parker Brothers]]<br>Winning Moves Games USA\n| players = 2 to 4\n| ages = 8 and up\n| setup_time = 5 minutes\n| playing_time = 45-60 minutes\n| random_chance = High\n| skills = Roll-and-Move<br>Money Management\n| footnotes =\n}}\n\n'''''Pay Day''''' is a [[board game]] originally made by [[Parker Brothers]] (now a subsidiary of [[Hasbro]]) in 1974. It was invented by Paul J. Gruen of [[West Newbury, Massachusetts|West Newbury]], [[Massachusetts]], United States, one of the era's top board game designers, and his brother-in-law Charles C. Bailey. It was Gruen's most successful game, outselling [[Monopoly (game)|''Monopoly'']] in its first production year. Pay Day is currently markete",
+    "lu": {
+     "nb": [
+      2,
+      4
+     ],
+     "t": [
+      45,
+      60
+     ],
+     "age": 8,
+     "y": 0,
+     "who": [
+      "Paul J. Gruen"
+     ],
+     "pub": "Parker Brothers",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Arimaa",
+    "encadre": "{{Infobox game\n| title = Arimaa\n| image_link = Arimaa set.svg\n| image_caption = An Arimaa board before setup\n| designer = Omar Syed and Aamir Syed\n| publisher = [[Z-Man Games]]\n| years = 2002 – present\n| genre         = [[Board game]] <br />[[Abstract strategy game]]\n| players = 2\n| setup_time = < 1 minute\n| playing_time = 15 minutes – 2 hours\n| random_chance = None\n| skills = [[Strategy game|Strategy]], [[tactic (method)|tactics]]\n| web = [http://www.arimaa.com http://www.arimaa.com]\n}}\n'''Arimaa''' ({{IPAc-en|audio=en-us-Arimaa.ogg|ə|'|r|iː|m|ə}} {{Respell|ə|REE|mə}}) is a two-player [[Abstract strategy|strategy]] [[board game]] that was designed to be playable with a standard [[chess set]] and difficult for computers while still being easy to learn and fun to play for humans. It was invented between 1997 and 2002 by Omar Syed.<ref>{{cite web|url=http://arimaa.com/arimaa/about/|title=T",
+    "lu": {
+     "nb": [
+      2,
+      2
+     ],
+     "t": [
+      15,
+      120
+     ],
+     "age": 0,
+     "y": 2002,
+     "who": [
+      "Omar Syed",
+      "Aamir Syed"
+     ],
+     "pub": "Z-Man Games",
+     "cat": [
+      "Abstrait"
+     ],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Taboo (game)",
+    "encadre": "{{Infobox game\n| title = ''Taboo''\n| subtitle = The game of unspeakable fun\n| image = Taboo 02.jpg\n| image_size = 250\n| image_caption = <!-- as appropriate--->\n| manufacturer = \n| designer = Brian Hersch\n| illustrator = Andrea Uderzo\n| publisher = [[Hasbro]]\n| date = {{start date and age|1989}}\n| years = <!-- years active -->\n| genre = [[Party game]]\n| players = 4-10\n| ages = 13+\n| setup_time = 1 minute\n| playing_time = 20 - 60 minutes\n| skills = verbal skills\n| web = \n| footnotes = \n}}\n'''''Taboo''''' is a [[word game|word]], [[guessing game|guessing]], and [[party game]] published by [[Parker Brothers]] in 1989 (subsequently purchased by [[Hasbro]]).<ref name=\"boardgamegeek\">{{cite web|url=http://www.boardgamegeek.com/boardgame/1111|title=Taboo (1989)|work=[[BoardGameGeek]]|access-date=11 June 2010}}</ref> The objective of the game is for a player to have their partners guess the word ",
+    "lu": {
+     "nb": [
+      4,
+      10
+     ],
+     "t": [
+      20,
+      60
+     ],
+     "age": 13,
+     "y": 1989,
+     "who": [
+      "Brian Hersch"
+     ],
+     "pub": "Hasbro",
+     "cat": [
+      "Ambiance"
+     ],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Cranium (board game)",
+    "encadre": "{{Infobox game\n| name = \n| subject_name = ''Cranium''\n| image = Cranium game.jpg\n| players = 4+\n| ages = 12+\n| setup_time = approx. 2 minutes\n| playing_time = > 35 minutes\n| random_chance = Medium\n| designer = Whit Alexander, Richard Tait\n| illustrator = [[Gary Baseman]]\n| publisher = [[Hasbro]]\n| date = {{start date and age|1998}}\n| skills = [[Creativity]], [[general knowledge]]\n| footnotes = \n}}\n\n'''''Cranium''''' is a [[party game]] created by Whit Alexander and [[Richard Tait (executive)|Richard Tait]] in 1998.<ref name=Metz>{{cite web|last=Metz|first=Cade|url=https://www.nytimes.com/2022/08/03/business/richard-tait-dead.html|url-access=subscription|title=Richard Tait, Co-Inventor of the Board Game Cranium, Dies at 58|archive-url=https://web.archive.org/web/20220803212033/https://www.nytimes.com/2022/08/03/business/richard-tait-dead.html|work=[[The New York Times]]|date=August 3, 202",
+    "lu": {
+     "nb": [
+      4,
+      99
+     ],
+     "t": [
+      35,
+      35
+     ],
+     "age": 12,
+     "y": 1998,
+     "who": [
+      "Whit Alexander",
+      "Richard Tait"
+     ],
+     "pub": "Hasbro",
+     "cat": [],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   },
+   {
+    "t": "Royal Game of Ur",
+    "encadre": "{{Infobox game\n|italic title      = no\n|title             = Royal Game of Ur\n|image=|image_link = File:British Museum Royal Game of Ur.jpg\n|image_caption     = One of the five {{boardgloss|gameboard|gameboards}} found by Sir [[Leonard Woolley]] in the [[Royal Cemetery at Ur]], now held in the [[British Museum]]<ref>{{cite web |title=game-board {{!}} British Museum |url=https://www.britishmuseum.org/collection/object/W_1928-1009-378 |website       = The British Museum |access-date=18 November 2021 |language=en}}</ref>\n|years             = Earliest boards date to {{c.}} 2600 – c. 2400 BC{{efn|See, for example, one of the boards discovered by Woolley and now at the British Museum.<ref name=\"ur_british-museum_current(2020)\">{{cite web|title=''Game-board'': Museum number 120834|website=British Museum (www.britishmuseum.org)|language=en|url=https://www.britishmuseum.org/collection/object/W_192",
+    "lu": {
+     "nb": [
+      2,
+      2
+     ],
+     "t": [
+      30,
+      30
+     ],
+     "age": 0,
+     "y": 0,
+     "who": [],
+     "pub": "",
+     "cat": [
+      "Dés"
+     ],
+     "title": "",
+     "names": [],
+     "name": "Infobox game"
+    }
+   }
+  ]
+ },
+ "tranches": [
+  [
+   "Seigneurs de Guerre",
+   "t",
+   [
+    45,
+    45
+   ],
+   [
+    60,
+    60
+   ]
+  ],
+  [
+   "Horreur à Arkham",
+   "t",
+   [
+    60,
+    60
+   ],
+   [
+    120,
+    240
+   ]
+  ],
+  [
+   "Taboo",
+   "age",
+   16,
+   13
+  ],
+  [
+   "Mare Nostrum",
+   "age",
+   14,
+   12
+  ],
+  [
+   "Great Western Trail",
+   "t",
+   [
+    120,
+    120
+   ],
+   [
+    75,
+    150
+   ]
+  ],
+  [
+   "Monopoly",
+   "nb",
+   [
+    2,
+    8
+   ],
+   [
+    2,
+    6
+   ]
+  ],
+  [
+   "Scotland Yard",
+   "nb",
+   [
+    2,
+    6
+   ],
+   [
+    3,
+    6
+   ]
+  ],
+  [
+   "Scotland Yard",
+   "age",
+   8,
+   10
+  ],
+  [
+   "Marrakech",
+   "age",
+   8,
+   6
+  ],
+  [
+   "Schotten-Totten",
+   "t",
+   [
+    15,
+    15
+   ],
+   [
+    30,
+    30
+   ]
+  ],
+  [
+   "Carcassonne",
+   "nb",
+   [
+    2,
+    6
+   ],
+   [
+    2,
+    5
+   ]
+  ],
+  [
+   "Les Princes de Florence",
+   "nb",
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    5
+   ]
+  ],
+  [
+   "TAMSK",
+   "age",
+   14,
+   8
+  ],
+  [
+   "GIPF",
+   "t",
+   [
+    45,
+    45
+   ],
+   [
+    30,
+    30
+   ]
+  ],
+  [
+   "RoboRally",
+   "age",
+   12,
+   10
+  ],
+  [
+   "Luzhanqi",
+   "t",
+   [
+    20,
+    20
+   ],
+   [
+    30,
+    30
+   ]
+  ],
+  [
+   "Just One",
+   "t",
+   [
+    30,
+    30
+   ],
+   [
+    20,
+    20
+   ]
+  ],
+  [
+   "Gloomhaven, aventures à Havrenuit",
+   "t",
+   [
+    60,
+    120
+   ],
+   [
+    90,
+    115
+   ]
+  ],
+  [
+   "Horreur à Arkham: Le Jeu de Cartes",
+   "nb",
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    4
+   ]
+  ],
+  [
+   "Mississippi Queen",
+   "nb",
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    5
+   ]
+  ],
+  [
+   "Les Charlatans de Belcastel",
+   "t",
+   [
+    30,
+    30
+   ],
+   [
+    45,
+    45
+   ]
+  ],
+  [
+   "Wingspan",
+   "nb",
+   [
+    1,
+    7
+   ],
+   [
+    1,
+    5
+   ]
+  ],
+  [
+   "Sky Team",
+   "age",
+   10,
+   12
+  ],
+  [
+   "Evo",
+   "nb",
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    5
+   ]
+  ],
+  [
+   "Evo",
+   "age",
+   14,
+   12
+  ],
+  [
+   "Focus",
+   "nb",
+   [
+    3,
+    18
+   ],
+   [
+    2,
+    4
+   ]
+  ],
+  [
+   "Focus",
+   "t",
+   [
+    30,
+    30
+   ],
+   [
+    45,
+    45
+   ]
+  ],
+  [
+   "Taj Mahal",
+   "nb",
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    5
+   ]
+  ],
+  [
+   "Les Châteaux de Bourgogne",
+   "t",
+   [
+    30,
+    90
+   ],
+   [
+    90,
+    90
+   ]
+  ],
+  [
+   "The Mind",
+   "t",
+   [
+    15,
+    15
+   ],
+   [
+    20,
+    20
+   ]
+  ]
+ ],
+ "doublonsEcartes": 16,
+ "aVerifier": [
+  [
+   "Échecs",
+   6
+  ],
+  [
+   "Labyrinthe",
+   2
+  ],
+  [
+   "Azul",
+   4
+  ],
+  [
+   "Triomino",
+   3
+  ],
+  [
+   "Everdell",
+   4
+  ],
+  [
+   "Skull King",
+   6
+  ],
+  [
+   "Jamaica",
+   7
+  ]
+ ],
+ "total": {
+  "jeux": 5729,
+  "joueurs": 2937,
+  "duree": 1727,
+  "age": 1721,
+  "auteurs": 1600,
+  "editeur": 2053,
+  "genres": 1989,
+  "codes": 575
+ },
+ "top300": {
+  "joueurs": 257,
+  "duree": 224,
+  "age": 183,
+  "auteurs": 157,
+  "genres": 198,
+  "sansJoueurs": [
+   "Rami",
+   "Baccara",
+   "Bingo",
+   "Jeu de l'oie",
+   "Jeu de tarot",
+   "La Pipopipette",
+   "Awalé",
+   "Tarot de Marseille",
+   "Karuta",
+   "Yunnori",
+   "Échecs de Tamerlan",
+   "Crazyhouse",
+   "Échecs Capablanca",
+   "Pentago",
+   "Kalah",
+   "Tabula",
+   "Hnefatafl",
+   "Truco",
+   "Okey",
+   "Los Alamos chess",
+   "Échecs coursier",
+   "Bonneteau",
+   "Senterej",
+   "Omega Chess",
+   "Toton",
+   "Mah-jong Riichi",
+   "Kriegspiel",
+   "Rithmomachie",
+   "Mia",
+   "Trente et quarante",
+   "Kabufuda",
+   "Basic Role-Playing",
+   "Mū Tōrere",
+   "Échecs d'Alice",
+   "Doom: The Board game",
+   "Bagatelle",
+   "Échecodames",
+   "Jeu de Dunsany",
+   "Jeu du dictionnaire",
+   "Fate",
+   "Puluc",
+   "Échecs forteresse",
+   "Quartets"
+  ],
+  "sansDuree": [
+   "Mah-jong",
+   "Blackjack",
+   "Chaturanga",
+   "Senet",
+   "Hanafuda",
+   "Gomoku",
+   "Jeu de l'oie",
+   "Halma",
+   "Jeu de tarot",
+   "Businessman",
+   "Scopa",
+   "Tarot de Marseille",
+   "Karuta",
+   "Échecs hexagonaux",
+   "Yunnori",
+   "Échecs de Tamerlan",
+   "Crazyhouse",
+   "Fanorona",
+   "Piquet",
+   "Échecs à quatre",
+   "Liubo",
+   "Latroncules",
+   "Échecs Capablanca",
+   "Vingt et un",
+   "8 américain",
+   "Kalah",
+   "Bao",
+   "Godori",
+   "Préférence russe",
+   "Jeu du serpent",
+   "Fox games",
+   "Tabula",
+   "Laska",
+   "Poker chinois",
+   "Hnefatafl",
+   "Congklak",
+   "Ludus duodecim scriptorum",
+   "Domino",
+   "Pierre Noir",
+   "Koi-Koi",
+   "Croquignole",
+   "Dames internationales",
+   "Euchre",
+   "Échecs à trois joueurs",
+   "Los Alamos chess",
+   "Échecs coursier",
+   "Dots",
+   "Senterej",
+   "Omega Chess",
+   "Dames turques",
+   "Toton",
+   "Mah-jong Riichi",
+   "Crapette",
+   "Échecs mongols",
+   "Rithmomachie",
+   "Surakarta",
+   "Mia",
+   "Trente et quarante",
+   "Kabufuda",
+   "Basic Role-Playing",
+   "Échecs d'Alice",
+   "Doom: The Board game",
+   "Gnav",
+   "Bagatelle",
+   "Échecodames",
+   "Jeu de Dunsany",
+   "Jeu de cochons",
+   "Jeu du dictionnaire",
+   "Grand chess",
+   "Ultimate tic-tac-toe",
+   "Phutball",
+   "Fate",
+   "Puluc",
+   "Échecs forteresse",
+   "Big two",
+   "Quartets"
+  ]
+ }
+}
