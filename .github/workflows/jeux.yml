@@ -1,4 +1,4 @@
-# Robot des jeux de société : une fois par semaine, prépare le catalogue libre (Wikidata) dans la branche « jeux ».
+# Robot des jeux de société : une fois par semaine, prépare le catalogue libre (Wikidata, encadrés de Wikipédia) dans la branche « jeux ».
 name: Catalogue des jeux de société
 on:
   schedule: [{ cron: "17 3 * * 2" }]
@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22 }
       - name: Reprend l'ancienne copie
         run: git clone -q --depth 1 -b jeux "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
-      - run: node robot-jeux/jeux.mjs
+      - run: node tests/wiki_test.mjs && node robot-jeux/jeux.mjs
       - name: Range la copie
         run: |
           cd out && git init -q -b jeux && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"

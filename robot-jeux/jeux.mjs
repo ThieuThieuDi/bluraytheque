@@ -1,10 +1,13 @@
-/* Précieux — robot des jeux de société (v1.23).
-   Lit Wikidata (données libres, CC0) et prépare un seul fichier léger pour l'appli (branche « jeux ») :
-   jeux.json { at, n, c: [catégories], g: [[n° BoardGameGeek ou 0, titre, autres noms « a|b », joueurs min, max, minutes min, max, âge, année, auteurs « a|b », éditeur, [places dans c], n° BGG du jeu de base (extension) ou -1 (extension sans base connue) ou 0, [codes-barres], popularité]] }
-   (Chaque « g » : voir aussi PLUS, quelques durées ajoutées à la main.)
+/* Précieux — robot des jeux de société (v1.23.1).
+   Lit Wikidata (données libres, CC0), puis les encadrés de Wikipédia en français et en anglais (faits seulement ; texte sous CC BY-SA, source citée dans l'appli) pour ce qui manque,
+   et prépare un seul fichier léger pour l'appli (branche « jeux ») :
+   jeux.json { at, n, c: [catégories], g: [[n° BoardGameGeek ou 0, titre, autres noms « a|b », joueurs min, max, minutes min, max, âge, année, auteurs « a|b », éditeur, [places dans c], n° BGG du jeu de base (extension) ou -1 (extension sans base connue) ou 0, [codes-barres], popularité, à vérifier]] }
+   « à vérifier » : 1 joueurs, 2 durée, 4 âge (additionnés) quand la valeur vient de PLUS (complétée par Claude, sans source) ; absent sinon.
+   rapport.json : ce qui a été rempli, d'où, et les désaccords entre sources.
    Sert de recherche tant que la clé BoardGameGeek n'est pas là, puis hors connexion. Si Wikidata tombe en panne ou répond trop peu, l'ancienne copie est gardée. */
 import fs from "node:fs";
-const UA = "Precieux/1.23 (https://github.com/ThieuThieuDi/bluraytheque; robot hebdomadaire du catalogue de jeux de societe)";
+import { facts, GENRES } from "./wiki.mjs";
+const UA = "Precieux/1.23.1 (https://github.com/ThieuThieuDi/bluraytheque; robot hebdomadaire du catalogue de jeux de societe)";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function ask(name, body){
   for (let i = 0; ; i++) {
@@ -45,7 +48,32 @@ const CAT = { Q142714: "Cartes", Q51: "Cartes", Q3177859: "Cartes", Q1509934: "E
 for (const x of await q("types", "?g ?c", "?g wdt:P31 ?c")) { const o = at(x.g); if (x.c === EXT) o.ext = -1; else if (CAT[x.c]) o.cat.add(CAT[x.c]); }
 for (const x of await q("extension de", "?g ?b", "?g wdt:P8646 ?h . ?h wdt:P2339 ?b")) at(x.g).ext = Number(x.b) || -1;
 
-const cats = [...new Set(Object.values(CAT))], rows = [], seen = new Set();
+/* Encadrés de Wikipédia : seulement pour ce que Wikidata ne dit pas. Une panne n'arrête rien. */
+const rap = { at: new Date().toISOString(), wiki: {}, remplis: {}, desaccords: {}, exemples: {} }, need = ["nb", "t", "age", "y", "who", "pub", "cat"];
+const have = o => ({ nb: o.mn && o.mx ? [o.mn, o.mx] : null, t: o.t1 ? [o.t1, o.t2] : null, age: o.age || 0, y: o.y || 0, who: [...o.who], pub: (o.pub || [""])[0], cat: [...o.cat] });
+const full = v => Array.isArray(v) ? v.length > 0 : !!v;
+for (const lg of ["fr", "en"]) {
+  const W = new Map(); for (const x of await q("pages " + lg, "?g ?t", `?a schema:about ?g ; schema:isPartOf <https://${lg}.wikipedia.org/> ; schema:name ?t .`)) if (!W.has(x.t)) W.set(x.t, x.g);
+  const T = [...W.keys()], st = rap.wiki[lg] = { pages: T.length, encadres: 0, erreurs: 0, noms: {}, champs: {} }, ex = rap.exemples[lg] = [], des = rap.desaccords[lg] = [];
+  for (let i = 0; i < T.length; i += 50) {
+    let j = null; for (let k = 0; k < 3 && !j; k++) try {
+      const r = await fetch(`https://${lg}.wikipedia.org/w/api.php`, { method: "POST", signal: AbortSignal.timeout(60000), headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", titles: T.slice(i, i + 50).join("|"), redirects: "1", format: "json", formatversion: "2", maxlag: "5" }) });
+      const d = await r.json(); if (!r.ok || d.error) throw new Error(d.error ? d.error.code : "HTTP " + r.status); j = d; } catch (e) { st.erreurs++; console.warn(lg, i, e.message); await wait(6000 * (k + 1)); }
+    await wait(700); if (!j) continue;
+    const back = new Map([...(j.query.normalized || []), ...(j.query.redirects || [])].map(x => [x.to, x.from]));
+    for (const p of j.query.pages || []) {
+      let t = p.title; for (let k = 0; k < 3 && !W.has(t) && back.has(t); k++) t = back.get(t); const g = W.get(t), txt = p.revisions && p.revisions[0].slots.main.content; if (!g || !txt) continue;
+      const f = facts(txt.slice(0, 20000)); if (!f) continue; st.encadres++; st.noms[f.name] = (st.noms[f.name] || 0) + 1; f.keys.forEach(k => { st.champs[k] = (st.champs[k] || 0) + 1; });
+      const o = G.get(g), h = have(o); if (ex.length < 12 && i % 200 === 0) ex.push({ t, encadre: txt.slice(txt.search(/\{\{\s*Infobox/i)).slice(0, 900), lu: { ...f, keys: undefined } });
+      for (const k of need) { const v = f[k]; if (!full(v)) continue; const c = k + " " + lg;
+        if (!full(h[k])) { rap.remplis[c] = (rap.remplis[c] || 0) + 1; if (k === "nb") [o.mn, o.mx] = v; else if (k === "t") [o.t1, o.t2] = v; else if (k === "age") o.age = v; else if (k === "y") o.y = v; else if (k === "who") v.forEach(x => o.who.add(x)); else if (k === "pub") o.pub = [v]; else v.forEach(x => o.cat.add(x)); }
+        else if (["nb", "t", "age"].includes(k)) { rap.wiki[lg]["compares " + k] = (rap.wiki[lg]["compares " + k] || 0) + 1; if (JSON.stringify(v) !== JSON.stringify(h[k])) { rap.wiki[lg]["differents " + k] = (rap.wiki[lg]["differents " + k] || 0) + 1; if (des.length < 60) des.push([t, k, h[k], v]); } } }
+    }
+  }
+  st.champs = Object.fromEntries(Object.entries(st.champs).sort((a, b) => b[1] - a[1]).slice(0, 60)); console.log("Wikipédia", lg, st.encadres, "encadrés");
+}
+
+const cats = [...new Set([...Object.values(CAT), ...GENRES])], rows = [], seen = new Set();
 for (const o of [...G.values()].sort((a, b) => b.pop - a.pop)) {
   const t = o.fr || o.mul || o.en; if (!t || /^Q\d+$/.test(t)) continue;
   const id = o.bgg ? Math.min(...o.bgg) : 0; if (id && seen.has(id)) continue; if (id) seen.add(id);
@@ -61,12 +89,17 @@ const PLUS = { 39856: [3, 8, 30, 30, 8], 63268: [2, 8, 15, 15, 6], 230802: [2, 4
   200680: [1, 4, 30, 120, 12], 36218: [2, 4, 30, 30, 13], 163412: [2, 2, 15, 30, 8], 28023: [2, 6, 30, 60, 8], 70919: [2, 4, 45, 45, 8], 295947: [1, 4, 30, 45, 10], 342942: [1, 4, 90, 150, 14], 352515: [3, 6, 15, 15, 7], 385761: [2, 6, 25, 25, 10], 2281: [3, 16, 60, 90, 8],
   204135: [2, 8, 30, 30, 8], 199792: [1, 4, 40, 80, 10], 150145: [2, 8, 30, 30, 8], 129622: [2, 4, 20, 20, 10], 173346: [2, 2, 30, 30, 10], 4040: [2, 6, 30, 30, 6], 1219: [2, 4, 20, 20, 7], 1502: [2, 4, 60, 90, 8], 2921: [2, 6, 45, 60, 8], 2392: [2, 2, 20, 20, 8], 2425: [2, 2, 30, 30, 7],
   171: [2, 2, 10, 60, 6], 463: [2, 2, 20, 20, 13], 9209: [2, 5, 30, 60, 8] };
-rows.forEach(r => { const p = PLUS[r[0]]; if (!p) return; if (!(r[3] && r[4])) [r[3], r[4]] = [p[0], p[1]]; if (!r[5]) [r[5], r[6]] = [p[2], p[3]]; if (!r[7]) r[7] = p[4]; });
+rap.aVerifier = [];
+rows.forEach(r => { const p = PLUS[r[0]]; if (!p) return; let v = 0; if (!(r[3] && r[4])) { [r[3], r[4]] = [p[0], p[1]]; v |= 1; } if (!r[5]) { [r[5], r[6]] = [p[2], p[3]]; v |= 2; } if (!r[7]) { r[7] = p[4]; v |= 4; } if (v) { r[15] = v; rap.aVerifier.push([r[1], v]); } });
 const amb = [cats.indexOf("Ambiance")];
-for (const [t, al, ...p] of [["Unlock!", "", 1, 6, 60, 60, 10], ["Blanc-manger Coco", "", 3, 20, 30, 45, 18], ["Mölkky", "", 2, 12, 30, 30, 6]]) if (!rows.some(r => r[1].toLowerCase() === t.toLowerCase())) rows.push([0, t, al, ...p, 0, "", "", amb, 0, [], 1]);
+for (const [t, al, ...p] of [["Unlock!", "", 1, 6, 60, 60, 10], ["Blanc-manger Coco", "", 3, 20, 30, 45, 18], ["Mölkky", "", 2, 12, 30, 30, 6]]) if (!rows.some(r => r[1].toLowerCase() === t.toLowerCase())) rows.push([0, t, al, ...p, 0, "", "", amb, 0, [], 1, 7]);
 
 const old = (() => { try { return JSON.parse(fs.readFileSync("out/jeux.json", "utf8")); } catch { return null; } })();
 console.log(rows.length, "jeux ; avant :", old ? old.n : 0);
 if (rows.length < 3000 || old && rows.length < old.n * .9) { console.error("Trop peu de jeux : ancienne copie gardée"); process.exit(old ? 0 : 1); }
 fs.mkdirSync("out", { recursive: true });
+const N = f => rows.filter(f).length, top = rows.slice().sort((a, b) => b[14] - a[14]).slice(0, 300), NT = f => top.filter(f).length;
+rap.total = { jeux: rows.length, joueurs: N(r => r[3]), duree: N(r => r[5]), age: N(r => r[7]), auteurs: N(r => r[9]), editeur: N(r => r[10]), genres: N(r => r[11].length), codes: N(r => r[13].length) };
+rap.top300 = { joueurs: NT(r => r[3]), duree: NT(r => r[5]), age: NT(r => r[7]), auteurs: NT(r => r[9]), genres: NT(r => r[11].length), sansJoueurs: top.filter(r => !r[3]).slice(0, 60).map(r => r[1]), sansDuree: top.filter(r => !r[5]).slice(0, 80).map(r => r[1]) };
+fs.writeFileSync("out/rapport.json", JSON.stringify(rap, null, 1)); console.log(JSON.stringify(rap.total), JSON.stringify({ ...rap.top300, sansJoueurs: undefined, sansDuree: undefined }));
 fs.writeFileSync("out/jeux.json", JSON.stringify({ at: new Date().toISOString().slice(0, 10), n: rows.length, c: cats, g: rows }).replace(/\],\[(?=\d+,")/g, "],\n["));
