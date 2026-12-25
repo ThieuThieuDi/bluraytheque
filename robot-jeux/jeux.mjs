@@ -65,6 +65,7 @@ for (const lg of ["fr", "en"]) {
       let t = p.title; for (let k = 0; k < 3 && !W.has(t) && back.has(t); k++) t = back.get(t); const g = W.get(t), txt = p.revisions && p.revisions[0].slots.main.content; if (!g || !txt) continue;
       const f = facts(txt.slice(0, 20000)); if (!f) continue; st.encadres++; st.noms[f.name] = (st.noms[f.name] || 0) + 1; f.keys.forEach(k => { st.champs[k] = (st.champs[k] || 0) + 1; });
       const o = G.get(g), h = have(o); if (ex.length < 12 && i % 200 === 0) ex.push({ t, encadre: txt.slice(txt.search(/\{\{\s*Infobox/i)).slice(0, 900), lu: { ...f, keys: undefined } });
+      (o.wk = o.wk || {})[lg] = { nb: f.nb, t: f.t, age: f.age };
       for (const k of need) { const v = f[k]; if (!full(v)) continue; const c = k + " " + lg;
         if (!full(h[k])) { rap.remplis[c] = (rap.remplis[c] || 0) + 1; if (k === "nb") [o.mn, o.mx] = v; else if (k === "t") [o.t1, o.t2] = v; else if (k === "age") o.age = v; else if (k === "y") o.y = v; else if (k === "who") v.forEach(x => o.who.add(x)); else if (k === "pub") o.pub = [v]; else v.forEach(x => o.cat.add(x)); }
         else if (["nb", "t", "age"].includes(k)) { rap.wiki[lg]["compares " + k] = (rap.wiki[lg]["compares " + k] || 0) + 1; if (JSON.stringify(v) !== JSON.stringify(h[k])) { rap.wiki[lg]["differents " + k] = (rap.wiki[lg]["differents " + k] || 0) + 1; if (des.length < 60) des.push([t, k, h[k], v]); } } }
@@ -76,12 +77,15 @@ for (const lg of ["fr", "en"]) {
     const L = []; for (let c = {}; ;) { const d = await api({ list: "embeddedin", eititle: "Modèle:Infobox Jeu", einamespace: "0", eilimit: "500", ...c }); L.push(...d.query.embeddedin.map(x => x.title)); if (!d.continue || L.length > 6000) break; c = d.continue; }
     const seenT = new Set(T), miss = L.filter(t => !seenT.has(t)); st.autresPages = miss.length; st.ajoutes = 0; rap.exemples.ajoutes = [];
     for (let i = 0; i < miss.length; i += 50) { const d = await api({ prop: "revisions", rvprop: "content", rvslots: "main", titles: miss.slice(i, i + 50).join("|") });
-      for (const p of d.query.pages || []) { const txt = p.revisions && p.revisions[0].slots.main.content, f = txt && facts(txt.slice(0, 20000)); if (!f || !f.nb && !f.t) continue; const t = clean(f.title && f.title.length < 70 ? f.title : p.title.replace(/\s*\([^)]*\)$/, "")); if (!t) continue;
+      for (const p of d.query.pages || []) { const txt = p.revisions && p.revisions[0].slots.main.content, f = txt && facts(txt.slice(0, 20000)); if (!f || !f.nb && !f.t) continue; if (/flipper|baby-foot|bi[èe]re-pong|laser|chaises musicales|t[ée]l[ée]phone arabe|[ée]vasion|billard|mourre|jeu de kim|^roulette|vid[ée]o poker|soir[ée]e de meurtre/i.test(p.title)) continue;   // pas des jeux en boîte
+        const t = clean(f.title && f.title.length < 70 && !/\dpx|\.(png|jpe?g|svg)/i.test(f.title) ? f.title : p.title.replace(/\s*\([^)]*\)$/, "")); if (!t) continue;
         const o = at("w:" + p.title); o.fr = t; o.pop = 2; o.seul = true; f.names.forEach(n => o.al.add(clean(n))); if (f.nb) [o.mn, o.mx] = f.nb; if (f.t) [o.t1, o.t2] = f.t; if (f.age) o.age = f.age; if (f.y) o.y = f.y; f.who.forEach(x => o.who.add(x)); if (f.pub) o.pub = [f.pub]; f.cat.forEach(x => o.cat.add(x)); st.ajoutes++; if (rap.exemples.ajoutes.length < 80) rap.exemples.ajoutes.push(t); } }
   } catch (e) { st.erreurs++; rap.exemples.panne = e.message; console.warn("autres pages", e.message); }
   st.champs = Object.fromEntries(Object.entries(st.champs).sort((a, b) => b[1] - a[1]).slice(0, 60)); console.log("Wikipédia", lg, st.encadres, "encadrés");
 }
 
+/* Wikipédia en français et en anglais disent la même chose, Wikidata autre chose : deux contre un */
+rap.tranches = []; for (const o of G.values()) { const a = o.wk && o.wk.fr, b = o.wk && o.wk.en; if (!a || !b) continue; for (const k of ["nb", "t", "age"]) { const h = have(o)[k]; if (full(a[k]) && JSON.stringify(a[k]) === JSON.stringify(b[k]) && JSON.stringify(a[k]) !== JSON.stringify(h)) { rap.tranches.push([o.fr || o.en, k, h, a[k]]); if (k === "nb") [o.mn, o.mx] = a[k]; else if (k === "t") [o.t1, o.t2] = a[k]; else o.age = a[k]; } } }
 /* Pas de doublon : un jeu venu seulement de Wikipédia s'efface devant celui qui porte déjà ce nom */
 const key = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^(le|la|les|l'|the) ?/, "").replace(/[^a-z0-9]/g, ""), names = new Set([...G.values()].filter(o => !o.seul).flatMap(o => [o.fr, o.en, o.mul, ...o.al]).filter(Boolean).map(key));
 for (const [g, o] of G) if (o.seul && names.has(key(o.fr))) { G.delete(g); rap.doublonsEcartes = (rap.doublonsEcartes || 0) + 1; }
