@@ -10,7 +10,7 @@ import musique_commun as MC, lego_commun as LC
 LIVRES = json.load(open(ROOT + "/tests/livres.json"))   # quelques mangas, BD, comics et romans (étape 4)
 STEP = """async ([seed, n]) => {
   let r = seed * 7919 + 13; const R = k => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor(r / 2147483648 * k); };
-  const bugs = {}, log = window.__log = window.__log || [], bad = /undefined|\\bNaN\\b|\\[object|\\bnull\\b|Infinity(?! War)|\\bfunction\\b/;
+  const bugs = {}, log = window.__log = window.__log || [], bad = /undefined|\\bNaN\\b|\\[object|\\bnull\\b|Infinity(?! War| Gauntlet| Saga| Stone)|\\bfunction\\b/;
   const note = (k) => { if (!bugs[k]) bugs[k] = log.slice(-6).join(" > "); };
   if (!window.__h) { window.__h = 1; window.__er = []; addEventListener("unhandledrejection", e => window.__er.push("promesse : " + (e.reason && e.reason.message || e.reason))); addEventListener("error", e => window.__er.push("erreur : " + e.message)); }
   const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; };
