@@ -1,7 +1,8 @@
 // Test du relais (source + version minifiée) : fausse base D1 (node:sqlite) et faux jetons signés
 import { DatabaseSync } from "node:sqlite";
 import { webcrypto as crypto } from "node:crypto";
-const file = process.argv[2];
+import { pathToFileURL } from "node:url"; import path from "node:path";
+const file = pathToFileURL(path.resolve(process.argv[2] || "relais/worker.js")).href;   // sans argument : la source
 const mod = await import(file);
 const worker = mod.default;
 function fakeD1(){
