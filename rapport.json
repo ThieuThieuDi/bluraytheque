@@ -1,0 +1,47 @@
+{
+ "at": "2026-12-25T20:04:38.082Z",
+ "fichiers": {
+  "themes": {
+   "lignes": 499,
+   "date": "Fri, 25 Dec 2026 07:12:00 GMT",
+   "octets": 4534
+  },
+  "sets": {
+   "lignes": 29011,
+   "date": "Thu, 24 Dec 2026 07:12:04 GMT",
+   "octets": 623595
+  },
+  "minifigs": {
+   "lignes": 17435,
+   "date": "Thu, 24 Dec 2026 07:12:05 GMT",
+   "octets": 352477
+  },
+  "inventories": {
+   "lignes": 48470,
+   "date": "Thu, 24 Dec 2026 07:12:03 GMT",
+   "octets": 270870
+  },
+  "inventory_minifigs": {
+   "lignes": 26164,
+   "date": "Thu, 24 Dec 2026 07:12:33 GMT",
+   "octets": 99360
+  },
+  "inventory_sets": {
+   "lignes": 5263,
+   "date": "Fri, 25 Dec 2026 07:12:33 GMT",
+   "octets": 19199
+  }
+ },
+ "attention": [],
+ "total": {
+  "sets": 29011,
+  "themes": 499,
+  "minifigs": 17435,
+  "avecMinifigs": 9503,
+  "coffrets": 1566,
+  "sansTheme": 0,
+  "sansImage": 1050
+ },
+ "nouveaux": [],
+ "taille": 1748486
+}
