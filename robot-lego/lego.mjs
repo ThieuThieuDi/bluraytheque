@@ -1,16 +1,14 @@
 /* Précieux — robot des sets LEGO® (v1.25).
    Lit les fichiers que Rebrickable met à télécharger (page « Downloads », mise à jour chaque jour) et prépare un catalogue léger pour l'appli, dans la branche « lego » :
-   sets.json   { v, at, n, th: [[n° de thème, nom, n° du thème parent ou 0]], s: [[numéro (sans « -1 »), nom, année, n° de thème, pièces, minifigurines, n° d'image ou 0, [sets contenus]]] }
-   f/NN.json   { numéro: [[n° de minifigurine, nom, combien, dans combien de sets, n° d'image ou 0]] }   (64 fichiers, choisis par bucket())
-   codes.json  { at, n, c: { code-barres: numéro } }   d'après Open Products Facts (licence ODbL)
+   lego.json   { v, at, n, th: [[n° de thème, nom, n° du thème parent ou 0]], s: [[numéro (sans « -1 »), nom, année, n° de thème, pièces, minifigurines, n° d'image ou 0, [sets contenus]]] }
+   lf/NN.json  { numéro: [[n° de minifigurine, nom, combien, dans combien de sets, n° d'image ou 0]] }   (64 fichiers, choisis par bucket())
    rapport.json : ce qui a été lu, ce qui manque, les écarts avec la copie d'avant.
    Conditions lues le 25 déc. 2026 : Rebrickable permet tout usage de ses données, commercial compris, et demande de le citer ; pas de téléchargement automatique d'images : ce robot n'en télécharge aucune,
    il garde seulement leur numéro (l'appli affiche l'image depuis leur site, ce qu'ils permettent). Le contenu ne doit pas servir à entraîner une IA.
+   Codes-barres : aucune source libre assez fournie (essai du 25 déc. 2026 : Open Products Facts, 52 438 produits, 32 codes LEGO utilisables). L'appli passe par l'agent du relais, puis par le numéro écrit sur la boîte.
    Un doute sur les fichiers (colonne disparue, trop peu de lignes, set témoin faux) : rien n'est publié, l'ancienne copie reste en ligne et le passage est marqué en erreur. */
 import fs from "node:fs";
 import zlib from "node:zlib";
-import readline from "node:readline";
-import { Readable } from "node:stream";
 const UA = "Precieux/1.25 (https://github.com/ThieuThieuDi/bluraytheque; catalogue de sets, deux fois par semaine)";
 const CDN = "https://cdn.rebrickable.com/media/", wait = ms => new Promise(r => setTimeout(r, ms));
 export const COLS = { themes: ["id", "name", "parent_id"], sets: ["set_num", "name", "year", "theme_id", "num_parts", "img_url"], minifigs: ["fig_num", "name", "num_parts", "img_url"], inventories: ["id", "version", "set_num"], inventory_minifigs: ["inventory_id", "fig_num", "quantity"], inventory_sets: ["inventory_id", "set_num", "quantity"] };
@@ -59,35 +57,21 @@ export function check(c, old, min = { s: 24000, th: 400, f: 7000 }, wit = WIT){
   if (old && old.s) { if (c.s.length < old.s.length * .98) E.push(`${old.s.length - c.s.length} sets de moins qu'avant`); const gone = old.s.filter(r => !by.has(r[0])).length; if (gone > old.s.length * .02) E.push(`${gone} numéros disparus`); const a = c.s.reduce((n, r) => n + r[5], 0), b = old.s.reduce((n, r) => n + r[5], 0); if (b && a < b * .95) E.push(`minifigurines : ${b} → ${a}`); }
   return E;
 }
-/* Code-barres d'un produit LEGO → numéro du set, d'après son nom. Rien si le nom laisse un doute. */
-export const isLegoEan = e => /^(57020[01]\d|0?673419)/.test(e);
-export function codeOf(p, nums){
-  const e = String(p.code || "").replace(/\D/g, ""), ean = e.length === 12 ? "0" + e : e; if (ean.length !== 13) return null; const name = txt(p.name), lego = isLegoEan(ean); if (!lego && !/\blego\b/i.test(name + " " + (p.brands || ""))) return null;
-  const d = [...ean].map(Number), sum = d.slice(0, 12).reduce((n, x, i) => n + x * (i % 2 ? 3 : 1), 0); if ((10 - sum % 10) % 10 !== d[12]) return null;
-  const C = [...new Set((name.match(/(?<![\d.,])\d{3,7}(?![\d]|\s*(?:pi[èe]ces?|pcs|pieces?|teile|briques|ans|cm|mm|g\b))/gi) || []).filter(n => nums.has(n)))], big = C.filter(n => n.length > 3 && !/^(19|20)\d\d$/.test(n)), L = big.length ? big : C.filter(n => name.startsWith(n));
-  return L.length === 1 && (lego || L[0].length > 3) ? [ean, L[0]] : null;
-}
-
 /* ---------- Passage du robot ---------- */
 async function get(u, tries = 3){ for (let i = 0; ; i++) try { const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(180000) }); if (!r.ok) throw new Error("HTTP " + r.status); return r; } catch (e) { if (i >= tries - 1) throw new Error(u + " : " + e.message); console.warn(u, e.message); await wait(20000 * (i + 1)); } }
 async function main(){
-  const read = f => { try { return JSON.parse(fs.readFileSync("out/" + f, "utf8")); } catch { return null; } }, old = read("sets.json"), oldC = read("codes.json"), T = {}, rap = { at: new Date().toISOString(), fichiers: {}, erreurs: [], attention: [] };
+  const read = f => { try { return JSON.parse(fs.readFileSync("out/" + f, "utf8")); } catch { return null; } }, old = read("lego.json"), T = {}, rap = { at: new Date().toISOString(), fichiers: {}, attention: [] };
   for (const n of Object.keys(COLS)) { const r = await get(`${CDN}downloads/${n}.csv.gz`), b = Buffer.from(await r.arrayBuffer()); T[n] = table(n, (b[0] === 0x1f ? zlib.gunzipSync(b) : b).toString("utf8")); rap.fichiers[n] = { lignes: T[n].length, date: r.headers.get("last-modified"), octets: b.length }; console.log(n, T[n].length); await wait(1500); }
   const c = build(T), E = check(c, old); rap.total = c.info; if (E.length) { console.error("::error::Catalogue douteux, ancienne copie gardée : " + E.join(" ; ")); process.exit(1); }
   const was = new Set((old && old.s || []).map(r => r[0])); rap.nouveaux = old ? c.s.filter(r => !was.has(r[0])).map(r => r.slice(0, 3)).slice(0, 200) : [];
-  /* Codes-barres : un plus. Une panne garde ceux d'avant. */
-  let codes = oldC && oldC.c || {};
-  try {
-    const r = await get("https://static.openproductsfacts.org/data/en.openproductsfacts.org.products.csv.gz", 2), nums = new Set(c.s.map(x => x[0].replace(/-\d+$/, ""))), N = {}; let head = null, n = 0, seen = 0; const ex = rap.codesExemples = { pris: [], laisses: [] };
-    for await (const l of readline.createInterface({ input: Readable.fromWeb(r.body).pipe(zlib.createGunzip()), crlfDelay: Infinity })) { const x = l.split("\t"); if (!head) { head = x; for (const k of ["code", "product_name"]) if (!head.includes(k)) throw new Error("colonne " + k + " disparue"); continue; } n++; const g = k => x[head.indexOf(k)] || "", p = { code: g("code"), name: [g("product_name"), g("generic_name")].filter(Boolean).join(" · "), brands: g("brands") };
-      if (!isLegoEan(p.code.padStart(13, "0")) && !/\blego\b/i.test(p.name + " " + p.brands)) continue; seen++; const m = codeOf(p, nums); if (m) { N[m[0]] = m[1]; if (ex.pris.length < 25) ex.pris.push([p.code, p.name.slice(0, 70), m[1]]); } else if (ex.laisses.length < 25) ex.laisses.push([p.code, p.name.slice(0, 70)]); }
-    rap.codes = { produitsLus: n, lego: seen, retenus: Object.keys(N).length }; if (n < 5000) throw new Error("fichier trop court : " + n); if (Object.keys(N).length < Object.keys(codes).length * .7) throw new Error("trop peu de codes : " + Object.keys(N).length); codes = N;
-  } catch (e) { rap.attention.push("codes-barres : " + e.message); console.log("::warning::codes-barres : " + e.message); }
-  fs.rmSync("out", { recursive: true, force: true }); fs.mkdirSync("out/f", { recursive: true });
+  /* L'adresse des images est-elle toujours la bonne ? On demande seulement si elles existent (aucune n'est téléchargée). */
+  rap.images = {}; for (const [n] of WIT) { const r = c.s.find(x => x[0] === n), u = `${CDN}sets/${/-\d+$/.test(n) ? n : n + "-1"}${r[6] > 0 ? "/" + r[6] : ""}.jpg`; try { const h = await fetch(u, { method: "HEAD", headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) }); rap.images[n] = [h.status, Number(h.headers.get("content-length")) || 0, h.headers.get("cache-control")]; } catch (e) { rap.images[n] = [0, e.message]; } await wait(500); }
+  if (!Object.values(rap.images).some(x => x[0] === 200)) { rap.attention.push("aucune image témoin ne répond"); console.log("::warning::aucune image témoin ne répond : l'adresse a peut-être changé"); }
+  fs.rmSync("out", { recursive: true, force: true }); fs.mkdirSync("out/lf", { recursive: true });
   const at = rap.at.slice(0, 10), nl = o => JSON.stringify(o).replace(/\],\[(?=")/g, "],\n[");
-  fs.writeFileSync("out/sets.json", nl({ v: 1, at, n: c.s.length, th: c.th, s: c.s })); for (const [k, v] of Object.entries(c.F)) fs.writeFileSync(`out/f/${k}.json`, JSON.stringify(v));
-  fs.writeFileSync("out/codes.json", JSON.stringify({ at, n: Object.keys(codes).length, licence: "ODbL 1.0, Open Products Facts", c: codes })); rap.taille = fs.statSync("out/sets.json").size; fs.writeFileSync("out/rapport.json", JSON.stringify(rap, null, 1));
-  fs.writeFileSync("out/README.md", `# Catalogue de sets pour Précieux\n\nFabriqué automatiquement le ${at}, ne pas modifier à la main.\n\n- \`sets.json\`, \`f/\` : d'après les fichiers de [Rebrickable](https://rebrickable.com/downloads/). Les images restent chez eux et appartiennent à leurs ayants droit.\n- \`codes.json\` : d'après [Open Products Facts](https://world.openproductsfacts.org), sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ce fichier est partagé sous la même licence.\n\nLEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve ce projet.\n`);
-  console.log(JSON.stringify(rap.total), rap.taille, "octets ;", rap.nouveaux.length, "nouveaux ;", JSON.stringify(rap.codes || {}));
+  fs.writeFileSync("out/lego.json", nl({ v: 1, at, n: c.s.length, th: c.th, s: c.s })); for (const [k, v] of Object.entries(c.F)) fs.writeFileSync(`out/lf/${k}.json`, JSON.stringify(v));
+  rap.taille = fs.statSync("out/lego.json").size; fs.writeFileSync("out/rapport.json", JSON.stringify(rap, null, 1));
+  fs.writeFileSync("out/README.md", `# Catalogue de sets pour Précieux\n\nFabriqué automatiquement le ${at}, ne pas modifier à la main.\n\n\`lego.json\`, \`lf/\` : d'après les fichiers de [Rebrickable](https://rebrickable.com/downloads/). Les images restent chez eux et appartiennent à leurs ayants droit.\n\nLEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve ce projet.\n`);
+  console.log(JSON.stringify(rap.total), rap.taille, "octets ;", rap.nouveaux.length, "nouveaux ; images", JSON.stringify(rap.images));
 }
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) main().catch(e => { console.error("::error::" + e.message.replace(/\s+/g, " ")); process.exit(1); });

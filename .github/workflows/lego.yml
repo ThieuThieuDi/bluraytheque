@@ -1,4 +1,4 @@
-# Robot des sets LEGO : le lundi et le jeudi, prépare le catalogue (fichiers de Rebrickable, codes-barres d'Open Products Facts) dans la branche « lego ».
+# Robot des sets LEGO : le lundi et le jeudi, prépare le catalogue (fichiers de Rebrickable) dans la branche « lego ».
 # Fichiers douteux ou source en panne : le passage s'arrête en erreur et l'ancienne copie reste en ligne.
 name: Catalogue des sets LEGO
 on:
