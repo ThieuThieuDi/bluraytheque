@@ -17,7 +17,7 @@ with sync_playwright() as p:
     def shelf(pg, t): pg.locator(f'.c3.lg[aria-label^="{t}"]').first.click(); pg.wait_for_timeout(450)
     def door(pg): pg.evaluate("document.querySelector('.plus').click()"); pg.wait_for_timeout(200)
     def find(pg, q, w=1100, only="lego"): door(pg); act(pg, "manualAdd"); act(pg, "addOnly", f'[data-v="{only}"]'); pg.fill("#q", q); pg.wait_for_timeout(w)
-    rows = lambda pg, s="#results": [x.inner_text().replace("\u202f", " ").split("\n") for x in pg.query_selector_all(s + " .lres .t")]; nums = lambda pg, s="#results": [r[1].split(" · ")[0] for r in rows(pg, s)]
+    rows = lambda pg, s="#results": pg.eval_on_selector_all(s + " .lres .t", "l => l.map(x => [x.querySelector('b').textContent, x.querySelector('span').textContent.replace(/[\u202f\u00a0]/g, ' ')])"); nums = lambda pg, s="#results": [r[1].split(" · ")[0] for r in rows(pg, s)]
     def until(pg, f, t=12000):
         for _ in range(t // 200):
             if f(): return True
