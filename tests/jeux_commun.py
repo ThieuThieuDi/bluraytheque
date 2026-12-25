@@ -21,7 +21,7 @@ def jprep(page):
     page.route("https://precieux-relais.mdieudegard64.workers.dev/**", jrelais); page.route("https://catalogue.bnf.fr/**", lambda r: r.fulfill(status=200, content_type="text/xml", body="<x/>", headers=CORS)); page.route("https://cf.geekdo-images.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS))
 NOW = int(time.time() * 1000); DAY = 864e5
 def base(uni="boards", **k):
-    o = {**cp(BASE), "covers": {}, "meta": {"settings": {"id": "settings", "tmdbKey": "x", "v110": 1, "v113": 1, "v116": 1, "v118": 1, "v123": 1, "uni": uni, "lastBackup": NOW, "lastExport": NOW, **k}, "info": {"id": "info", "transferredAt": 1}}, "backups": {}, "backupParts": {}}
+    o = {**cp(BASE), "covers": {}, "meta": {"settings": {"id": "settings", "tmdbKey": "x", "v110": 1, "v113": 1, "v116": 1, "v118": 1, "v123": 1, "v1231": 1, "uni": uni, "lastBackup": NOW, "lastExport": NOW, **k}, "info": {"id": "info", "transferredAt": 1}}, "backups": {}, "backupParts": {}}
     return o
 def jeu(o, i, title, mn=2, mx=4, t=45, owned=True, **k):
     c = {kk: k.pop(kk) for kk in ("incomplete", "lack") if kk in k}; pub = k.pop("pub", ""); ean = k.pop("ean", "")

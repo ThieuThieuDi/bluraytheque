@@ -38,6 +38,9 @@ STEP = """async ([seed, n]) => {
   }
   const d = window.__FAKEDB; for (const c of Object.values(d.copies)) { if (!c.box && c.elementId && !d.elements[c.elementId]) note("objet orphelin " + c.id); } for (const s of Object.values(d.series)) { for (const i of s.items || []) if (!d.elements[i]) note("saga " + s.name + " : titre absent"); if (new Set(s.items).size !== (s.items || []).length) note("saga " + s.name + " : doublon"); }
   for (const [id, e] of Object.entries(d.elements)) if (e.rating != null && (e.rating * 2 % 1 || e.rating < 0 || e.rating > 5)) note("note bizarre " + e.rating);
+  // v1.23.1 : parties toujours cohérentes
+  for (const e of Object.values(d.elements)) if (e.universe === "boards") { const P = e.plays || []; if (new Set(P.map(p => p.id)).size !== P.length) note("partie en double " + e.title); if (e.parent && !d.elements[e.parent]) note("extension d'un jeu disparu " + e.title);
+    for (const p of P) { if ((p.win || []).some(w => !p.who.includes(w))) note("gagnant qui n'a pas joué " + e.title); if ((p.sc || []).some(x => !p.who.includes(x.n) || !isFinite(x.s))) note("score sans joueur " + e.title); if (!(p.at > 0) || p.at > Date.now() + 6e4) note("date de partie impossible " + p.at); if (p.co && (p.win || []).length) note("gagné ensemble et un gagnant " + e.title); if (p.min > 1440) note("durée impossible " + p.min); } }
   return [bugs, log.splice(0).map(x => x.split(/[:#]/)[0])]; }"""
 import os as _o, re
 import zipfile as _z
@@ -54,6 +57,7 @@ DECKS = {"k_onepiece_OP-10": {"id": "k_onepiece_OP-10", "universe": "cards", "na
 from jeux_commun import jeu, DAY, NOW
 def ludo(D):
     for i in range(14): jeu(D, f"j{i}", ["Catan", "Un jeu au nom vraiment beaucoup trop long pour tenir sur une boîte, avec Anticonstitutionnellement", "Uno", "7 Wonders Duel", "Mon jeu"][i % 5] + (f" {i}" if i > 4 else ""), i % 4, i % 4 + i % 5 if i % 4 else 0, i % 5 * 30, owned=i % 6 != 5, wish=i % 6 == 5, ext=i % 7 == 6, parent="j0" if i % 7 == 6 else "", bggId=13 if i == 0 else None, rating=i % 11 / 2, directors=["Klaus Teuber"], bcats=["Negotiation", "Stratégie"], pub="Asmodee", incomplete=i == 2, lack="un pion", plays=[{"id": f"z{i}{k}", "at": int(NOW - (k * 50 + i) * DAY), "who": ["Moi", "Léo", "Marie-Antoinette-Joséphine"][:k + 1], "win": ["Moi"][:k], "min": k * 30, "x": [], "note": "x" * k * 20} for k in range(i % 5)])
+    P = D["elements"]["j3"]["plays"]; P[0].update({"who": ["Moi", "Léo"], "win": ["Léo"], "sc": [{"n": "Moi", "s": -3}, {"n": "Léo", "s": 12.5}], "wa": True}); P[1].update({"win": [], "co": -1}); P[2].update({"live": NOW - 4000000, "min": 0, "win": []}); D["copies"]["cj4"]["lent"] = {"to": "Marie-Antoinette-Joséphine de la Tour", "at": NOW - 9e8}; D["elements"]["j3"]["est"] = ["t", "age"]
     return D
 with sync_playwright() as p:
     br = p.chromium.launch(); allb = {}; seen = {}; done = 0; k = 0

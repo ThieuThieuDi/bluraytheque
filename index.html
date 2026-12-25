@@ -568,6 +568,13 @@ a.btn{color:inherit;text-decoration:none}
 .ideal{flex:none;padding:4px 9px;border-radius:99px;background:rgba(227,180,92,.2);color:var(--goldtext);font-size:12px;font-weight:700}
 .nbars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:104px}.nbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.nbars i{width:100%;border-radius:6px 6px 2px 2px;background:var(--gold)}.nbars b{font-size:13px}.nbars span{font-size:11.5px;color:var(--muted);margin-top:5px}
 .copyrow .film.sq{border-radius:8px}
+.bx .chip{max-width:100%;overflow-wrap:anywhere;min-height:40px;display:inline-flex;align-items:center;justify-content:center}.estl{margin:10px 0 -4px;color:var(--goldtext)}
+.scs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.scs label{min-width:0;display:flex;align-items:center;gap:12px;font-size:16px}.scs label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scs .field{width:112px;flex:none;text-align:right;font-weight:650}
+.lentb{position:absolute;left:6px;top:6px;padding:3px 7px;border-radius:7px;background:rgba(8,8,12,.82);color:#fff;font-size:10.5px;font-weight:700;z-index:1;pointer-events:none}.c3.bg:has(.lentb) .art{opacity:.55}
+.lentr{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge)}.lentr span{flex:1;min-width:0;overflow-wrap:anywhere}.lentr small{display:block;color:var(--muted);margin-top:2px}.lentr .pick{min-height:40px;padding:0 16px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);font-weight:650}
+.livebar{display:flex;align-items:center;gap:12px;width:calc(100% - 36px);margin:14px 18px 0;padding:11px 14px;border-radius:18px;text-align:left}.livebar .bth{flex:none}.livebar .t2{flex:1 1 0;min-width:0}.livebar .t2 b{display:block;font-size:15.5px}.livebar small{display:block;margin-top:2px;color:var(--soft);font-size:13px}.livebar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold)}.livebar>svg{flex:none;width:18px;height:18px;opacity:.6}
+.scs input::-webkit-inner-spin-button{-webkit-appearance:none}.scs input{-moz-appearance:textfield}.one1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.one1::-webkit-scrollbar{display:none}.one1 .chip{flex:none}#bnRes .k4{min-height:40px}
+.playrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;margin-top:18px}.playrow .btn{margin:0}.playrow .ic{width:54px;height:auto;min-height:50px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center}.playrow .ic svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){.tnpick.roll .c3{animation:none}}
 </style>
 </head>
@@ -595,7 +602,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.23";
+const VERSION = "1.23.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -642,6 +649,7 @@ const pfStyle = f => f && f.bg ? ` style="--pf:${f.bg};--pi:${f.ink}"` : "";
 const bandHtml = f => `<div class="band${f.bg ? " gp" : ""}"${pfStyle(f)}>${f.band}</div>`;
 /* v1.9 : constructeurs. Pictogrammes et couleurs dessinés pour Précieux (les vrais logos sont des marques protégées). */
 const PIC = {
+  play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2c0-.9 1-1.5 1.8-1l10 6.3c.8.5.8 1.6 0 2.1l-10 6.2c-.8.5-1.8 0-1.8-1z"/></svg>`,
   dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.300 8.300h.01M15.700 8.300h.01M12 12h.01M8.300 15.700h.01M15.700 15.700h.01" stroke-width="2.800"/></svg>',
   crew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.300"/><path d="M2.800 19.500a6.200 6.200 0 0112.400 0M16 4.900a3.300 3.300 0 010 6.200M18.200 14a6.200 6.200 0 013 5.500"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.300 2"/></svg>',
@@ -915,10 +923,19 @@ function mend(o){
   let bad = 0; const obj = x => x && typeof x === "object" && !Array.isArray(x);
   COLS.forEach(c => { const m = {}; Object.entries(o[c]).forEach(([id, v]) => { if (!id || id.includes("/") || !obj(v)) { bad++; return; } m[id] = v.id === id ? v : { ...v, id }; if (c === "elements" && !(typeof v.title === "string" && v.title.trim())) { bad++; m[id] = { ...m[id], title: "Sans titre" }; } }); o[c] = m; });
   const E = o.elements;
+  Object.values(E).filter(isBoard).forEach(e => { const f = mendBoard(e); if (f) { bad++; E[e.id] = f; } });
   Object.values(o.editions).forEach(x => { if (Array.isArray(x.items) && x.items.some(i => !E[i])) { bad++; o.editions[x.id] = { ...x, items: x.items.filter(i => E[i]) }; } });
   Object.values(o.copies).forEach(c => { if (!E[c.elementId]) { bad++; delete o.copies[c.id]; } else if (!o.editions[c.editionId]) { bad++; const id = c.editionId && !String(c.editionId).includes("/") ? String(c.editionId) : "e_" + c.id; o.editions[id] = { id, elementId: c.elementId, format: c.format }; if (c.editionId !== id) o.copies[c.id] = { ...c, editionId: id }; } });
   Object.values(o.series).forEach(s => { const a = Array.isArray(s.items) ? s.items : [], n = [...new Set(a)].filter(i => E[i]); if (n.length !== a.length || !Array.isArray(s.items) || typeof s.name !== "string") { bad += Math.max(1, a.length - n.length); o.series[s.id] = { ...s, name: typeof s.name === "string" ? s.name : "Sans nom", items: n }; } });
   return bad;
+}
+/* Jeu de société : listes et parties toujours lisibles, sinon toute la collection refuserait de s'afficher. Renvoie la fiche réparée, ou rien si elle est bonne. */
+function mendBoard(e){
+  const n = { ...e }, S_ = l => l.filter(x => typeof x === "string"), num = x => typeof x === "number" && isFinite(x);
+  ["directors", "bcats", "man", "est"].forEach(k => { if (e[k] !== undefined) n[k] = Array.isArray(e[k]) ? S_(e[k]) : []; }); ["base", "best", "exts"].forEach(k => { if (e[k] !== undefined) n[k] = Array.isArray(e[k]) ? e[k].filter(x => x !== null && x !== undefined) : []; });
+  ["mn", "mx", "t1", "t2", "age"].forEach(k => { if (e[k] !== undefined && !num(e[k])) n[k] = 0; });
+  if (e.plays !== undefined) n.plays = (Array.isArray(e.plays) ? e.plays : []).filter(p => p && typeof p === "object" && num(p.at)).map((p, i) => { const q = { ...p, id: p.id || "p" + p.at + i, note: typeof p.note === "string" ? p.note : "", min: num(p.min) ? p.min : 0 }; ["who", "win", "x"].forEach(k => { q[k] = Array.isArray(p[k]) ? S_(p[k]) : []; }); if (p.sc !== undefined) q.sc = (Array.isArray(p.sc) ? p.sc : []).filter(x => x && typeof x.n === "string" && num(x.s)); return q; });
+  return JSON.stringify(n) === JSON.stringify(e) ? null : n;
 }
 /* Fichier : Précieux ou Blu-raythèque */
 function parseFile(d){
@@ -1033,8 +1050,9 @@ async function afterServer(){
   }
   if (!DEMO && hasAny() && settings().v113 && !settings().v116) { try { await makeBackup("Avant Précieux 1.16"); await saveSettings({ v116: Date.now() }); } catch(e){ console.error(e); } }
   if (!DEMO && hasAny() && !settings().v118) { try { if (decks().length) await makeBackup("Avant Précieux 1.18"); await saveSettings({ v118: Date.now() }); refreshDecks(); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now() }); } catch(e){ console.error(e); } }
-  loadCaps().then(() => { resolvePosters(); enrichBoards(); }); if (boardEls().length || uni() === "boards") boardCat().catch(() => {}); scheduleRender();
+  if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now(), v1231: Date.now() }); } catch(e){ console.error(e); } }
+  if (!DEMO && hasAny() && settings().v123 && !settings().v1231) { try { if (boardEls().length) await makeBackup("Avant Précieux 1.23.1"); await saveSettings({ v1231: Date.now() }); } catch(e){ console.error(e); } }
+  loadCaps().then(() => { resolvePosters(); enrichBoards(); }); if (boardEls().length || uni() === "boards") boardCat().then(fillBoards).catch(() => {}); scheduleRender();
   if (!DEMO) setTimeout(keepCovers, 1500);
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (et rangement automatique de tout ce que j'ai)
   setTimeout(() => enrichGames().then(refreshAutoSagas).then(refreshGameSagas).then(sweepSagas).then(refreshBookSagas).catch(e => console.error(e)).then(() => { troOn = true; checkTrophies(); }), 1500);
@@ -1613,7 +1631,7 @@ function copyCase(c, size = "w185", act = true){
   if (c.pile) return pileCase(c);
   const el = S.elements[c.elementId]; if (!el) return "";
   if (isBook(el)) return `<div class="c3 bk real" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}><div class="art">${bookArt(copySrc(c, size), el, isBox(c) ? titleOf(c) : "")}</div><div class="spine"></div><div class="gloss"></div>${act ? marks(el, c) : ""}</div>`;
-  if (isBoard(el)) { const n = el.ext ? 0 : extsOf(el).filter(owned).length; return `<div class="c3 bg real" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}><div class="art">${boardArt(copySrc(c, size), el)}</div><div class="spine"></div><div class="gloss"></div>${n && act ? `<div class="cnt" aria-label="${plural(n, "extension")}">+${n}</div>` : ""}${act ? marks(el, c) : ""}</div>`; }
+  if (isBoard(el)) { const n = el.ext ? 0 : extsOf(el).filter(owned).length; return `<div class="c3 bg real" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}><div class="art">${boardArt(copySrc(c, size), el)}</div><div class="spine"></div><div class="gloss"></div>${n && act ? `<div class="cnt" aria-label="${plural(n, "extension")}">+${n}</div>` : ""}${act && lentTo(c) ? `<div class="lentb">Prêté</div>` : ""}${act ? marks(el, c) : ""}</div>`; }
   const f = FMT[c.format] || FMT.bd, steel = boxOf(c) === "steelbook";
   // Vraie jaquette (collée ou photo) : elle montre déjà le haut du boîtier → pas de bandeau ni de pastille ajoutés
   const real = isRealCover(c);
@@ -1684,12 +1702,14 @@ function shelfBody(){
   if (ui.filter === "todo") list = list.filter(c => !seenCopy(c));
   if (ui.filter === "done") list = list.filter(seenCopy);
   if (ui.filter === "top") list = list.filter(c => contentsOf(c).some(e => (e.rating || 0) >= 4));
+  if (ui.filter === "part") list = list.filter(c => c.incomplete);
+  if (ui.filter === "lent") list = list.filter(lentTo);
   if (ui.box) list = list.filter(c => boxOf(c) === ui.box);
   if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode].some(t => norm(t).includes(norm(ui.q))));
   // Une extension se range avec son jeu (« +2 » sur la boîte), sauf si je les demande ou si je cherche
-  if (uni() === "boards" && !ui.q && ui.fmt !== "jdx") list = list.filter(c => !tucked(S.elements[c.elementId]));
+  if (uni() === "boards" && !ui.q && ui.fmt !== "jdx" && ui.filter !== "part" && ui.filter !== "lent") list = list.filter(c => !tucked(S.elements[c.elementId]));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || (seasonsOf(a)[0] || 0) - (seasonsOf(b)[0] || 0) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
-  if (!list.length && !ui.q && ["todo", "done", "top"].includes(ui.filter)) return emptyMsg();
+  if (!list.length && !ui.q && SHF().includes(ui.filter)) return emptyMsg();
   // En magasin : ce que j'ai, puis ce que je connais sans l'avoir (manquants, souhaits), sinon « tu ne l'as pas »
   if (uni() === "books") { const k = flat(ui.q); list = !ui.q ? piles(list) : piles(list.filter(c => { const s = sagasOf(c.elementId)[0]; return s && flat(s.name).includes(k); })).concat(list.filter(c => { const s = sagasOf(c.elementId)[0]; return !(s && flat(s.name).includes(k)); })); }
   if (ui.q) {
@@ -1884,16 +1904,17 @@ function collectionView(){
   <div class="counters">${cards ? cardTiles().map(([k, x]) => `<button class="counter glass${ui.fmt === k ? " on" : ""}" data-act="fmtFilter" data-v="${esc(k)}"><b>${x[1]}</b><span class="gn">${esc(x[0])}</span></button>`).join("") : tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${boards && n(f) > 1 ? plogo(f).replace(JT[f].badge, JT[f].badge + (f === "jds" ? "X" : "S")) : plogo(f)}</button>`).join("")}</div>
   ${!cards && ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   ${ui.box && ui.view === "shelf" ? `<p class="note-g">${esc(BOX[ui.box])} · <button class="linkish" data-act="boxFilter" data-v="${ui.box}">tout voir</button></p>` : ""}
-  ${boards && ui.view !== "plays" && !ui.searchOpen ? tonightBtn() : ""}
+  ${boards && !ui.searchOpen ? liveBar() : ""}${boards && ui.view !== "plays" && !ui.searchOpen ? tonightBtn() : ""}
   <div class="toolbar">
     <div class="chips viewchips">${(cards ? VIEWS_C : boards ? VIEWS_J : books ? VIEWS_B : games ? VIEWS_G : VIEWS).map(([v, l]) => `<button class="chip ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}">${v === "shelf" ? ICON.shelf : ""}${l}</button>`).join("")}</div>
     ${boards && ui.view === "plays" ? "" : `<button class="sortbtn glass" data-act="openSort" aria-label="Affichage">${ICON.sort}</button>`}
   </div>
   ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${cards ? "Carte, numéro, série…" : boards ? "Jeu, extension, auteur, joueur…" : books ? "Série, titre, auteur, « one piece 43 »…" : games ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
-  ${!cards && (ui.view !== "shelf" || ["todo", "done", "top"].includes(ui.filter)) && ui.filter !== "all" ? `<p class="note-g">${esc(filterLabel(ui.filter))} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
+  ${!cards && (ui.view !== "shelf" || SHF().includes(ui.filter)) && ui.filter !== "all" ? `<p class="note-g">${esc(filterLabel(ui.filter))} · <button class="linkish" data-act="setFilter" data-v="all">tout voir</button></p>` : ""}
   <div id="cbody">${bodyHtml()}</div>`;
 }
-const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"]];
+const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"], ["part", "Incomplets"], ["lent", "Prêtés"]];
+const SHF = () => ["todo", "done", "top", ...(uni() === "boards" ? ["part", "lent"] : [])];   // filtres de l'étagère
 const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "games" || uni() === "boards" ? l.replace("vus", "joués") : uni() === "books" ? l.replace("vus", "lus") : l; };
 
 function settingsView(){
@@ -1915,7 +1936,7 @@ function settingsView(){
       ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
       ${row("refetch", "Actualiser les films")}
     </div>
-    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux vidéo : IGDB.com · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
+    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux vidéo : IGDB.com · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata, Wikipédia (CC BY-SA) · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a></p>
   </div>`;
 }
 
@@ -2347,7 +2368,7 @@ function sortSheet(){
   const g = uni() === "games", shelf = ui.view === "shelf", opt = (act, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}">${l}</button>`, row = (t, l) => `<div class="lbl">${t}</div><div class="chips wrap">${l.join("")}</div>`;
   const mine = [...new Set(uniCopies().map(boxOf))].filter(b => b !== "standard"), nh = hiddenSagas();
   openSheet(`<h3>Affichage</h3>
-    ${row("Afficher", (shelf ? ["all", "todo", "done", "top"] : FILTERS.map(f => f[0])).map(v => opt("setFilter", v, filterLabel(v), ui.filter === v || (shelf && v === "all" && !["todo", "done", "top"].includes(ui.filter)))))}
+    ${row("Afficher", (shelf ? ["all", ...SHF()] : FILTERS.map(f => f[0]).filter(f => f !== "part" && f !== "lent")).map(v => opt("setFilter", v, filterLabel(v), ui.filter === v || (shelf && v === "all" && !SHF().includes(ui.filter)))))}
     ${shelf && mine.length ? row("Boîtier", Object.keys(BOX).filter(b => mine.includes(b)).map(b => opt("boxFilter", b, BOX[b], ui.box === b))) : ""}
     ${GSORTS[ui.view] ? row("Ranger", GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, l, gsortOf(ui.view) === v))) : ""}
     ${ui.view === "collection" ? (nh ? `<button class="btn" data-act="propReset">Réafficher les ${uni() === "books" ? "séries" : "sagas"} masquées (${nh})</button>` : "")
@@ -4388,8 +4409,10 @@ const cardActions = {
 /* ---------- v1.23 : jeux de société ----------
    Un jeu = un élément (universe « boards ») : mn, mx (joueurs), t1, t2 (minutes), age, best (nombre de joueurs idéal), directors (auteurs), bcats (genres), bggId (n° BoardGameGeek),
    ext (c'est une extension), parent (id du jeu de base chez moi) ou base (n° BGG des jeux de base), exts (extensions connues), man (ce que j'ai réglé moi-même : jamais remplacé),
-   plays : mes parties { id, at, who: [joueurs], win: [gagnants], min, x: [extensions], note }. L'exemplaire dit si la boîte est complète (incomplete, lack).
-   Sources : catalogue libre (Wikidata, branche « jeux », lu une fois et gardé sur le téléphone) ; BoardGameGeek par le relais dès que la clé est en place (caps.bgg). */
+   est : valeurs du catalogue sans source sûre (« nb », « t », « age »), affichées « à vérifier » ; low : au score, le plus petit gagne ;
+   plays : mes parties { id, at, who: [joueurs], win: [gagnants], min, x: [extensions], note, sc: [{ n, s }] (scores), wa (gagnant déduit des scores), co: 1 / -1 (gagné / perdu ensemble), live (heure de début, partie en cours) }.
+   L'exemplaire dit si la boîte est complète (incomplete, lack) et si elle est prêtée (lent: { to, at }).
+   Sources : catalogue libre (Wikidata et encadrés de Wikipédia, branche « jeux », lu une fois et gardé sur le téléphone) ; BoardGameGeek par le relais dès que la clé est en place (caps.bgg). */
 const boardEls = () => uniEls("boards"), bKeyOf = t => flat(t).replace(/^(le|la|les|l|the) (?=.)/, "").replace(/ /g, "");
 /* Ce que le relais sait faire (clés en place ou non). Ancien relais ou pas de réseau : ce qu'on savait déjà. */
 const caps = local.get("caps") || {};
@@ -4405,11 +4428,16 @@ function boardIdx(){
   if (jx.rev === rev) return jx;
   jx.rev = rev; jx.bgg = new Map(); jx.ext = new Map(); jx.base = new Map(); jx.plays = [];
   const B = boardEls(); B.forEach(e => { if (e.bggId && !(jx.bgg.has(e.bggId) && owned(jx.bgg.get(e.bggId)))) jx.bgg.set(e.bggId, e); (e.plays || []).forEach(p => jx.plays.push({ ...p, el: e })); });
-  B.filter(e => e.ext).forEach(e => { const p = S.elements[e.parent], l = (e.base || []).map(i => jx.bgg.get(i)).filter(x => x && x.id !== e.id), b = isBoard(p) && p.id !== e.id ? p : l.find(owned) || l[0]; if (!b) return; jx.base.set(e.id, b); if (!jx.ext.has(b.id)) jx.ext.set(b.id, []); jx.ext.get(b.id).push(e); });
+  B.filter(e => e.ext).forEach(e => { const p = S.elements[e.parent], l = (e.base || []).map(i => jx.bgg.get(i)).filter(x => x && x.id !== e.id), b = isBoard(p) && p.id !== e.id ? p : l.find(owned) || l[0] || guessBase(e, B); if (!b) return; jx.base.set(e.id, b); if (!jx.ext.has(b.id)) jx.ext.set(b.id, []); jx.ext.get(b.id).push(e); });
   jx.plays.sort((a, b) => b.at - a.at); return jx;
 }
+/* « Catan : Marins » sans autre indice : le jeu de base est « Catan » (le nom le plus long qui commence pareil) */
+function guessBase(e, B){ const t = flat(e.title) + " "; let g = null, n = 2; for (const b of B) { if (b.ext || b.id === e.id) continue; const k = flat(b.title); if (k.length > n && t.startsWith(k + " ") && t.length > k.length + 1) { g = b; n = k.length; } } return g; }
+const lentTo = c => (c && c.lent && c.lent.to) || "";
 const findBoard = id => id ? boardIdx().bgg.get(Number(id)) || null : null, baseOf = e => boardIdx().base.get(e.id) || null, extsOf = el => boardIdx().ext.get(el.id) || [], allPlays = () => boardIdx().plays;
-const playsOf = el => (el.plays || []).slice().sort((a, b) => b.at - a.at);
+/* Les parties d'une extension : celles du jeu où elle était sortie */
+const playsOf = el => { const l = (el.plays || []).map(p => ({ ...p, on: el.id })), b = el.ext && baseOf(el); if (b) (b.plays || []).forEach(p => { if ((p.x || []).includes(el.id)) l.push({ ...p, on: b.id }); }); return l.sort((a, b) => b.at - a.at); };
+const isEst = (el, k) => (el.est || []).includes(k), LIVE = 12 * 36e5, isLive = p => !!p && !!p.live && Date.now() - p.live < LIVE, liveNow = () => allPlays().find(isLive) || null;
 /* Une extension dont j'ai le jeu se range avec lui, pas à côté */
 const tucked = el => { if (!el.ext) return false; const b = baseOf(el); return !!b && owned(b) && !b.ext; };
 /* Joueurs : une extension que j'ai peut en ajouter (Catan 5-6 joueurs) */
@@ -4447,25 +4475,47 @@ function boardCat(){
   return jc.p = jc.p || (async () => {
     let err; for (const b of [CAT_R, CAT_J]) try {
       const r = await fetch(b + "jeux/jeux.json"); if (!r.ok) throw new Error("HTTP " + r.status); const d = await r.json();
-      jc.L = d.g.map(x => ({ id: x[0] || 0, title: x[1], names: x[2] ? x[2].split("|") : [], mn: x[3], mx: x[4], t1: x[5], t2: x[6], age: x[7], year: x[8] || null, who: x[9] ? x[9].split("|") : [], cats: (x[11] || []).map(i => d.c[i]).filter(Boolean), ext: !!x[12], base: x[12] > 0 ? [x[12]] : [], eans: x[13] || [], pop: x[14] || 0 }));
+      jc.L = d.g.map(x => ({ id: x[0] || 0, title: x[1], names: x[2] ? x[2].split("|") : [], mn: x[3], mx: x[4], t1: x[5], t2: x[6], age: x[7], year: x[8] || null, who: x[9] ? x[9].split("|") : [], cats: (x[11] || []).map(i => d.c[i]).filter(Boolean), ext: !!x[12], base: x[12] > 0 ? [x[12]] : [], eans: x[13] || [], pop: x[14] || 0, est: ["nb", "t", "age"].filter((k, i) => (x[15] || 0) & 1 << i) })); jc.key = null;
       jc.L.forEach(r => { r.K = [r.title, ...r.names].map(bKeyOf); r.W = [...new Set(wordsOf([r.title, ...r.names].join(" ")))]; if (r.id) jc.by.set(r.id, r); r.eans.forEach(e => jc.ean.set(e, r)); });
       return jc.L;
     } catch(e){ err = e; } throw err;
   })().catch(e => { jc.p = null; console.warn("catalogue des jeux", e.message); throw new Error("net"); });
 }
 const bare_ = ({ K, W, ...r }) => r;
-/* Fautes de frappe, accents et ordre des mots acceptés ; les jeux les plus connus d'abord */
+/* La ligne du catalogue qui va avec une de mes fiches : par le numéro, sinon par le nom s'il est le seul à le porter */
+function catOf(e){
+  if (e.bggId) return jc.by.get(Number(e.bggId)) || null;
+  if (!jc.key) { jc.key = new Map(); jc.L.forEach(r => new Set(r.K).forEach(k => jc.key.set(k, jc.key.has(k) ? 0 : r))); }
+  const r = jc.key.get(bKeyOf(e.title)); return r && r.ext === !!e.ext ? r : null;
+}
+/* Le catalogue libre s'enrichit chaque semaine : mes fiches aussi. Ce que j'ai réglé n'est jamais touché, et rien n'est effacé. Une fiche déjà complétée par BoardGameGeek reste telle quelle. */
+async function fillBoards(){
+  const ops = []; boardEls().forEach(e => {
+    if (e.binfo) return; const r = catOf(e); if (!r) return; const m = new Set(e.man || []), n = { ...e }, es = new Set(e.est || []);
+    // une valeur sûre n'est jamais remplacée par une valeur « à vérifier »
+    const set = (k, has, v) => { if (m.has(k) || !has || r.est.includes(k) && !es.has(k) && (k === "nb" ? e.mn : k === "t" ? e.t1 : e.age) && Object.keys(v).some(x => e[x] !== v[x])) return; Object.assign(n, v); r.est.includes(k) ? es.add(k) : es.delete(k); };
+    set("nb", r.mn && r.mx, { mn: r.mn, mx: r.mx }); set("t", r.t1 || r.t2, { t1: r.t1 || r.t2, t2: r.t2 || r.t1 }); set("age", r.age, { age: r.age });
+    if (!e.bggId && r.id && !findBoard(r.id)) n.bggId = r.id; if (!e.year && r.year) n.year = r.year; if (!(e.directors || []).length && r.who.length) n.directors = r.who; if (r.cats.length > (e.bcats || []).length) n.bcats = r.cats; if (!(e.base || []).length && r.base.length) n.base = r.base;
+    if (es.size || (e.est || []).length) n.est = [...es]; if (JSON.stringify(n) !== JSON.stringify(e)) ops.push({ type: "set", col: "elements", id: e.id, data: n });
+  });
+  for (let i = 0; i < ops.length; i += 300) await write(ops.slice(i, i + 300)); return ops.length;
+}
+/* Mot entier 3, début 2, faute de frappe ou milieu d'un mot 1 (pas pour un mot court : « trio » n'est pas dans « patriotic ») */
+const jHit = (w, W) => W.includes(w) ? 3 : w.length > 1 && W.some(x => x.startsWith(w) || w.length > 4 && x + "s" === w) ? 2 : w.length > 4 && W.some(x => x.includes(w)) || W.some(x => near(w, x)) || w.length === 4 && W.some(x => x.length > 3 && x.length < 6 && one(w, x)) ? 1 : 0;
+/* Une lettre oubliée, en trop ou fausse (mots courts) */
+const one = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i > 1 && (a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i + 1)); };
+/* Fautes de frappe, accents et ordre des mots acceptés ; les jeux les plus connus d'abord. Les à-peu-près ne sortent que si rien ne correspond vraiment. */
 function jcatSearch(q, who){
   const w = keyWords(q), k = bKeyOf(q); if (!w.length || !k) return [];
   if (who) return jc.L.filter(r => r.who.length && w.every(x => wordHit(x, wordsOf(r.who.join(" "))) > 1)).sort((a, b) => b.pop - a.pop).slice(0, 40).map(bare_);
   const out = [];
   for (const r of jc.L) {
     const i = r.K.indexOf(k); let s = i >= 0 ? 100 : 0;
-    if (!s) { let n = 0; for (const x of w) { const h = wordHit(x, r.W); if (!h) { n = 0; break; } n += h; } if (n) s = n / w.length * 10 + (k.length > 2 && r.K.some(x => x.startsWith(k)) ? 25 : 0); }
-    if (s) out.push({ s: s + Math.min(24, r.pop) * .7 - (r.ext ? 6 : 0), r, i });
+    let f = i >= 0 ? 3 : 9; if (!s) { let n = 0; for (const x of w) { const h = jHit(x, r.W); if (!h) { n = 0; break; } n += h; f = Math.min(f, h); } if (n) s = n / w.length * 10 + (k.length > 2 && r.K.some(x => x.startsWith(k)) ? 25 : 0); }
+    if (s) out.push({ s: s + Math.min(24, r.pop) * .7 - (r.ext ? 6 : 0), r, i, f });
   }
-  const seen = new Map();
-  return out.sort((a, b) => b.s - a.s).filter(({ r }) => { const t = r.K[0] + r.ext, x = seen.get(t); if (x && x.pop > r.pop * 2 + 2) return false; seen.set(t, x || r); return true; }).slice(0, 40)
+  const seen = new Map(), good = out.some(x => x.f > 1);
+  return out.filter(x => !good || x.f > 1).sort((a, b) => b.s - a.s).filter(({ r }) => { const t = r.K[0] + r.ext, x = seen.get(t); if (x && x.pop > r.pop * 2 + 2) return false; seen.set(t, x || r); return true; }).slice(0, 40)
     .map(({ r, i }) => i > 0 ? { ...bare_(r), title: r.names[i - 1].replace(/^\p{Ll}/u, c => c.toUpperCase()), names: [r.title, ...r.names] } : bare_(r));   // le nom écrit sur ma boîte (« Catan ») plutôt que l'autre
 }
 /* BoardGameGeek, par le relais */
@@ -4487,7 +4537,7 @@ function elFromBoard(r, extra = {}){
   const ex = r.id ? findBoard(r.id) : null; if (ex) return { id: ex.id, ops: [] };
   const id = uid("j");
   return { id, ops: [{ type: "set", col: "elements", id, data: { id, universe: "boards", kind: "board", title: r.title, q: [...new Set([r.name, ...(r.names || [])].filter(Boolean))].slice(0, 5).join(" · "), year: r.year || null, bggId: r.id ? Number(r.id) : null, mn: r.mn || 0, mx: r.mx || 0, t1: r.t1 || 0, t2: r.t2 || 0, age: r.age || 0,
-    best: r.best || [], weight: r.w || 0, directors: r.who || [], bcats: r.cats || [], ext: !!r.ext, base: r.base || [], parent: "", exts: r.exts || [], bimg: r.img || null, bth: r.th || null, man: [], plays: [], binfo: r.src === "bgg" ? Date.now() : 0, poster: null, wish: false, note: "", createdAt: Date.now(), ...extra } }] };
+    ...((r.est || []).length ? { est: r.est } : {}), best: r.best || [], weight: r.w || 0, directors: r.who || [], bcats: r.cats || [], ext: !!r.ext, base: r.base || [], parent: "", exts: r.exts || [], bimg: r.img || null, bth: r.th || null, man: [], plays: [], binfo: r.src === "bgg" ? Date.now() : 0, poster: null, wish: false, note: "", createdAt: Date.now(), ...extra } }] };
 }
 /* Le même jeu déjà chez moi, avec ou sans numéro */
 const sameBoard = (title, ext, id) => findBoard(id) || boardEls().find(e => (!id || !e.bggId) && !!e.ext === !!ext && bKeyOf(e.title) === bKeyOf(title)) || null;
@@ -4504,27 +4554,27 @@ const JERR = "Catalogue indisponible sans réseau : ajoute ton jeu à la main.";
 const NBS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12], TMS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240], AGES = [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18];
 const pickRange = (a, b, n) => !a || a !== b ? [n, n] : n === a ? [0, 0] : [Math.min(a, n), Math.max(a, n)];
 const rngChips = (L, a, b, act, f) => `<div class="boxes nbs">${[...new Set([...L, a, b].filter(Boolean))].sort((x, y) => x - y).map(n => `<button class="chip ${n === a || n === b ? "on" : n > a && n < b ? "mid" : ""}" data-act="${act}" data-v="${n}">${f(n)}</button>`).join("")}</div>`;
-const infoChips = (o, age) => `<div class="lbl">Joueurs<i>${nbText(o.mn, o.mx) || "touche le minimum, puis le maximum"}</i></div>${rngChips(NBS, o.mn, o.mx, "bNb", n => n)}
+const infoChips = (o, age) => `${(o.est || []).length ? `<div class="sub estl">À vérifier sur ta boîte : ${o.est.map(k => ({ nb: "joueurs", t: "durée", age: "âge" })[k]).join(", ")}.</div>` : ""}<div class="lbl">Joueurs<i>${nbText(o.mn, o.mx) || "touche le minimum, puis le maximum"}</i></div>${rngChips(NBS, o.mn, o.mx, "bNb", n => n)}
   <div class="lbl">Durée<i>${tText(o.t1, o.t2)}</i></div>${rngChips(TMS, o.t1, o.t2, "bT", dur)}${age ? `<div class="lbl">Âge<i>${o.age ? `dès ${o.age} ans` : ""}</i></div><div class="boxes nbs">${[...new Set([...AGES, o.age].filter(Boolean))].sort((x, y) => x - y).map(n => `<button class="chip ${o.age === n ? "on" : ""}" data-act="bAge" data-v="${n}">${n}+</button>`).join("")}</div>` : ""}`;
 /* Extension : de quel jeu ? */
 function baseSelect(o, self){
-  const l = boardEls().filter(e => !e.ext && e.id !== self).sort((a, b) => owned(b) - owned(a) || a.title.localeCompare(b.title, "fr"));
-  return `<button class="chaint" data-act="bExt" role="switch" aria-checked="${!!o.ext}"><span>C'est une extension</span><span class="sw ${o.ext ? "on" : ""}"></span></button>${o.ext && l.length ? `<select class="field" id="bBase" aria-label="Jeu de base"><option value="">De quel jeu ?</option>${l.map(e => `<option value="${esc(e.id)}" ${o.parent === e.id ? "selected" : ""}>${esc(e.title)}</option>`).join("")}</select>` : ""}`;
+  const l = boardEls().filter(e => !e.ext && e.id !== self).sort((a, b) => owned(b) - owned(a) || a.title.localeCompare(b.title, "fr")), cur = o.parent || (o.ext && ((o.id && baseOf(o)) || !o.id && guessBase({ title: o.title || o.q || "" }, l)) || {}).id || "";
+  return `<button class="chaint" data-act="bExt" role="switch" aria-checked="${!!o.ext}"><span>C'est une extension</span><span class="sw ${o.ext ? "on" : ""}"></span></button>${o.ext && l.length ? `<select class="field" id="bBase" aria-label="Jeu de base"><option value="">De quel jeu ?</option>${l.map(e => `<option value="${esc(e.id)}" ${cur === e.id ? "selected" : ""}>${esc(e.title)}</option>`).join("")}</select>` : ""}`;
 }
 /* Nouveau jeu : trouvé par le code, par la recherche, ou écrit à la main. ui.bn : { ean, r (fiche trouvée), title, q, results, state, mn, mx, t1, t2, age, ext, parent, pub, back } */
 function startBoard(o){
-  const r = o.r; ui.bn = { ean: "", q: "", results: [], state: "", pub: "", parent: "", ext: false, mn: 0, mx: 0, t1: 0, t2: 0, age: 0, title: "", ...(r ? { title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: r.ext } : {}), ...o };
+  const r = o.r; ui.bn = { ean: "", q: "", results: [], state: "", pub: "", parent: "", ext: false, mn: 0, mx: 0, t1: 0, t2: 0, age: 0, title: "", ...(r ? { title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: r.ext, est: r.est || [] } : {}), ...o };
   const b = ui.bn; if (r && r.ext && !b.parent) { const p = (r.base || []).map(findBoard).find(Boolean); if (p) b.parent = p.id; }
   boardNewSheet();
 }
 function boardNewSheet(){
   const b = ui.bn; if (!b) return closeSheet(); stopCamera(); ui.sheet = { type: "bnew" };
   const r = b.r, wait = b.state === "wait", el = b.title && sameBoard(b.title, b.ext, r && r.id), pick = !r && !b.free;
-  openSheet(`<h3>${b.ext ? "Nouvelle extension" : "Nouveau jeu"}</h3>${b.ean ? `<div class="sub">${wait ? `<span class="autoline" style="margin:0">Je cherche…</span>` : r ? `<span class="autoline ok">Trouvé ✨</span>` : b.named ? "Nom trouvé, à vérifier." : "Dis-moi quel jeu c'est."}</div>` : ""}
+  openSheet(`<h3>${b.fix ? "C'est quel jeu ?" : b.ext ? "Nouvelle extension" : "Nouveau jeu"}</h3>${b.fix ? `<div class="sub">Tes parties, ta note et ta photo sont gardées.</div>` : ""}${b.ean ? `<div class="sub">${wait ? `<span class="autoline" style="margin:0">Je cherche…</span>` : r ? `<span class="autoline ok">Trouvé ✨</span>` : b.named ? "Nom trouvé, à vérifier." : "Dis-moi quel jeu c'est."}</div>` : ""}
     ${b.ean && !r ? uniSeg("boards") : ""}
     ${pick ? `<input class="field" id="bnQ" type="search" placeholder="${b.ext ? "Nom de l'extension" : "Nom du jeu"}" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(b.q)}"><div class="results" id="bnRes"></div>`
       : `<div class="bnhead"><div class="c3 bg real"><div class="art">${boardArt(r && (r.img || r.th) || null, { ...b, title: b.title || "?" }, b.title || "?")}</div><div class="spine"></div><div class="gloss"></div></div><div><label><span class="flabel">Nom écrit sur la boîte</span><input class="field" id="bnT" value="${esc(b.title)}" autocomplete="off"></label><button class="linkish" data-act="bnChange">Ce n'est pas lui</button></div></div>${el && owned(el) ? `<span class="mine warn">Tu l'as déjà</span>` : ""}`}
-    ${pick && !b.ext ? "" : baseSelect(b)}
+    ${pick && !b.ext || b.fix ? "" : baseSelect(b)}
     ${pick ? "" : infoChips(b)}
     ${pick ? "" : `<div class="acts2"><button class="btn gold" data-act="bnAdd">Ajouter</button><button class="ic" data-act="bnWish" aria-label="Souhaiter">${ICON.heart}</button></div>`}
     ${b.back ? `<button class="btn" data-act="openEl" data-id="${esc(b.back)}">← Retour</button>` : b.ean ? "" : `<button class="btn" data-act="manualAdd">← Retour</button>`}`);
@@ -4533,16 +4583,34 @@ function boardNewSheet(){
 function boardNewResults(){
   const box = $("#bnRes"), b = ui.bn; if (!box || !b) return; const q = b.q.trim();
   box.innerHTML = b.results.slice(0, 8).map((r, i) => `<div class="res"><div class="bth">${boardArt(r.th || null, r)}</div><div class="t"><b>${esc(r.title)}</b><span>${esc(boardLine(r))}</span></div><div class="acts"><button class="k4" data-act="bnPick" data-v="${i}">Choisir</button></div></div>`).join("")
-    + (q ? (b.busy ? `<div class="sub" style="margin-top:10px">Recherche…</div>` : (b.results.length ? "" : `<div class="sub" style="margin-top:10px">${b.err ? JERR : "Rien trouvé."}</div>`) + `<button class="btn" data-act="bnFree">Ajouter « ${esc(q)} »</button>`) : "");
+    + (q ? (b.busy ? `<div class="sub" style="margin-top:10px">Recherche…</div>` : (b.results.length ? "" : `<div class="sub" style="margin-top:10px">${b.err ? JERR : "Rien trouvé."}</div>`) + (b.fix ? "" : `<button class="btn" data-act="bnFree">Ajouter « ${esc(q)} »</button>`)) : "");
 }
 async function boardNewSearch(q){
   const b = ui.bn; if (!b) return; b.q = q; b.err = false; if (!q.trim()) { b.results = []; return boardNewResults(); } b.busy = true; boardNewResults(); let l = []; try { l = await boardSearch(q); } catch(e){ if (b.q === q) b.err = true; }
   if (ui.bn !== b || b.q !== q) return; b.busy = false; b.results = b.ext ? [...l.filter(r => r.ext), ...l.filter(r => !r.ext)] : l; boardNewResults();
 }
 /* Enregistre le jeu de ui.bn. Renvoie l'exemplaire, ou rien pour un souhait. */
+/* « Ce n'est pas le bon jeu » : la fiche change de jeu, mes données restent (parties, note, exemplaire, photo). Si ce jeu est déjà chez moi, les deux fiches n'en font plus qu'une. */
+function boardRelink(id, r){
+  const el = S.elements[id]; if (!el) return null; const ex = sameBoard(r.title, !!r.ext, r.id), o = ex && ex.id !== id ? ex : null, m = new Set(el.man || []), ops = [];
+  const keep = (a, b) => a || b || "", uniq = l => [...new Map(l.map(x => [x.id, x])).values()];
+  if (o) {
+    ops.push({ type: "set", col: "elements", id: o.id, data: { ...o, plays: uniq([...(o.plays || []), ...(el.plays || [])]), done: !!(o.done || el.done), doneAt: o.doneAt || el.doneAt || null, rating: o.rating || el.rating || 0, note: keep(o.note, el.note), wish: owned(o) || owned(el) ? false : !!(o.wish || el.wish), low: !!(o.low || el.low) } });
+    directOf(id).forEach(c => { ops.push({ type: "set", col: "copies", id: c.id, data: { ...c, elementId: o.id, format: o.ext ? "jdx" : "jds" } }); if (S.editions[c.editionId]) ops.push({ type: "set", col: "editions", id: c.editionId, data: { ...edOf(c), elementId: o.id, format: o.ext ? "jdx" : "jds" } }); });
+    boardEls().forEach(e => { const p = e.id === o.id || e.id === id ? null : { ...e, ...(e.parent === id ? { parent: o.id } : {}), ...((e.plays || []).some(p => (p.x || []).includes(id)) ? { plays: e.plays.map(p => (p.x || []).includes(id) ? { ...p, x: [...new Set(p.x.map(i => i === id ? o.id : i))] } : p) } : {}) }; if (p && JSON.stringify(p) !== JSON.stringify(e)) ops.push({ type: "set", col: "elements", id: e.id, data: p }); });
+    ops.push({ type: "del", col: "elements", id });
+  } else {
+    const f = elFromBoard({ ...r }).ops[0].data, ext = m.has("ext") ? !!el.ext : f.ext;
+    ops.push({ type: "set", col: "elements", id, data: { ...el, title: f.title, q: f.q, year: f.year, bggId: f.bggId, directors: f.directors, bcats: f.bcats, best: f.best, weight: f.weight, base: f.base, exts: f.exts, extsAt: 0, ext, bimg: f.bimg, bth: f.bth, binfo: f.binfo, est: (f.est || []).filter(k => !m.has(k)), ...(m.has("nb") ? {} : { mn: f.mn, mx: f.mx }), ...(m.has("t") ? {} : { t1: f.t1, t2: f.t2 }), ...(m.has("age") ? {} : { age: f.age }) } });
+    if (ext !== !!el.ext) directOf(id).forEach(c => { ops.push({ type: "set", col: "copies", id: c.id, data: { ...c, format: ext ? "jdx" : "jds" } }); if (S.editions[c.editionId]) ops.push({ type: "set", col: "editions", id: c.editionId, data: { ...edOf(c), format: ext ? "jdx" : "jds" } }); });
+  }
+  // L'image automatique de l'ancien jeu s'en va ; la mienne reste
+  directOf(id).forEach(c => { const st = c.coverRef && S.covers[c.coverRef]; if (!st || st.src !== "tmdb") return; const i = ops.findIndex(x => x.col === "copies" && x.id === c.id), d = { ...(i < 0 ? c : ops[i].data), coverRef: null }; i < 0 ? ops.push({ type: "set", col: "copies", id: c.id, data: d }) : ops[i].data = d; ops.push({ type: "del", col: "covers", id: c.coverRef }); });
+  bAsked.delete(id); write(ops); later("enrichB", enrichBoards, 800); if (!DEMO) setTimeout(keepCovers, 2500); return o ? o.id : id;
+}
 async function boardSave(b, wish){
-  const title = String(b.title || "").trim(), r = { ...(b.r || {}), title, mn: b.mn, mx: b.mx, t1: b.t1, t2: b.t2, age: b.age, ext: b.ext }, o = b.r || {};
-  const man = [b.mn !== (o.mn || 0) || b.mx !== (o.mx || 0) ? "nb" : "", b.t1 !== (o.t1 || 0) || b.t2 !== (o.t2 || 0) ? "t" : "", b.ext !== !!o.ext ? "ext" : ""].filter(Boolean);
+  const title = String(b.title || "").trim(), r = { ...(b.r || {}), title, mn: b.mn, mx: b.mx, t1: b.t1, t2: b.t2, age: b.age, ext: b.ext, est: b.est || [] }, o = b.r || {};
+  const man = [b.mn !== (o.mn || 0) || b.mx !== (o.mx || 0) ? "nb" : "", b.t1 !== (o.t1 || 0) || b.t2 !== (o.t2 || 0) ? "t" : "", b.ext !== !!o.ext ? "ext" : ""].filter(Boolean); r.est = r.est.filter(k => !man.includes(k));
   const ex = sameBoard(title, b.ext, r.id), x = ex ? { id: ex.id, ops: [] } : elFromBoard(r, { man, parent: b.ext ? b.parent || "" : "" });
   if (ex) { const n = { ...ex }; if (!n.bggId && r.id) n.bggId = Number(r.id); if (b.ext && b.parent) n.parent = b.parent; if (!n.mn && b.mn) Object.assign(n, { mn: b.mn, mx: b.mx }); if (!n.t1 && b.t1) Object.assign(n, { t1: b.t1, t2: b.t2 }); if (JSON.stringify(n) !== JSON.stringify(ex)) x.ops.push({ type: "set", col: "elements", id: ex.id, data: n }); }
   if (x.ops.length) await write([...x.ops, ...(S.meta.info ? [] : [{ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } }])]);
@@ -4591,14 +4659,19 @@ async function boardScan(ean, lk, from){
   }
   const typed = b.q.trim(); if (!typed) { b.q = f.q || ""; b.results = f.l || []; if (b.q && !b.results.length) { b.free = b.named = true; b.title = tidyName(b.q).replace(/^\p{Ll}/u, c => c.toUpperCase()); } } boardNewSheet(); if (typed) boardNewSearch(b.q);
 }
-const startBoardQuiet = (b, r) => { Object.assign(b, { r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: !!r.ext }); const p = (r.base || []).map(findBoard).find(Boolean); if (r.ext && p) b.parent = p.id; };
+const startBoardQuiet = (b, r) => { Object.assign(b, { r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: !!r.ext, est: r.est || [] }); const p = (r.base || []).map(findBoard).find(Boolean); if (r.ext && p) b.parent = p.id; };
 
 /* ---------- Fiche ---------- */
 const bFacts = el => { const [a, b] = rangeOf(el), t = timeOf(el), f = (ic, v, l) => `<button class="${v ? "" : "q"}" data-act="bInfo">${ic}<b>${v || "?"}</b><span>${l}</span></button>`;
-  return `<div class="bfacts">${f(PIC.crew, nbShort(a, b), a === b && a === 1 ? "joueur" : "joueurs")}${f(PIC.clock, el.t1 || el.t2 ? (el.t1 && el.t1 !== el.t2 ? `${el.t1 < 60 ? el.t1 : dur(el.t1)}–${dur(el.t2)}` : dur(t)) : "", "durée")}${f(PIC.cake, el.age ? el.age + "+" : "", "âge")}</div>`; };
-const playLine = p => { const w = p.win || [], o = (p.who || []).filter(n => !w.includes(n)); return [w.length ? `🏆 ${w.join(", ")}` : "", o.length ? (w.length ? "avec " : "") + o.join(", ") : "", p.min ? dur(p.min) : ""].filter(Boolean).join(" · "); };
+  return `<div class="bfacts">${f(PIC.crew, nbShort(a, b), a === b && a === 1 ? "joueur" : "joueurs")}${f(PIC.clock, el.t1 || el.t2 ? (el.t1 && el.t1 !== el.t2 ? `${el.t1 < 60 ? el.t1 : dur(el.t1)}–${dur(el.t2)}` : dur(t)) : "", isEst(el, "t") ? "durée ≈" : "durée")}${f(PIC.cake, el.age ? el.age + "+" : "", "âge")}</div>`; };
+const scOf = (p, n) => { const x = (p.sc || []).find(x => x.n === n); return x ? x.s : null; }, nsc = v => String(v).replace(".", ",").replace("-", "−"), withSc = (p, n) => scOf(p, n) === null ? n : `${n} ${nsc(scOf(p, n))}`;
+/* Gagnants d'après les scores, quand tout le monde a le sien */
+const winBy = (p, low) => { const W = p.who || [], v = W.map(n => scOf(p, n)); if (W.length < 2 || v.includes(null)) return []; const b = low ? Math.min(...v) : Math.max(...v); return W.filter((n, i) => v[i] === b); };
+/* Le record d'un jeu */
+function recordOf(el){ let b = null; (el.plays || []).forEach(p => (p.sc || []).forEach(x => { if (!b || (el.low ? x.s < b.s : x.s > b.s)) b = { n: x.n, s: x.s }; })); return b; }
+const playLine = p => { const w = (p.win || []).map(n => withSc(p, n)), o = (p.who || []).filter(n => !(p.win || []).includes(n)).map(n => withSc(p, n)), solo = (p.who || []).length < 2; if (isLive(p)) return ["En cours", (p.who || []).join(", ")].filter(Boolean).join(" · "); if (p.co) return [p.co > 0 ? (solo ? "🏆 Gagné" : "🏆 Gagné ensemble") : solo ? "Perdu" : "Perdu ensemble", o.join(", "), p.min ? dur(p.min) : ""].filter(Boolean).join(" · "); return [w.length ? `🏆 ${w.join(", ")}` : "", o.length ? (w.length ? "avec " : "") + o.join(", ") : "", p.min ? dur(p.min) : ""].filter(Boolean).join(" · "); };
 function playsBlock(el){
-  const P = playsOf(el); return `<button class="btn gold bplay" data-act="played" data-id="${esc(el.id)}">${PIC.dice}On y a joué</button>` + (P.length ? `<div class="lbl">${plural(P.length, "partie")}<i>dernière ${ago(P[0].at)}</i></div><div class="lgroup glass" style="margin-top:0">${P.slice(0, ui.sheet && ui.sheet.allP ? 500 : 3).map(p => `<button class="lrow" data-act="playOpen" data-id="${esc(el.id)}" data-v="${esc(p.id)}"><span class="t2"><b>${day(p.at)}</b>${playLine(p) || p.note ? `<small>${esc(playLine(p) || p.note)}</small>` : ""}</span><span class="val">${ICON.chev}</span></button>`).join("")}${P.length > 3 && !(ui.sheet && ui.sheet.allP) ? `<button class="lrow" data-act="playAll"><span>Toutes les parties</span><span class="val">${P.length}${ICON.chev}</span></button>` : ""}</div>` : "");
+  const P = playsOf(el), R = recordOf(el), L = P.find(isLive); return (L ? "" : `<div class="playrow"><button class="btn gold bplay" data-act="played" data-id="${esc(el.id)}">${PIC.dice}On y a joué</button><button class="ic" data-act="playGo" data-id="${esc(el.id)}" aria-label="Commencer une partie maintenant">${PIC.play}</button></div>`) + (P.length ? `<div class="lbl">${plural(P.length, "partie")}<i>${R ? `record ${nsc(R.s)}, ${esc(R.n)}` : L ? "" : `dernière ${ago(P[0].at)}`}</i></div><div class="lgroup glass" style="margin-top:0">${P.slice(0, ui.sheet && ui.sheet.allP ? 500 : 3).map(p => `<button class="lrow" data-act="playOpen" data-id="${esc(p.on)}" data-v="${esc(p.id)}"><span class="t2"><b>${day(p.at)}</b>${playLine(p) || p.note ? `<small>${esc(playLine(p) || p.note)}</small>` : ""}</span><span class="val">${ICON.chev}</span></button>`).join("")}${P.length > 3 && !(ui.sheet && ui.sheet.allP) ? `<button class="lrow" data-act="playAll"><span>Toutes les parties</span><span class="val">${P.length}${ICON.chev}</span></button>` : ""}</div>` : "");
 }
 /* Les extensions : les miennes, mes souhaits, puis celles qui manquent (grisées) */
 function extBlock(el){
@@ -4614,12 +4687,13 @@ const shortExt = (t, base) => { const m = String(t).split(/\s*[:–]\s+/); retur
 function boardSheet(c, el, opt){
   const more = !!opt.more, src = c ? copySrc(c, "w342") : elSrc(el, "w342"), big = c ? copySrc(c, "w780") : elSrc(el, "w780"), ed = c ? edOf(c) : {}, others = c ? copiesOf(el.id).filter(x => x.id !== c.id) : [];
   const old = ui.sheet && ui.sheet.el === el.id ? ui.sheet : {}; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "", allP: old.allP, allX: old.allX };
-  const line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
+  const lent = lentTo(c), line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails" aria-expanded="${more}">${ICON.dots}</button>` : ""}
     <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq missing"><div class="art">${boardArt(src, el)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}${tagsHtml(el)}</div></div>
     ${bFacts(el)}
     ${persoBlock(el, c)}
+    ${lent ? `<div class="lentr"><span>Prêté à <b>${esc(lent)}</b><small>${c.lent.at ? ago(c.lent.at) : ""}</small></span><button class="pick" data-act="bBack">Rendu</button></div>` : ""}
     ${c && c.incomplete ? `<input class="field" style="margin-top:14px" id="bLack" placeholder="Ce qui manque : 2 pions rouges, la règle…" value="${esc(c.lack || "")}">` : ""}
     ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : édition, langue…" value="${esc(el.note || "")}">` : ""}
     ${c ? "" : `<button class="btn gold" data-act="haveFmt" data-v="${el.ext ? "jdx" : "jds"}">Je l'ai</button>`}
@@ -4637,7 +4711,8 @@ function boardDetails(c, el){
     ${infoChips(el, true)}
     ${baseSelect(el, el.id)}
     <div class="copyrow" style="margin-top:16px"><div class="film sq"><div class="art">${boardArt(copySrc(c, "w185"), el)}</div></div><div class="ct"><b>Image de la boîte</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ La tienne" : copySrc(c) ? "BoardGameGeek" : "Dessinée"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
-    <div class="fgrid" style="margin-top:14px">${f("publisher", "Éditeur", "Ex : Asmodee")}${f("label", "Nom de l'édition", "Ex : 10e anniversaire, voyage…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Remarque", "Ex : cartes protégées, règle en anglais…")}</div>
+    <div class="fgrid" style="margin-top:14px">${f("publisher", "Éditeur", "Ex : Asmodee")}${f("label", "Nom de l'édition", "Ex : 10e anniversaire, voyage…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Remarque", "Ex : cartes protégées, règle en anglais…")}<label class="full"><span class="flabel">Prêté à</span><input class="field" id="bLent" maxlength="40" value="${esc(lentTo(c))}" placeholder="Prénom, si la boîte n'est pas chez toi" autocomplete="off"></label></div>
+    <button class="btn" data-act="bRelink">Ce n'est pas le bon jeu</button>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${el.bggId ? `<a class="btn" href="https://boardgamegeek.com/boardgame/${el.bggId}" target="_blank" rel="noopener">Voir sur BoardGameGeek ↗</a>` : ""}
     <button class="btn" data-act="bOther">＋ J'ai un autre exemplaire</button>
@@ -4645,12 +4720,12 @@ function boardDetails(c, el){
 }
 function boardInfoSheet(id, back){
   const el = S.elements[id]; if (!el) return closeSheet(); ui.sheet = { type: "binfo", id, back: back || (ui.sheet && ui.sheet.type === "binfo" ? ui.sheet.back : "") };
-  openSheet(`<h3>${esc(el.title)}</h3>${infoChips(el, true)}<div class="sheet-done"><button class="btn gold" data-act="bInfoOk">OK</button></div>`);
+  openSheet(`<h3>${esc(el.title)}</h3>${infoChips(el, true)}<div class="sheet-done"><button class="btn gold" data-act="bInfoOk">${(el.est || []).length ? "C'est bon" : "OK"}</button></div>`);
 }
 /* Ce que je règle moi-même n'est plus jamais remplacé (man) */
 function boardSet(patch, mark){
-  const s = ui.sheet; if (!s) return; if (s.type === "bnew") { Object.assign(ui.bn, patch); return boardNewSheet(); }
-  const el = S.elements[s.type === "binfo" ? s.id : s.el]; if (!el) return; put("elements", { ...el, ...patch, man: [...new Set([...(el.man || []), mark])] }); s.type === "binfo" ? boardInfoSheet(s.id) : refreshSheet(); render();
+  const s = ui.sheet; if (!s) return; if (s.type === "bnew") { Object.assign(ui.bn, patch, { est: (ui.bn.est || []).filter(k => k !== mark) }); return boardNewSheet(); }
+  const el = S.elements[s.type === "binfo" ? s.id : s.el]; if (!el) return; put("elements", { ...el, ...patch, ...(isEst(el, mark) ? { est: el.est.filter(k => k !== mark) } : {}), man: [...new Set([...(el.man || []), mark])] }); s.type === "binfo" ? boardInfoSheet(s.id) : refreshSheet(); render();
 }
 const boardNow = () => ui.sheet && ui.sheet.type === "bnew" ? ui.bn : S.elements[ui.sheet && (ui.sheet.type === "binfo" ? ui.sheet.id : ui.sheet.el)] || {};
 
@@ -4658,39 +4733,62 @@ const boardNow = () => ui.sheet && ui.sheet.type === "bnew" ? ui.bn : S.elements
 const playerNames = () => { const n = new Map([["Moi", 1]]); allPlays().forEach(p => (p.who || []).forEach(w => n.set(w, (n.get(w) || 0) + 1))); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")).map(x => x[0]); };
 const setPlay = (elId, pid, patch) => { const el = S.elements[elId]; if (el) put("elements", { ...el, plays: (el.plays || []).map(p => p.id === pid ? { ...p, ...patch } : p) }); };
 const isoDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function renamePlayer(a, b){
+  const f = l => [...new Set((l || []).map(n => n === a ? b : n))];
+  write(boardEls().filter(e => (e.plays || []).some(p => (p.who || []).includes(a))).map(e => ({ type: "set", col: "elements", id: e.id, data: { ...e, plays: e.plays.map(p => (p.who || []).includes(a) ? { ...p, who: f(p.who), win: f(p.win), ...(p.sc ? { sc: [...new Map(p.sc.map(x => [x.n === a ? b : x.n, { ...x, n: x.n === a ? b : x.n }])).values()] } : {}) } : p) } })));
+}
 /* Un toucher = la partie est notée. Le reste est facultatif. */
-function addPlay(elId){
-  const el = S.elements[elId]; if (!el) return; const p = { id: uid("p"), at: Date.now(), who: [], win: [], min: 0, x: [], note: "" }, back = ui.sheet ? { ...ui.sheet } : null;
+function addPlay(elId, live){
+  let el = S.elements[elId]; if (!el) return; const back = ui.sheet ? { ...ui.sheet } : null, b = el.ext && baseOf(el), x = b ? [el.id] : [];
+  if (b) { if (!el.done) put("elements", { ...el, done: true, doneAt: Date.now() }); el = b; elId = b.id; }   // une extension se joue avec son jeu : la partie va au jeu
+  const p = { id: uid("p"), at: Date.now(), who: [], win: [], min: 0, x, note: "", ...(live ? { live: Date.now() } : {}) };
   put("elements", { ...el, done: true, doneAt: Date.now(), plays: [...(el.plays || []), p] }); if (navigator.vibrate) navigator.vibrate(15); playSheet(elId, p.id, { isNew: true, back, was: !!el.done }); render();
 }
 function playSheet(elId, pid, opt = {}){
   const el = S.elements[elId], p = el && (el.plays || []).find(x => x.id === pid); if (!p) return closeSheet();
-  ui.sheet = { type: "play", id: elId, pid, isNew: !!opt.isNew, back: opt.back || null, was: opt.was, names: opt.names || [] };
-  const who = p.who || [], win = p.win || [], L = [...new Set([...who, ...playerNames(), ...ui.sheet.names])].slice(0, 24), D = isoDay(p.at), T = isoDay(Date.now()), Y = isoDay(Date.now() - 864e5), last = playsOf(el).concat(allPlays()).find(x => x.id !== pid && (x.who || []).length), X = extsOf(el).filter(owned);
-  openSheet(`<h3>${opt.isNew ? "Partie notée ✓" : "Partie"}</h3><div class="sub">${esc(el.title)}</div>
-    <div class="boxes"><button class="chip ${D === T ? "on" : ""}" data-act="plDay" data-v="0">Aujourd'hui</button><button class="chip ${D === Y ? "on" : ""}" data-act="plDay" data-v="1">Hier</button><label class="chip dchip ${D !== T && D !== Y ? "on" : ""}">${D !== T && D !== Y ? day(p.at) : "Autre jour"}<input type="date" id="plDate" max="${T}" value="${D}" aria-label="Autre jour"></label></div>
-    <div class="lbl">Qui a joué ?<i>${who.length ? (win.length ? `🏆 ${esc(win.join(", "))}` : "retouche un nom : gagnant") : ""}</i></div>
-    <div class="boxes">${L.map(n => `<button class="chip pl ${win.includes(n) ? "on" : who.includes(n) ? "in" : ""}" data-act="plWho" data-v="${esc(n)}" aria-pressed="${who.includes(n)}">${win.includes(n) ? "🏆 " : ""}${esc(n)}</button>`).join("")}${!who.length && last ? `<button class="chip" data-act="plSame" data-v="${esc(last.id)}">Comme la dernière fois</button>` : ""}</div>
+  ui.sheet = { type: "play", id: elId, pid, isNew: !!opt.isNew, back: opt.back || null, was: opt.was, names: opt.names || [], sc: !!opt.sc || !!(p.sc || []).length, ended: !!opt.ended };
+  const live = isLive(p), who = p.who || [], D = isoDay(p.at), T = isoDay(Date.now()), Y = isoDay(Date.now() - 864e5), X = extsOf(el).filter(owned), chip = (act, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}">${l}</button>`;
+  openSheet(`<h3>${live ? (opt.isNew ? "C'est parti !" : "Partie en cours") : opt.ended ? "Partie finie ✓" : opt.isNew ? "Partie notée ✓" : "Partie"}</h3><div class="sub">${esc(el.title)}${live ? ` · commencée à ${hour(p.live)}` : ""}</div>
+    ${live || opt.ended ? "" : `<div class="boxes bx">${chip("plDay", 0, "Aujourd'hui", D === T)}${chip("plDay", 1, "Hier", D === Y)}<label class="chip dchip ${D !== T && D !== Y ? "on" : ""}">${D !== T && D !== Y ? day(p.at) : "Autre jour"}<input type="date" id="plDate" max="${T}" value="${D}" aria-label="Autre jour"></label></div>`}
+    <div id="plWhoBox">${playWho(el, p)}</div>
     <div class="ft" style="margin-top:10px"><input class="field" id="plName" maxlength="24" placeholder="Ajouter un prénom" autocomplete="off" enterkeyhint="done"><button class="pick plus2" data-act="plAdd" aria-label="Ajouter ce joueur">＋</button></div>
-    <div class="lbl">Durée<i>${p.min ? dur(p.min) : ""}</i></div><div class="boxes nbs">${[...new Set([...TMS, p.min].filter(Boolean))].sort((a, b) => a - b).map(n => `<button class="chip ${p.min === n ? "on" : ""}" data-act="plMin" data-v="${n}">${dur(n)}</button>`).join("")}</div>
-    ${X.length ? `<div class="lbl">Avec</div><div class="boxes">${X.map(e => `<button class="chip ${(p.x || []).includes(e.id) ? "on" : ""}" data-act="plExt" data-v="${esc(e.id)}">${esc(shortExt(e.title, el.title))}</button>`).join("")}</div>` : ""}
-    <input class="field" style="margin-top:16px" id="plNote" placeholder="Un souvenir, un score…" value="${esc(p.note || "")}" autocomplete="off">
-    <div class="sheet-done"><button class="btn gold" data-act="plOk">OK</button></div>
-    <button class="btn danger" data-act="plDel">${opt.isNew ? "Annuler cette partie" : "Supprimer cette partie"}</button>`);
+    ${who.length && !(live && opt.isNew) ? `<div class="lbl">Résultat</div><div class="boxes bx">${chip("plCo", 1, who.length > 1 ? "Gagné ensemble" : "Gagné", p.co === 1)}${chip("plCo", -1, who.length > 1 ? "Perdu ensemble" : "Perdu", p.co === -1)}${ui.sheet.sc ? "" : chip("plSc", "", "＋ Scores", false)}</div>
+      ${ui.sheet.sc ? `<div class="scs" style="margin-top:12px">${who.map(n => `<label><span>${esc(n)}</span><input class="field" type="number" step="any" data-sc="${esc(n)}" value="${scOf(p, n) ?? ""}" placeholder="score" aria-label="Score de ${esc(n)}"></label>`).join("")}</div>${who.length > 1 ? `<button class="chaint" data-act="plLow" role="switch" aria-checked="${!!el.low}"><span>Le plus petit score gagne</span><span class="sw ${el.low ? "on" : ""}"></span></button>` : ""}` : ""}` : ""}
+    ${live ? "" : `<div class="lbl">Durée<i>${p.min ? dur(p.min) : ""}</i></div><div class="boxes nbs">${[...new Set([...TMS, p.min].filter(Boolean))].sort((a, b) => a - b).map(n => chip("plMin", n, dur(n), p.min === n)).join("")}</div>`}
+    ${X.length ? `<div class="lbl">Avec</div><div class="boxes bx">${X.map(e => chip("plExt", esc(e.id), esc(shortExt(e.title, el.title)), (p.x || []).includes(e.id))).join("")}</div>` : ""}
+    ${live && opt.isNew ? "" : `<input class="field" style="margin-top:16px" id="plNote" placeholder="Un souvenir…" value="${esc(p.note || "")}" autocomplete="off">`}
+    <div class="sheet-done">${live && !opt.isNew ? `<button class="btn gold" data-act="plEnd">Partie finie · ${dur(liveMin(p))}</button>` : `<button class="btn gold" data-act="plOk">OK</button>`}</div>
+    ${live && !opt.isNew ? `<button class="btn" data-act="plOk">Elle continue</button>` : ""}
+    <button class="btn danger" data-act="plDel">${opt.isNew || live ? "Annuler cette partie" : "Supprimer cette partie"}</button>`);
 }
-const rePlay = () => playSheet(ui.sheet.id, ui.sheet.pid, ui.sheet), playNow = () => { const e = S.elements[ui.sheet.id]; return e && (e.plays || []).find(p => p.id === ui.sheet.pid) || {}; };
+const hour = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
+/* Temps écoulé, arrondi à 5 minutes au-delà de 10 */
+const liveMin = p => { const m = Math.max(1, Math.round((Date.now() - p.live) / 6e4)); return m < 10 ? m : Math.round(m / 5) * 5; };
+function playWho(el, p){
+  const who = p.who || [], win = p.win || [], L = [...new Set([...who, ...playerNames(), ...ui.sheet.names])].slice(0, 24), last = playsOf(el).concat(allPlays()).find(x => x.id !== p.id && (x.who || []).length), start = isLive(p) && ui.sheet.isNew;
+  return `<div class="lbl">${isLive(p) ? "Qui joue ?" : "Qui a joué ?"}<i>${who.length && !p.co && !start ? (win.length ? `🏆 ${esc(win.join(", "))}` : "retouche un nom : gagnant") : ""}</i></div>
+    <div class="boxes">${L.map(n => `<button class="chip pl ${win.includes(n) ? "on" : who.includes(n) ? "in" : ""}" data-act="plWho" data-v="${esc(n)}" aria-pressed="${who.includes(n)}">${win.includes(n) ? "🏆 " : ""}${esc(n)}</button>`).join("")}${!who.length && last ? `<button class="chip pl" data-act="plSame" data-v="${esc(last.id)}">Comme la dernière fois</button>` : ""}</div>`;
+}
+/* Scores tapés → la partie. Le gagnant se déduit tout seul, tant que je ne l'ai pas choisi moi-même. */
+function readSc(){
+  const s = ui.sheet; if (!s || s.type !== "play") return; const I = [...document.querySelectorAll("#sheet [data-sc]")], el = S.elements[s.id], p = playNow(); if (!I.length || !el || !p.id) return;
+  const sc = I.filter(i => i.value.trim() !== "" && isFinite(Number(i.value)) && (p.who || []).includes(i.dataset.sc)).map(i => ({ n: i.dataset.sc, s: Number(i.value) })), q = { ...p, sc }, auto = !p.co && (!(p.win || []).length || p.wa), win = auto ? winBy(q, el.low) : p.win || [];
+  if (JSON.stringify([sc, win]) === JSON.stringify([p.sc || [], p.win || []])) return; setPlay(s.id, s.pid, { sc, win, wa: auto && win.length > 0 }); const b = $("#plWhoBox"); if (b) b.innerHTML = playWho(S.elements[s.id], playNow());
+}
+const rePlay = () => { readSc(); playSheet(ui.sheet.id, ui.sheet.pid, ui.sheet); }, playNow = () => { const e = S.elements[ui.sheet.id]; return e && (e.plays || []).find(p => p.id === ui.sheet.pid) || {}; };
 /* Après une partie, on revient là d'où l'on vient */
-function playBack(){ const b = ui.sheet.back, id = ui.sheet.id; if (b && b.type === "tonight") return tonightSheet(); if (b && (b.type === "copy" || b.type === "el") && S.elements[id]) return elSheet(id); closeSheet(); }
+function playBack(){ const b = ui.sheet.back, id = ui.sheet.id; if (isLive(playNow())) { if (uni() !== "boards") setUni("boards", true); return closeSheet(); } if (b && b.type === "tonight") return tonightSheet(); if (b && (b.type === "copy" || b.type === "el") && S.elements[b.el || id]) return elSheet(b.el || id); closeSheet(); }
 /* Vue « Parties » : chiffres, champions, journal */
 function playsBody(){
   const all = allPlays(), names = playerNames().filter(n => all.some(p => (p.who || []).includes(n))); if (ui.pwho && !names.includes(ui.pwho)) ui.pwho = "";
   const P = ui.pwho ? all.filter(p => (p.who || []).includes(ui.pwho)) : all, q = norm(ui.q), L = q ? P.filter(p => norm([p.el.title, ...(p.who || []), p.note].join(" ")).includes(q)) : P;
   if (!all.length) return `<div class="empty">Tes parties s'affichent ici.<br>Ouvre un jeu et touche « On y a joué ».</div>`;
   const by = new Map(); L.forEach(p => by.set(p.el, (by.get(p.el) || 0) + 1)); const top = [...by].sort((a, b) => b[1] - a[1]).slice(0, 8), mins = L.reduce((n, p) => n + (p.min || 0), 0);
-  const W = names.map(n => { const g = all.filter(p => (p.who || []).includes(n) && (p.win || []).length); return { n, g: g.length, w: g.filter(p => p.win.includes(n)).length }; }).filter(x => x.w).sort((a, b) => b.w - a.w || b.w / b.g - a.w / a.g).slice(0, 6), max = Math.max(1, ...W.map(x => x.w));
+  const W = names.map(n => { const g = all.filter(p => (p.who || []).includes(n) && ((p.win || []).length || p.co)); return { n, g: g.length, w: g.filter(p => p.co > 0 || !p.co && p.win.includes(n)).length }; }).filter(x => x.w).sort((a, b) => b.w - a.w || b.w / b.g - a.w / a.g).slice(0, 6), max = Math.max(1, ...W.map(x => x.w));
   let m = ""; const lim = ui.pmax || 40, rows = L.slice(0, lim).map(p => { const t = new Date(p.at).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), h = t !== m ? `${m ? "</div>" : ""}<div class="lbl padl">${t}</div><div class="lgroup glass jrn">` : ""; m = t;
     return h + `<button class="lrow" data-act="playOpen" data-id="${esc(p.el.id)}" data-v="${esc(p.id)}"><span class="bth">${boardArt(elSrc(p.el), p.el)}</span><span class="t2"><b>${esc(p.el.title)}</b><small>${esc([new Date(p.at).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }), playLine(p) || p.note].filter(Boolean).join(" · "))}</small></span></button>`; }).join("") + (m ? "</div>" : "");
-  return `${names.length > 1 ? `<div class="chips padl">${["", ...names.slice(0, 12)].map(n => `<button class="chip ${(ui.pwho || "") === n ? "on" : ""}" data-act="pWho" data-v="${esc(n)}">${esc(n || "Tout le monde")}</button>`).join("")}</div>` : ""}
+  return `${names.length > 1 ? `<div class="chips padl bx">${["", ...names.slice(0, 12)].map(n => `<button class="chip ${(ui.pwho || "") === n ? "on" : ""}" data-act="pWho" data-v="${esc(n)}">${esc(n || "Tout le monde")}</button>`).join("")}</div>` : ""}
+    ${ui.pwho && ui.pwho !== "Moi" ? `<p class="note-g">${esc(ui.pwho)} · <button class="linkish" data-act="pName">renommer</button></p>` : ""}
     ${L.length ? `<div class="pnum glass jnum">${[[L.length, L.length > 1 ? "parties" : "partie"], [by.size, by.size > 1 ? "jeux" : "jeu"], [mins ? dur(mins) : "–", "de jeu"]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
     <section class="saga glass"><div class="saga-head"><h2>Les plus joués</h2></div><div class="row">${top.map(([e, n]) => `<div class="xc">${filmCase(e)}<small>${plural(n, "partie")}</small></div>`).join("")}</div></section>
     ${W.length && !ui.pwho ? `<section class="saga glass"><div class="saga-head"><h2>Victoires</h2></div><div class="wins">${W.map(x => `<div><span>${esc(x.n)}</span><i><u style="width:${Math.round(x.w / max * 100)}%"></u></i><b>${x.w} / ${x.g}</b></div>`).join("")}</div></section>` : ""}
@@ -4702,29 +4800,34 @@ const TN = [[30, "30 min"], [60, "1 h"], [120, "2 h"], [0, "Peu importe"]];
 const tn = () => ui.tn = ui.tn || { n: 2, t: 0, age: 0, ...(local.get("soir") || {}) };
 /* Mes jeux qui conviennent, du plus tentant au moins tentant. « à compléter » : il manque le nombre de joueurs, ou la durée quand je la demande */
 function tonightList(){
-  const o = tn(), G = boardEls().filter(e => owned(e) && !e.ext), ok = [], blank = [], now = Date.now();
+  const o = tn(), all = boardEls().filter(e => owned(e) && !e.ext), G = all.filter(e => directOf(e.id).some(c => !lentTo(c))), ok = [], blank = [], now = Date.now();
   G.forEach(e => {
     const [a, b] = rangeOf(e), t = timeOf(e); if (a && (o.n < a || o.n > b)) return; if (o.t && t && (e.t1 && timeOf(e) === e.t2 ? e.t1 : t) > o.t) return; if (o.age && e.age && e.age > o.age) return;
     if (!a || o.t && !t) return blank.push(e);
     const P = playsOf(e), d = P.length ? (now - P[0].at) / 864e5 : null, c = boardCopy(e), best = (e.best || []).includes(o.n), why = [];
     if (d === null) why.push(e.done ? "Déjà joué" : "Jamais joué"); else if (d > 60) why.push(`Pas sorti depuis ${d > 365 ? "plus d'un an" : Math.floor(d / 30.4) + " mois"}`);
-    if (best) why.push(`Idéal à ${o.n}`); if ((e.rating || 0) >= 4) why.push(`★ ${nf(e.rating)}`); if (c && c.incomplete) why.push("Incomplet"); if (d !== null && d <= 60) why.push(`Joué ${ago(P[0].at)}`);
+    if (best) why.push(`Idéal à ${o.n}`); if ((e.rating || 0) >= 4) why.push(`★ ${nf(e.rating)}`); if (c && c.incomplete) why.push("Incomplet"); if (o.age && !e.age) why.unshift("Âge à vérifier"); if (d !== null && d <= 60) why.push(`Joué ${ago(P[0].at)}`);
     ok.push({ e, why, s: (best ? 3 : 0) + (d === null ? e.done ? .8 : 2 : d > 180 ? 2 : d > 60 ? 1.2 : d > 14 ? 0 : d > 2 ? -1 : -2.5) + (e.rating ? (e.rating - 3) * .9 : 0) - (c && c.incomplete ? 2 : 0) - (o.t && t > o.t ? .6 : 0) });
   });
-  return { ok: ok.sort((a, b) => b.s - a.s || a.e.title.localeCompare(b.e.title, "fr")), blank, all: G.length };
+  // L'envie : jamais joué, valeur sûre, ou un genre présent parmi les jeux possibles
+  ok.sort((a, b) => b.s - a.s || a.e.title.localeCompare(b.e.title, "fr")); const never = x => !isDone(x.e), sure = x => (x.e.rating || 0) >= 4 || (x.e.plays || []).length > 2, cnt = new Map(); ok.forEach(x => (x.e.bcats || []).map(bcatFr).filter(Boolean).forEach(g => cnt.set(g, (cnt.get(g) || 0) + 1)));
+  const moods = ok.length < 4 ? [] : [["new", "Jamais joué", ok.filter(never).length], ["sure", "Valeur sûre", ok.filter(sure).length], ...[...cnt].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([g, n]) => ["g:" + g, g, n])].filter(x => x[2] > 0 && x[2] < ok.length), w = moods.some(m => m[0] === ui.tnW) ? ui.tnW : "";
+  return { ok: !w ? ok : ok.filter(w === "new" ? never : w === "sure" ? sure : x => (x.e.bcats || []).map(bcatFr).includes(w.slice(2))), blank, all: G.length, lent: all.length - G.length, moods, w };
 }
 function tonightSheet(){
-  stopCamera(); const o = tn(), { ok, blank, all } = tonightList(), pick = ok.find(x => x.e.id === ui.tnPick); ui.sheet = { type: "tonight" };
+  stopCamera(); const o = tn(), { ok, blank, all, lent, moods, w } = tonightList(), pick = ok.find(x => x.e.id === ui.tnPick); ui.sheet = { type: "tonight" };
   const chip = (act, v, l, on) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-v="${v}">${l}</button>`;
   openSheet(`<h3>On joue à quoi ?</h3>
     <div class="lbl">On est</div><div class="boxes nbs big">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => chip("tnN", n, n, o.n === n)).join("")}${o.n > 8 ? chip("tnN", o.n, o.n, true) : ""}${chip("tnN", Math.max(9, o.n + 1), "＋", false)}</div>
-    <div class="lbl">On a</div><div class="boxes">${TN.map(([v, l]) => chip("tnT", v, l, o.t === v)).join("")}</div>
-    <div class="lbl">Avec un enfant de</div><div class="boxes">${[[0, "Non"], [4, "4 ans"], [6, "6"], [8, "8"], [10, "10"]].map(([v, l]) => chip("tnA", v, l, o.age === v)).join("")}</div>
-    ${pick ? `<div class="tnpick"><div class="c3 bg real" data-act="openEl" data-id="${esc(pick.e.id)}"><div class="art">${boardArt(elSrc(pick.e, "w342"), pick.e)}</div><div class="spine"></div><div class="gloss"></div></div><h3>${esc(pick.e.title)}</h3><div class="objline">${esc(pick.why.slice(0, 2).join(" · "))}</div><div class="row2"><button class="btn gold" data-act="played" data-id="${esc(pick.e.id)}">On y joue</button><button class="btn" data-act="tnRoll">Un autre</button></div></div>`
+    <div class="lbl">On a</div><div class="boxes bx one1">${TN.map(([v, l]) => chip("tnT", v, l, o.t === v)).join("")}</div>
+    <div class="lbl">Avec un enfant de</div><div class="boxes bx one1">${[[0, "Non"], [4, "4 ans"], [6, "6"], [8, "8"], [10, "10"]].map(([v, l]) => chip("tnA", v, l, o.age === v)).join("")}</div>
+    ${moods.length ? `<div class="lbl">Envie de</div><div class="boxes bx one1">${chip("tnW", "", "Peu importe", !w)}${moods.sort((a, b) => (b[0] === w) - (a[0] === w)).map(([v, l]) => chip("tnW", esc(v), esc(l), w === v)).join("")}</div>` : ""}
+    ${pick ? `<div class="tnpick"><div class="c3 bg real" data-act="openEl" data-id="${esc(pick.e.id)}"><div class="art">${boardArt(elSrc(pick.e, "w342"), pick.e)}</div><div class="spine"></div><div class="gloss"></div></div><h3>${esc(pick.e.title)}</h3><div class="objline">${esc(pick.why.slice(0, 2).join(" · "))}</div><div class="row2"><button class="btn gold" data-act="playGo" data-id="${esc(pick.e.id)}">On y joue</button><button class="btn" data-act="tnRoll">Un autre</button></div></div>`
       : ok.length > 1 ? `<button class="btn gold bplay" style="margin-top:20px" data-act="tnRoll">${PIC.dice}Choisis pour nous</button>` : ""}
     <div class="lbl">${ok.length ? plural(ok.length, "jeu possible", "jeux possibles") : ""}</div>
     ${ok.length ? `<div class="lgroup glass jrn" style="margin-top:0">${ok.slice(0, ui.tnAll ? 500 : 12).map(({ e, why }) => `<button class="lrow" data-act="openEl" data-id="${esc(e.id)}"><span class="bth">${boardArt(elSrc(e), e)}</span><span class="t2"><b>${esc(e.title)}</b><small>${esc([why[0], tText(e.t1, e.t2)].filter(Boolean).join(" · "))}</small></span>${why.some(x => x.startsWith("Idéal")) ? `<span class="ideal">Idéal</span>` : ""}</button>`).join("")}${ok.length > 12 && !ui.tnAll ? `<button class="lrow" data-act="tnMore"><span>Tout voir</span><span class="val">${ok.length}${ICON.chev}</span></button>` : ""}</div>`
-      : `<div class="empty" style="padding:18px 10px">${all ? "Aucun de tes jeux ne convient. Essaie avec plus de temps." : "Ajoute d'abord tes jeux avec +."}</div>`}
+      : `<div class="empty" style="padding:18px 10px">${all ? "Aucun de tes jeux ne convient. Essaie avec plus de temps." : lent ? "Tous tes jeux sont prêtés." : "Ajoute d'abord tes jeux avec +."}</div>`}
+    ${lent && all ? `<div class="sub" style="margin-top:12px">${lent > 1 ? `${lent} jeux prêtés ne sont pas proposés.` : "1 jeu prêté n'est pas proposé."}</div>` : ""}
     ${blank.length ? `<div class="lbl">À compléter</div><div class="lgroup glass" style="margin-top:0">${blank.slice(0, 8).map(e => `<button class="lrow" data-act="bInfo" data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="val">${rangeOf(e)[0] ? "Durée ?" : "Joueurs ?"}${ICON.chev}</span></button>`).join("")}</div>` : ""}`);
 }
 const setTn = p => { Object.assign(tn(), p); ui.tnPick = ""; ui.tnAll = false; local.set("soir", ui.tn); tonightSheet(); };
@@ -4734,13 +4837,15 @@ function tnRoll(){
   const w = L.map((x, i) => 1 / (i + 1.5)), sum = w.reduce((a, b) => a + b, 0); let r = Math.random() * sum, i = 0; while (i < L.length - 1 && (r -= w[i]) > 0) i++;
   ui.tnPick = L[i].e.id; if (navigator.vibrate) navigator.vibrate(20); tonightSheet(); const p = $("#sheet .tnpick"); if (p) { p.classList.add("roll"); p.scrollIntoView({ block: "center", behavior: "smooth" }); }
 }
+/* Partie en cours : à portée de doigt dès qu'on rouvre l'appli */
+const liveBar = () => { const p = liveNow(); return p ? `<button class="livebar glass" data-act="playOpen" data-id="${esc(p.el.id)}" data-v="${esc(p.id)}"><span class="bth">${boardArt(elSrc(p.el), p.el)}</span><span class="t2"><b>${esc(p.el.title)}</b><small>Partie commencée à ${hour(p.live)}</small></span><i></i>${ICON.chev}</button>` : ""; };
 const tonightBtn = () => boardEls().some(e => owned(e) && !e.ext) ? `<button class="tonight" data-act="tonight">${PIC.dice}<span>On joue à quoi ce soir ?</span>${ICON.chev}</button>` : "";
 
 /* ---------- Données officielles : arrivent toutes seules dès que la clé BoardGameGeek est en place ---------- */
 const bAsked = new Set(), DAY = 864e5;
 function boardPatch(el, r){
   const m = new Set(el.man || []); return { ...el, bggId: Number(r.id), q: [...new Set([r.name, ...(r.names || [])].filter(Boolean))].slice(0, 5).join(" · ") || el.q, year: el.year || r.year || null, ...(m.has("nb") || !r.mn ? {} : { mn: r.mn, mx: r.mx || r.mn }), ...(m.has("t") || !(r.t1 || r.t2) ? {} : { t1: r.t1 || r.t2, t2: r.t2 || r.t1 }), ...(m.has("age") || !r.age ? {} : { age: r.age }),
-    ...(m.has("ext") ? {} : { ext: !!r.ext }), best: r.best || [], weight: r.w || 0, directors: r.who && r.who.length ? r.who : el.directors || [], bcats: r.cats && r.cats.length ? r.cats : el.bcats || [], base: r.base && r.base.length ? r.base : el.base || [], bimg: r.img || el.bimg || null, bth: r.th || el.bth || null, binfo: Date.now() };
+    ...(m.has("ext") ? {} : { ext: !!r.ext }), ...(el.est ? { est: [] } : {}), best: r.best || [], weight: r.w || 0, directors: r.who && r.who.length ? r.who : el.directors || [], bcats: r.cats && r.cats.length ? r.cats : el.bcats || [], base: r.base && r.base.length ? r.base : el.base || [], bimg: r.img || el.bimg || null, bth: r.th || el.bth || null, binfo: Date.now() };
 }
 async function enrichBoards(){
   if (!caps.bgg || enrichBoards.busy || !navigator.onLine) return; enrichBoards.busy = true;
@@ -4773,7 +4878,7 @@ const boardActions = {
     if (c) return copySheet(c.id, { back: "manual" }); if (!r.mn) return startBoard({ r });   // nombre de joueurs inconnu : deux touchers de plus
     const n = { ean: "", pub: "", parent: "" }; startBoardQuiet(n, r); const cid = await boardSave(n); logAdd(cid); setUni("boards", true); toast(`« ${r.title} » ajouté ✓`); renderResults(); render(); },
   bManual: () => startBoard({ free: true, title: ui.query.trim() }),
-  bnPick: v => { const b = ui.bn, r = b && b.results[v]; if (r) startBoard({ ...b, r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: b.ext || !!r.ext }); },
+  bnPick: v => { const b = ui.bn, r = b && b.results[v]; if (r && b.fix) { const o = sameBoard(r.title, !!r.ext, r.id); if (o && o.id !== b.fix && !confirm(`« ${o.title} » est déjà dans ta collection. Réunir les deux fiches ?\n\nParties et exemplaires sont tous gardés.`)) return; const id = boardRelink(b.fix, r); ui.bn = null; toast(o && o.id !== b.fix ? "Fiches réunies ✓" : `C'est « ${r.title} » ✓`); render(); return elSheet(id); } if (r) startBoard({ ...b, r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, est: r.est || [], ext: b.ext || !!r.ext }); },
   bnFree: () => { const b = ui.bn; b.free = true; b.title = b.q.trim(); boardNewSheet(); },
   bnChange: () => { const b = ui.bn; b.q = b.title; b.r = null; b.free = false; b.results = []; Object.assign(b, { mn: 0, mx: 0, t1: 0, t2: 0, age: 0 }); boardNewSheet(); boardNewSearch(b.q); setTimeout(() => $("#bnQ")?.focus(), 200); },
   bnAdd: async () => { const b = ui.bn; if (!b || b.busyAdd) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); b.busyAdd = true;
@@ -4781,23 +4886,31 @@ const boardActions = {
     catch(e){ console.error(e); b.busyAdd = false; toast("Ajout impossible : réessaie"); } },
   bnWish: async () => { const b = ui.bn; if (!b) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); await boardSave(b, true); ui.bn = null; toast(`« ${b.title.trim()} » dans tes souhaits`); render(); b.back ? elSheet(b.back) : b.ean ? scanSheet({ for: "add" }) : manualSheet(); },
   bNb: v => { const o = boardNow(), [mn, mx] = pickRange(o.mn, o.mx, Number(v)); boardSet({ mn, mx }, "nb"); }, bT: v => { const o = boardNow(), [t1, t2] = pickRange(o.t1, o.t2, Number(v)); boardSet({ t1, t2 }, "t"); }, bAge: v => boardSet({ age: boardNow().age === Number(v) ? 0 : Number(v) }, "age"),
+  bRelink: () => { const el = S.elements[ui.sheet.el]; if (!el) return; startBoard({ fix: el.id, back: el.id, q: el.title, ext: !!el.ext }); boardNewSearch(el.title); },
+  bBack: () => { const c = S.copies[ui.sheet.id]; if (!c) return; const n = lentTo(c); put("copies", { ...c, lent: null }); toast(`Rendu par ${n} ✓`); refreshSheet(); render(); },
   bExt: () => { const o = boardNow(), on = !o.ext; boardSet({ ext: on, ...(on ? {} : { parent: "" }) }, "ext"); const c = ui.sheet && ui.sheet.type === "copy" && S.copies[ui.sheet.id]; if (c) write([{ type: "set", col: "copies", id: c.id, data: { ...c, format: on ? "jdx" : "jds" } }, { type: "set", col: "editions", id: c.editionId, data: { ...edOf(c), format: on ? "jdx" : "jds" } }]); },
-  bInfo: (v, b) => { const s = ui.sheet || {}; boardInfoSheet(b.dataset.id || s.el, b.dataset.id ? "tonight" : "el"); }, bInfoOk: () => { const s = ui.sheet; s.back === "tonight" ? tonightSheet() : elSheet(s.id); render(); },
+  bInfo: (v, b) => { const s = ui.sheet || {}; boardInfoSheet(b.dataset.id || s.el, b.dataset.id ? "tonight" : "el"); }, bInfoOk: () => { const s = ui.sheet, el = S.elements[s.id]; if (el && (el.est || []).length) put("elements", { ...el, est: [], man: [...new Set([...(el.man || []), ...el.est])] }); s.back === "tonight" ? tonightSheet() : elSheet(s.id); render(); },
   bxOpen: v => { const r = (ui.bx || [])[v], id = ui.sheet.el; if (r) startBoard({ r: { ...r, ext: true }, parent: id, back: id }); },
   extAll: () => { ui.sheet.allX = true; refreshSheet(); }, extNew: () => { const id = ui.sheet.el; startBoard({ ext: true, parent: id, back: id }); setTimeout(() => $("#bnQ")?.focus(), 250); },
   bOther: () => { const el = S.elements[ui.sheet.el]; if (!el) return; const cid = addCopy(el.id, el.ext ? "jdx" : "jds"); toast("Autre exemplaire ajouté ✓"); copySheet(cid, { more: true }); render(); },
   whole: () => { const c = S.copies[ui.sheet.id]; if (!c) return; put("copies", { ...c, incomplete: !c.incomplete }); refreshSheet(); render(); if (!c.incomplete) setTimeout(() => $("#bLack")?.focus(), 60); },
-  played: (v, b) => addPlay(b.dataset.id), playOpen: (v, b) => playSheet(b.dataset.id, v, { back: ui.sheet ? { ...ui.sheet } : null }), playAll: () => { ui.sheet.allP = true; refreshSheet(); },
+  played: (v, b) => addPlay(b.dataset.id), playGo: (v, b) => { const p = liveNow(); if (p && p.el.id !== b.dataset.id) put("elements", { ...S.elements[p.el.id], plays: S.elements[p.el.id].plays.map(x => x.id === p.id ? { ...x, min: x.min || liveMin(x), live: 0 } : x) }); addPlay(b.dataset.id, true); }, playOpen: (v, b) => playSheet(b.dataset.id, v, { back: ui.sheet ? { ...ui.sheet } : null }), playAll: () => { ui.sheet.allP = true; refreshSheet(); },
   plDay: v => { setPlay(ui.sheet.id, ui.sheet.pid, { at: Date.now() - Number(v) * DAY }); rePlay(); },
-  plWho: v => { const p = playNow(), who = p.who || [], win = p.win || []; setPlay(ui.sheet.id, ui.sheet.pid, !who.includes(v) ? { who: [...who, v] } : !win.includes(v) ? { win: [...win, v] } : { who: who.filter(n => n !== v), win: win.filter(n => n !== v) }); if (!ui.sheet.names.includes(v)) ui.sheet.names.push(v); rePlay(); },
+  plWho: v => { const p = playNow(), who = p.who || [], win = p.win || []; readSc(); setPlay(ui.sheet.id, ui.sheet.pid, !who.includes(v) ? { who: [...who, v], ...(p.wa ? { win: [], wa: false } : {}) } : !p.co && !win.includes(v) && !(isLive(p) && ui.sheet.isNew) ? { win: p.wa ? [v] : [...win, v], wa: false } : { who: who.filter(n => n !== v), win: win.filter(n => n !== v), sc: (p.sc || []).filter(x => x.n !== v) }); if (!ui.sheet.names.includes(v)) ui.sheet.names.push(v); rePlay(); },
   plAdd: () => { const v = $("#plName").value.replace(/\s+/g, " ").trim(), p = playNow(); if (!v) return; const n = playerNames().find(x => norm(x) === norm(v)) || v; if (!(p.who || []).includes(n)) setPlay(ui.sheet.id, ui.sheet.pid, { who: [...(p.who || []), n] }); $("#plName").value = ""; rePlay(); },
   plSame: v => { const p = allPlays().find(x => x.id === v); if (p) { setPlay(ui.sheet.id, ui.sheet.pid, { who: [...p.who] }); rePlay(); } },
+  plCo: v => { const p = playNow(), co = Number(v); setPlay(ui.sheet.id, ui.sheet.pid, { co: p.co === co ? 0 : co, win: [], wa: false }); rePlay(); },
+  plSc: () => { ui.sheet.sc = true; rePlay(); setTimeout(() => $("#sheet [data-sc]")?.focus(), 80); },
+  plLow: () => { const el = S.elements[ui.sheet.id], low = !el.low, p = playNow(); put("elements", { ...el, low, plays: el.plays.map(x => x.id === p.id && (x.wa || !(x.win || []).length && !x.co) ? (w => ({ ...x, win: w, wa: w.length > 0 }))(winBy(x, low)) : x) }); rePlay(); },
+  plEnd: () => { const p = playNow(), i = $("#plName"); if (i && i.value.trim()) boardActions.plAdd(); readSc(); setPlay(ui.sheet.id, ui.sheet.pid, { min: liveMin(p), live: 0 }); Object.assign(ui.sheet, { ended: true, isNew: false }); rePlay(); render(); },
   plMin: v => { setPlay(ui.sheet.id, ui.sheet.pid, { min: playNow().min === Number(v) ? 0 : Number(v) }); rePlay(); },
   plExt: v => { const x = playNow().x || []; setPlay(ui.sheet.id, ui.sheet.pid, { x: x.includes(v) ? x.filter(i => i !== v) : [...x, v] }); rePlay(); },
-  plOk: () => { const i = $("#plName"); if (i && i.value.trim()) boardActions.plAdd(); ui.tnPick = ""; playBack(); render(); },
-  plDel: () => { const s = ui.sheet, el = S.elements[s.id]; if (!s.isNew && !confirm("Supprimer cette partie ?")) return; const l = (el.plays || []).filter(p => p.id !== s.pid); put("elements", { ...el, plays: l, ...(s.isNew && !l.length && !s.was ? { done: false, doneAt: null } : {}) }); toast(s.isNew ? "Partie annulée" : "Partie supprimée"); playBack(); render(); },
+  plOk: () => { const i = $("#plName"); if (i && i.value.trim()) boardActions.plAdd(); readSc(); ui.tnPick = ""; playBack(); render(); },
+  plDel: () => { const s = ui.sheet, el = S.elements[s.id]; if (!s.isNew && !confirm(isLive(playNow()) ? "Annuler cette partie ?" : "Supprimer cette partie ?")) return; const l = (el.plays || []).filter(p => p.id !== s.pid); put("elements", { ...el, plays: l, ...(s.isNew && !l.length && !s.was ? { done: false, doneAt: null } : {}) }); toast(s.isNew ? "Partie annulée" : "Partie supprimée"); playBack(); render(); },
   pWho: v => { ui.pwho = v; ui.pmax = 0; render(); }, pMore: () => { ui.pmax = (ui.pmax || 40) + 100; render(); }, goPlays: () => { setUni("boards", true); ui.tab = "collection"; ui.view = "plays"; closeSheet(); render(); scrollTo(0, 0); },
-  tonight: () => { ui.tnPick = ""; ui.tnAll = false; tonightSheet(); }, tnN: v => setTn({ n: Number(v) }), tnT: v => setTn({ t: Number(v) }), tnA: v => setTn({ age: Number(v) }), tnMore: () => { ui.tnAll = true; tonightSheet(); }, tnRoll: () => tnRoll()
+  tonight: () => { ui.tnPick = ""; ui.tnW = ""; ui.tnAll = false; tonightSheet(); }, tnN: v => setTn({ n: Number(v) }), tnT: v => setTn({ t: Number(v) }), tnA: v => setTn({ age: Number(v) }), tnW: v => { ui.tnW = v; ui.tnPick = ""; ui.tnAll = false; tonightSheet(); },
+  pName: () => { const n = ui.pwho; ui.sheet = { type: "pname", n }; openSheet(`<h3>Renommer ${esc(n)}</h3><div class="sub">Dans toutes ses parties. Un prénom déjà utilisé réunit les deux joueurs.</div><input class="field" id="pnNew" maxlength="24" value="${esc(n)}" autocomplete="off" aria-label="Nouveau prénom"><div class="sheet-done"><button class="btn gold" data-act="pNameOk">OK</button></div>`); },
+  pNameOk: () => { const a = ui.sheet.n, v = $("#pnNew").value.replace(/\s+/g, " ").trim(); if (!v) return toast("Écris un prénom"); const b = playerNames().find(x => x !== a && norm(x) === norm(v)) || v; if (b !== a) renamePlayer(a, b); ui.pwho = b; closeSheet(); render(); if (b !== a) toast(`${a} devient ${b} ✓`); }, tnMore: () => { ui.tnAll = true; tonightSheet(); }, tnRoll: () => tnRoll()
 };
 
 /* ---------- Actions ---------- */
@@ -4972,7 +5085,7 @@ const actions = {
     write(ops); reCopy(); render(); },
   addSagaOff: () => { ui.addSaga = ""; manualSheet(); },
   groupBy: v => { saveSettings({ groupBy: v }); render(); },
-  view: v => { ui.view = v; ui.cmax = 0; if (v !== "shelf" && uni() !== "cards") ui.fmt = ui.box = ""; render(); },
+  view: v => { ui.view = v; ui.cmax = 0; if (ui.filter === "part" || ui.filter === "lent") ui.filter = "all"; if (v !== "shelf" && uni() !== "cards") ui.fmt = ui.box = ""; render(); },
   toggleSearch: () => { ui.searchOpen = !ui.searchOpen; if (!ui.searchOpen) ui.q = ""; render(); if (ui.searchOpen) setTimeout(() => $("#cq")?.focus(), 50); },
   /* « Je l'ai » (film pas encore possédé) ou « une autre édition » : crée l'objet et ouvre sa fiche */
   haveFmt: v => { const elId = ui.sheet.id, cid = addCopy(elId, v); toast(JT[v] ? "Ajouté à ta collection ✓" : `${FMT[v].label} ajouté ✓`); fresh.add(elId); autoSagas(); copySheet(cid, { isNew: true }); render(); },
@@ -5418,6 +5531,8 @@ document.addEventListener("input", e => {
   if (t.id === "bnT" && ui.bn) { ui.bn.title = t.value; return; }
   if (t.id === "bTitle") { const id = ui.sheet.el, v = t.value.trim(); if (v) later("bt" + id, () => { const el = S.elements[id]; if (el) put("elements", { ...el, title: v }); }); return; }
   if (t.id === "bLack") { const id = ui.sheet.id, v = t.value; later("lack" + id, () => { const c = S.copies[id]; if (c) put("copies", { ...c, lack: v }); }); return; }
+  if (t.id === "bLent") { const id = ui.sheet.id, v = t.value.trim(); later("lent" + id, () => { const c = S.copies[id]; if (c && v !== lentTo(c)) put("copies", { ...c, lent: v ? { to: v, at: c.lent && c.lent.at || Date.now() } : null }); }); return; }
+  if (t.dataset && t.dataset.sc !== undefined) { later("sc", readSc, 350); return; }
   if (t.id === "plNote") { const { id, pid } = ui.sheet, v = t.value; later("pn" + pid, () => setPlay(id, pid, { note: v.trim() }), 400); return; }
   if (t.id === "cgq") { ui.cg = t.value; gamesList(); return; }
   if (t.id === "csq") { clearTimeout(setsList._t); ui.cs = t.value; ui.csn = 40; setsList._t = setTimeout(() => { if (ui.sheet && ui.sheet.type === "csets") setsList(); }, 250); return; }
@@ -5502,7 +5617,7 @@ document.addEventListener("keydown", e => {
   if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
   if (e.target.id === "pw") auth("signIn");
   if (e.target.id === "plName") actions.plAdd();
-  if (["bnQ", "bnT", "plNote"].includes(e.target.id)) e.target.blur();
+  if (["bnQ", "bnT", "plNote", "bLent"].includes(e.target.id)) e.target.blur();
 });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(scheduleRender, 150); });
 addEventListener("online", () => { if (user) resolvePosters(); });
