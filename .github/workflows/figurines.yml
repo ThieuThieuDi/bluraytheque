@@ -16,9 +16,8 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Reprend l'ancienne copie
-        run: git clone -q --depth 1 -b figurines "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
+        run: git clone -q --depth 1 -b figurines "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git out/cache || mkdir -p out
       - run: node tests/figurines_robot_test.mjs && node robot-figurines/figurines.mjs
-        env: { CACHE: out/cache }
       - name: Range la copie
         run: |
           cd out && git init -q -b figurines && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
