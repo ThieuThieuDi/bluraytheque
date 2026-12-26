@@ -1,0 +1,131 @@
+{
+ "at": "2026-12-26T10:22:53.839Z",
+ "total": {
+  "listes": 25,
+  "fiches": 684,
+  "annoncees": 4
+ },
+ "taille": 98189,
+ "listes": {
+  "2 € commémoratives, Allemagne": 35,
+  "2 € commémoratives, Andorre": 23,
+  "2 € commémoratives, Autriche": 8,
+  "2 € commémoratives, Belgique": 37,
+  "2 € commémoratives, Chypre": 9,
+  "2 € commémoratives, Croatie": 7,
+  "2 € commémoratives, Espagne": 29,
+  "2 € commémoratives, Estonie": 19,
+  "2 € commémoratives, Finlande": 41,
+  "2 € commémoratives, France": 37,
+  "2 € commémoratives, Grèce": 33,
+  "2 € commémoratives, Irlande": 10,
+  "2 € commémoratives, Italie": 40,
+  "2 € commémoratives, Lettonie": 19,
+  "2 € commémoratives, Lituanie": 21,
+  "2 € commémoratives, Luxembourg": 41,
+  "2 € commémoratives, Malte": 33,
+  "2 € commémoratives, Monaco": 17,
+  "2 € commémoratives, Pays-Bas": 9,
+  "2 € commémoratives, Portugal": 37,
+  "2 € commémoratives, Saint-Marin": 36,
+  "2 € commémoratives, Slovaquie": 22,
+  "2 € commémoratives, Slovénie": 22,
+  "2 € commémoratives, Vatican": 36,
+  "Game & Watch": 63
+ },
+ "annees": {
+  "2004": {
+   "lues": 6,
+   "pieces": 6
+  },
+  "2005": {
+   "lues": 8,
+   "pieces": 8
+  },
+  "2006": {
+   "lues": 7,
+   "pieces": 7
+  },
+  "2007": {
+   "lues": 8,
+   "pieces": 20
+  },
+  "2008": {
+   "lues": 10,
+   "pieces": 10
+  },
+  "2009": {
+   "lues": 10,
+   "pieces": 25
+  },
+  "2010": {
+   "lues": 12,
+   "pieces": 12
+  },
+  "2011": {
+   "lues": 16,
+   "pieces": 16
+  },
+  "2012": {
+   "lues": 14,
+   "pieces": 30
+  },
+  "2013": {
+   "lues": 23,
+   "pieces": 23
+  },
+  "2014": {
+   "lues": 27,
+   "pieces": 27
+  },
+  "2015": {
+   "lues": 29,
+   "pieces": 47
+  },
+  "2016": {
+   "lues": 32,
+   "pieces": 32
+  },
+  "2017": {
+   "lues": 32,
+   "pieces": 32
+  },
+  "2018": {
+   "lues": 36,
+   "pieces": 36
+  },
+  "2019": {
+   "lues": 32,
+   "pieces": 32
+  },
+  "2020": {
+   "lues": 34,
+   "pieces": 34
+  },
+  "2021": {
+   "lues": 31,
+   "pieces": 31
+  },
+  "2022": {
+   "lues": 31,
+   "pieces": 49
+  },
+  "2023": {
+   "lues": 36,
+   "pieces": 36
+  },
+  "2024": {
+   "lues": 35,
+   "pieces": 35
+  },
+  "2025": {
+   "lues": 36,
+   "pieces": 36
+  },
+  "2026": {
+   "lues": 37,
+   "pieces": 37
+  }
+ },
+ "ecartees": []
+}
