@@ -4,7 +4,7 @@ name: Catalogue des figurines
 on:
   schedule: [{ cron: "37 2 * * 3" }]
   workflow_dispatch:
-  push: { paths: ["robot-figurines/**", ".github/workflows/figurines.yml"] }
+  push: { paths: ["robot-figurines/**", "tests/figurines_robot_test.mjs", ".github/workflows/figurines.yml"] }
 permissions: { contents: write }
 concurrency: figurines
 jobs:
@@ -17,7 +17,7 @@ jobs:
         with: { node-version: 22 }
       - name: Reprend l'ancienne copie
         run: git clone -q --depth 1 -b figurines "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
-      - run: node robot-figurines/figurines.mjs
+      - run: node tests/figurines_robot_test.mjs && node robot-figurines/figurines.mjs
         env: { CACHE: out/cache }
       - name: Range la copie
         run: |
