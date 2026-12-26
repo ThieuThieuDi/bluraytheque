@@ -1,0 +1,25 @@
+# Robot des objets de collection : une fois par semaine, prépare les listes complètes (pièces de 2 € commémoratives, Game & Watch) dans la branche « objets », d'après Wikipédia.
+# Page disparue, liste raccourcie ou source en panne : l'ancienne copie reste.
+name: Listes d'objets de collection
+on:
+  schedule: [{ cron: "23 4 * * 5" }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ["robot-objets/**", "tests/objets_robot_test.mjs", ".github/workflows/objets.yml"] }
+permissions: { contents: write }
+concurrency: objets
+jobs:
+  objets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Reprend l'ancienne copie
+        run: git clone -q --depth 1 -b objets "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git out/brut || mkdir -p out
+      - run: node tests/objets_robot_test.mjs && node robot-objets/objets.mjs
+        env: { BRUT: "1" }
+      - name: Range la copie
+        run: |
+          cd out && git init -q -b objets && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
+          git add -A && git commit -qm "Objets du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" objets
