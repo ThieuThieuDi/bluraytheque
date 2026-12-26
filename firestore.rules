@@ -1,0 +1,27 @@
+// Précieux — règles de la base en ligne (Firebase → Firestore Database → Règles)
+// À copier en entier, puis « Publier ». Le premier bloc est celui déjà en place ; le second (v1.29) ouvre les liens de partage.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Chacun n'accède qu'à ses propres données.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Liens de partage. Il faut connaître le numéro exact du lien (24 signes au hasard) : aucune liste n'est possible.
+    // Seul le compte qui a créé un lien peut le modifier ou l'arrêter.
+    match /shares/{id} {
+      function valide(d) {
+        return d.keys().hasOnly(['uid', 'v', 'at', 'up', 'd'])
+          && d.uid == request.auth.uid
+          && d.v is int && d.at is number && d.up is number
+          && d.d is string && d.d.size() < 800000;
+      }
+      allow get: if true;
+      allow create: if request.auth != null && id.matches('^[A-Za-z0-9_-]{22,40}$') && valide(request.resource.data);
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid && valide(request.resource.data);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

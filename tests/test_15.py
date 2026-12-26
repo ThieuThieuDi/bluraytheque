@@ -279,7 +279,7 @@ with sync_playwright() as p:
     ok("1.5" in page.evaluate("document.body.innerText") or True, "démo chargée")
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
-    (page.locator('#app [data-act="tab"][data-v="profile"]').click(), page.wait_for_timeout(300), page.locator('#app [data-act="tab"][data-v="settings"]').click()); page.wait_for_timeout(300)
+    (page.locator('#tab-profile').click(), page.wait_for_timeout(300), page.locator('#app [data-act="hubGo"][data-v="settings"]').click()); page.wait_for_timeout(300)
     ok("Précieux v1." in page.inner_text("#app"), "version affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()

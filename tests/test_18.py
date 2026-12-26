@@ -87,8 +87,8 @@ with sync_playwright() as p:
     ok(any("1.10" in b["label"] for b in db()["backups"].values()), "copie de sécurité avant la 1.10")
 
     print("Barre du bas, profil")
-    ok(T("nav").split() == ["Bibliothèque", "Souhaits"], "barre : Bibliothèque, +, Souhaits"); shot("01-accueil")
-    tap('#app [data-act="tab"][data-v="profile"]'); ok("Mes 4 préférés" in T() and "Trophées" in T() and "objets" in T() and "Copies de sécurité" not in T(), "profil : sans les réglages"); shot("02-profil"); tap('#app [data-act="tab"][data-v="settings"]'); ok("Copies de sécurité" in T() and "Trophées" not in T(), "réglages à part, derrière l'engrenage")
+    ok(T("nav").split() == ["Collections", "Recherche", "Envies", "Profil"], "barre : Collections, Recherche, +, Envies, Profil (v1.29)"); shot("01-accueil")
+    tap('#tab-profile'); ok("Mes 4 préférés" in T() and "Trophées" in T() and "objet" in T() and "Copies de sécurité" not in T(), "profil : sans les réglages"); shot("02-profil"); tap('#app [data-act="hubGo"][data-v="settings"]'); ok("Copies de sécurité" in T() and "Mes 4 préférés" not in T(), "réglages à part, derrière l'engrenage")
     tap('nav [data-v="collection"]')
 
     print("+ : deux portes, recherche partout, à la chaîne")
@@ -159,7 +159,7 @@ with sync_playwright() as p:
 
     print("Panne, export, films intacts"); DOWN["games"] = True
     tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); page.fill("#q", "zelda"); w(900); ok("pas encore branchée" in T("#sheet") and "à la main" in T("#sheet"), "base de jeux en panne : message clair"); close(); DOWN["games"] = False
-    tap('#app [data-act="tab"][data-v="profile"]'); tap('#app [data-act="tab"][data-v="settings"]')
+    tap('#tab-profile'); tap('#app [data-act="hubGo"][data-v="settings"]')
     with page.expect_download() as dl: tap('[data-act="export"]')
     ex = json.load(open(dl.value.path())); ok(len(ex["copies"]) == len(db()["copies"]) and any(e.get("rating") for e in ex["elements"].values()), "export : jeux, notes et vus compris"); shot("18-profil-rempli")
     w(5000); d = db(); core = lambda o: {k: v for k, v in o.items() if k not in ("coverRef", "cover")}

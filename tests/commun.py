@@ -9,7 +9,9 @@ n_ok = 0
 TYPES = ()
 def ok(c, m):
     global n_ok
-    if not c: raise SystemExit("ÉCHEC : " + m)
+    if not c:
+        if os.environ.get("SOFT"): return print("ÉCHEC :", m)   # pour tout voir d'un coup ; jamais pour valider une version
+        raise SystemExit("ÉCHEC : " + m)
     n_ok += 1; print("  ✓", m)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

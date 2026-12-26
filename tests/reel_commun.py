@@ -43,8 +43,8 @@ def objet(p, nom, photos=()):
 def liste(p, noms):
     p.click("[data-act=openAdd]"); p.wait_for_timeout(300); act(p, "manualAdd"); act(p, "addOnly", '[data-v="objects"]'); act(p, "obList"); p.fill("#olT", "\n".join(noms)); p.wait_for_timeout(1000)
 def reglages(p, quoi=None):
-    p.evaluate("document.querySelector('.hero .hbtn').click()"); p.wait_for_timeout(400)
-    if p.query_selector('#app [data-act=tab][data-v=settings]'): p.click('#app [data-act=tab][data-v=settings]'); p.wait_for_timeout(400)
+    if p.query_selector("#tab-profile"): p.click("#tab-profile"); p.wait_for_timeout(400); p.click('#app [data-act=hubGo][data-v=settings]'); p.wait_for_timeout(400)
+    else: p.evaluate("document.querySelector('.hero .hbtn').click()"); p.wait_for_timeout(400); p.click('#app [data-act=tab][data-v=settings]'); p.wait_for_timeout(400)   # avant la 1.29
     if quoi: p.click(f'#app [data-act={quoi}]'); p.wait_for_timeout(500)
 def image(i, w=900, h=1200):   # une vraie photo JPEG, différente à chaque fois
     import numpy as np, cv2; r = np.random.default_rng(i); im = np.zeros((h, w, 3), np.float32)

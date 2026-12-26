@@ -9,6 +9,16 @@ const docs = new Map();            // chemin → { fields, v (n° de version) }
 let v = 1, lent = 0, off = false, refuse = null, maxi = 1048576; const st = { reads: 0, writes: 0, deletes: 0, out: 0, byCol: {}, commits: 0, rejects: 0 };
 const T0 = Date.now(), iso = n => new Date(T0 + n).toISOString().replace("Z", "000Z"), tok = n => Buffer.from(String(n)).toString("base64");
 const listens = new Set(), sess = new Map();
+/* v1.29 : mêmes conditions que firestore.rules, récrites ici à la main (le vrai moteur de règles de Google n'est pas joignable depuis les tests). regles : "" = aucune, "1.28" = chacun chez soi, "1.29" = et les liens de partage. */
+let regles = ""; const refus = [];
+function permis(uid, quoi, p, neuf){
+  if (!regles) return true; const x = p.slice(DOCS.length).split("/"), old = docs.get(p), o = old && decF(old.fields); let ok = false;
+  if (x[0] === "users") ok = !!uid && x[1] === uid;
+  else if (x[0] === "shares" && x.length === 2 && regles === "1.29") { const n = neuf && decF(neuf), valide = d => Object.keys(d).every(k => ["uid", "v", "at", "up", "d"].includes(k)) && d.uid === uid && Number.isInteger(d.v) && typeof d.at === "number" && typeof d.up === "number" && typeof d.d === "string" && d.d.length < 800000;
+    ok = quoi === "get" ? true : quoi === "list" || !uid ? false : quoi === "delete" ? !!o && o.uid === uid : o ? o.uid === uid && valide(n) : /^[A-Za-z0-9_-]{22,40}$/.test(x[1]) && valide(n); }
+  if (!ok) refus.push([uid || "personne", quoi, p.slice(DOCS.length)]); return ok;
+}
+const qui = t => { const m = /Authorization:\s*Bearer\s+[^.\s]*\.([^.\s]+)\./i.exec(t || ""); try { return m ? JSON.parse(Buffer.from(m[1], "base64url").toString()).sub || "" : ""; } catch(e){ return ""; } };
 const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x === "boolean" ? { booleanValue: x } : typeof x === "number" ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x }) : typeof x === "string" ? { stringValue: x } : Array.isArray(x) ? { arrayValue: { values: x.map(enc) } } : { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, y]) => [k, enc(y)])) } };
 const dec = f => "nullValue" in f ? null : "booleanValue" in f ? f.booleanValue : "integerValue" in f ? Number(f.integerValue) : "doubleValue" in f ? Number(f.doubleValue) : "stringValue" in f ? f.stringValue : "arrayValue" in f ? (f.arrayValue.values || []).map(dec) : "mapValue" in f ? decF(f.mapValue.fields || {}) : null;
 const decF = o => Object.fromEntries(Object.entries(o || {}).map(([k, x]) => [k, dec(x)]));
@@ -28,6 +38,7 @@ function docMsg(p, d, ids){ st.reads++; const c = colOf(p); st.byCol[c] = (st.by
 function onListen(ch, m){
   if (m.removeTarget) { ch.targets.delete(m.removeTarget); ch.send({ targetChange: { targetChangeType: "REMOVE", targetIds: [m.removeTarget] } }); return; }
   const a = m.addTarget, id = a.targetId, q = a.query && a.query.structuredQuery, t = a.documents ? { docs: a.documents.documents } : { parent: a.query.parent + "/" + q.from[0].collectionId + "/" };
+  if (t.docs ? t.docs.some(p => !permis(ch.uid, "get", p)) : !permis(ch.uid, "list", t.parent + "x")) { ch.send({ targetChange: { targetChangeType: "REMOVE", targetIds: [id], cause: { code: 7, message: "Missing or insufficient permissions." } } }); return; }
   ch.targets.set(id, t); listens.add(ch); ch.send({ targetChange: { targetChangeType: "ADD", targetIds: [id] } });
   // Reprise : Firestore renvoie tout si l'écoute est coupée depuis plus de 30 min ; ici, toujours tout (cas courant : une ouverture d'appli)
   if (t.docs) t.docs.forEach(p => { const d = docs.get(p); d ? ch.send(docMsg(p, d, [id])) : ch.send({ documentDelete: { document: p, readTime: iso(v), removedTargetIds: [id] } }); });
@@ -37,6 +48,8 @@ function onListen(ch, m){
 function tell(changed){ for (const ch of listens) { let any = false; for (const [p, d] of changed) { const ids = [...ch.targets].filter(([, t]) => hits(t, p)).map(([i]) => i); if (!ids.length) continue; any = true; ch.send(d ? docMsg(p, d, ids) : { documentDelete: { document: p, readTime: iso(v), removedTargetIds: ids } }); } if (ch.targets.size) ch.send({ targetChange: { targetChangeType: "NO_CHANGE", targetIds: [], resumeToken: tok(v), readTime: iso(v) } }); } }
 function onWrite(ch, m){
   if (!m.writes) { ch.send({ streamId: "s", streamToken: tok(0) }); return; }
+  const non = m.writes.some(w => !permis(ch.uid, w.delete ? "delete" : "write", w.update ? w.update.name : w.delete, w.update && w.update.fields));
+  if (non) { st.rejects++; ch.send({ error: { code: 403, status: "PERMISSION_DENIED", message: "Missing or insufficient permissions." } }); setTimeout(() => ch.close(), 50); return; }
   const bad = m.writes.length > 500 ? "INVALID_ARGUMENT" : m.writes.some(w => w.update && size(w.update.fields) > maxi) ? "INVALID_ARGUMENT" : refuse && m.writes.some(w => new RegExp(refuse.col).test(colOf(w.update ? w.update.name : w.delete))) ? refuse.status : null;
   if (bad) { st.rejects++; ch.send({ error: { code: { INVALID_ARGUMENT: 400, RESOURCE_EXHAUSTED: 429, PERMISSION_DENIED: 403 }[bad], status: bad, message: "refusé par le serveur de test" } }); setTimeout(() => ch.close(), 50); return; }
   v++; st.commits++; const changed = new Map();
@@ -49,16 +62,16 @@ http.createServer((req, res) => {
     const J = o => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     if (u.pathname.startsWith("/__/")) { const k = u.pathname.slice(4);
       if (k === "etat") return J({ ...st, docs: docs.size, bytes: [...docs.values()].reduce((n, d) => n + size(d.fields), 0) });
-      if (k === "mode") { const m = JSON.parse(body || "{}"); if ("off" in m) { off = m.off; if (off) for (const c of [...sess.values()]) c.close(); } if ("refuse" in m) refuse = m.refuse; if ("lent" in m) lent = m.lent; if ("maxi" in m) maxi = m.maxi; return J({ off, refuse }); }
+      if (k === "mode") { const m = JSON.parse(body || "{}"); if ("off" in m) { off = m.off; if (off) for (const c of [...sess.values()]) c.close(); } if ("refuse" in m) refuse = m.refuse; if ("lent" in m) lent = m.lent; if ("maxi" in m) maxi = m.maxi; if ("regles" in m) regles = m.regles; return J({ off, refuse }); }
       if (k === "raz") { Object.assign(st, { reads: 0, writes: 0, deletes: 0, out: 0, byCol: {}, commits: 0, rejects: 0 }); return J({}); }
-      if (k === "vide") { docs.clear(); return J({}); }
+      if (k === "refus") return J(refus.splice(0)); if (k === "vide") { docs.clear(); return J({}); }
       if (k === "docs") { const c = P.get("col"), o = {}; for (const [p, d] of docs) if (!c || colOf(p) === c) o[p.slice(DOCS.length)] = decF(d.fields); return J(o); }
       if (k === "pose") { v++; const ch = new Map(); for (const x of JSON.parse(body)) { const p = DOCS + x.path; if (x.data === null) { docs.delete(p); ch.set(p, null); } else { const d = { fields: enc(x.data).mapValue.fields, v }; docs.set(p, d); ch.set(p, d); } } tell(ch); return J({ n: docs.size }); } }
     const m = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel/.exec(u.pathname);
     if (m) {
       if (off) return req.socket.destroy();
       const H = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-cache, no-store" }, sid = P.get("SID");
-      if (!sid) { const ch = new Chan(m[1]); res.writeHead(200, { ...H, "X-HTTP-Session-Id": ch.g }); const t = JSON.stringify([[0, ["c", ch.sid, "", 8, 12, 30000]]]); res.end(`${t.length}\n${t}`); read(ch, body); return; }
+      if (!sid) { const ch = new Chan(m[1]); ch.uid = qui(P.get("$httpHeaders") || "") || qui(new URLSearchParams(body).get("headers") || "") || qui(decodeURIComponent(body)) || qui("Authorization: " + (req.headers.authorization || "")); res.writeHead(200, { ...H, "X-HTTP-Session-Id": ch.g }); const t = JSON.stringify([[0, ["c", ch.sid, "", 8, 12, 30000]]]); res.end(`${t.length}\n${t}`); read(ch, body); return; }
       const ch = sess.get(sid); if (!ch) { res.writeHead(400, H); return res.end("Unknown SID"); }
       if (P.get("TYPE") === "terminate") { ch.close(); res.writeHead(200, H); return res.end(); }
       if (req.method === "GET") { if (ch.back) ch.back.end(); res.writeHead(200, H); ch.back = res; ch.once = P.get("CI") === "1"; ch.sentNow = 0; ch.ack(Number(P.get("AID") || 0)); ch.q = [...ch.sent, ...ch.q]; ch.sent = [];   /* pas encore reçus par l'appli : renvoyés, comme le vrai serveur */ res.on("close", () => { if (ch.back === res) ch.back = null; }); ch.flush(); return; }

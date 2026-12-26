@@ -101,6 +101,6 @@ with sync_playwright() as p:
 
     print("Petit iPhone"); page = session(br, cp(BASE), 320, 568); w(800); tap(".gshelf .c3")
     ok(page.evaluate("() => { const s = document.querySelector('#sheet').getBoundingClientRect(); return [...document.querySelectorAll('#sheet .starw, #sheet .ic')].every(b => { const r = b.getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; }); }"), "les étoiles tiennent dans la fiche"); close()
-    ok(page.evaluate("() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.brand')); return r.getBoundingClientRect().left >= document.querySelector('.hbtn.l2').getBoundingClientRect().right; }"), "le titre ne touche plus la cloche")
+    ok(page.evaluate("() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.universe')); const t = r.getBoundingClientRect(), a = document.querySelector('.hbtn.left').getBoundingClientRect(), b = document.querySelector('.hbtn:not(.left)').getBoundingClientRect(); return t.left >= a.right && t.right <= b.left; }"), "le titre ne touche aucun bouton")
     br.close()
 print(f"\nTOUT EST BON : {n_ok} vérifications")

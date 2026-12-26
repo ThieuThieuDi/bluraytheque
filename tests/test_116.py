@@ -40,7 +40,7 @@ with sync_playwright() as p:
     tap('[data-act="toggleSearch"]'); w(200); page.fill("#cq", "dracau"); w(300); ok("Dracaufeu" in tx("#cbody"), "recherche dans mes cartes"); page.fill("#cq", "mewtwo rare"); w(300); ok("Tu ne l'as pas" in tx("#cbody"), "carte que je n'ai pas"); page.fill("#cq", ""); tap('[data-act="toggleSearch"]'); w(200)
     tap('[data-act="view"][data-v="cards"]'); w(300); ok(page.locator("#cbody .card").count() == 5, "vue Cartes : les 5 miennes, pas les souhaits"); tap('[data-act="view"][data-v="shelf"]'); w(200)
     tap('#tab-wish'); w(400); ok("Pikachu" in tx("#app"), "souhaits : la carte y est"); shot("9_souhaits")
-    tap('[data-act="tab"][data-v="profile"]'); w(500); ok("5 cartes" in tx("#app"), "profil : mes cartes comptées"); shot("10_profil")
+    tap('#tab-profile'); w(500); ok("5 cartes" in tx("#app"), "profil : mes cartes comptées"); shot("10_profil")
     # rien d'autre n'a bougé
     d = db(); ok(all(d[c].get(i) is not None for c in ("elements", "editions", "copies") for i in avant[c]) and all(i in d["series"] for i in avant["series"]), "films, jeux et livres intacts")
     # export, import, copie

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     def choose(sel):
         with page.expect_file_chooser() as fc: page.locator(sel).first.click()
         fc.value.set_files("/tmp/q.jpg"); page.wait_for_selector("#crop img"); w(400)
-    print("Bannière"); w(8000); tap('#app [data-act="tab"][data-v="profile"]'); tap(".pedit"); page.fill("#meBio", "Steelbooks"); choose('[data-act="mePhoto"][data-v="banner"]')
+    print("Bannière"); w(8000); tap('#tab-profile'); tap(".pedit"); page.fill("#meBio", "Steelbooks"); choose('[data-act="mePhoto"][data-v="banner"]')
     ok(not db()["covers"].get("me_banner"), "rien n'est changé tant que je n'ai pas validé"); b = page.locator("#crop").bounding_box(); ok(abs(b["width"] / b["height"] - 5 / 3) < .02, "cadre de la même forme que la bannière affichée"); cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
     page.screenshot(path="/tmp/v112/c1.png"); page.mouse.move(cx, cy); page.mouse.down(); page.mouse.move(cx, cy + 600, steps=12); page.mouse.up(); w(200); tap('[data-act="cropOk"]', 700); im = pic("banner")
     ok(im.size == (1200, 720) and near(im.getpixel((100, 600)), (220, 0, 0)) and near(im.getpixel((1100, 600)), (0, 200, 0)), "glisser vers le bas : le haut de l'image est gardé, sans bord vide")
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     print("Photo"); tap(".pav"); choose('[data-act="mePhoto"][data-v="avatar"]'); page.screenshot(path="/tmp/v112/c3.png"); tap('[data-act="cropOk"]', 700); im = pic("avatar"); ok(im.size == (480, 480) and near(im.getpixel((20, 20)), (220, 0, 0)) and near(im.getpixel((460, 460)), (230, 220, 0)), "photo carrée, centrée"); d = db()["covers"]; ok(all(len(json.dumps(d["me_" + k])) < 1000000 for k in ("avatar", "banner")), "taille acceptée par la base en ligne"); page.screenshot(path="/tmp/v112/c4.png"); close()
     print("Image de la v1.11 (sans original)"); page.evaluate("(() => { const c = window.__FAKEDB.covers.me_avatar; delete c.o; delete c.c; })()"); tap(".pav"); tap('[data-act="meCrop"][data-v="avatar"]', 600); ok(page.locator("#crop img").count() == 1, "elle s'ajuste aussi"); close()
     print("Trophées"); t = db()["meta"]["profile"].get("tro"); ok(t and t["Collectionneur"] == 1, f"paliers déjà atteints enregistrés sans annonce {t}"); ok("on" not in page.get_attribute("#won", "class").split(), "pas de fausse annonce à l'ouverture")
-    n = page.locator(".mybad button").count(); ok(n == len([1 for v in t.values() if v]) and n > 0, f"badges gagnés sous mon nom ({n})"); tap(".mybad button"); ok(page.locator("#sheet .tiers > div").count() == 4 and "Platine" in T("#sheet"), "toucher un badge : ses 4 paliers"); page.screenshot(path="/tmp/v112/c5.png"); close()
+    page.locator("#tab-profile").click(); w(400); tap('#app [data-act="hubGo"][data-v="trophies"]'); n = page.locator(".tgrid button:not(.l0)").count(); ok(n == len([1 for v in t.values() if v]) and n > 0, f"trophées gagnés ({n})"); tap(".tgrid button"); ok(page.locator("#sheet .tiers > div").count() == 4 and "Platine" in T("#sheet"), "toucher un badge : ses 4 paliers"); page.screenshot(path="/tmp/v112/c5.png"); close()
     tap('nav [data-v="collection"]'); lv0 = t.get("Critique", 0); cards = page.locator(".gshelf .c3"); k = 0
     while k < 12 and "on" not in page.get_attribute("#won", "class").split():
         cards.nth(k).click(); w(400); b = page.locator("#sheet .stars").bounding_box(); page.mouse.click(b["x"] + b["width"] * .75, b["y"] + 20); w(1400); page.screenshot(path="/tmp/v112/c6.png"); close(); k += 1

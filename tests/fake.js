@@ -36,6 +36,9 @@ window.__PRECIEUX_FAKE__ = () => {
       window.__BIG = Math.max(window.__BIG || 0, JSON.stringify(ops).length);
       const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
     photo: async (u, id) => (db.covers || {})[id] ? copy(db.covers[id]) : null,   // v1.28 : une image à la fois
+    /* v1.29 : liens publics. __SHARE_OFF : règles pas encore publiées. */
+    share: async (u, id, data, idx) => { if (window.__SHARE_OFF) throw Object.assign(new Error("permission-denied"), { code: "permission-denied" }); const P = window.__SHARES = window.__SHARES || {}; if (data) P[id] = copy(data); else delete P[id]; db.meta.shares = copy(idx); emit("meta"); },
+    publicDoc: async id => (window.__SHARES || {})[id] ? copy(window.__SHARES[id]) : null, canShare: async () => !window.__SHARE_OFF,
     serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null
   };
 };
