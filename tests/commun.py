@@ -44,6 +44,7 @@ def session(br, db, w=390, h=844, avant=None):
     page.route("https://api.themoviedb.org/**", tmdb); page.route("https://image.tmdb.org/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG, headers=CORS)); page.route("https://precieux-relais.mdieudegard64.workers.dev/**", relais)
     page.route("https://musicbrainz.org/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}", headers=CORS)); page.route("https://coverartarchive.org/**", lambda r: r.fulfill(status=404, body="", headers=CORS))   # v1.24 : remplacés dans musique_commun.py
     page.route(re.compile(r"bluraytheque[@/]lego/"), lambda r: r.fulfill(status=404, body="", headers=CORS))   # v1.25 : le vrai catalogue de sets ne doit pas entrer dans les autres tests
+    page.route(re.compile(r"bluraytheque[@/]figurines/"), lambda r: r.fulfill(status=404, body="", headers=CORS))   # v1.26 : pareil pour les figurines
     page.add_init_script(FAKE); page.add_init_script("{const o=window.__PRECIEUX_FAKE__;window.__PRECIEUX_FAKE__=()=>{const a=o();Object.assign(window.__FAKEDB,%s);return a}}" % json.dumps(db))
     if avant: avant(page)
     page.goto(f"http://127.0.0.1:{PORT}/index.html"); page.wait_for_selector("#app .hero"); return page
