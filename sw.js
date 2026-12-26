@@ -1,5 +1,5 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.26";
+const SHELL = "pr-shell-v1.27";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1", LIMG = "pr-lego-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c, max = 3000) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - max))) await c.delete(r); }
@@ -46,8 +46,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // v1.25 : catalogue des sets LEGO, v1.26 : catalogue des figurines — la copie du téléphone d'abord (ils changent une ou deux fois par semaine), renouvelée en arrière-plan après un jour. « reload » : copie ignorée (abîmée).
-  const cata = (url.hostname === "cdn.jsdelivr.net" || url.hostname === "raw.githubusercontent.com") && /\/bluraytheque[@/](lego|figurines)\/(.*)$/.exec(url.pathname);
+  // v1.25 : catalogue des sets LEGO, v1.26 : catalogue des figurines, v1.27 : listes d'objets — la copie du téléphone d'abord (ils changent une ou deux fois par semaine), renouvelée en arrière-plan après un jour. « reload » : copie ignorée (abîmée).
+  const cata = (url.hostname === "cdn.jsdelivr.net" || url.hostname === "raw.githubusercontent.com") && /\/bluraytheque[@/](lego|figurines|objets)\/(.*)$/.exec(url.pathname);
   if (cata) {
     e.respondWith(caches.open(CARDS).then(async c => {
       const key = `/cartes/${cata[1]}/${cata[2]}`, hit = await c.match(key);

@@ -2,7 +2,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); os.environ.setdefault("PORT", "8776")
 from commun import *
 import commun
-N = json.load(open(ROOT + "/demo.json")); ok("profile" not in N and not N["covers"] and "@" not in json.dumps(N), "démo : ni photo, ni phrase, ni adresse")
+N = json.load(open(ROOT + "/demo.json")); ok("profile" not in N and all(i.startswith("vdemo") for i in N["covers"]) and "@" not in json.dumps({**N, "covers": 0}), "démo : ni photo à moi (six images dessinées, depuis la 1.27), ni phrase, ni adresse")
 DB = {k: N[k] for k in ("series", "elements", "editions", "copies", "covers")}
 with sync_playwright() as p:
     br = p.chromium.launch(); page = session(br, DB); w = page.wait_for_timeout; db = lambda: page.evaluate("JSON.parse(JSON.stringify(window.__FAKEDB))"); T = lambda s="#app": page.eval_on_selector(s, "e => e.textContent")

@@ -119,7 +119,7 @@ with sync_playwright() as p:
     scan("0711719506133"); ok("Tu l'as déjà" in T("#sheet") and "God of War" in T("#sheet"), "titre d'annonce nettoyé, et jeu déjà possédé signalé"); tap('[data-act="scanAdd"]')
     scan("5026555423045"); ok("Red Dead Redemption" in T("#sheet") and page.locator("#gscanQ").count() == 0 and page.locator('#sheet [data-act="gScanChange"]').count() == 1, "titre d'annonce nettoyé : Red Dead Redemption choisi tout seul")
     ok(page.locator('#sheet [data-act="scanWish"]').count() == 1, "pas encore à moi : le cœur est proposé"); tap('[data-act="scanWish"]', 900); ok(game(10) and game(10)["wish"] and page.locator("#scanCode").count() == 1, "scanné en magasin → souhait, et le scanner se rouvre")
-    scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 6, "code inconnu : je peux dire film, jeu vidéo, jeu de société, musique, LEGO ou figurine"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
+    scan("4006381333931"); ok(page.locator('#sheet [data-act="scanUni"]').count() == 7, "code inconnu : je peux dire film, jeu vidéo, jeu de société, musique, LEGO, figurine ou autre objet"); tap('[data-act="scanUni"][data-v="films"]'); ok("Le film ou la série" in T("#sheet") or page.locator("#scanQ").count() == 1, "bascule vers film"); close()
 
     print("Fiche : on coche directement")
     tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); shot("09-etagere-jeux")

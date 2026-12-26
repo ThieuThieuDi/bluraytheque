@@ -1,0 +1,148 @@
+{
+ "_": "Vraies réponses de l'agent de codes-barres (relais 1.9), relevées le 26 déc. 2026 depuis la démo. Codes lus sur des pages de marchands.",
+ "codes": {
+  "5056577747812": {
+   "found": true,
+   "query": "Disney: Paladone - Toy Story - Lotso Shaped Mug",
+   "format": "",
+   "box": "standard",
+   "publisher": "Paladone",
+   "year": null,
+   "src": "ebay",
+   "ean": "5056577747812",
+   "titles": [
+    "Gadget - Disney: Paladone - Toy Story - Lotso Shaped Mug -F- Paladone",
+    "Paladone Bol à goûter en céramique Minecraft Creeper avec support pour téléphone",
+    "Gadget - Disney: Paladone - Toy Story - Lotso Shaped Mug -F- Paladone",
+    "Toy Story Shaped Mug Lotso",
+    "Paladone Toy Story Mug sagomata Lotso 330 ml"
+   ]
+  },
+  "5055964700980": {
+   "found": true,
+   "query": "SUPER MARIO BROS MUG THERMOREACTIF HEAT CHANGE 300 ML PALADONE",
+   "format": "",
+   "box": "standard",
+   "publisher": "5055964700980",
+   "year": null,
+   "src": "ebay",
+   "ean": "5055964700980",
+   "titles": [
+    "SUPER MARIO BROS. – MUG THERMOREACTIF / HEAT CHANGE – 300 ML – PALADONE",
+    "Mug Super Mario Bros. Heat Change Tasse Thermosensible PALADONE PRODUCTS"
+   ]
+  },
+  "5056577741452": {
+   "found": true,
+   "query": "PALADONE Mug céramique BARBIE 400 ML",
+   "format": "",
+   "box": "standard",
+   "publisher": "PALADONE PRODUCTS",
+   "year": null,
+   "src": "ebay",
+   "ean": "5056577741452",
+   "titles": [
+    "Tasse Barbie Classique Paladone Produits",
+    "PALADONE Mug en céramique BARBIE 400 ML",
+    "Barbie mug 400ml",
+    "PALADONE Mug en céramique BARBIE 400 ML"
+   ]
+  },
+  "5055964711153": {
+   "found": true,
+   "query": "Paladone R2 D2 Travel Mug Star Wars Stainless Flask 450ml 15oz",
+   "format": "",
+   "box": "standard",
+   "publisher": "Paladone",
+   "year": null,
+   "src": "ebay",
+   "ean": "5055964711153",
+   "titles": [
+    "Paladone R2-D2 Travel Mug Star Wars Stainless Steel Flask 450ml 15oz"
+   ]
+  },
+  "5056577774559": {
+   "found": true,
+   "query": "Paladone Tasse Super Mario Bloc avec relief 400 ml – Tasse en cér",
+   "format": "",
+   "box": "standard",
+   "publisher": "Paladone",
+   "year": null,
+   "src": "ebay",
+   "ean": "5056577774559",
+   "titles": [
+    "Super Mario - Mug Embossé 400 ml - Paladone",
+    "Paladone Tasse Super Mario Bloc avec relief 400 ml – Tasse en céramique avec des",
+    "Paladone Super Mario Mug in rilievo"
+   ]
+  },
+  "3701405808549": {
+   "found": true,
+   "query": "Peluche Pokémon Pikachu",
+   "format": "",
+   "box": "standard",
+   "publisher": "Jazwares",
+   "year": null,
+   "src": "ebay",
+   "ean": "3701405808549",
+   "titles": [
+    "Peluche Pokémon Pikachu",
+    "Pokémon peluche Pikachu officielle 30cm",
+    "Peluche Pokémon Pikachu"
+   ]
+  },
+  "3701405819828": {
+   "found": false,
+   "query": "",
+   "format": "",
+   "box": "",
+   "publisher": "",
+   "year": null,
+   "src": "ebay",
+   "ean": "3701405819828",
+   "titles": []
+  },
+  "0812370010547": {
+   "found": true,
+   "query": "Noble NN0001 - Harry Potter",
+   "format": "",
+   "box": "standard",
+   "publisher": "Noble Collection",
+   "year": null,
+   "src": "ebay",
+   "ean": "0812370010547",
+   "titles": [
+    "Baguette / Official Collector’s Wand - Harry Potter - The Noble Collection",
+    "Gadget - Noble NN0001 - Harry Potter (Bacchetta Magica In Blister) -F- Noble Col",
+    "Baguette Harry Potter dans Une boîte à fenêtre Standard - Baguette du Monde",
+    "Harry Potter Baguette Magique Réplique NOBLE COLLECTIONS"
+   ]
+  },
+  "0849421011598": {
+   "found": true,
+   "query": "Harry Potter Réplique Baguette Magique Luna Lovegood Collectible Cosplay",
+   "format": "",
+   "box": "standard",
+   "publisher": "Harry Potter",
+   "year": null,
+   "src": "ebay",
+   "ean": "0849421011598",
+   "titles": [
+    "Harry Potter Réplique De Baguette Magique Luna Lovegood Collectible Cosplay"
+   ]
+  },
+  "5055964703288": {
+   "found": true,
+   "query": "Pannello Forato con 350 lettere",
+   "format": "",
+   "box": "standard",
+   "publisher": "",
+   "year": null,
+   "src": "ebay",
+   "ean": "5055964703288",
+   "titles": [
+    "Pannello Forato con 350 lettere"
+   ]
+  }
+ }
+}
