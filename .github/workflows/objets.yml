@@ -18,7 +18,6 @@ jobs:
       - name: Reprend l'ancienne copie
         run: git clone -q --depth 1 -b objets "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git out/brut || mkdir -p out
       - run: node tests/objets_robot_test.mjs && node robot-objets/objets.mjs
-        env: { BRUT: "1" }
       - name: Range la copie
         run: |
           cd out && git init -q -b objets && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
