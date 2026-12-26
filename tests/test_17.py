@@ -1,10 +1,10 @@
 """Précieux 1.7 (étape 2b : sagas intelligentes, filmographies) — tests obligatoires avant mise en ligne.
 (1) vrai démarrage · (2) parcours complet avec base et TMDB simulés · (3) mode démo.
 À lancer avec test_15.py (régression des versions 1.5 / 1.6)."""
-import json, re, sys, threading, http.server, functools, base64, urllib.parse, zlib
+import json, os, re, sys, threading, http.server, functools, base64, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
 
-ROOT = "/home/claude/bluraytheque"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8766
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 # Base simulée de la v1.6 + une saga automatique (TMDB 119) qui contient déjà fl1 et a « oublié » fl2 (retiré par l'utilisateur)
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     ok("Ta collection" in page.inner_text("body") and page.query_selector("#loginForm"), "écran de connexion affiché")
     ok(not missing, f"aucun fichier manquant {missing}")
     ok(not errors, f"aucune erreur JavaScript {errors}")
-    ok('import("./fb-10.14.1.js"' in open(ROOT + "/index.html").read(), "l'import pointe vers ./fb-10.14.1.js")
+    ok('import("./fb-10.14.1-2.js"' in open(ROOT + "/index.html").read(), "l'import pointe vers ./fb-10.14.1-2.js")
     ctx.close()
 
     # ---------- (2) Parcours complet ----------

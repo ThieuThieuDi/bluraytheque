@@ -1,11 +1,11 @@
 """Précieux 1.6 (agent de recherche par code-barres) + 1.5 (coffrets et séries) — tests obligatoires avant mise en ligne."""
-import json, re, sys, threading, http.server, functools, base64, urllib.parse
+import json, os, re, sys, threading, http.server, functools, base64, urllib.parse
 from playwright.sync_api import sync_playwright
 
-ROOT = "/home/claude/bluraytheque"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8765
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
-FAKE = open("/home/claude/bluraytheque/tests/fake.js").read()
+FAKE = open(ROOT + "/tests/fake.js").read()
 ok_count = 0
 def ok(cond, msg):
     global ok_count
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     ok("Ta collection" in txt and page.query_selector("#loginForm"), "écran de connexion affiché")
     ok(not missing, f"aucun fichier manquant {missing}")
     ok(not errors, f"aucune erreur JavaScript {errors}")
-    ok('import("./fb-10.14.1.js"' in open(ROOT + "/index.html").read(), "l'import pointe vers ./fb-10.14.1.js")
+    ok('import("./fb-10.14.1-2.js"' in open(ROOT + "/index.html").read(), "l'import pointe vers ./fb-10.14.1-2.js")
     ctx.close()
 
     # ---------- (2) Parcours complet avec la base simulée ----------
@@ -201,7 +201,7 @@ with sync_playwright() as p:
 
     # --- Scanner : série inconnue, saison 2, partagée avec « s » ---
     act("close"); act("openAdd"); act("scanAdd"); page.fill("#scanCode", "4006381333931"); act("scanCodeOk"); page.wait_for_timeout(900)
-    ok("Nouvel objet" in sheet() and "Code inconnu" in sheet(), "code inconnu → Nouvel objet")
+    ok("Nouveau film ou série" in sheet() and "Code inconnu" in sheet(), "code inconnu → Nouveau film ou série")
     page.fill("#scanQ", "breaking"); page.wait_for_timeout(900); act("scanPick", id="1396"); page.wait_for_timeout(900)
     ok("Saisons dans ce boîtier" in sheet(), "série choisie → saisons proposées")
     act("scanSeason", v="2"); act("scanFmt", v="dvd"); act("scanSubmit"); page.wait_for_timeout(1500)

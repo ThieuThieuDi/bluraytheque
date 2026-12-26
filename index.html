@@ -667,7 +667,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.28";
+const VERSION = "1.28.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1210,7 +1210,7 @@ async function afterServer(){
   if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now(), v1231: Date.now(), v124: Date.now(), v125: Date.now(), v126: Date.now(), v127: Date.now(), v128: Date.now() }); } catch(e){ console.error(e); } }
   // v1.28 : une seule copie pour toutes les versions sautées. Avant, une par version : ouvrir l'appli après cinq mises à jour effaçait les anciennes copies.
   const late = ["v1231", "v124", "v125", "v126", "v127", "v128"].filter(k => !settings()[k]);
-  if (!DEMO && hasAny() && late.length) { try { await makeBackup("Avant Précieux " + VERSION); await saveSettings(Object.fromEntries(late.map(k => [k, Date.now()]))); } catch(e){ console.error(e); } }
+  if (!DEMO && hasAny() && late.length) { try { await makeBackup("Avant Précieux 1.28"); await saveSettings(Object.fromEntries(late.map(k => [k, Date.now()]))); } catch(e){ console.error(e); } }
   sweepBank();
   if (musicEls().length) mSoon(4000);
   if (legoEls().length || uni() === "lego") { legoCat().catch(() => {}); lgSoon(3000); }
@@ -1412,7 +1412,7 @@ async function startCamera(){
   const live = cam.stream && cam.stream.getTracks().some(t => t.readyState === "live");
   if (!live) try {
     cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-  } catch(e){ if (msg) msg.textContent = "Caméra indisponible : photo ou code en dessous."; return; }
+  } catch(e){ if (msg && !msg.classList.contains("chainm")) msg.textContent = "Caméra indisponible : photo ou code en dessous."; return; }
   if (!$("#scanVideo")) return stopCamera();
   v.srcObject = cam.stream; try { await v.play(); } catch(e){}
   const auto = ui.scan && ui.scan.mode.for === "add"; if (auto) { vue.done.clear(); vue.n = 0; loadVue().then(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = SCANMSG; delete m.dataset.wait; } }).catch(() => { const m = $("#scanMsg"); if (m && m.dataset.wait) { m.textContent = "Codes-barres seulement : les cartes demandent du réseau la première fois."; delete m.dataset.wait; } }); }
@@ -1833,9 +1833,11 @@ function render(){
   $("#tab-wish").classList.toggle("on", ui.tab === "wish");
   const y = scrollY, vcl = ($(".viewchips") || {}).scrollLeft || 0;
   const active = document.activeElement;
-  if (active && active.id === "dq" && ui.tab === "deck") { $("#dbody").innerHTML = deckCells(); $("#dhead").innerHTML = deckHead(); paint.last = ""; }
-  else if (active && active.id === "cq") { const cb = $("#cbody"), back = keepScroll(cb); cb.innerHTML = bodyHtml(); paint.last = ""; back(); }
-  else paint(ui.tab === "collection" ? collectionView() : ui.tab === "wish" ? wishView() : ui.tab === "deck" ? deckView() : ui.tab === "profile" ? profileView() : settingsView());
+  /* champ de recherche actif : on ne refait que la liste, sauf si l'écran autour a changé (autre collection, autre vue, recherche fermée…) */
+  const ctx = [ui.tab, uni(), ui.view, ui.fmt, ui.box, ui.place, ui.filter, ui.searchOpen, ui.dsearch, ui.dfil, ui.deck && ui.deck.id].join("|"), same = paint.ctx === ctx, typing = active && ["cq", "dq"].includes(active.id) ? [active.id, active.selectionStart] : null; paint.ctx = ctx;
+  if (same && active && active.id === "dq" && ui.tab === "deck") { $("#dbody").innerHTML = deckCells(); $("#dhead").innerHTML = deckHead(); paint.last = ""; }
+  else if (same && active && active.id === "cq") { const cb = $("#cbody"), back = keepScroll(cb); cb.innerHTML = bodyHtml(); paint.last = ""; back(); }
+  else { paint(ui.tab === "collection" ? collectionView() : ui.tab === "wish" ? wishView() : ui.tab === "deck" ? deckView() : ui.tab === "profile" ? profileView() : settingsView()); const f = typing && $("#" + typing[0]); if (f && f !== document.activeElement) { f.focus({ preventScroll: true }); try { f.setSelectionRange(typing[1], typing[1]); } catch(e){} } }
   if (scrollY !== y) scrollTo(0, y);
   const vc = $(".viewchips"); if (vc) { vc.scrollLeft = vcl; const on = vc.querySelector(".chip.on"); if (on && (on.offsetLeft < vc.scrollLeft || on.offsetLeft + on.offsetWidth > vc.scrollLeft + vc.clientWidth - 24)) vc.scrollLeft = Math.max(0, on.offsetLeft - 40); }
   refreshSheet(true);
