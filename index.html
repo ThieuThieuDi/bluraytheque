@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
-<link rel="modulepreload" href="fb-10.14.1.js">
+<link rel="modulepreload" href="fb-10.14.1-2.js">
 <style>
 :root, [data-theme="dark"]{
   --bg:#0a0a0f; --text:#f5f3f0; --muted:rgba(245,243,240,.62); --soft:rgba(245,243,240,.78);
@@ -504,7 +504,7 @@ a.btn{color:inherit;text-decoration:none}
 .film.card{aspect-ratio:63/88;border-radius:7px;background:#221e2a}
 .film.card.missing{outline:0;background:var(--glass)}.film.card.missing img{opacity:.3}
 .cph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:8px;color:#fff;background:linear-gradient(160deg,#3b3446,#17141d);border:1px solid rgba(227,180,92,.45);border-radius:7px;overflow:hidden}
-.cph b{font-size:17px;font-weight:800;overflow-wrap:anywhere}.cph span{font-size:10px;line-height:1.2;max-height:3.6em;overflow:hidden}
+.cph b{font-size:17px;font-weight:800;overflow-wrap:anywhere}.cph .zl{font-size:12px;letter-spacing:-.01em;line-height:1.2}.cph span{font-size:10px;line-height:1.2;max-height:3.6em;overflow:hidden}
 .film.card.missing .cph{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
 .film.card .art img{position:absolute;inset:0;object-fit:cover;background:#17141d}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 9px;padding:14px 14px 0}
@@ -570,7 +570,7 @@ a.btn{color:inherit;text-decoration:none}
 .copyrow .film.sq{border-radius:8px}
 .bx .chip{max-width:100%;overflow-wrap:anywhere;min-height:40px;display:inline-flex;align-items:center;justify-content:center}.estl{margin:10px 0 -4px;color:var(--goldtext)}
 .scs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.scs label{min-width:0;display:flex;align-items:center;gap:12px;font-size:16px}.scs label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scs .field{width:112px;flex:none;text-align:right;font-weight:650}
-.lentb{position:absolute;left:6px;top:6px;padding:3px 7px;border-radius:7px;background:rgba(8,8,12,.82);color:#fff;font-size:10.5px;font-weight:700;z-index:1;pointer-events:none}.c3.bg:has(.lentb) .art{opacity:.55}
+.lentb{position:absolute;left:6px;top:6px;padding:3px 7px;border-radius:7px;background:rgba(8,8,12,.82);color:#fff;font-size:10.5px;font-weight:700;z-index:1;pointer-events:none}.c3:has(.lentb) .art{opacity:.55}
 .lentr{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge)}.lentr span{flex:1;min-width:0;overflow-wrap:anywhere}.lentr small{display:block;color:var(--muted);margin-top:2px}.lentr .pick{min-height:40px;padding:0 16px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);font-weight:650}
 .livebar{display:flex;align-items:center;gap:12px;width:calc(100% - 36px);margin:14px 18px 0;padding:11px 14px;border-radius:18px;text-align:left}.livebar .bth{flex:none}.livebar .t2{flex:1 1 0;min-width:0}.livebar .t2 b{display:block;font-size:15.5px}.livebar small{display:block;margin-top:2px;color:var(--soft);font-size:13px}.livebar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold)}.livebar>svg{flex:none;width:18px;height:18px;opacity:.6}
 .scs input::-webkit-inner-spin-button{-webkit-appearance:none}.scs input{-moz-appearance:textfield}.one1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.one1::-webkit-scrollbar{display:none}.one1 .chip{flex:none}#bnRes .k4{min-height:40px}
@@ -623,7 +623,7 @@ a.btn{color:inherit;text-decoration:none}
 /* v1.27 : objets de collection. Ma photo remplit la case ; sinon une carte dessinée. Dans la fiche, la photo entière, en grand. */
 .film.obf,.c3.ob{aspect-ratio:1}.c3.ob{border-radius:9px;background:#17141d;box-shadow:0 10px 18px -8px rgba(0,0,0,.75)}.c3.ob .art{inset:0}.c3.ob .fgph,.film.obf .fgph{top:0}.film.obf.missing{background:#17141d;filter:none;opacity:1}.film.obf.missing .fgph{opacity:.42}.film.obf.missing .own{opacity:.55;filter:none}.film.obf.more-t{aspect-ratio:1}
 .obph{padding:6% 7%!important}.obph svg{left:26%!important;top:9%!important;width:48%!important;height:48%!important;fill:none!important;stroke-width:1.300;opacity:.3!important}.obt{width:54px;height:54px}.obt .obph svg{left:16%!important;top:16%!important;width:68%!important;height:68%!important;opacity:.75!important;stroke-width:1.700}.obt .obph i{display:none}
-.c3.ob .cnt,.film.obf .cnt{left:6px;right:auto}.film.obf .mk,.c3.ob .mk{z-index:1}.film.obf:has(.mk) .fgph span,.c3.ob:has(.mk) .fgph span{visibility:hidden}.quick .c3.ob,.quick .film.obf{width:96px;flex:none}.bigcase .c3.ob{transform:none}.c3.ob:has(.lentb) .art{opacity:.5}.copyrow .film.obf{width:58px}
+.c3.ob .cnt,.film.obf .cnt{left:6px;right:auto}.film.obf .mk,.c3.ob .mk{z-index:1}.film.obf:has(.mk) .fgph span,.c3.ob:has(.mk) .fgph span{visibility:hidden}.quick .c3.ob,.quick .film.obf{width:96px;flex:none}.bigcase .c3.ob{transform:none}.copyrow .film.obf{width:58px}
 .film.obf:has(.star) .fgph b{padding-right:22%}.gitem small i,.xc small i{font-style:normal;color:var(--muted)}.oseg button{font-size:11.500px}
 .obgal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -18px 0;padding:0 18px;scrollbar-width:none}.obgal::-webkit-scrollbar{display:none}.obgal>button{position:relative;flex:none;width:100%;height:min(44vh,340px);padding:0;border-radius:22px;overflow:hidden;background:rgba(0,0,0,.35);scroll-snap-align:center}.obgal.many>button{width:88%}.obgal img{width:100%;height:100%;object-fit:contain;display:block}.obgal i{position:absolute;left:10px;bottom:10px;padding:4px 9px;border-radius:9px;background:rgba(8,8,12,.78);font-style:normal;font-size:11.500px;font-weight:650}
 .obmore{display:block;margin:6px auto 0;min-height:36px;padding:8px 10px;font-size:13px;color:var(--muted)}.obh1{text-align:center;padding-top:6px}.obh1 .film{display:block;width:168px;margin:0 auto;padding:0;text-align:left;box-shadow:0 18px 36px rgba(0,0,0,.45)}.obph1{display:inline-flex!important;width:auto!important;align-items:center;gap:8px;margin:14px auto 0!important;padding:11px 18px!important}.obph1 svg{width:19px;height:19px}.obt1{text-align:center;margin-top:12px}.obt1 .objline{overflow-wrap:anywhere}.obt1 .mine{margin-top:8px}.dotsbtn.obd{background:rgba(10,10,15,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -632,7 +632,7 @@ a.btn{color:inherit;text-decoration:none}
 .omps{display:flex;gap:9px;overflow-x:auto;margin:12px -18px 10px;padding:2px 18px;scrollbar-width:none}.omps:empty{display:none}.omps::-webkit-scrollbar{display:none}.omp{position:relative;flex:none;width:96px;height:96px;border-radius:16px;overflow:hidden;background:#17141d}.omp img{width:100%;height:100%;object-fit:cover;display:block}.omp>button{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:rgba(8,8,12,.75);font-size:13px}.omp.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--glass);border:1.500px dashed var(--edge);font-size:12.500px;color:var(--soft)}.omp.add:first-child{border-color:var(--gold);color:var(--goldtext)}.omp.add svg{width:25px;height:25px}#omX{resize:none}#omM:empty,#omMore[hidden],#obRen[hidden]{display:none}
 .obps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}.obp .im{display:block;width:100%;aspect-ratio:1;padding:0;border-radius:16px;overflow:hidden;background:#17141d}.obp img{width:100%;height:100%;object-fit:cover;display:block}.obp small{display:block;margin:7px 2px 0;font-size:12.500px;color:var(--muted)}.obp>div{display:flex;gap:6px}.obp>div button{flex:1;min-height:40px;margin-top:5px;border-radius:11px;background:var(--glass2);border:1px solid var(--edge);font-size:12.500px}.obp .ko{color:var(--red)}
 .obr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}.obr img{width:76px;height:76px;border-radius:13px;object-fit:cover;display:block;background:#17141d}.obr.join{margin-left:26px}.obr .sub{display:block;margin:0 0 2px}.obra{display:flex;justify-content:space-between;gap:8px}.obra .linkish{min-height:36px;padding:8px 2px;font-size:12.500px;text-align:left}.obra .ko{color:var(--red)}
-.doors .wide{grid-column:1/-1;padding:18px 12px 16px}.undo{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,24px);z-index:40;display:flex;align-items:center;gap:16px;max-width:calc(100vw - 36px);padding:13px 18px;border-radius:18px;background:rgba(30,28,36,.97);border:1px solid var(--edge);box-shadow:var(--shadow);font-size:15px;opacity:0;pointer-events:none;transition:.2s}.undo.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.undo b{color:var(--goldtext)}.undo.on~.toast{bottom:calc(160px + env(safe-area-inset-bottom))}
+.doors .wide{grid-column:1/-1;padding:18px 12px 16px}.undo{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,24px);z-index:40;display:flex;align-items:center;gap:16px;max-width:calc(100vw - 36px);padding:13px 18px;border-radius:18px;background:rgba(30,28,36,.97);border:1px solid var(--edge);box-shadow:var(--shadow);font-size:15px;opacity:0;pointer-events:none;transition:.2s}.undo.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.sheet.on~.undo{bottom:auto;top:calc(14px + env(safe-area-inset-top))}.undo b{color:var(--goldtext)}.undo.on~.toast{bottom:calc(160px + env(safe-area-inset-bottom))}
 .seg4:has([data-v="objects"]) button{font-size:12.500px}.seg4 button[data-v="objects"]:last-child{grid-column:1/-1}@media (max-width:360px){.oray{grid-template-columns:repeat(3,minmax(0,1fr))}.oics{grid-template-columns:repeat(6,1fr)}}
 #sheet .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .saga-head>div:first-child{min-width:0}.saga-head h2{overflow-wrap:anywhere}
@@ -667,7 +667,7 @@ a.btn{color:inherit;text-decoration:none}
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "1.27";
+const VERSION = "1.28";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -799,9 +799,9 @@ const BOX = { standard: "Standard", steelbook: "Steelbook", digibook: "Digibook"
 
 /* ---------- État ---------- */
 const S = { series: {}, elements: {}, editions: {}, copies: {}, covers: {}, meta: {}, backups: {} };
-const sync = { loaded: {}, server: {}, pend: {}, unsub: [], checked: false };
+const sync = { loaded: {}, server: {}, pend: {}, unsub: [], checked: false, out: 0, old: false, since: 0 };   // out : envois de cette ouverture pas encore reçus en ligne ; old : envois restés d'une ouverture précédente
 /* Firebase garde sur le téléphone ce qui n'est pas encore parti, et l'envoie au retour du réseau */
-const syncText = () => DEMO ? "" : Object.values(sync.pend).some(Boolean) ? (navigator.onLine ? "Envoi en cours…" : "En attente du réseau") : navigator.onLine && sync.checked ? "À jour ✓" : "Hors ligne";
+const syncText = () => DEMO ? "" : sync.out > 0 || sync.old || Object.values(sync.pend).some(Boolean) ? (navigator.onLine && Date.now() - sync.since < 10000 ? "Envoi en cours…" : "En attente du réseau") : navigator.onLine && sync.checked ? "À jour ✓" : "Hors ligne";
 ["online", "offline"].forEach(n => addEventListener(n, () => scheduleRender()));
 let api = null, user = null, phase = "loading", fatal = "";
 const ui = { tab: "collection", view: "shelf", filter: "all", q: "", searchOpen: false, sheet: null, addSaga: "", results: [], query: "",
@@ -811,7 +811,8 @@ const ui = { tab: "collection", view: "shelf", filter: "all", q: "", searchOpen:
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let uidN = 0;
+const uid = p => p + Date.now().toString(36) + (uidN = (uidN + 1) % 1296).toString(36).padStart(2, "0") + Math.random().toString(36).slice(2, 6);   // v1.28 : un compteur, pour que deux objets ajoutés dans la même milliseconde n'aient jamais le même
 const clean = o => JSON.parse(JSON.stringify(o));
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const plural = (n, w, ws) => `${n} ${n > 1 ? (ws || w + "s") : w}`;
@@ -950,12 +951,43 @@ const KINDS = { movie: "Films", tv: "Séries", anim: "Dessins animés" };
 const state = el => owned(el) ? "owned" : el.wish ? "wish" : el.noPhys ? "nophys" : "missing";
 
 /* ---------- Écriture (en ligne + copie hors ligne automatique) ---------- */
+/* v1.28 : une écriture n'est visible dans la base du téléphone qu'un court instant après. Entre les deux, une nouvelle plus ancienne peut arriver :
+   « fly » garde ce que je viens de faire, pour que l'écran ne revienne jamais en arrière (un ajout de 300 objets reculait pendant 5 s). */
+const fly = new Map(), FLY_MS = 20000;
+const same = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false; const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => Object.prototype.hasOwnProperty.call(b, x) && same(a[x], b[x])); };
+function flyOver(col){   // à chaque nouvelle : ce qui y est déjà est oublié, le reste est remis par-dessus
+  for (const [k, f] of fly) { if (f.col !== col) continue; const now = S[col][f.id];
+    if (Date.now() - f.at > FLY_MS || (f.data ? now && same(now, f.data) : !now)) fly.delete(k); else if (f.data) S[col][f.id] = f.data; else delete S[col][f.id]; }
+}
+const lastSnap = {};   // ce que la base du téléphone a dit en dernier, par famille
+function resnap(col){ if (!lastSnap[col]) return; S[col] = {}; Object.entries(lastSnap[col]).forEach(([id, d]) => S[col][id] = fit(col, { ...d, id })); flyOver(col); rev++; scheduleRender(); }   // écriture refusée : retour à ce qui est vraiment enregistré
+const cited = id => !sync.loaded.backups || Object.values(S.backups).some(b => (b.ph || []).includes(id));   // une copie de sécurité se sert de cette photo
+let bulkOps = null, undoLog = null;
+/* v1.28 : fait l'action, puis propose « Annuler ». Tout ce qu'elle a écrit ou effacé (fiche, exemplaire, édition, saga, photos) revient tel quel. */
+function withUndo(label, fn){
+  undoLog = new Map(); let L; try { fn(); } finally { L = undoLog; undoLog = null; }
+  obUndoBar(label, [...L.values()]);
+}
+const short = (t, n = 26) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t; };
+/* Plusieurs ajouts d'un coup = un seul envoi (plus rapide, et tout ou rien) */
+function bulk(fn){ if (bulkOps) return fn(); bulkOps = []; let ops; try { fn(); } finally { ops = bulkOps; bulkOps = null; } if (ops.length) send(ops); }
 function write(ops){
+  if (undoLog) ops.forEach(o => { const k = o.col + "/" + o.id, was = S[o.col][o.id]; if (undoLog.has(k) || o.col === "backups") return; undoLog.set(k, !was ? { type: "del", col: o.col, id: o.id } : o.col === "covers" ? { type: "back", id: o.id } : { type: "set", col: o.col, id: o.id, data: clean(was) }); });
   rev++; troSoon();
-  ops.forEach(o => { if (o.type === "del") delete S[o.col][o.id]; else S[o.col][o.id] = { ...o.data, id: o.id }; });
+  ops.forEach(o => { if (o.col === "covers") return o.type === "del" ? dropPhoto(o.id) : keepPhoto(o.id, o.data); if (o.type === "del") delete S[o.col][o.id]; else S[o.col][o.id] = { ...o.data, id: o.id }; });
   if (!user) return Promise.resolve();
-  const p = api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));
-  p.catch(e => { console.error(e); toast("Pas enregistré en ligne : " + (e.code || e.message)); });
+  if (bulkOps) { bulkOps.push(...ops); scheduleRender(); return Promise.resolve(); }
+  return send(ops);
+}
+function send(ops){
+  const aside = [], L = ops.filter(o => { if (o.col !== "covers") return true; if (o.type !== "del") return !String(o.data.d || "").startsWith("blob:");
+      if (!bank.bin.has(o.id)) return false;   // jamais arrivée sur cet appareil : laissée en ligne plutôt qu'effacée sans copie
+      if (cited(o.id) && (bank.bin.get(o.id).m || {}).src !== "tmdb") { aside.push(o.id); return false; } return true; }).map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }), at = Date.now(), mine = [];
+  if (aside.length) setAside(aside); if (!L.length) return Promise.resolve();
+  L.forEach(o => { if (o.col === "covers" || o.col === "backups") return; const k = o.col + "/" + o.id, f = { col: o.col, id: o.id, data: o.type === "del" ? null : o.data, at }; fly.set(k, f); mine.push([k, f]); });
+  if (!sync.out++) { sync.since = Date.now(); setTimeout(() => { if (sync.out && ui.tab === "settings") scheduleRender(); }, 10500); } const mySync = sync.gen, end = () => { if (mySync === sync.gen) { sync.out--; if (!sync.out) scheduleRender(); } };
+  const p = api.write(user.uid, L);
+  p.then(end, e => { end(); mine.forEach(([k, f]) => { if (fly.get(k) === f) fly.delete(k); }); [...new Set(mine.map(([, f]) => f.col))].forEach(resnap); console.error(e); toast("Pas enregistré en ligne : " + (e.code || e.message)); });
   scheduleRender();
   return p;
 }
@@ -1018,6 +1050,14 @@ function mend(o){
   Object.values(o.series).forEach(s => { const a = Array.isArray(s.items) ? s.items : [], n = [...new Set(a)].filter(i => E[i]); if (n.length !== a.length || !Array.isArray(s.items) || typeof s.name !== "string") { bad += Math.max(1, a.length - n.length); o.series[s.id] = { ...s, name: typeof s.name === "string" ? s.name : "Sans nom", items: n }; } });
   return bad;
 }
+/* v1.28 : à la lecture aussi. Une seule fiche abîmée (ou venue d'une autre version) empêchait toute la collection de s'afficher : une liste qui n'en est pas une est ignorée, un titre absent se voit « Sans titre ». Rien n'est réécrit en ligne. */
+const LISTES = { elements: "directors cast genres gnames gitems platforms alt al artists mgen man eans tags seenS seasons plays bcats est figs inc".split(" "), series: "items skip disc cnt want f cf opened arks".split(" "), copies: ["miss", "pics", "am"], editions: ["items", "seasons", "tracks", "man"] };
+function fit(col, d){
+  (LISTES[col] || []).forEach(k => { const v = d[k]; if (v === undefined) return; if (!Array.isArray(v)) { if (v !== null) d[k] = []; } else if (v.some(x => x === null || x === undefined)) d[k] = v.filter(x => x !== null && x !== undefined); });
+  if (col === "elements") { if (typeof d.title !== "string" || !d.title.trim()) d.title = "Sans titre"; const O = x => x && typeof x === "object"; ["plays", "figs", "artists", "seasons"].forEach(k => { if (d[k] && d[k].some(x => !O(x))) d[k] = d[k].filter(O); }); }
+  else if (col === "series") { if (typeof d.name !== "string") d.name = "Sans nom"; if (d.t !== undefined && Array.isArray(d.t) && d.t.some(x => typeof x !== "string")) d.t = []; if (d.disc && d.disc.some(x => !x || typeof x !== "object")) d.disc = d.disc.filter(x => x && typeof x === "object"); if (d.cards !== undefined && (!d.cards || typeof d.cards !== "object" || Array.isArray(d.cards))) d.cards = {}; }
+  return d;
+}
 /* Jeu de société : listes et parties toujours lisibles, sinon toute la collection refuserait de s'afficher. Renvoie la fiche réparée, ou rien si elle est bonne. */
 function mendBoard(e){
   const n = { ...e }, S_ = l => l.filter(x => typeof x === "string"), num = x => typeof x === "number" && isFinite(x);
@@ -1034,7 +1074,7 @@ function parseFile(d){
       if (c === "covers" && d[c] === undefined) { out[c] = {}; return; }   // fichiers d'avant la v1.3
       if (!d[c] || typeof d[c] !== "object" || Array.isArray(d[c])) throw new Error("structure"); out[c] = d[c]; });
     const bad = mend(out); if (!Object.keys(out.elements).length && !Object.keys(out.series).length) throw new Error("vide");
-    if (d.profile && typeof d.profile === "object" && !Array.isArray(d.profile)) out.profile = d.profile;
+    if (d.profile && typeof d.profile === "object" && !Array.isArray(d.profile)) out.profile = d.profile; if (!Array.isArray(d.photos)) out.full = true;
     return { data: out, settings: d.settings || {}, bad };
   }
   return convertOld(d);
@@ -1048,12 +1088,17 @@ function counts(data){
 const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0) - (c.boards || 0) - (c.music || 0) - (c.lego || 0) - (c.figs || 0) - (c.objs || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}${c.boards ? `, ${plural(c.boards, "jeu de société", "jeux de société")}` : ""}${c.music ? `, ${plural(c.music, "album")}` : ""}${c.lego ? `, ${plural(c.lego, "set LEGO", "sets LEGO")}` : ""}${c.figs ? `, ${plural(c.figs, "figurine")}` : ""}${c.objs ? `, ${plural(c.objs, "objet de collection", "objets de collection")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}${c.jcopies ? `, ${plural(c.jcopies, "jeu de société", "jeux de société")}` : ""}${c.mcopies ? `, ${plural(c.mcopies, "disque")}` : ""}${c.lcopies ? `, ${plural(c.lcopies, "set LEGO", "sets LEGO")}` : ""}${c.fcopies ? `, ${plural(c.fcopies, "figurine")}` : ""}${c.ocopies ? `, ${plural(c.ocopies, "objet de collection", "objets de collection")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}${c.seal ? `, ${plural(c.seal, "objet scellé", "objets scellés")}` : ""}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
 const hasAny = () => Object.keys(S.elements).length > 0 || Object.keys(S.series).length > 0;
-function snapshot(){ const o = {}; COLS.forEach(c => o[c] = clean(S[c])); return o; }
-/* light : sans les jaquettes automatiques (TMDB, IGDB), que l'appli sait retrouver seule. Mes photos et jaquettes collées y sont toujours. */
-function exportData(light){
-  const { theme, view, groupBy } = settings(), snap = snapshot();
-  if (light) snap.covers = Object.fromEntries(Object.entries(snap.covers).filter(([, v]) => v.src !== "tmdb"));
-  return { app: "precieux", version: VERSION, exported: new Date().toISOString(), ...snap, settings: { theme, view, groupBy }, ...(S.meta.profile ? { profile: clean(S.meta.profile) } : {}) };
+/* Tout sauf les images : elles sont dans la banque de photos (voir plus bas) */
+function snapshot(){ const o = {}; COLS.forEach(c => o[c] = c === "covers" ? {} : clean(S[c])); return o; }
+function exportData(){
+  const { theme, view, groupBy } = settings();
+  return { app: "precieux", version: VERSION, exported: new Date().toISOString(), ...snapshot(), settings: { theme, view, groupBy }, ...(S.meta.profile ? { profile: clean(S.meta.profile) } : {}) };
+}
+/* Fichier complet, images comprises. Assemblé par morceaux : un seul texte de 100 Mo ferait fermer l'appli sur iPhone. */
+async function exportFile(name){
+  const miss = await fetchPhotos(refPhotos(), true), d = exportData(), parts = [JSON.stringify({ ...d, covers: undefined }).slice(0, -1), ',"covers":{']; let n = 0;
+  for (const id of Object.keys(S.covers)) { const f = await fullPhoto(id).catch(() => null); if (!f) continue; parts.push(new Blob([(n++ ? "," : "") + JSON.stringify(id) + ":" + JSON.stringify({ ...f, id })])); }
+  parts.push("}}"); return { file: new File(parts, name, { type: "application/json" }), n, miss };
 }
 
 /* Remplace toute la collection (import, restauration). Une copie de sécurité est faite avant. */
@@ -1061,7 +1106,7 @@ async function replaceAll(data, why){
   if (hasAny()) await makeBackup(why || "Avant remplacement");
   const ops = [], used = new Set([...Object.values(data.copies).flatMap(c => [c.coverRef, ...(Array.isArray(c.pics) ? c.pics : [])]), ...Object.values(data.elements).map(e => e.pic)].filter(Boolean));
   COLS.forEach(c => {
-    Object.keys(S[c]).forEach(id => { if (!data[c][id] && !(c === "covers" && (used.has(id) || id.startsWith("me_") && !data.profile))) ops.push({ type: "del", col: c, id }); });   // ma photo reste si le fichier n'a pas de profil
+    Object.keys(S[c]).forEach(id => { if (!data[c][id] && !(c === "covers" && (used.has(id) || id.startsWith("me_") && !(data.profile && data.full)))) ops.push({ type: "del", col: c, id }); });   // ma photo reste si le fichier n'a pas de profil
     Object.values(data[c]).forEach(o => ops.push({ type: "set", col: c, id: o.id, data: o }));
   });
   ops.push({ type: "set", col: "meta", id: "info", data: { ...(S.meta.info || {}), transferredAt: Date.now() } });
@@ -1070,7 +1115,7 @@ async function replaceAll(data, why){
 }
 /* Vérifie en relisant depuis le serveur */
 async function verifyOnline(expected){
-  const got = {}; for (const c of COLS) got[c] = await api.serverDocs(user.uid, c);
+  const got = { covers: {} }; for (const c of COLS) if (c !== "covers") got[c] = await api.serverDocs(user.uid, c);
   const c = counts(got), e = counts(expected);
   return { ok: c.films === e.films && c.plays === e.plays && c.cards === e.cards && c.seal === e.seal && c.copies === e.copies && c.wish === e.wish && c.series === e.series && c.artists === e.artists && c.objs === e.objs && c.ocopies === e.ocopies, c };
 }
@@ -1083,46 +1128,69 @@ function packs(ops, max = 6e6){
 }
 
 /* ---------- Copies de sécurité ---------- */
-const PART = 800000;
+/* v1.28 : une copie contient la liste de mes photos, pas les photos (avant : six copies = six fois toutes les photos).
+   Une photo effacée alors qu'une copie s'en sert encore est d'abord mise de côté dans « backupPhotos » (voir keepAside) ; elle n'en part qu'avec la dernière copie qui la cite. */
+const PART = 700000;
+const byteLen = t => new TextEncoder().encode(t).length;
+function slices(str){ const out = []; let i = 0; while (i < str.length) { let k = PART; while (k > 1000 && byteLen(str.slice(i, i + k)) > 950000) k = Math.floor(k * .7); if (i + k < str.length && /[\uD800-\uDBFF]/.test(str[i + k - 1])) k--; out.push(str.slice(i, i + k)); i += k; } return out.length ? out : [""]; }   // un document ne dépasse jamais 1 Mo, accents et émojis compris
+const minePhotos = () => refPhotos().filter(i => !/^me_/.test(i) && S.covers[i] && S.covers[i].src !== "tmdb");
+const meId = (k, m) => `me_${k}_${m.at || 0}`;
 async function makeBackup(label){
   let at = Date.now(); while (S.backups["b" + at]) at++;   // deux copies dans la même milliseconde : jamais l'une sur l'autre
-  const str = JSON.stringify(exportData(true)), id = "b" + at, n = Math.ceil(str.length / PART) || 1;
-  const ops = [];
-  for (let i = 0; i < n; i++) ops.push({ type: "set", col: "backupParts", id: `${id}_${i}`, data: { d: str.slice(i * PART, (i + 1) * PART) } });
-  ops.push({ type: "set", col: "backups", id, data: { at: Date.now(), label: label || "Copie de la semaine", n, counts: counts(snapshot()) } });
-  const old = Object.values(S.backups).sort((a, b) => b.at - a.at).slice(5);
+  const me = {}, extra = []; for (const k of ["avatar", "banner"]) { const m = S.covers["me_" + k]; if (m && m.d) { me["me_" + k] = meId(k, m); if (!Object.values(S.backups).some(b => (b.ph || []).includes(me["me_" + k]))) extra.push({ type: "set", col: "backupPhotos", id: me["me_" + k], data: await fullPhoto("me_" + k) }); } }   // ma photo de profil change sans changer de nom : gardée à part, une seule fois
+  const ph = minePhotos(), strs = slices(JSON.stringify({ ...exportData(), photos: ph, me })), id = "b" + at, all = [...ph, ...Object.values(me)];
+  const ops = [...extra, ...strs.map((d, i) => ({ type: "set", col: "backupParts", id: `${id}_${i}`, data: { d } })), { type: "set", col: "backups", id, data: { at: Date.now(), label: label || "Copie de la semaine", n: strs.length, counts: counts(snapshot()), ph: all } }];
+  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at), old = bks.slice(5), kept = new Set([...all, ...refPhotos(), ...bks.slice(0, 5).flatMap(b => b.ph || [])]);
   old.forEach(b => { ops.push({ type: "del", col: "backups", id: b.id }); for (let i = 0; i < (b.n || 1); i++) ops.push({ type: "del", col: "backupParts", id: `${b.id}_${i}` }); });
-  await api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }));   // les morceaux d'abord, la copie n'est listée qu'une fois complète, les anciennes partent en dernier
+  [...new Set(old.flatMap(b => b.ph || []))].filter(i => !kept.has(i)).forEach(i => ops.push({ type: "del", col: "backupPhotos", id: i }));   // plus aucune copie ne cite cette photo effacée
+  await api.write(user.uid, ops.map(o => o.type === "del" ? o : { ...o, data: clean({ ...o.data, id: o.id }) }), true);   // dans l'ordre, un paquet après l'autre : la copie n'est listée qu'une fois complète, les anciennes partent en dernier
   ops.filter(o => o.col === "backups").forEach(o => { if (o.type === "del") delete S.backups[o.id]; else S.backups[o.id] = { ...o.data, id: o.id }; });
   await saveSettings({ lastBackup: Date.now() });
 }
+/* Relit une copie. Les photos encore chez moi ne sont pas rechargées ; les autres reviennent de « backupPhotos » (ou de « covers » si cet appareil ne les a jamais vues). */
 async function restoreBackup(id){
   const b = S.backups[id]; if (!b) return;
   let str = ""; for (let i = 0; i < (b.n || 1); i++){ const p = await api.serverDoc(user.uid, "backupParts", `${id}_${i}`); if (!p) throw new Error("partie manquante"); str += p.d; }
-  return parseFile(JSON.parse(str)).data;
+  return backPhotos(JSON.parse(str));
 }
+const backText = d => d.lost ? `Copie restaurée, mais ${plural(d.lost, "photo introuvable", "photos introuvables")}` : "Copie restaurée ✓";   // jamais perdue en silence
+async function backPhotos(raw){
+  const data = parseFile(raw).data; let lost = 0; const get = async (col, i) => { const d = await api.serverDoc(user.uid, col, i); return d && d.d ? d : null; };
+  if (Array.isArray(raw.photos)) {
+    const known = new Set(raw.photos), want = raw.photos.filter(i => typeof i === "string" && !data.covers[i] && !(S.covers[i] && S.covers[i].d));
+    await pool(want, 4, async i => { const d = await get("backupPhotos", i) || await get("covers", i); if (d) data.covers[i] = { ...d, id: i }; else lost++; });
+    for (const [k, v] of Object.entries(raw.me && typeof raw.me === "object" ? raw.me : {})) { const m = S.covers[k]; if (m && m.d && meId(k.slice(3), m) === v) continue; const d = await get("backupPhotos", v); if (d) data.covers[k] = { ...d, id: k }; }
+    // Une affiche automatique effacée depuis : l'appli la retrouvera seule
+    Object.values(data.copies).forEach(c => { if (c.coverRef && !known.has(c.coverRef) && !data.covers[c.coverRef] && !S.covers[c.coverRef]) data.copies[c.id] = { ...c, coverRef: null }; });
+  }
+  data.lost = lost; return data;
+}
+/* Copie du jour sur le téléphone, sans les images, pour ce compte seulement */
 function localDailyCopy(){
-  if (DEMO) return;
-  if (!hasAny()) return;
-  const b = local.get("backup"); if (b && Date.now() - b.at < 864e5) return;
-  const d = exportData(true); if (!local.set("backup", { at: Date.now(), data: d })) local.set("backup", { at: Date.now(), data: { ...d, covers: {} } });   // plus de place : sans aucune image
+  if (DEMO || !hasAny()) return;
+  const b = local.get("backup"); if (b && b.uid === user.uid && Date.now() - b.at < 864e5) return;
+  local.set("backup", { at: Date.now(), uid: user.uid, data: { ...exportData(), photos: minePhotos() } });
 }
 
 /* ---------- Synchronisation ---------- */
 function startSync(uidv){
-  stopSync();
-  [...COLS, "meta", "backups"].forEach(col => {   // covers inclus
+  stopSync(); const gen = sync.gen; openBank(uidv).then(() => { if (gen !== sync.gen) return; sync.loaded.covers = sync.server.covers = true; rev++; bootCheck(); askPhotos(); scheduleRender(); });
+  if (api.waitPending) { sync.old = true; api.waitPending().then(() => { if (gen === sync.gen) { sync.old = false; scheduleRender(); } }, () => {}); }
+  [...COLS.filter(c => c !== "covers"), "meta", "backups"].forEach(col => {   // v1.28 : les photos ne sont plus toutes retéléchargées à chaque ouverture, voir « Banque de photos »
     sync.unsub.push(api.listen(uidv, col, (docs, fromCache, err, pend) => {
       if (err){ console.error(err); if (err.code === "permission-denied") { fatal = "Accès refusé par la base en ligne (règles Firestore)."; render(); } return; }
-      S[col] = {}; Object.entries(docs).forEach(([id, d]) => S[col][id] = { ...d, id }); rev++; sync.pend[col] = !!pend;
+      lastSnap[col] = docs; S[col] = {}; Object.entries(docs).forEach(([id, d]) => S[col][id] = fit(col, { ...d, id })); flyOver(col); rev++; sync.pend[col] = !!pend;
       sync.loaded[col] = true; if (!fromCache) sync.server[col] = true;
-      if (phase === "loading" && [...COLS, "meta"].every(c => sync.loaded[c])) { phase = "app"; applyTheme(); }
-      if (!sync.checked && [...COLS, "meta"].every(c => sync.server[c])) { sync.checked = true; afterServer(); }
+      bootCheck(); if (sync.loaded.covers && ["copies", "elements", "series"].includes(col)) askPhotos();
       scheduleRender();
     }));
   });
 }
-function stopSync(){ rev++; troOn = false; sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.pend = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
+function bootCheck(){
+  if (phase === "loading" && [...COLS, "meta"].every(c => sync.loaded[c])) { phase = "app"; applyTheme(); }
+  if (!sync.checked && [...COLS, "meta", "backups"].every(c => sync.server[c])) { sync.checked = true; afterServer(); }   // v1.28 : la liste des copies aussi, sinon la plus ancienne n'était pas retirée
+}
+function stopSync(){ rev++; troOn = false; sync.gen = (sync.gen || 0) + 1; sync.out = 0; sync.old = false; fly.clear(); closeBank(); Object.keys(lastSnap).forEach(k => delete lastSnap[k]); sync.unsub.forEach(f => { try { f(); } catch(e){} }); sync.unsub = []; sync.loaded = {}; sync.server = {}; sync.pend = {}; sync.checked = false; COLS.concat(["meta", "backups"]).forEach(c => S[c] = {}); }
 async function afterServer(){
   // Reprend la clé TMDB de Blu-raythèque si le compte n'en a pas encore
   if (!settings().tmdbKey){ try { const o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); if (o && o.settings && o.settings.tmdbKey) await saveSettings({ tmdbKey: o.settings.tmdbKey }); } catch(e){} }
@@ -1139,12 +1207,11 @@ async function afterServer(){
   }
   if (!DEMO && hasAny() && settings().v113 && !settings().v116) { try { await makeBackup("Avant Précieux 1.16"); await saveSettings({ v116: Date.now() }); } catch(e){ console.error(e); } }
   if (!DEMO && hasAny() && !settings().v118) { try { if (decks().length) await makeBackup("Avant Précieux 1.18"); await saveSettings({ v118: Date.now() }); refreshDecks(); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now(), v1231: Date.now(), v124: Date.now(), v125: Date.now(), v126: Date.now(), v127: Date.now() }); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && settings().v123 && !settings().v1231) { try { if (boardEls().length) await makeBackup("Avant Précieux 1.23.1"); await saveSettings({ v1231: Date.now() }); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v124) { try { await makeBackup("Avant Précieux 1.24"); await saveSettings({ v124: Date.now() }); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v125) { try { await makeBackup("Avant Précieux 1.25"); await saveSettings({ v125: Date.now() }); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v126) { try { await makeBackup("Avant Précieux 1.26"); await saveSettings({ v126: Date.now() }); } catch(e){ console.error(e); } }
-  if (!DEMO && hasAny() && !settings().v127) { try { await makeBackup("Avant Précieux 1.27"); await saveSettings({ v127: Date.now() }); } catch(e){ console.error(e); } }
+  if (!DEMO && hasAny() && !settings().v123) { try { await makeBackup("Avant Précieux 1.23"); await saveSettings({ v123: Date.now(), v1231: Date.now(), v124: Date.now(), v125: Date.now(), v126: Date.now(), v127: Date.now(), v128: Date.now() }); } catch(e){ console.error(e); } }
+  // v1.28 : une seule copie pour toutes les versions sautées. Avant, une par version : ouvrir l'appli après cinq mises à jour effaçait les anciennes copies.
+  const late = ["v1231", "v124", "v125", "v126", "v127", "v128"].filter(k => !settings()[k]);
+  if (!DEMO && hasAny() && late.length) { try { await makeBackup("Avant Précieux " + VERSION); await saveSettings(Object.fromEntries(late.map(k => [k, Date.now()]))); } catch(e){ console.error(e); } }
+  sweepBank();
   if (musicEls().length) mSoon(4000);
   if (legoEls().length || uni() === "lego") { legoCat().catch(() => {}); lgSoon(3000); }
   if (figEls().length || uni() === "figs") { figCat().catch(() => {}); fgSoon(3000); }
@@ -1154,6 +1221,87 @@ async function afterServer(){
   // v1.7.4 : sagas automatiques et modèles vérifiés dès l'ouverture (et rangement automatique de tout ce que j'ai)
   setTimeout(() => enrichGames().then(refreshAutoSagas).then(refreshGameSagas).then(sweepSagas).then(refreshBookSagas).catch(e => console.error(e)).then(() => { troOn = true; checkTrophies(); }), 1500);
 }
+
+/* ---------- Banque de photos (v1.28) ----------
+   Avant, toutes mes images étaient retéléchargées à chaque ouverture (200 photos : 21 Mo) et tenues en mémoire en texte.
+   Maintenant chaque image est demandée une seule fois par appareil, rangée sur le téléphone (IndexedDB « precieux-photos »), et l'appli n'en garde que l'adresse.
+   La vérité reste en ligne (« covers ») : la banque n'est qu'une copie, elle peut être vidée sans rien perdre.
+   S.covers[id] = { id, w, h, src, at, d } où d est une adresse utilisable dans une image. wait : pas encore arrivée (son origine est inconnue, donc jamais remplacée par une affiche). */
+const bank = { db: null, uid: "", on: false, blobs: new Map(), bin: new Map(), gone: new Map(), busy: false, again: 0, me: false };
+const isMe = id => /^me_/.test(id);
+const pool = async (list, n, fn) => { const q = [...list]; await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await fn(q.shift()); })); };
+function toBlob(d){   // texte « data:image/… » → image ; rien si ce n'en est pas une
+  try { const i = d.indexOf(","), t = (/^data:(image\/(?:jpeg|png|webp|gif|avif|svg\+xml))[;,]/.exec(d) || [])[1]; if (!t || !/;base64$/.test(d.slice(0, i))) return null; const b = atob(d.slice(i + 1)), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return new Blob([a], { type: t }); } catch(e){ return null; }
+}
+const toText = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsDataURL(b); });
+const bankKey = id => bank.uid + "/" + id;
+function bankTx(mode, fn){ return new Promise((ok, ko) => { if (!bank.db) return ok(null); let t; try { t = bank.db.transaction("p", mode); } catch(e){ return ko(e); } const r = fn(t.objectStore("p")); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ko(t.error || new Error("banque")); }); }
+async function openBank(uidv){
+  closeBank(); bank.uid = uidv; const mine = bank;
+  try {
+    if (DEMO || !window.indexedDB) throw null;   // démo : rien n'est écrit sur le téléphone
+    const db = await new Promise((ok, ko) => { const r = indexedDB.open("precieux-photos", 1), t = setTimeout(() => ko(new Error("lent")), 6000); r.onupgradeneeded = () => r.result.createObjectStore("p", { keyPath: "k" }); r.onsuccess = () => { clearTimeout(t); ok(r.result); }; r.onerror = r.onblocked = () => { clearTimeout(t); ko(r.error || new Error("bloquée")); }; });
+    if (bank !== mine || bank.uid !== uidv) return db.close();
+    bank.db = db; db.onversionchange = () => { db.close(); bank.db = null; };
+    const L = await bankTx("readonly", s => s.getAll(IDBKeyRange.bound(uidv + "/", uidv + "/\uffff"))) || [];
+    if (bank.uid !== uidv) return; L.forEach(r => { if (S.covers[r.id] && S.covers[r.id].d) return; showPhoto(r.id, r.m || {}, r.b ? r.b instanceof Blob && r.b.type ? r.b : new Blob([r.b], { type: r.t || "image/jpeg" }) : null); });
+  } catch(e){ if (e) console.warn("banque de photos indisponible, images redemandées à chaque ouverture", e); }
+  bank.on = true;
+}
+function closeBank(){ bank.blobs.forEach((b, id) => forget(id)); if (bank.db) try { bank.db.close(); } catch(e){} Object.assign(bank, { db: null, uid: "", on: false, busy: false, again: 0, me: false }); [bank.blobs, bank.bin, bank.gone].forEach(m => m.clear()); }
+const forget = id => { const u = (S.covers[id] || {}).d; if (u && u.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(u), 4000); };   // l'image encore affichée un instant ne casse pas
+function showPhoto(id, m, b){ forget(id); if (b) bank.blobs.set(id, b); S.covers[id] = { ...m, id, d: b ? URL.createObjectURL(b) : m.d || "" }; bank.gone.delete(id); }
+/* Une image rangée : montrée tout de suite, gardée sur le téléphone. Son envoi en ligne est fait par write(). */
+function keepPhoto(id, data){
+  if (typeof data.d === "string" && data.d.startsWith("blob:")) return;   // une adresse n'est pas une image (write() refuse aussi de l'envoyer)
+  const b = isMe(id) ? null : toBlob(String(data.d || "")), m = { ...data, id }; if (b) delete m.d; bank.bin.delete(id); showPhoto(id, m, b);
+  const rec = { k: bankKey(id), id, m, ...(b ? { b, t: b.type } : {}) };
+  return bankTx("readwrite", s => { s.put(rec); }).catch(async () => { if (b) { const a = await b.arrayBuffer(); await bankTx("readwrite", s => { s.put({ ...rec, b: a }); }); } }).catch(e => console.warn("photo non gardée sur le téléphone", id, e));
+}
+function dropPhoto(id){   // gardée de côté jusqu'à la fermeture, pour « Annuler » et pour les copies de sécurité
+  const c = S.covers[id]; if (c && !c.wait) bank.bin.set(id, { m: { ...c }, b: bank.blobs.get(id) || null }); forget(id); bank.blobs.delete(id); delete S.covers[id];
+  bankTx("readwrite", s => { s.delete(bankKey(id)); }).catch(() => {});
+}
+/* L'image complète, en texte, telle qu'elle est en ligne (export, copie, partage, Annuler) */
+async function fullPhoto(id){
+  const c = S.covers[id], x = c && !c.wait ? { m: c, b: bank.blobs.get(id) } : bank.bin.get(id); if (!x) return null;
+  const { id: _, ...m } = x.m; return { ...m, d: x.b ? await toText(x.b) : String(m.d || "").startsWith("blob:") ? null : m.d };
+}
+/* Toutes les images dont ma collection se sert */
+let refRev = -1, refL = [];
+function refPhotos(){
+  if (refRev === rev) return refL; const s = new Set(), here = [], add = (i, f) => { if (typeof i === "string" && i && !i.includes("/") && !s.has(i)) { s.add(i); if (f) here.push(i); } }, u = uni();
+  Object.values(S.copies).forEach(c => { const f = uniOf(S.elements[c.elementId] || {}) === u; add(c.coverRef, f); (Array.isArray(c.pics) ? c.pics : []).forEach(i => add(i, f)); }); Object.values(S.elements).forEach(e => add(e.pic, isObj(e) && u === "objects")); Object.values(S.series).forEach(x => { if (x.cards && typeof x.cards === "object") Object.values(x.cards).forEach(c => c && add(c.p, u === "cards")); });
+  const h = new Set(here); refRev = rev; return refL = [...here, ...[...s].filter(i => !h.has(i))];   // la collection affichée d'abord
+}
+/* Demande les images qui manquent, quelques-unes à la fois. Sans réseau : elles restent en attente. */
+function askPhotos(){
+  if (!bank.on || !user || !api.photo) return;
+  refPhotos().forEach(i => { if (!S.covers[i] && !bank.gone.has(i)) S.covers[i] = { id: i, src: "?", d: "", wait: 1 }; });
+  if (!bank.me) { bank.me = true; ["me_avatar", "me_banner"].forEach(i => api.photo(user.uid, i, true).then(d => { if (d && d.d && !((S.covers[i] || {}).at > d.at)) { if (!S.covers[i] || S.covers[i].at !== d.at) { keepPhoto(i, d); rev++; scheduleRender(); } } else if (!d && S.covers[i] && sync.checked && !sync.out && !sync.old) { dropPhoto(i); rev++; scheduleRender(); } }).catch(() => {})); }
+  if (!bank.busy && Object.values(S.covers).some(c => c.wait)) fetchPhotos(refPhotos());
+}
+async function fetchPhotos(ids, now){
+  const u = user && user.uid, L = ids.filter(i => S.covers[i] && S.covers[i].wait), got = []; if (!L.length || !u) return 0; let fail = 0, t = 0; bank.busy = true;
+  const show = () => { t = 0; if (!user || user.uid !== u) return; got.splice(0).forEach(([i, d]) => { if (S.covers[i] && !S.covers[i].wait) return; if (d && d.d) keepPhoto(i, d); else { delete S.covers[i]; bank.gone.set(i, (bank.gone.get(i) || 0) + 1); } }); rev++; scheduleRender(); };
+  await pool(L, 6, async i => { if (fail > 5 || !user || user.uid !== u) return; try { got.push([i, await api.photo(u, i)]); t = t || setTimeout(show, 350); } catch(e){ fail++; } });
+  clearTimeout(t); show(); bank.busy = false; if (!user || user.uid !== u) return 0;
+  const miss = ids.filter(i => S.covers[i] && S.covers[i].wait).length;
+  if (miss && !now && bank.again < 6) { bank.again++; setTimeout(() => { if (user && user.uid === u && !bank.busy) fetchPhotos(refPhotos()); }, 15000 * bank.again); }
+  // Absente en ligne : peut-être encore en route depuis un autre appareil, redemandée deux fois
+  const late = [...bank.gone].filter(([, n]) => n < 3).map(([i]) => i); if (late.length && !now) setTimeout(() => { if (user && user.uid === u) { late.forEach(i => { if (!S.covers[i]) S.covers[i] = { id: i, src: "?", d: "", wait: 1 }; }); fetchPhotos(late); } }, 30000);
+  return miss;
+}
+/* Une affiche dont l'image n'existe vraiment plus en ligne (jamais au premier doute : elle peut arriver d'un autre appareil) */
+const lostPhoto = id => (bank.gone.get(id) || 0) >= 3;
+/* Sur ce téléphone seulement : les images dont plus rien ne se sert */
+function sweepBank(){ if (!sync.checked || !bank.db) return; const r = new Set(refPhotos()), L = Object.values(S.covers).filter(c => !c.wait && !isMe(c.id) && !r.has(c.id) && Date.now() - (c.at || 0) > 7 * 864e5).map(c => c.id); if (L.length) { L.forEach(id => { forget(id); bank.blobs.delete(id); delete S.covers[id]; }); bankTx("readwrite", s => { L.forEach(id => s.delete(bankKey(id))); }).catch(() => {}); } if (hasAny() && navigator.storage && navigator.storage.persist && !local.get("persist")) navigator.storage.persist().then(ok => ok && local.set("persist", 1), () => {}); }
+/* Avant d'effacer en ligne une photo que cite une copie de sécurité : mise de côté, dans le même envoi que l'effacement */
+async function setAside(ids){
+  for (const id of ids) { const f = await fullPhoto(id).catch(() => null); if (!f || !f.d || !user || S.covers[id]) continue;   // pas sur cet appareil : on ne l'efface pas en ligne ; revenue entre-temps (Annuler) : rien à faire
+    api.write(user.uid, [{ type: "set", col: "backupPhotos", id, data: clean({ ...f, id }) }, { type: "del", col: "covers", id }]).catch(e => console.error(e)); }
+}
+addEventListener("online", () => { bank.again = 0; askPhotos(); });
 
 /* ---------- Jaquettes enregistrées dans la collection (v1.3) ----------
    L'image choisie est réduite (≈ 40-60 Ko) et rangée dans « covers » : elle ne dépend plus d'aucun site
@@ -1183,14 +1331,16 @@ function coverOps(copyId, img, src, tmdbPath){
 }
 /* En tâche de fond : recopie dans la collection les affiches encore liées à TMDB */
 let keeping = false;
+const bareCover = c => !c.coverShared && (!c.coverRef || !S.covers[c.coverRef] && lostPhoto(c.coverRef));   // pas d'image à elle (une image pas encore arrivée n'est pas une image absente)
 async function keepCovers(){
   if (keeping || !user || !navigator.onLine) return;
   keeping = true;
   // v1.10 : écrites par paquets (25 images ou 4 s), pour ne pas redessiner l'écran à chaque image
   let got = [], last = Date.now();
-  const flush = async () => { last = Date.now(); const ops = got.flatMap(g => S.copies[g[0]] && !S.covers[S.copies[g[0]].coverRef] && !S.copies[g[0]].coverShared ? coverOps(...g) : []); got = []; if (ops.length) await write(ops).catch(() => {}); };
+  const flush = async () => { last = Date.now(); const ops = got.flatMap(g => S.copies[g[0]] && bareCover(S.copies[g[0]]) ? coverOps(...g) : []); got = []; if (ops.length) await write(ops).catch(() => {}); };
   const keep = async (...a) => { got.push(a); if (got.length >= 25 || Date.now() - last > 4000) await flush(); };
-  for (const c of Object.values(S.copies).filter(x => !(x.coverRef && S.covers[x.coverRef]) && !x.coverShared)){
+  let bad = 0;
+  for (const c of Object.values(S.copies).filter(bareCover)){
     const g = S.elements[c.elementId]; if (isLego(g)) continue;   // affichée depuis Rebrickable et gardée par le téléphone, jamais recopiée dans la collection
     if (isGame(g)) {   // image d'IGDB, recopiée en passant par le relais (src « tmdb » = image automatique, remplaçable)
       if (g.gcover) try { await keep(c.id, await toJpeg(RELAIS + "/gimg/" + g.gcover), "tmdb", null); } catch(e){ console.warn("image du jeu non recopiée", c.id); }
@@ -1210,7 +1360,7 @@ async function keepCovers(){
     }
     const p = coverOfCopy(c); if (!p) continue;
     try { const img = await toJpeg(IMG + "w500" + p); await keep(c.id, img, "tmdb", c.cover || null); }
-    catch(e){ console.warn("jaquette non recopiée", c.id, e); break; }   // pas de réseau / image refusée : on réessaiera au prochain lancement
+    catch(e){ console.warn("jaquette non recopiée", c.id, e); if (!navigator.onLine || ++bad > 4) break; }   // v1.28 : une affiche disparue de TMDB n'empêche plus de recopier toutes les suivantes
   }
   await flush(); keeping = false;
 }
@@ -1415,7 +1565,8 @@ function contributeSheet(offline){
   const noKey = !tmOk(), fix = !!s.ed, manual = !s.ean, coffret = s.box === "coffret";
   const one = s.films[0], tv = !coffret && one && one.media_type === "tv";
   const thumb = r => `<div class="film"><div class="art">${imgTag(r.poster_path ? IMG + "w92" + r.poster_path : null, r.title)}</div></div>`;
-  const search = noKey ? `<div class="sub ko">Ajoute d'abord ta clé TMDB dans Réglages.</div>`
+  if (noKey && s.name === undefined && s.autoQ) s.name = tidyName(s.autoQ);
+  const search = noKey ? `<input class="field" id="scanName" value="${esc(s.name || "")}" placeholder="${coffret ? "Nom du coffret" : "Titre du film ou de la série"}" autocomplete="off"><div class="sub" style="margin-top:8px">Ajouté avec ce nom. L'affiche et les infos viendront quand la clé TMDB sera en place.</div>`
     : `<input class="field" id="scanQ" type="search" placeholder="${coffret ? (s.films.length ? "Ajouter un autre film : titre…" : "Titre d'un film du coffret") : "Titre du film ou de la série"}" autocomplete="off" enterkeyhint="search" value="${esc(s.q || "")}"><div class="results" id="scanResults"></div>`;
   let step1;
   if (coffret) step1 = `<div class="lbl">Les films du coffret</div>
@@ -1430,7 +1581,7 @@ function contributeSheet(offline){
     ${tv ? `<div class="lbl">Saisons dans ce boîtier</div>${seasonChips(one.seasons ? one.seasons.map(x => x.n) : null, s.seasons, "scanSeason")}` : ""}`;
   const more = s.more || fix, el1 = one && !coffret ? findByTmdb(one.media_type === "tv" ? "tv" : "movie", one.id) : null;
   openSheet(`<button class="dotsbtn ${more ? "on" : ""}" data-act="scanMore" aria-label="Plus de détails" aria-expanded="${!!more}">${ICON.dots}</button>
-    <h3>${manual ? "Nouveau coffret" : fix ? "Corriger" : "Nouvel objet"}</h3>
+    <h3>${manual ? "Nouveau coffret" : fix ? "Corriger" : sUni() === "games" ? "Nouveau jeu" : "Nouveau film ou série"}</h3>
     ${scanState(s)}
     ${manual || fix || (s.auto === "found" && !more) ? "" : uniSeg()}
     ${step1}${haveTag(el1)}
@@ -1448,7 +1599,7 @@ function contributeSheet(offline){
     ${s.cover ? `<div class="copyrow"><div class="film"><div class="art"><img src="${esc(s.cover.d)}" alt=""></div></div><div class="ct"><b>Jaquette prête ✓</b></div><button class="pick" data-act="scanCoverClear">Retirer</button></div>`
       : `<div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Appui long ici → <b>Coller</b></div>
     <button class="btn" data-act="photoCover">Prendre ou choisir une photo</button>`}` : ""}
-    ${acts2("scanSubmit", manual ? "Ajouter le coffret" : s.offline ? "Ajouter" : "Ajouter et partager", !coffret && !fix && one && !(el1 && owned(el1)))}`);
+    ${acts2("scanSubmit", manual ? "Ajouter le coffret" : s.offline || noKey ? "Ajouter" : "Ajouter et partager", !coffret && !fix && one && !(el1 && owned(el1)))}`);
   if ($("#scanResults")) renderScanResults();
   if (coffret) scanCollSug();
 }
@@ -1500,6 +1651,7 @@ async function autoFill(ean){
   s.auto = "found";
   const box = $("#scanQ"), typed = box && box.value.trim();
   if (typed) s.q = box.value;
+  if (!tmOk() && !s.autoQ) s.autoQ = res.query;   // sans clé TMDB : au moins le nom trouvé
   if (s.films.length || typed || !tmOk()) return redraw();
   // Recherche TMDB : la requête entière, puis en retirant le dernier mot (2 essais de plus)
   const words = res.query.split(/\s+/).filter(Boolean);
@@ -1661,8 +1813,8 @@ function letGo(){ held = false; if (late) { late = false; scheduleRender(); } }
 function paint(html){ const a = $("#app"); if (paint.last === html && a.firstChild) return; const back = keepScroll(a); a.innerHTML = html; warm(a); paint.last = html; back(); }
 /* v1.12.3 : une jaquette déjà vue se réaffiche tout de suite, sans case vide */
 const hotImg = new Set();
-document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG") { const s = t.getAttribute("src") || ""; if (!s.startsWith("data:")) hotImg.add(s); } }, true);
-function warm(a){ [...a.querySelectorAll("img")].slice(0, 60).forEach((i, n) => { const s = i.getAttribute("src") || ""; if (s.startsWith("data:") ? n < 18 : hotImg.has(s)) { i.loading = "eager"; i.decoding = "sync"; } }); }
+document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG") { const s = t.getAttribute("src") || ""; if (!/^(data|blob):/.test(s)) hotImg.add(s); } }, true);
+function warm(a){ [...a.querySelectorAll("img")].slice(0, 60).forEach((i, n) => { const s = i.getAttribute("src") || ""; if (/^(data|blob):/.test(s) ? n < 18 : hotImg.has(s)) { i.loading = "eager"; i.decoding = "sync"; } }); }
 /* v1.11 : les rangées qui défilent (consoles, sagas, vues…) restent où je les ai laissées */
 function keepScroll(a){
   const key = e => { const s = e.closest("section"), h = s && s.querySelector("[data-id]"); return ui.tab + "|" + uni() + "|" + e.className + "|" + (h ? h.dataset.id : "") + "|" + (s ? [...s.querySelectorAll(".row")].indexOf(e) : 0); };
@@ -1729,7 +1881,9 @@ function badgeOf(fm, el){
 }
 /* Sur une jaquette : œil (ou manette) si vu / joué, et ma note */
 const seenIcon = el => isLego(el) ? PIC.brick : isFig(el) ? PIC.stand : isObj(el) ? OIC.div : isMusic(el) ? PIC.ear : isBook(el) ? PIC.book : isBoard(el) ? PIC.dice : isGame(el) ? PIC.pad : ICON.eye;
-function marks(el, c){
+const lentTag = (el, c) => c && lentTo(c) && !isBoard(el) && !isObj(el) ? `<div class="lentb">Prêté${isFig(el) ? "e" : ""}</div>` : "";
+function marks(el, c){ return lentTag(el, c) + marksOf(el, c); }
+function marksOf(el, c){
   if (isLego(el)) return lgMarks(el, c); if (isFig(el)) return fgMarks(el, c); if (isObj(el)) return objMarks(el, c);
   const s = c ? seenCopy(c) : isDone(el), n = c && isBox(c) && !isMusic(el) ? 0 : el.rating || 0, k = isBoard(el) ? (el.plays || []).length : 0;
   return s || n ? `<div class="mk">${s ? `<i${k > 1 ? ' class="w"' : ""}>${seenIcon(el)}${k > 1 ? k : ""}</i>` : "<span></span>"}${n ? `<b>★ ${nf(n)}</b>` : ""}</div>` : "";
@@ -1741,7 +1895,7 @@ function filmCase(el, act = true, size = "w185"){
   return `<div class="film${sq(el)} ${st === "owned" ? "" : "missing"}${st === "nophys" ? " nophys" : ""}" ${act ? `data-act="openEl" data-id="${esc(el.id)}"` : ""}>
     <div class="art">${artOf(el, elSrc(el, size))}</div>${badgeOf(fm, el)}${st === "nophys" ? '<div class="np">Pas en physique</div>' : ""}${el.wish && st !== "owned" ? `<div class="star">${ICON.heart}</div>` : ""}${n > 1 ? `<div class="cnt">${n}</div>` : ""}${act ? marks(el) : ""}</div>`;
 }
-const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && st.d && st.src && st.src !== "tmdb") || !!c.coverShared; };
+const isRealCover = c => { const st = c.coverRef && S.covers[c.coverRef]; return !!(st && (st.d && st.src && st.src !== "tmdb" || st.wait && (e => isFig(e) || isObj(e) || isLego(e))(S.elements[c.elementId]))) || !!c.coverShared; };
 /* Une case d'étagère = un objet que je possède. Steelbook : bandeau métal. */
 function copyCase(c, size = "w185", act = true){
   if (c.pile) return pileCase(c);
@@ -1768,7 +1922,16 @@ const shelves = (list, ser) => { if (list.length && hasSelf(list[0])) return `<d
   return `<div class="row">${t.slice(0, n).map(x => Array.isArray(x) ? filmCase(x[0]) : x).join("")}${n < t.length ? `<div class="film more-t">+ ${t.length - n}</div>` : ""}</div>`; };
 
 /* Filtres et tris */
-function qMatch(el){ if (!ui.q) return true; if (isMusic(el)) return mMatch(el); if (isLego(el)) return lgMatch(el); if (isFig(el)) return fgMatch(el); if (isObj(el)) return obMatch(el); const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)); }
+function qMatch(el){ if (!ui.q) return true; if (isMusic(el)) return mMatch(el); if (isLego(el)) return lgMatch(el); if (isFig(el)) return fgMatch(el); if (isObj(el)) return obMatch(el); const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)) || wMatch(el, ui.q); }
+const ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi".split(" ");   // « gta 4 » trouve « Grand Theft Auto IV »
+/* v1.28 : films, jeux, livres et jeux de société acceptent, comme les autres collections, les mots dans le désordre, une faute de frappe, « spiderman » pour « Spider-Man », l'année, la console, l'endroit, à qui c'est prêté */
+function wHay(el){
+  const H = wHay.h = wHay.h && wHay.h.rev === rev ? wHay.h : { rev, m: new Map() }; if (H.m.has(el.id)) return H.m.get(el.id);
+  const cs = copiesOf(el.id), T = wordsOf([el.title, el.q].join(" ")), W = new Set([...T, ...T.slice(1).map((x, i) => T[i] + x), ...T.flatMap(x => ROM.includes(x) ? [String(ROM.indexOf(x) + 1)] : /^\d\d?$/.test(x) && ROM[x - 1] ? [ROM[x - 1]] : []), ...wordsOf([el.sname, el.stitle, el.pub, ...(el.directors || []), ...(el.cast || []), ...(el.gnames || []), el.year, el.note, ...(isGame(el) ? gameStudios(el) : []), ...cs.flatMap(c => [c.format, (FMT[c.format] || {}).label, BOX[boxOf(c)], isBox(c) ? titleOf(c) : "", edOf(c).label, edOf(c).publisher, edOf(c).note, edOf(c).barcode, c.place, c.lack, lentTo(c)])].filter(Boolean).join(" "))]);
+  const L = [...W]; H.m.set(el.id, L); return L;
+}
+const wIn = (w, T) => w.length > 0 && w.every(x => T.some(y => y === x || x.length > 1 && !/^\d+$/.test(x) && y.startsWith(x) || x.length > 3 && y.includes(x) || near(x, y)));
+const wMatch = (el, q) => { const w = keyWords(q), T = wHay(el), one = wordsOf(q).join(""); return wIn(w, T) || w.length > 1 && one.length > 3 && T.includes(one); };
 /* La recherche ET le filtre s'appliquent ensemble */
 function matches(el, noQ){
   if (!noQ && !qMatch(el)) return false;
@@ -1834,9 +1997,9 @@ function shelfBody(){
   if (ui.filter === "done") list = list.filter(seenCopy);
   if (ui.filter === "top") list = list.filter(c => contentsOf(c).some(e => (e.rating || 0) >= 4));
   if (ui.filter === "part") list = list.filter(inc_);
-  if (ui.filter === "lent") list = list.filter(lentTo); if (ui.filter === "nopic") list = list.filter(c => !isRealCover(c)); if (uni() === "objects") { if (ui.filter === "show") list = list.filter(c => c.show); if (ui.filter === "kept") list = list.filter(c => !c.show); if (ui.filter === "new") list = list.filter(c => c.st === "new"); if (ui.place) list = list.filter(c => String(c.place || "").trim() === ui.place); }
+  if (ui.filter === "lent") list = list.filter(lentTo); if (ui.filter === "nopic") list = list.filter(c => !isRealCover(c)); if (uni() === "objects") { if (ui.filter === "show") list = list.filter(c => c.show); if (ui.filter === "kept") list = list.filter(c => !c.show); if (ui.filter === "new") list = list.filter(c => c.st === "new"); } if (ui.place) list = list.filter(c => String(c.place || "").trim() === ui.place);
   if (ui.box) list = list.filter(c => boxOf(c) === ui.box);
-  if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode].some(t => norm(t).includes(norm(ui.q))));
+  if (ui.q) list = list.filter(c => contentsOf(c).some(qMatch) || [titleOf(c), objLine(c), edOf(c).label, edOf(c).publisher, BOX[boxOf(c)], edOf(c).barcode, c.place, lentTo(c)].some(t => norm(t).includes(norm(ui.q))));
   // Une extension se range avec son jeu (« +2 » sur la boîte), sauf si je les demande ou si je cherche
   if (uni() === "boards" && !ui.q && ui.fmt !== "jdx" && ui.filter !== "part" && ui.filter !== "lent") list = list.filter(c => !tucked(S.elements[c.elementId]));
   list.sort((a, b) => cmpEls(E(a), E(b), pos) || (seasonsOf(a)[0] || 0) - (seasonsOf(b)[0] || 0) || FMTS.indexOf(a.format) - FMTS.indexOf(b.format));
@@ -1852,7 +2015,7 @@ function shelfBody(){
   }
   if (!list.length && (ui.box || ui.place || ui.filter !== "all" || ui.fmt)) return emptyMsg();
   if (!list.length && uni() === "objects") return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ton premier objet.<br><small>Pin's, pièces, fèves, mugs, peluches, répliques, objets anciens… Une photo et un nom suffisent.</small></div></div>`;
-  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ${uni() === "figs" ? "ta première figurine" : "ton premier " + ({ games: "jeu", boards: "jeu", books: "livre", lego: "set" }[uni()] || "disque")}.${uni() === "figs" ? `<br><small>Scanne la boîte, ou écris « Pop Naruto 71 ».</small>` : ""}${uni() === "lego" ? `<br><small>Le scan de la boîte suffit, ou son numéro.</small>` : ""}</div></div>`;
+  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ${uni() === "figs" ? "ta première figurine" : "ton premier " + ({ films: "film", games: "jeu", boards: "jeu", books: "livre", lego: "set", music: "disque" }[uni()] || "objet")}.${uni() === "figs" ? `<br><small>Scanne la boîte, ou écris « Pop Naruto 71 ».</small>` : ""}${uni() === "lego" ? `<br><small>Le scan de la boîte suffit, ou son numéro.</small>` : ""}</div></div>`;
   return `<div class="unit glass">${glassShelves(list)}</div>`;
 }
 
@@ -2019,15 +2182,16 @@ function onboardingCard(){
     <button class="btn gold" data-act="doTransfer" ${ui.transferBusy ? "disabled" : ""}>${ui.transferBusy ? "Transfert en cours…" : "Transférer dans Précieux"}</button>
     <button class="btn" data-act="import">Importer un fichier à la place</button></div>`;
   return `<div class="transfer glass"><h4>Bienvenue dans Précieux</h4>
-    <p>Importe ton fichier d'export, ou ajoute ton premier objet avec <b>+</b>.</p>
-    <button class="btn gold" data-act="import">Importer un fichier</button></div>`;
+    <p>Scanne ton premier objet, ou écris son nom. Films, jeux, livres, cartes, disques, LEGO, figurines… : pour changer de collection, touche le titre en haut.</p>
+    <button class="btn gold" data-act="openAdd">Ajouter mon premier objet</button>
+    <button class="btn" data-act="import">J'ai déjà un fichier Précieux</button></div>`;
 }
 
 /* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["genre", "Genres"], ["type", "Types"], ["decade", "Années"]];
 function collectionView(){
   const games = uni() === "games", books = uni() === "books", cards = uni() === "cards", boards = uni() === "boards", music = uni() === "music", lego = uni() === "lego", figs = uni() === "figs", objs = uni() === "objects", cps = uniCopies(), n = f => cps.filter(c => c.format === f).length;
-  if (objs && !obViews().some(v => v[0] === ui.view)) ui.view = "shelf"; if (ui.place && (!objs || !cps.some(c => String(c.place || "").trim() === ui.place))) ui.place = "";
+  if (objs && !obViews().some(v => v[0] === ui.view)) ui.view = "shelf"; if (ui.place && !cps.some(c => String(c.place || "").trim() === ui.place)) ui.place = "";
   if (ui.fmt && !cards && !(objs ? obFmtOk(ui.fmt) : figs ? fgFmtOk(ui.fmt) : (lego ? LST : FMT)[ui.fmt])) ui.fmt = "";   // filtre resté d'une autre collection
   const tiles = lego || figs || objs ? [] : music ? Object.keys(MT).filter(n).map(f => [f, MT[f].label]) : boards ? Object.keys(JT).filter(n).map(f => [f, JT[f].label]) : books ? BTK.filter(n).map(f => [f, BT[f].label]) : games ? GPK.filter(n).map(f => [f, GP[f].label])   // toutes mes consoles, toujours dans le même ordre (la rangée défile)
      : [["bd", "Blu-ray"], ["4k", "4K Ultra HD"], ["dvd", "DVD"]].filter(([f]) => n(f) > 0 || ui.fmt === f);   // une tuile seulement si j'ai au moins un objet de ce format
@@ -2042,7 +2206,7 @@ function collectionView(){
   </header>
   ${uni() === "films" ? onboardingCard() : ""}
   <div class="counters">${cards ? cardTiles().map(([k, x]) => `<button class="counter glass${ui.fmt === k ? " on" : ""}" data-act="fmtFilter" data-v="${esc(k)}"><b>${x[1]}</b><span class="gn">${esc(x[0])}</span></button>`).join("") : tiles.map(([f, l]) => `<button class="counter glass${ui.fmt === f && ui.view === "shelf" ? " on" : ""}" data-act="fmtFilter" data-v="${f}"><b>${n(f)}</b>${music && n(f) > 1 && f !== "cd" ? plogo(f).replace(MT[f].badge, f === "mx" ? "AUTRES" : MT[f].badge + "S") : boards && n(f) > 1 ? plogo(f).replace(JT[f].badge, JT[f].badge + (f === "jds" ? "X" : "S")) : plogo(f)}</button>`).join("")}${lego ? lgCounters() : figs ? fgCounters() : objs ? obCounters() : ""}</div>
-  ${lego && !ui.fmt && ui.view === "shelf" && ui.filter === "all" ? lgSumLine() : ""}${figs && !ui.fmt && ui.view === "shelf" && ui.filter === "all" && !ui.searchOpen ? fgSumLine() : ""}${objs && !ui.fmt && !ui.place && ui.view === "shelf" && ui.filter === "all" && !ui.searchOpen ? obSumLine() : ""}${objs && ui.place && ui.view === "shelf" ? `<p class="note-g">${esc(ui.place)} · <button class="linkish" data-act="plcFilter" data-v="${esc(ui.place)}">tout voir</button></p>` : ""}${!cards && ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(objs ? obRayName(ui.fmt) : figs ? fgFmtName(ui.fmt) : lego ? (LST[ui.fmt] || [])[1] || "" : FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
+  ${lego && !ui.fmt && ui.view === "shelf" && ui.filter === "all" ? lgSumLine() : ""}${figs && !ui.fmt && ui.view === "shelf" && ui.filter === "all" && !ui.searchOpen ? fgSumLine() : ""}${objs && !ui.fmt && !ui.place && ui.view === "shelf" && ui.filter === "all" && !ui.searchOpen ? obSumLine() : ""}${ui.place && ui.view === "shelf" ? `<p class="note-g">${esc(ui.place)} · <button class="linkish" data-act="plcFilter" data-v="${esc(ui.place)}">tout voir</button></p>` : ""}${!cards && ui.fmt && ui.view === "shelf" ? `<p class="note-g">${esc(objs ? obRayName(ui.fmt) : figs ? fgFmtName(ui.fmt) : lego ? (LST[ui.fmt] || [])[1] || "" : FMT[ui.fmt].label)} · <button class="linkish" data-act="fmtFilter" data-v="${ui.fmt}">tout voir</button></p>` : ""}
   ${ui.box && ui.view === "shelf" ? `<p class="note-g">${esc(BOX[ui.box])} · <button class="linkish" data-act="boxFilter" data-v="${ui.box}">tout voir</button></p>` : ""}
   ${boards && !ui.searchOpen ? liveBar() : ""}${boards && ui.view !== "plays" && !ui.searchOpen ? tonightBtn() : ""}${music && !ui.searchOpen ? hearBtn() : ""}${lego && !ui.searchOpen && ui.view === "shelf" ? lgPickBtn() : ""}
   <div class="toolbar">
@@ -2054,8 +2218,9 @@ function collectionView(){
   <div id="cbody">${bodyHtml()}</div>`;
 }
 const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"], ["part", "Incomplets"], ["lent", "Prêtés"], ["nopic", "Sans photo"], ["show", "Exposés"], ["kept", "Rangés"], ["new", "Neufs"]];
-const SHF = () => uni() === "objects" ? ["show", "kept", "new", "part", "lent", "nopic", "top"] : uni() === "figs" ? ["top", "part", "nopic"] : ["todo", "done", "top", ...(uni() === "boards" ? ["part", "lent"] : uni() === "lego" ? ["part"] : [])];   // filtres de l'étagère
-const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "objects" ? { all: "Tous", part: "Incomplets ou abîmés" }[v] || l : uni() === "figs" ? { all: "Toutes", owned: "Possédées", missing: "Manquantes", top: "Notées 4 et plus", part: "Incomplètes ou abîmées" }[v] || l : uni() === "games" || uni() === "boards" ? l.replace("vus", "joués") : uni() === "lego" ? l.replace("vus", "montés") : uni() === "music" ? l.replace("vus", "écoutés") : uni() === "books" ? l.replace("vus", "lus") : l; };
+const anyLent = () => ui.filter === "lent" || uniCopies().some(lentTo);   // « Prêtés » n'encombre pas les choix tant que rien n'est prêté
+const SHF = () => uni() === "objects" ? ["show", "kept", "new", "part", "lent", "nopic", "top"] : [...(uni() === "figs" ? ["top", "part"] : ["todo", "done", "top"]), ...(["boards", "lego", "games"].includes(uni()) ? ["part"] : []), ...(uni() === "boards" || anyLent() ? ["lent"] : []), ...(uni() === "figs" ? ["nopic"] : [])];   // filtres de l'étagère
+const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "objects" ? { all: "Tous", part: "Incomplets ou abîmés" }[v] || l : uni() === "figs" ? { all: "Toutes", owned: "Possédées", missing: "Manquantes", top: "Notées 4 et plus", part: "Incomplètes ou abîmées", lent: "Prêtées" }[v] || l : uni() === "games" || uni() === "boards" ? l.replace("vus", "joués") : uni() === "lego" ? l.replace("vus", "montés") : uni() === "music" ? l.replace("vus", "écoutés") : uni() === "books" ? l.replace("vus", "lus") : l; };
 
 function settingsView(){
   const s = settings(), bks = Object.values(S.backups).sort((a, b) => b.at - a.at);
@@ -2076,7 +2241,7 @@ function settingsView(){
       ${row("offline", "Images hors ligne", `<span id="offStatus"></span>`)}
       ${row("refetch", "Actualiser les films")}
     </div>
-    <p class="version">Précieux v${VERSION} · Données films : TMDB · Données jeux vidéo : IGDB.com · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata, Wikipédia (CC BY-SA) · Données musique : <a href="https://musicbrainz.org" target="_blank" rel="noopener" style="color:inherit">MusicBrainz</a> · Pochettes : <a href="https://coverartarchive.org" target="_blank" rel="noopener" style="color:inherit">Cover Art Archive</a> · Données et images des sets LEGO® : <a href="https://rebrickable.com" target="_blank" rel="noopener" style="color:inherit">Rebrickable</a> · Figurines : listes de <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/figurines" target="_blank" rel="noopener" style="color:inherit">Wikipédia (CC BY-SA 4.0)</a>, personnages de Wikidata · Objets de collection : <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/objets" target="_blank" rel="noopener" style="color:inherit">listes de Wikipédia (CC BY-SA 4.0)</a> · Données livres : BnF · Données cartes : TCGdex, Scryfall, YGOPRODeck, TCGCSV, projets libres · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a><br><br>LEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve cette application. Les noms de figurines, d'objets, de gammes et de personnages appartiennent à leurs propriétaires.</p>
+    <p class="version">Précieux v${VERSION} · Données et affiches de films : <a href="https://www.themoviedb.org" target="_blank" rel="noopener" style="color:inherit">TMDB</a> (ce produit utilise l'API TMDB sans être approuvé ni certifié par TMDB) · Données jeux vidéo : <a href="https://www.igdb.com" target="_blank" rel="noopener" style="color:inherit">IGDB.com</a> · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata, Wikipédia (CC BY-SA) · Données musique : <a href="https://musicbrainz.org" target="_blank" rel="noopener" style="color:inherit">MusicBrainz</a> · Pochettes : <a href="https://coverartarchive.org" target="_blank" rel="noopener" style="color:inherit">Cover Art Archive</a> · Données et images des sets LEGO® : <a href="https://rebrickable.com" target="_blank" rel="noopener" style="color:inherit">Rebrickable</a> · Figurines : listes de <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/figurines" target="_blank" rel="noopener" style="color:inherit">Wikipédia (CC BY-SA 4.0)</a>, personnages de Wikidata · Objets de collection : <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/objets" target="_blank" rel="noopener" style="color:inherit">listes de Wikipédia (CC BY-SA 4.0)</a> · Données livres : BnF (Licence ouverte) · Données cartes : TCGdex (CC BY-SA 4.0), Scryfall, YGOPRODeck, TCGCSV, projets libres ; les images de cartes appartiennent à leurs éditeurs · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a><br><br>LEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve cette application. Les noms de figurines, d'objets, de gammes et de personnages appartiennent à leurs propriétaires.</p>
   </div>`;
 }
 
@@ -2214,7 +2379,7 @@ const wishSorts = [["recent", "Derniers ajoutés"], ["title", "Titre A → Z"], 
 const wishCell = c => `<div class="ccell"><div class="film card${c.z ? " seal" : ""}${c.z && c.q > 1 ? " pile" : ""}" data-act="cardOpen" data-id="${esc(c.s.id)}" data-v="${esc(c.id)}" role="button" aria-label="${esc(c.z ? zName(c) + " " + c.s.name : c.t || c.n)}">${cardArt(cSrc(c.s, c), c)}${cMarks(c)}</div><small><b>${esc(c.z ? zName(c) : cNum(c.n))}</b> ${esc(c.z ? "" : c.t || c.s.name)}</small>${c.z ? `<small>${esc(dName(c.s))}</small>` : ""}</div>`;
 function wishView(){
   const secs = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => cmpEls(a, b, {})); return els.length ? `<div class="sech"><b>${l}</b><span class="prog">${els.length}</span></div>
-    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film${sq(el)}" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${artOf(el, elSrc(el))}</div><div class="star">${ICON.heart}</div></div><small>${isLego(el) && el.num ? `<b>${esc(lgNo(el))}</b> ` : ""}${esc(el.title)}${isMusic(el) ? ` · ${esc(mWho(el))}` : isFig(el) ? (x => x ? ` · ${esc(x)}` : "")([fgSub(el), el.ver].filter(Boolean).join(", ")) : isObj(el) ? (x => x ? ` · ${esc(x)}` : "")([el.ver, obYearText(el)].filter(Boolean).join(", ")) : el.year ? ` · ${el.year}` : ""}</small>${el.wf && isMusic(el) ? `<small class="wishnote">en ${esc(M1[el.wf].toLowerCase().replace("cd", "CD"))}</small>` : ""}${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">${isLego(el) ? "un autre exemplaire" : isFig(el) ? "une autre" : isObj(el) ? "un autre" : "autre édition"}</small>` : ""}</div>`).join("")}</div>` : ""; }).join("") + (W => { const grid = l => l.length ? `<div class="cgrid" style="padding:0;margin-top:8px">${l.map(wishCell).join("")}</div>` : "", z = W.filter(c => c.z); return W.length ? `<div class="sech"><b>Cartes à collectionner</b><span class="prog">${qSum(W)}</span></div>${grid(W.filter(c => !c.z))}${z.length ? `<div class="subh">Objets scellés</div>${grid(z)}` : ""}` : ""; })(cardWishes());
+    <div class="ggrid" style="margin-top:8px">${els.map(el => `<div class="gitem"><div class="film${sq(el)}" data-act="openEl" data-id="${esc(el.id)}"><div class="art">${artOf(el, elSrc(el))}</div><div class="star">${ICON.heart}</div></div><small>${isLego(el) && el.num ? `<b>${esc(lgNo(el))}</b> ` : ""}${esc(el.title)}${isMusic(el) ? ` · ${esc(mWho(el))}` : isFig(el) ? (x => x ? ` · ${esc(x)}` : "")([fgSub(el), el.ver].filter(Boolean).join(", ")) : isObj(el) ? (x => x ? ` · ${esc(x)}` : "")([el.ver, obYearText(el)].filter(Boolean).join(", ")) : el.year ? ` · ${el.year}` : ""}</small>${el.wf && isMusic(el) ? `<small class="wishnote">en ${esc(String(M1[el.wf] || el.wf).toLowerCase().replace("cd", "CD"))}</small>` : ""}${String(el.note || "").trim() ? `<small class="wishnote">${esc(el.note)}</small>` : owned(el) ? `<small class="wishnote">${isLego(el) ? "un autre exemplaire" : isFig(el) ? "une autre" : isObj(el) ? "un autre" : "autre édition"}</small>` : ""}</div>`).join("")}</div>` : ""; }).join("") + (W => { const grid = l => l.length ? `<div class="cgrid" style="padding:0;margin-top:8px">${l.map(wishCell).join("")}</div>` : "", z = W.filter(c => c.z); return W.length ? `<div class="sech"><b>Cartes à collectionner</b><span class="prog">${qSum(W)}</span></div>${grid(W.filter(c => !c.z))}${z.length ? `<div class="subh">Objets scellés</div>${grid(z)}` : ""}` : ""; })(cardWishes());
   return `<header class="hero">
     ${meBtn()}
     <h1 class="brand">Souhaits</h1>${secs ? `<button class="hbtn glass" data-act="openSort" aria-label="Trier">${ICON.sort}</button>` : ""}</header>
@@ -2300,6 +2465,7 @@ function copySheet(id, opt = {}){
       <div><h3>${esc(titleOf(c))}</h3>${isBook(el) && !box && el.stitle && el.vol != null ? `<div class="sub" style="margin:0">${esc(el.stitle)}</div>` : ""}<div class="objline">${esc(line)}</div>${box ? "" : tagsHtml(el)}</div></div>
     ${box ? boxRows(c) : persoBlock(el, c)}
     ${opt.isNew && !more && !isBook(el) ? boxPick(c, el) : ""}
+    ${lentRow(c)}${more ? "" : placeRow(c)}
     ${!box && el.kind === "tv" ? seasonBlock(el) : ""}
     ${box && !isBook(el) ? "" : sagaRows(el)}
     ${others.length ? `<div class="lbl">Autres éditions</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(isBox(o) ? titleOf(o) : objLine(o))}</span><span class="val">${isBox(o) ? esc(objLine(o)) : ""}${ICON.chev}</span></button>`).join("")}</div>` : ""}
@@ -2329,11 +2495,11 @@ function detailsBlock(c, el){
     <div class="copyrow" style="margin-top:16px"><div class="film"><div class="art">${imgTag(copySrc(c, "w185"), titleOf(c))}</div></div>
       <div class="ct"><b>Jaquette</b><span style="color:var(--muted);font-size:13px">${stored ? "✓ Enregistrée dans ta collection" : g ? "Image du jeu" : "Affiche du film"}</span></div>
       <button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
-    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", g ? "Ex : Day One, Game of the Year…" : "Ex : 40e anniversaire, Director's Cut…", "", true)}${f("publisher", "Éditeur", g ? "Ex : Sony" : "Ex : Warner", "", g)}${g ? "" : f("discs", "Disques", "Ex : 2", 'inputmode="numeric"')}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", g ? "Ex : boîte abîmée…" : "Ex : fourreau, livret…", "", true)}</div>
+    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", g ? "Ex : Day One, Game of the Year…" : "Ex : 40e anniversaire, Director's Cut…", "", true)}${f("publisher", "Éditeur", g ? "Ex : Sony" : "Ex : Warner", "", g)}${g ? "" : f("discs", "Disques", "Ex : 2", 'inputmode="numeric"')}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", g ? "Ex : boîte abîmée…" : "Ex : fourreau, livret…", "", true)}${whereFields(c)}</div>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${validEan(ed.barcode) && !ed.base ? `<button class="btn" data-act="shareCopy">Partager dans la Base Précieux</button>` : ""}
     ${ed.base ? `<div class="sub" style="margin:10px 4px 0">Base Précieux : ${ed.base === "verifiee" ? "✓ fiche vérifiée" : "fiche partagée, à vérifier"}</div>` : ""}
-    ${box ? "" : `<button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition</button>
+    ${box ? "" : `<button class="btn" data-act="rkOpen">Ce n'est pas le bon ${g ? "jeu" : el.kind === "tv" ? "titre" : "film"}</button><button class="btn" data-act="addEdSheet" data-id="${esc(el.id)}">＋ J'ai une autre édition</button>
     <button class="wish ${el.wish ? "on" : ""}" style="margin-top:8px" data-act="wishMore"><span class="box">${el.wish ? "✓" : ""}</span>Je cherche une autre édition</button>${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : steelbook, édition collector…" value="${esc(el.note || "")}">` : ""}`}
     <button class="btn danger" data-act="delCopy">Retirer de ma collection</button>`;
 }
@@ -2380,6 +2546,30 @@ function renderBoxResults(){
   const box = $("#boxResults"), c = ui.sheet && S.copies[ui.sheet.id]; if (!box || !c) return;
   const has = r => contentsOf(c).some(e => e.tmdbId === r.id && (e.kind === "tv" ? "tv" : "movie") === r.media_type);
   box.innerHTML = (ui.boxq.results || []).slice(0, 10).map(r => resRow(r, "boxPick", "Ajouter", has(r))).join("");
+}
+/* v1.28 : « Ce n'est pas le bon film » (ou jeu), comme dans les autres collections. L'exemplaire garde tout ce qui est à moi : photo, édition, code, endroit, note, vu. */
+function relinkSheet(id){
+  const c = S.copies[id], el = c && S.elements[c.elementId]; if (!el) return closeSheet(); const g = isGame(el), w = g ? "jeu" : el.kind === "tv" ? "titre" : "film";
+  if (!ui.rk || ui.rk.id !== id) ui.rk = { id, q: "", results: null, err: "" }; ui.sheet = { type: "relink", id, el: el.id };
+  openSheet(`<h3>Quel est le bon ${w} ?</h3><div class="sub">Aujourd'hui : ${esc(el.title)}${el.year ? ` (${el.year})` : ""}</div>
+    ${g || tmOk() ? `<input class="field" id="rkQ" type="search" placeholder="${g ? "Nom du jeu" : "Titre du film ou de la série"}" autocomplete="off" enterkeyhint="search" value="${esc(ui.rk.q)}"><div class="results" id="rkRes"></div>` : `<div class="sub ko">Sans clé TMDB, je ne peux pas chercher. Tu peux corriger le nom.</div>`}
+    <div class="lbl">Ou corriger à la main</div><div class="fgrid" style="margin-top:0"><label class="full"><span class="flabel">Titre</span><input class="field" id="rkT" value="${esc(el.title)}" autocomplete="off"></label><label><span class="flabel">Année</span><input class="field" id="rkY" value="${esc(el.year || "")}" inputmode="numeric" maxlength="4" placeholder="Ex : 1998"></label></div>
+    <button class="btn" data-act="rkOk">Enregistrer le nom</button><button class="btn" data-act="editCopy" data-id="${esc(id)}">← Retour</button>`);
+  rkShow();
+}
+function rkShow(){ const b = $("#rkRes"), k = ui.rk; if (!b || !k) return; const c = S.copies[k.id], el = c && S.elements[c.elementId]; if (!el) return;
+  b.innerHTML = k.err ? `<div class="sub">${esc(k.err)}</div>` : k.results && !k.results.length ? `<div class="sub">Rien trouvé.</div>` : (k.results || []).slice(0, 12).map(r => isGame(el) ? `<div class="res">${r.cover ? `<img src="${esc(gImg(r.cover, "w92"))}" alt="">` : `<div class="noimg"></div>`}<div class="t"><b>${esc(r.title)}</b><span>${esc([String(r.date || "").slice(0, 4), (r.platforms || []).map(p => (GP[p] || {}).short).filter(Boolean).slice(0, 4).join(", ")].filter(Boolean).join(" · "))}</span></div><div class="acts">${r.id === el.igdbId ? `<button class="k4 on" disabled>✓</button>` : `<button class="k4" data-act="rkPick" data-id="${esc(r.id)}">Choisir</button>`}</div></div>` : resRow(r, "rkPick", "Choisir", r.id === el.tmdbId)).join(""); }
+async function rkSearch(q){ const k = ui.rk; if (!k) return; k.q = q; k.err = ""; if (!q.trim()) { k.results = null; return rkShow(); } const c = S.copies[k.id], g = c && isGame(S.elements[c.elementId]); let l = []; try { l = await (g ? gameSearch(q) : tmSearch(q)); } catch(e){ if (k.q === q) k.err = g ? GERR[e.message] || GERR.net : "Pas de connexion à TMDB : réessaie."; } if (ui.rk !== k || k.q !== q) return; k.results = l; rkShow(); }
+function rkMove(cid, r){
+  const c = S.copies[cid], old = S.elements[c.elementId], x = isGame(old) ? elFromGame(r) : elFromTm(r), alone = copiesOf(old.id).length === 1, ed = edOf(c), auto = isAutoCover(c);
+  if (x.ops.length) write(x.ops); const to = S.elements[x.id], tv = to.kind === "tv" && old.kind === "tv";
+  // Mon avis suit l'objet, sauf si j'ai un autre exemplaire de l'ancien titre
+  const mine = alone ? { rating: to.rating || old.rating || 0, done: !!(to.done || old.done), doneAt: to.doneAt || old.doneAt || null, note: to.note || old.note || "" } : {}; write([{ type: "set", col: "elements", id: to.id, data: { ...to, ...mine, wish: false } },
+    { type: "set", col: "editions", id: c.editionId, data: { ...ed, elementId: to.id, format: c.format, base: "", ...(ed.seasons && !tv ? { seasons: [] } : {}) } },
+    { type: "set", col: "copies", id: cid, data: { ...c, elementId: to.id, cover: null, ...(auto ? { coverRef: null } : {}) } }, ...(auto && c.coverRef && S.covers[c.coverRef] ? [{ type: "del", col: "covers", id: c.coverRef }] : []),
+    ...(alone ? [{ type: "set", col: "elements", id: old.id, data: { ...old, rating: 0, done: false, doneAt: null, note: "", ...(old.seenS ? { seenS: [] } : {}) } }] : [])]);
+  if (alone && bareEl(S.elements[old.id]) && !sagasOf(old.id).length) write([{ type: "del", col: "elements", id: old.id }]);
+  return to;
 }
 /* Écrit le contenu d'un coffret : le premier film reste le « film de rangement » de l'objet */
 function boxOps(c, items, patch = {}){
@@ -2514,7 +2704,7 @@ function sortSheet(){
   openSheet(`<h3>Affichage</h3>
     ${row("Afficher", (shelf ? ["all", ...SHF()] : FILTERS.map(f => f[0]).filter(f => f !== "part" && f !== "lent" && f !== "nopic" && f !== "show" && f !== "kept" && f !== "new" && !(uni() === "objects" && (f === "todo" || f === "done" || f === "missing" && ui.view !== "oser")) && !(uni() === "figs" && (f === "todo" || f === "done" || f === "missing" && ui.view !== "line")))).map(v => opt("setFilter", v, filterLabel(v), ui.filter === v || (shelf && v === "all" && !SHF().includes(ui.filter)))))}
     ${shelf && mine.length ? row("Boîtier", Object.keys(BOX).filter(b => mine.includes(b)).map(b => opt("boxFilter", b, BOX[b], ui.box === b))) : ""}
-    ${uni() === "objects" && shelf && obPlaces().length ? row("Endroit", [...new Set(uniCopies().map(c => String(c.place || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr", { numeric: true })).slice(0, 30).map(p => opt("plcFilter", esc(p), esc(p), ui.place === p))) : ""}
+    ${shelf && uni() !== "cards" && uniCopies().some(c => String(c.place || "").trim()) ? row("Endroit", [...new Set(uniCopies().map(c => String(c.place || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr", { numeric: true })).slice(0, 30).map(p => opt("plcFilter", esc(p), esc(p), ui.place === p))) : ""}
     ${GSORTS[ui.view] ? row("Ranger", GSORTS[ui.view].map(([v, l]) => opt("setGsort", v, l, gsortOf(ui.view) === v))) : ""}
     ${ui.view === "artist" || ui.view === "theme" || ui.view === "line" || ui.view === "oser" ? "" : ui.view === "collection" ? (nh ? `<button class="btn" data-act="propReset">Réafficher les ${uni() === "books" ? "séries" : "sagas"} masquées (${nh})</button>` : "")
       : row(shelf ? "Trier" : `Trier les ${uw(uni(), 2)}`, (uni() === "boards" ? SORTS_J : uni() === "music" ? SORTS_M : uni() === "lego" ? SORTS_L : uni() === "figs" ? SORTS_F : uni() === "objects" ? SORTS_O : uni() === "books" ? SORTS.filter(([v]) => v !== "watch").map(([v, l]) => [v, { format: "Type", director: "Auteur", todo: "Pas encore lus" }[v] || l]) : g ? SORTS.map(([v, l]) => [v, { format: "Console", director: "Studio", todo: "Pas encore joués" }[v] || l]) : SORTS).filter(([v]) => shelf || v !== "watch").map(([v, l]) => opt("setSort", v, l, curSort() === v)))}`);
@@ -2522,11 +2712,11 @@ function sortSheet(){
 
 function backupsSheet(){
   ui.sheet = { type: "backups" };
-  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at), lb = local.get("backup");
-  openSheet(`<h3>Copies de sécurité</h3><div class="sub">Une copie automatique par semaine, les 6 dernières sont gardées.</div>
+  const bks = Object.values(S.backups).sort((a, b) => b.at - a.at), lb = (l => l && user && l.uid === user.uid ? l : null)(local.get("backup"));   // la copie d'un autre compte ne se montre pas
+  openSheet(`<h3>Copies de sécurité</h3><div class="sub">Une copie automatique par semaine, les 6 dernières sont gardées, photos comprises.</div>
     ${bks.map(b => `<div class="bk"><span>${day(b.at)} · ${plural((b.counts || {}).copies || 0, "exemplaire")}<br><small style="color:var(--muted)">${esc(b.label || "")}</small></span><button data-act="restore" data-id="${esc(b.id)}">Restaurer</button></div>`).join("") || `<div class="sub">Pas encore de copie.</div>`}
     <button class="btn gold" data-act="backupNow">Faire une copie maintenant</button>
-    ${lb ? `<p class="sub" style="margin-top:12px">Copie aussi gardée sur ce téléphone : ${day(lb.at)}.</p>` : ""}`);
+    ${lb ? `<div class="bk" style="margin-top:12px"><span>Sur ce téléphone · ${day(lb.at)}<br><small style="color:var(--muted)">copie du jour</small></span><button data-act="restoreLocal">Restaurer</button></div>` : ""}`);
 }
 function keySheet(){
   ui.sheet = { type: "key" };
@@ -3268,7 +3458,7 @@ function bookDetails(c, el){
   return `${box ? "" : `<div class="lbl">Type</div><div class="boxes">${BTK.map(k => `<button class="chip ${c.format === k ? "on" : ""}" data-act="bkType" data-v="${k}">${BT[k].label}</button>`).join("")}</div>
     <div class="lbl">Édition</div><div class="boxes">${["standard", "collector"].map(k => `<button class="chip ${boxOf(c) === k ? "on" : ""}" data-act="setBox" data-v="${k}">${BOX[k]}</button>`).join("")}</div>`}
     <div class="copyrow" style="margin-top:16px"><div class="film"><div class="art">${bookArt(copySrc(c, "w185"), el, box ? titleOf(c) : "")}</div></div><div class="ct"><b>Couverture</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ La tienne" : stored || copySrc(c) ? "BnF" : "Dessinée"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
-    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", "Ex : Perfect, Prestige, Ultimate…", "", true)}${f("publisher", "Éditeur", "Ex : Glénat", "", true)}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", "Ex : jaquette abîmée, dédicacé…", "", true)}</div>
+    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", "Ex : Perfect, Prestige, Ultimate…", "", true)}${f("publisher", "Éditeur", "Ex : Glénat", "", true)}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", "Ex : jaquette abîmée, dédicacé…", "", true)}${whereFields(c)}</div>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${box ? "" : `<button class="btn" data-act="bookEdit">Corriger la série ou le tome</button><button class="btn" data-act="bkOther">＋ J'ai une autre édition</button>
     <button class="wish ${el.wish ? "on" : ""}" style="margin-top:8px" data-act="wishMore"><span class="box">${el.wish ? "✓" : ""}</span>Je cherche une autre édition</button>${el.wish ? `<input class="field" style="margin-top:8px" id="note" placeholder="Ex : perfect, collector…" value="${esc(el.note || "")}">` : ""}`}
@@ -3351,7 +3541,12 @@ function elFromTm(r, extra = {}){
 }
 
 const debounced = {};
-function later(key, fn, ms = 600){ clearTimeout(debounced[key]); debounced[key] = setTimeout(fn, ms); }
+const waiting = {};
+function later(key, fn, ms = 600){ clearTimeout(debounced[key]); waiting[key] = fn; debounced[key] = setTimeout(() => { delete waiting[key]; fn(); }, ms); }
+/* v1.28 : ce que je viens de taper n'est plus perdu si je quitte l'appli dans la seconde */
+const TYPED = /^(note|ed|saga|place|oc|bt|lack|lent|pn|card|sc|cw)/;
+function flushTyped(){ Object.keys(waiting).filter(k => TYPED.test(k)).forEach(k => { clearTimeout(debounced[k]); const f = waiting[k]; delete waiting[k]; try { f(); } catch(e){ console.error(e); } }); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushTyped(); }); addEventListener("pagehide", flushTyped);
 
 /* ---------- TMDB ---------- */
 async function tmdb(path, params = {}){
@@ -3438,10 +3633,10 @@ let resolving = false;
 async function resolvePosters(force){
   if (resolving || !tmOk() || !navigator.onLine) return;
   resolving = true;
-  for (const el of Object.values(S.elements).filter(e => isFilm(e) && e.kind !== "tv" && (force || (!e.tmdbId && !e.noMatch)))){
+  for (const el of Object.values(S.elements).filter(e => isFilm(e) && e.kind !== "tv" && !e.tmdbId && (force || !e.noMatch))){
     try {
       const d = await tmdb("/search/movie", { query: el.q || el.title, primary_release_year: el.year || "", language: "fr-FR", include_adult: "false" });
-      const r = (d.results || [])[0];
+      const L = d.results || [], k = [flat(el.q || ""), flat(el.title)].filter(Boolean), nm = x => [x.title, x.original_title].map(t => flat(t || "")), eq = L.filter(x => nm(x).some(t => k.includes(t))), fit = L.filter(x => wIn(keyWords(el.title), wordsOf(nm(x).join(" ")))), r = el.year ? eq[0] || L[0] : eq.length === 1 ? eq[0] : !eq.length && fit.length === 1 ? fit[0] : L.length === 1 ? L[0] : null;   // deux « Dune » sans année : à choisir soi-même (« Ce n'est pas le bon film »)
       put("elements", r ? { ...S.elements[el.id], tmdbId: r.id, poster: r.poster_path || null, noMatch: false, infoV: force ? 0 : S.elements[el.id].infoV } : { ...S.elements[el.id], noMatch: true });
     } catch(e){ if (e.message === "401") toast("Clé TMDB refusée"); break; }
   }
@@ -3909,7 +4104,7 @@ async function resolveInfo(force){
         (cr.crew || []).filter(c => c.job === "Director").forEach(c => { if (!dirs.includes(c.name)) { dirs.push(c.name); dirIds.push(c.id || null); } });
         const cast = (cr.cast || []).slice(0, 8), b = d.belongs_to_collection;
         patch = { directors: dirs, dirIds, cast: cast.map(c => c.name), castIds: cast.map(c => c.id || null), genres: (d.genres || []).map(g => g.id),
-          date: d.release_date || el.date || null, coll: b && b.id ? { id: b.id, name: collName(b.name) } : null };
+          date: d.release_date || el.date || null, ...(d.poster_path && (force || !el.poster) ? { poster: d.poster_path } : {}), ...(!el.year && d.release_date ? { year: Number(d.release_date.slice(0, 4)) || null } : {}), coll: b && b.id ? { id: b.id, name: collName(b.name) } : null };
       }
       patch.animation = patch.genres.includes(16); patch.infoV = infoWanted(el); pend.set(el.id, patch);
       if (now) { flush(); autoSagas(); } else if (pend.size >= 25 || Date.now() - last > 1500) flush();
@@ -3981,7 +4176,7 @@ const cSrc = (s, c, big) => c.p && S.covers[c.p] ? S.covers[c.p].d : cImg(s.t, c
 const cNum = n => String(n || "").split("/")[0];
 /* Une carte : son image, ou une carte dessinée (n° et nom) */
 const imgErr = i => { const m = String(i || "").match(/^#\d+\|(.+)/); return `onerror="${m ? `if(this.dataset.f){this.src=this.dataset.f;this.dataset.f=''}else this.remove()` : "this.remove()"}"${m ? ` data-f="https://optcgapi.com/media/static/Card_Images/${esc(m[1])}.jpg"` : ""}`; };
-function cardArt(src, c){ return `<div class="art"><div class="cph"><b>${esc(c.z ? zName(c) : cNum(c.n))}</b><span>${esc(c.z ? zText(c.t) : c.t || "")}</span></div>${src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" onload="this.previousElementSibling.style.visibility='hidden'" ${imgErr(c.p ? "" : c.i)}>` : ""}</div>`; }
+function cardArt(src, c){ return `<div class="art"><div class="cph"><b${c.z ? ' class="zl"' : ""}>${esc(c.z ? zName(c) : cNum(c.n))}</b><span>${esc(c.z ? zText(c.t) : c.t || "")}</span></div>${src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" onload="this.previousElementSibling.style.visibility='hidden'" ${imgErr(c.p ? "" : c.i)}>` : ""}</div>`; }
 const cMarks = c => (c.z && c.q > 1 ? `<div class="qb">×${c.q}</div>` : "") + (c.r ? `<div class="cr">★ ${nf(c.r)}</div>` : "") + (c.w && !c.o ? `<div class="star">${ICON.heart}</div>` : "") + (c.vv && c.vv.length > 1 && ui.deck && (S.series[ui.deck.id] || ui.deck).goal === "all" ? `<div class="vs">${[...c.vv].map(v => `<i class="${c.o && versOf(c).includes(v) ? "on" : ""}">${v}</i>`).join("")}</div>` : "");
 /* Remet mes cartes d'accord avec le catalogue : noms, images, rareté, totaux. Rien n'est jamais retiré. */
 function synced(s, f){
@@ -4574,7 +4769,7 @@ const cardActions = {
   deckMiss: () => { const l = deckList(ui.deck); if (!l) return toast("Attends la fin du chargement"); const no = missOf2(ui.deck, l); if (!no.length) return toast("Il ne te manque rien ✓"); sendText(`${ui.deck.gname}, ${ui.deck.name} : il me manque ${plural(no.length, "carte")}\n\n` + no.map(c => `${cNum(c.n)} ${c.t || ""}${goalOf(ui.deck) === "all" && c.o ? ` (${[...c.vv].filter(v => !versOf(c).includes(v)).map(v => VN[v]).join(", ")})` : ""}`.trim()).join(no[0].t ? "\n" : ", ")); },
   deckDel: async () => { const s = S.series[ui.deck.id]; if (!s || !confirm(`Retirer « ${s.name} » et ${plural(gotOf(s).length + qSum(sealedOf(s)), "objet")} de ta collection ?`)) return;
     try { if (gotOf(s).length + sealedOf(s).length > 4 && !DEMO) { toast("Copie de sécurité…"); await makeBackup("Avant retrait d'une série de cartes"); } } catch(e){ return toast("Copie de sécurité impossible : réessaie avec du réseau"); }
-    write([{ type: "del", col: "series", id: s.id }, ...anyOf(s).filter(c => c.p).map(c => ({ type: "del", col: "covers", id: c.p }))]); closeSheet(); ui.tab = "collection"; render(); scrollTo(0, 0); }
+    withUndo(`« ${short(dName(s))} » retirée`, () => write([{ type: "del", col: "series", id: s.id }, ...anyOf(s).filter(c => c.p).map(c => ({ type: "del", col: "covers", id: c.p }))])); closeSheet(); ui.tab = "collection"; render(); scrollTo(0, 0); }
 };
 
 /* ---------- v1.23 : jeux de société ----------
@@ -4605,6 +4800,11 @@ function boardIdx(){
 /* « Catan : Marins » sans autre indice : le jeu de base est « Catan » (le nom le plus long qui commence pareil) */
 function guessBase(e, B){ const t = flat(e.title) + " "; let g = null, n = 2; for (const b of B) { if (b.ext || b.id === e.id) continue; const k = flat(b.title); if (k.length > n && t.startsWith(k + " ") && t.length > k.length + 1) { g = b; n = k.length; } } return g; }
 const lentTo = c => (c && c.lent && c.lent.to) || "";
+/* v1.28 : « Où il est » et « Prêté à », pour toutes les collections (ils n'existaient que pour certaines) */
+const whereFields = c => { const f = isFig(S.elements[c.elementId]); return `<label class="full"><span class="flabel">Où ${f ? "elle" : "il"} est</span><input class="field" id="fgPlace" list="fgPL" maxlength="60" value="${esc(c.place || "")}" placeholder="Ex : étagère du salon, carton 3" autocomplete="off"><datalist id="fgPL">${obPlaces().slice(0, 20).map(x => `<option value="${esc(x)}">`).join("")}</datalist></label>${lentField(c)}`; };
+const lentField = c => `<label class="full"><span class="flabel">Prêté${isFig(S.elements[c.elementId]) ? "e" : ""} à</span><input class="field" id="bLent" maxlength="40" value="${esc(lentTo(c))}" placeholder="Prénom, s'il n'est pas chez toi" autocomplete="off"></label>`;
+const lentRow = c => lentTo(c) ? `<div class="lentr"><span>Prêté${isFig(S.elements[c.elementId]) ? "e" : ""} à <b>${esc(lentTo(c))}</b><small>${c.lent.at ? ago(c.lent.at) : ""}</small></span><button class="pick" data-act="bBack">Rendu${isFig(S.elements[c.elementId]) ? "e" : ""}</button></div>` : "";
+const placeRow = c => String(c.place || "").trim() ? `<div class="sub" style="margin:14px 2px 0">Rangé${isFig(S.elements[c.elementId]) ? "e" : ""} ici : <b style="color:var(--text)">${esc(c.place)}</b></div>` : "";
 const findBoard = id => id ? boardIdx().bgg.get(Number(id)) || null : null, baseOf = e => boardIdx().base.get(e.id) || null, extsOf = el => boardIdx().ext.get(el.id) || [], allPlays = () => boardIdx().plays;
 /* Les parties d'une extension : celles du jeu où elle était sortie */
 const playsOf = el => { const l = (el.plays || []).map(p => ({ ...p, on: el.id })), b = el.ext && baseOf(el); if (b) (b.plays || []).forEach(p => { if ((p.x || []).includes(el.id)) l.push({ ...p, on: b.id }); }); return l.sort((a, b) => b.at - a.at); };
@@ -4858,13 +5058,13 @@ const shortExt = (t, base) => { const m = String(t).split(/\s*[:–]\s+/); retur
 function boardSheet(c, el, opt){
   const more = !!opt.more, src = c ? copySrc(c, "w342") : elSrc(el, "w342"), big = c ? copySrc(c, "w780") : elSrc(el, "w780"), ed = c ? edOf(c) : {}, others = c ? copiesOf(el.id).filter(x => x.id !== c.id) : [];
   const old = ui.sheet && ui.sheet.el === el.id ? ui.sheet : {}; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "", allP: old.allP, allX: old.allX };
-  const lent = lentTo(c), line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
+  const line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails" aria-expanded="${more}">${ICON.dots}</button>` : ""}
     <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq missing"><div class="art">${boardArt(src, el)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}${tagsHtml(el)}</div></div>
     ${bFacts(el)}
     ${persoBlock(el, c)}
-    ${lent ? `<div class="lentr"><span>Prêté à <b>${esc(lent)}</b><small>${c.lent.at ? ago(c.lent.at) : ""}</small></span><button class="pick" data-act="bBack">Rendu</button></div>` : ""}
+    ${c ? lentRow(c) + (more ? "" : placeRow(c)) : ""}
     ${c && c.incomplete ? `<input class="field" style="margin-top:14px" id="bLack" placeholder="Ce qui manque : 2 pions rouges, la règle…" value="${esc(c.lack || "")}">` : ""}
     ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : édition, langue…" value="${esc(el.note || "")}">` : ""}
     ${c ? "" : `<button class="btn gold" data-act="haveFmt" data-v="${el.ext ? "jdx" : "jds"}">Je l'ai</button>`}
@@ -4882,7 +5082,7 @@ function boardDetails(c, el){
     ${infoChips(el, true)}
     ${baseSelect(el, el.id)}
     <div class="copyrow" style="margin-top:16px"><div class="film sq"><div class="art">${boardArt(copySrc(c, "w185"), el)}</div></div><div class="ct"><b>Image de la boîte</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ La tienne" : copySrc(c) ? "BoardGameGeek" : "Dessinée"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
-    <div class="fgrid" style="margin-top:14px">${f("publisher", "Éditeur", "Ex : Asmodee")}${f("label", "Nom de l'édition", "Ex : 10e anniversaire, voyage…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Remarque", "Ex : cartes protégées, règle en anglais…")}<label class="full"><span class="flabel">Prêté à</span><input class="field" id="bLent" maxlength="40" value="${esc(lentTo(c))}" placeholder="Prénom, si la boîte n'est pas chez toi" autocomplete="off"></label></div>
+    <div class="fgrid" style="margin-top:14px">${f("publisher", "Éditeur", "Ex : Asmodee")}${f("label", "Nom de l'édition", "Ex : 10e anniversaire, voyage…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}${f("note", "Remarque", "Ex : cartes protégées, règle en anglais…")}${whereFields(c)}</div>
     <button class="btn" data-act="bRelink">Ce n'est pas le bon jeu</button>
     <button class="btn" data-act="scanComplete">${ICON.scan} Scanner le code-barres</button>
     ${el.bggId ? `<a class="btn" href="https://boardgamegeek.com/boardgame/${el.bggId}" target="_blank" rel="noopener">Voir sur BoardGameGeek ↗</a>` : ""}
@@ -5400,13 +5600,14 @@ function mReturn(b){ b = b || {}; if (b.type === "group") return groupSheet(b.by
 function albumSheet(c, el, opt = {}){
   const more = !!opt.more, ed = c ? edOf(c) : {}, src = c ? copySrc(c, "w342") : elSrc(el, "w342"), big = c ? copySrc(c, "w780") : elSrc(el, "w780"), D = directOf(el.id), others = c ? D.filter(x => x.id !== c.id) : [], inBox = copiesOf(el.id).filter(x => x.elementId !== el.id);
   const old = ui.sheet && ui.sheet.el === el.id ? ui.sheet : {}; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "", trk: old.trk };
-  const line = [el.year, el.mk && el.mk !== "a" ? MK[el.mk][0] : "", c ? mObjLine(c) : ""].filter(Boolean).join(" · "), T = ed.tracks || [], secs = T.reduce((n, t) => n + (t.s || 0), 0), multi = new Set(T.map(t => t.d)).size > 1;
+  const line = [el.year, el.mk && el.mk !== "a" && MK[el.mk] ? MK[el.mk][0] : "", c ? mObjLine(c) : ""].filter(Boolean).join(" · "), T = ed.tracks || [], secs = T.reduce((n, t) => n + (t.s || 0), 0), multi = new Set(T.map(t => t.d)).size > 1;
   const have = new Set(D.map(x => x.format)), miss = ["cd", "lp", "k7"].filter(f => !have.has(f)), box = c && isBox(c) ? contentsOf(c).filter(e => e.id !== el.id) : [];
   const A = (el.artists || []).filter(a => aKey(a) !== "various").map(a => { const k = aKey(a), p = progOf(k); return p.D.length > 1 || a.i ? `<button class="lrow" data-act="mArt" data-v="${esc(k)}" data-n="${esc(a.n)}"><span>${esc(a.n)}</span><span class="val">${p.fol ? `<b style="color:var(--goldtext)">${p.got} / ${p.total}</b>` : p.mine > 1 ? `<b style="color:var(--goldtext)">${plural(p.mine, "album")}</b>` : "Ses albums"}${ICON.chev}</span></button>` : ""; }).join("");
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails du disque" aria-expanded="${more}">${ICON.dots}</button>` : ""}
     <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq ${owned(el) ? "" : "missing"}"><div class="art">${albumArt(src, el)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}<div class="tagsw">${artTags(el)}${(el.mgen || []).length ? `<div class="tags">${el.mgen.slice(0, 2).map(g => `<button class="tag" data-act="openGroup" data-by="genre" data-id="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : ""}</div></div></div>
     ${persoBlock(el, c)}
+    ${c ? lentRow(c) + (more ? "" : placeRow(c)) : ""}
     ${c && !ed.mbr && el.rg && ed.nc !== 1 ? `<button class="mprec" data-act="mEds"><span>${ed.nc > 1 ? `${ed.nc} éditions possibles` : "Édition non précisée"}</span><b>Préciser ›</b></button>` : ""}
     ${inBox.length ? `<div class="lbl">Je l'ai dans</div><div class="lgroup glass" style="margin-top:0">${inBox.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(titleOf(o))}</span><span class="val">${esc(mFmtText(o.format, edOf(o).discs))}${ICON.chev}</span></button>`).join("")}</div>` : ""}
     ${!c && el.wish ? `<div class="lbl">Je le cherche en</div><div class="boxes bx">${["", "cd", "lp", "k7"].map(f => `<button class="chip ${(el.wf || "") === f ? "on" : ""}" data-act="mWf" data-v="${f}">${f ? M1[f] : "Peu importe"}</button>`).join("")}</div><input class="field" style="margin-top:12px" id="note" placeholder="Précision : édition, couleur…" value="${esc(el.note || "")}">` : ""}
@@ -5424,7 +5625,7 @@ function albumDetails(c, el, miss){
   return `<div class="lbl">Support</div>${mSeg("copyFmt", c.format)}
     <div class="lbl">Mon édition<i>${ed.mbr ? esc([ed.yr, mCo(ed.co)].filter(Boolean).join(" · ")) : ""}</i></div>
     ${el.rg ? `<button class="btn" style="margin-top:0" data-act="mEds">${ed.mbr ? "Ce n'est pas la bonne édition" : "Choisir mon édition exacte"}</button>` : ""}
-    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", "Ex : vinyle rouge, 20 ans, limitée…", "", true)}${f("publisher", "Label", "Ex : Columbia")}${f("cat", "Référence", "Ex : 88883716862")}${f("discs", "Disques", "Ex : 2", 'inputmode="numeric"')}${f("yr", "Année du disque", "Ex : 2013", 'inputmode="numeric"')}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", "Ex : pochette abîmée, dédicacé…", "", true)}</div>
+    <div class="fgrid" style="margin-top:14px">${f("label", "Nom de l'édition", "Ex : vinyle rouge, 20 ans, limitée…", "", true)}${f("publisher", "Label", "Ex : Columbia")}${f("cat", "Référence", "Ex : 88883716862")}${f("discs", "Disques", "Ex : 2", 'inputmode="numeric"')}${f("yr", "Année du disque", "Ex : 2013", 'inputmode="numeric"')}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"', true)}${f("note", "Remarque", "Ex : pochette abîmée, dédicacé…", "", true)}${whereFields(c)}</div>
     <div class="copyrow" style="margin-top:16px"><div class="film sq"><div class="art">${albumArt(copySrc(c, "w185"), el)}</div></div><div class="ct"><b>Pochette</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ La tienne" : st ? (st.of === "ed" ? "Celle de ton édition" : "Celle de l'album : la tienne peut différer") : copySrc(c) ? "Celle de l'album" : "Dessinée : aucune image trouvée"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
     ${box.length ? `<div class="lbl">Albums du coffret</div><div class="lgroup glass" style="margin-top:0">${box.map(e => `<div class="lrow static"><span>${esc(e.title)}</span><button class="xbtn" data-act="mBoxDel" data-id="${esc(e.id)}" aria-label="Retirer du coffret">✕</button></div>`).join("")}</div>` : ""}
     ${el.rg ? "" : `<button class="btn" data-act="mEdit">Corriger le titre ou l'artiste</button>`}
@@ -5555,7 +5756,7 @@ function mForm(f){
 
 /* ---- Chercher dans mes disques : artiste, album, label, référence… et même une chanson ---- */
 const mHay = el => flat([el.title, mWho(el), ...(el.directors || []), el.q, ...directOf(el.id).flatMap(c => { const e = edOf(c); return [e.publisher, e.cat, e.label, e.barcode, M1[c.format]]; })].join(" ")), mWords = q => flat(q).split(" ").filter(Boolean);
-const mMatch = el => { const h = mHay(el); return mWords(ui.q).every(w => h.includes(w)); };
+const mMatch = el => { const h = mHay(el), W = mWords(ui.q); if (W.every(w => h.includes(w))) return true; const T = wordsOf(h); return W.every(w => h.includes(w) || T.some(y => near(w, y))); };
 function songHits(q){
   const W = mWords(q); if (!W.length || W.join("").length < 3) return []; const out = [];
   for (const c of uniCopies("music")) { const el = S.elements[c.elementId], w = flat(mWho(el)); for (const t of edOf(c).tracks || []) { const h = flat(t.t); if (W.some(x => h.includes(x)) && W.every(x => h.includes(x) || w.includes(x))) { out.push({ c, el, t }); if (out.length > 60) return out; } } } return out;
@@ -5876,6 +6077,7 @@ function legoSheet(c, el, opt = {}){
       <div><h3>${esc(el.title)}</h3>${lgFacts(el)}${lgTags(el)}</div></div>
     ${D.length > 1 && c ? `<div class="boxes bx lcp">${D.map((x, i) => `<button class="chip ${x.id === c.id ? "on" : ""}" data-act="openCopy" data-id="${esc(x.id)}">${i + 1}${LST[x.st] ? ` · ${LST[x.st][0]}` : ""}</button>`).join("")}</div>` : ""}
     ${lgPerso(el, c)}
+    ${c ? lentRow(c) + (more ? "" : placeRow(c)) : ""}
     ${c && !lgWhole(c) ? `<input class="field" style="margin-top:14px" id="bLack" placeholder="Ce qui manque : 2 briques rouges 2×4, la cape…" value="${esc(c.lack || "")}">` : ""}
     ${inBox.length ? `<div class="lbl">Je l'ai dans</div><div class="lgroup glass" style="margin-top:0">${inBox.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(titleOf(o))}</span><span class="val">${esc(lgNo(S.elements[o.elementId] || {}))}${ICON.chev}</span></button>`).join("")}</div>` : ""}
     ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : neuf, d'occasion, sans boîte…" value="${esc(el.note || "")}">` : ""}
@@ -5894,7 +6096,7 @@ function lgPeekFigs(num, done){ ui.lf = ui.lf || {}; if (ui.lf[num]) return; ui.
 const lgGuide = n => `https://www.lego.com/fr-fr/service/building-instructions/${encodeURIComponent(lgBase(n))}`;
 function lgDetails(c, el){
   const ed = edOf(c), f = (k, label, ph, extra = "") => `<label class="full"><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`, known = el.num && lc.by.has(el.num);
-  return `<div class="fgrid" style="margin-top:16px">${f("note", "Remarque", "Ex : acheté d'occasion, boîte au grenier…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}</div>
+  return `<div class="fgrid" style="margin-top:16px">${whereFields(c)}${f("note", "Remarque", "Ex : acheté d'occasion, cadeau…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}</div>
     <div class="copyrow" style="margin-top:16px"><div class="film sq lgf"><div class="art">${legoArt(copySrc(c), el)}</div></div><div class="ct"><b>Image</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ Ta photo" : copySrc(c) ? "Photo du set (Rebrickable), pas de ta boîte" : "Dessinée : aucune image connue"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">Changer</button></div>
     ${/^\d{3,7}(-\d+)?$/.test(el.num || "") ? `<a class="btn" href="${esc(lgGuide(el.num))}" target="_blank" rel="noopener">Notice de montage sur lego.com ↗</a>` : ""}
     ${known ? `<a class="btn" href="https://rebrickable.com/sets/${esc(lgFull(el.num))}/" target="_blank" rel="noopener">Voir sur Rebrickable ↗</a>` : ""}
@@ -6145,7 +6347,7 @@ const legoActions = {
     chain.miss = chain.miss.filter(z => z.ean !== f.ean); if (v === "wish") { toast(`« ${title} » dans tes souhaits`); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); } ui.scan = f.ean ? { mode: { for: "add" }, ean: f.ean } : null; afterAdd(lgAdd(id, { ean: f.ean, st: LST[v] ? v : "" }));
   },
   lmReset: () => { const e = S.elements[ui.lm.id], r = e && lc.by.get(e.num); if (!r) return; put("elements", { ...e, ...lgData(r), man: [] }); toast("Infos du catalogue remises ✓"); render(); elSheet(e.id); },
-  lgList: () => { ui.ll = null; lgListSheet(); }, llAdd: v => { const l = ui.ll; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; l.neu.forEach(r => lgAdd(r, { st: v || "" })); ui.ll = null; if (uni() !== "lego") setUni("lego", true); toast(`${plural(n, "set")} ajouté${n > 1 ? "s" : ""} ✓`); closeSheet(); render(); },
+  lgList: () => { ui.ll = null; lgListSheet(); }, llAdd: v => { const l = ui.ll; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; bulk(() => l.neu.forEach(r => lgAdd(r, { st: v || "" }))); ui.ll = null; if (uni() !== "lego") setUni("lego", true); toast(`${plural(n, "set")} ajouté${n > 1 ? "s" : ""} ✓`); closeSheet(); render(); },
   lgBrowse: () => lgBrowse(), lgFromAll: v => { if (uni() !== "lego") setUni("lego", true); ui.sheet = null; lgThemeSheet(v, { from: "all" }); },
   lgFold: v => { const o = ui.sheet.open; o.has(v) ? o.delete(v) : o.add(v); lgThemeSheet(ui.sheet.id); }, lgMoreIn: v => { const h = ui.sheet; h.more[v] = (h.more[v] || 90) + 150; lgThemeSheet(h.id); },
   lgOpts: () => lgOptsSheet(ui.sheet.id), lgFol: () => { const id = ui.sheet.id; saveLt(id, { fol: !lgProg(id).fol }); lgOptsSheet(id); render(); }, lgOddT: () => { const id = ui.sheet.id; saveLt(id, { odd: !(ltRec(id) || {}).odd }); lgOptsSheet(id); render(); }, lgUnskip: () => { const id = ui.sheet.id; saveLt(id, { skip: [] }); lgOptsSheet(id); render(); },
@@ -6442,7 +6644,7 @@ function figSheet(c, el, opt = {}){
     ${A.length ? `<div class="lbl">Accessoires${am.length ? `<i>${A.length - am.filter(x => A.includes(x)).length} / ${A.length}</i>` : ""}</div><div class="boxes bx">${A.map(a => c ? `<button class="chip ${am.includes(a) ? "gone" : "on"}" data-act="fgAcc" data-v="${esc(a)}" aria-pressed="${!am.includes(a)}">${am.includes(a) ? "✕ " : "✓ "}${esc(a)}</button>` : `<span class="chip">${esc(a)}</span>`).join("")}</div>${c ? `<div class="sub" style="margin:8px 2px 0">Touche un accessoire pour dire qu'il manque.</div>` : ""}` : ""}
     ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : en boîte, d'occasion, prix maxi…" value="${esc(el.note || "")}">` : ""}
     ${c ? "" : `<div class="lbl">Je l'ai</div>${fgSeg("fgHave", "")}<button class="linkish mo" data-act="haveFmt" data-v="fig">Je l'ai, sans préciser</button>`}
-    ${c && String(c.place || "").trim() && !more ? `<div class="sub" style="margin:14px 2px 0">Rangée ici : <b style="color:var(--text)">${esc(c.place)}</b></div>` : ""}
+    ${c ? lentRow(c) + (more ? "" : placeRow(c)) : ""}
     ${fgInfo(el)}${fgRowsNav(el)}
     ${c && more ? fgDetails(c, el) : ""}
     ${c ? "" : `<div class="row2" style="margin-top:12px"><a class="btn" href="${esc(fgWeb(el))}" target="_blank" rel="noopener">La voir ↗</a><a class="btn" href="${esc(fgShop(el))}" target="_blank" rel="noopener">Annonces eBay ↗</a></div><button class="btn" data-act="fgEdit">Corriger ou compléter</button>${owned(el) ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}`}
@@ -6450,8 +6652,8 @@ function figSheet(c, el, opt = {}){
   if (!same) $("#sheet").scrollTop = 0; if (!fgReady() && !fc.p) figCat().then(() => refreshSheet(true)).catch(() => {});
 }
 function fgDetails(c, el){
-  const ed = edOf(c), P = [...new Set(uniCopies("figs").map(x => String(x.place || "").trim()).filter(Boolean))].slice(0, 20), f = (k, label, ph, extra = "") => `<label class="full"><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`;
-  return `<div class="fgrid" style="margin-top:16px"><label class="full"><span class="flabel">Où elle est</span><input class="field" id="fgPlace" list="fgPL" value="${esc(c.place || "")}" placeholder="Ex : vitrine du salon, carton 3" autocomplete="off"><datalist id="fgPL">${P.map(x => `<option value="${esc(x)}">`).join("")}</datalist></label>${f("note", "Remarque", "Ex : achetée en convention, dédicacée…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}</div>
+  const ed = edOf(c), f = (k, label, ph, extra = "") => `<label class="full"><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`;
+  return `<div class="fgrid" style="margin-top:16px">${whereFields(c)}${f("note", "Remarque", "Ex : achetée en convention, dédicacée…")}${f("barcode", "Code-barres", "Chiffres sous le code", 'inputmode="numeric"')}</div>
     <div class="copyrow" style="margin-top:16px"><div class="film fgf"><div class="art">${figArt(copySrc(c), el)}</div></div><div class="ct"><b>Image</b><span style="color:var(--muted);font-size:13px">${isRealCover(c) ? "✓ Ta photo" : "Dessinée : mets ta photo"}</span></div><button class="pick" data-act="pickCover" data-id="${esc(c.id)}">${isRealCover(c) ? "Changer" : "Photo"}</button></div>
     <button class="btn" data-act="fgEdit">Corriger ou compléter la fiche</button>
     <button class="btn" data-act="fgMore">＋ J'en ai une autre identique</button>
@@ -6672,7 +6874,7 @@ const figActions = {
   fgSug: v => { const e = (ui.fsg || [])[Number(v)], f = ui.fm; if (!e || !f) return; Object.assign(f, { title: e.t, who: e.t, lic: e.l }); ["title", "lic"].forEach(k => { f.hand.add(k); $("#" + FF[k]).value = f[k]; }); if (f.line === "Pop!" && !f.hand.has("line")) { f.line = fgPopLine(e.l) || f.line; $("#fmG").value = f.line; } $("#fmSug").innerHTML = ""; fgDrawF(); },
   fgLikeLast: () => { const l = fgLast(), f = ui.fm; if (!l || !f) return; ["maker", "line", "lic", "ty"].forEach(k => { f[k] = l[k] || f[k]; f.had[k] = f[k]; }); fgFormSheet(); const i = $("#fmX"); if (i) i.focus(); },
   fgReset: () => { const e = S.elements[(ui.fm || {}).id], r = e && fc.by.get(e.cat); if (!r) return toast("Le catalogue n'est pas encore chargé"); put("elements", { ...e, ...fgData(r), man: [] }); toast("Infos du catalogue remises ✓"); render(); elSheet(e.id); },
-  fgList: () => { ui.fl = null; fgListSheet(); }, flAdd: v => { const l = ui.fl; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; l.neu.forEach(x => fgAdd(x, { st: v || "", show: false, twin: false })); ui.fl = null; if (uni() !== "figs") setUni("figs", true); toast(`${plural(n, "figurine")} ajoutée${n > 1 ? "s" : ""} ✓`); closeSheet(); render(); },
+  fgList: () => { ui.fl = null; fgListSheet(); }, flAdd: v => { const l = ui.fl; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; bulk(() => l.neu.forEach(x => fgAdd(x, { st: v || "", show: false, twin: false }))); ui.fl = null; if (uni() !== "figs") setUni("figs", true); toast(`${plural(n, "figurine")} ajoutée${n > 1 ? "s" : ""} ✓`); closeSheet(); render(); },
   fgBrowse: () => fgBrowse(), fgFromAll: v => { if (uni() !== "figs") setUni("figs", true); ui.sheet = null; fgLineSheet(v, { from: "all" }); }, fgFold: v => { const o = ui.sheet.open; o.has(v) ? o.delete(v) : o.add(v); fgLineSheet(ui.sheet.id); }, fgMoreIn: v => { const h = ui.sheet; h.more[v] = (h.more[v] || 60) + 120; fgLineSheet(h.id); },
   fgOpts: () => fgOptsSheet(ui.sheet.id), fgFol: () => { const k = ui.sheet.id; saveFl(k, { fol: !fgLine(k).fol }); fgOptsSheet(k); render(); }, fgUnskip: () => { const k = ui.sheet.id; saveFl(k, { skip: [] }); fgOptsSheet(k); render(); },
   fgWantEd: () => fgWantSheet(ui.sheet.id), fgWantOk: () => { const k = ui.sheet.id, w = fgWantParse($("#fwT").value); saveFl(k, { want: w, fol: w.length > 0 }); toast(w.length ? `Liste enregistrée : ${plural(w.length, "figurine")}` : "Liste effacée"); render(); groupSheet("line", k); },
@@ -6804,7 +7006,7 @@ const obOf = x => isRow(x) ? obData(x) : x, obNew = (d, x = {}) => ({ universe: 
 /* ---- Retrouver ---- */
 function obIdx(){
   const I = obIdx.i; if (I && I.rev === rev && I.v === oc.v) return I; const n = obIdx.i = { rev, v: oc.v, own: new Map(), ean: new Map(), t: new Map(), has: {}, pl: new Map() }; objEls().forEach(e => { if (e.cat) n.own.set(e.cat, e); (e.eans || []).forEach(x => n.ean.set(x, e)); const k = flat(e.title); n.t.has(k) ? n.t.get(k).push(e) : n.t.set(k, [e]); ["lic", "maker", "line", "year"].forEach(f => { if (e[f]) n.has[f] = 1; }); if ((e.tags || []).length) n.has.tag = 1; });
-  uniCopies("objects").forEach(c => { if (String(c.place || "").trim()) n.has.place = 1; const b = edOf(c).barcode; if (b && !n.ean.has(b)) n.ean.set(b, S.elements[c.elementId]); }); if (obBlob.size > 40 && obBlob.size > Object.keys(S.covers).length + 40) [...obBlob.keys()].forEach(i => { if (!S.covers[i]) { URL.revokeObjectURL(obBlob.get(i).u); obBlob.delete(i); } }); return n;
+  uniCopies("objects").forEach(c => { if (String(c.place || "").trim()) n.has.place = 1; const b = edOf(c).barcode; if (b && !n.ean.has(b)) n.ean.set(b, S.elements[c.elementId]); }); return n;
 }
 /* Le même modèle, déjà chez moi ou souhaité : même nom, et rien qui dise le contraire */
 const obSame = d => (obIdx().t.get(flat(d.title)) || []).find(e => (e.fam === d.fam || e.fam === "div" || !d.fam || d.fam === "div") && ["num", "ver", "year", "maker", "line", "country", "model", "scale", "size", "color", "lic", "ref"].every(k => !e[k] || !d[k] || (k === "year" ? e[k] === d[k] : flat(e[k]) === flat(d[k])))) || null;
@@ -6822,10 +7024,9 @@ async function objSearch(q){
 }
 
 /* ---- Images : mes photos, sinon une carte dessinée ici ---- */
-const obBlob = new Map();
-/* Une photo gardée en texte est lourde à recopier à chaque affichage : une seule fois en mémoire, puis une adresse courte */
-function obUrl(id){ const st = id && S.covers[id]; if (!st || !st.d) return null; const h = obBlob.get(id); if (h && h.n === st.d.length) return h.u; try { const i = st.d.indexOf(","), b = atob(st.d.slice(i + 1)), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); const u = URL.createObjectURL(new Blob([a], { type: (/^data:([^;,]+)/.exec(st.d) || [])[1] || "image/jpeg" })); if (h) URL.revokeObjectURL(h.u); obBlob.set(id, { u, n: st.d.length }); return u; } catch(e){ return st.d; } }
-const obPics = c => [...new Set([c && c.coverRef, ...(c && Array.isArray(c.pics) ? c.pics : [])])].filter(i => i && S.covers[i] && S.covers[i].d), obSrc = c => { const p = obPics(c)[0]; return p ? obUrl(p) : obUrl((S.elements[c.elementId] || {}).pic); }, obElSrc = el => { const c = directOf(el.id).find(x => obPics(x).length); return c ? obUrl(obPics(c)[0]) : obUrl(el.pic); };
+const obUrl = id => (id && S.covers[id] || {}).d || null;
+const obRefs = c => [...new Set([c && c.coverRef, ...(c && Array.isArray(c.pics) ? c.pics : [])])].filter(Boolean);   // toutes mes photos de cet objet, même celles qui ne sont pas encore arrivées sur ce téléphone : jamais perdues quand j'en ajoute une
+const obPics = c => obRefs(c).filter(i => S.covers[i] && S.covers[i].d), obSrc = c => { const p = obPics(c)[0]; return p ? obUrl(p) : obUrl((S.elements[c.elementId] || {}).pic); }, obElSrc = el => { const c = directOf(el.id).find(x => obPics(x).length); return c ? obUrl(obPics(c)[0]) : obUrl(el.pic); };
 const OCO = [["#5a4a86", "#1f1838"], ["#8a6a1f", "#33270a"], ["#255f86", "#0c2434"], ["#8d2f3f", "#33101a"], ["#2f6f5a", "#0f2a21"], ["#8a4a24", "#33190b"], ["#35707a", "#112a2f"], ["#7a3568", "#2d1226"], ["#4a5568", "#191d26"], ["#6b7a2c", "#272d0f"]];
 function objDrawn(el){ const t = String(el.title || ""), k = el.fam || "div", R = obRay(k), h = R.mine ? [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) : R.i, [a, b] = OCO[h % OCO.length], long = Math.max(1, ...t.split(/[\s-]+/).map(x => x.length)), n = String(el.num || el.val || "").replace(/^0+(?=\d+$)/, "").slice(0, 8); return `<div class="ph fgph obph" style="--a:${a};--b:${b};--fs:${Math.max(6.4, Math.min(12, 118 / long, 62 / Math.sqrt(t.length || 1))).toFixed(1)}cqw">${OIC[R.ic] || OIC.div}${n ? `<i>${esc(n)}</i>` : ""}<b>${esc(t)}</b><span>${esc(obYearText(el) && ["coin", "stamp", "old"].includes(k) ? [el.country, obYearText(el)].filter(Boolean).join(" ") : el.lic && flat(el.lic) !== flat(t) ? el.lic : el.maker || el.line || el.country || obYearText(el))}</span></div>`; }
 const objArt = (src, el) => src ? `<img class="own" loading="lazy" decoding="async" src="${esc(src)}" alt="" data-f="${esc(objDrawn(el))}" onerror="this.outerHTML=this.dataset.f">` : objDrawn(el);
@@ -6912,7 +7113,7 @@ function objSheet(c, el, opt = {}){
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (!same) $("#sheet").scrollTop = 0; else if (keep) { const g = $("#sheet .obgal"); if (g) g.scrollLeft = keep; }
 }
-const obPlaces = () => { const n = new Map(); ["objects", "figs"].forEach(u => uniCopies(u).forEach(c => { const p = String(c.place || "").trim(); if (p) n.set(p, (n.get(p) || 0) + 1); })); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")).map(x => x[0]); };
+const obPlaces = () => { const n = new Map(); Object.values(S.copies).forEach(c => { const p = String(c.place || "").trim(); if (p) n.set(p, (n.get(p) || 0) + 1); }); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")).map(x => x[0]); };
 const obDl = (id, l) => `<datalist id="${id}">${[...new Set(l)].slice(0, 200).map(x => `<option value="${esc(x)}">`).join("")}</datalist>`, obBtnI = (s, t) => s.replace(/<svg( style="[^"]*")?/, '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"') + t;
 function obDetails(c, el){
   const ed = edOf(c), f = (k, label, ph, extra = "") => `<label class="full"><span class="flabel">${label}</span><input class="field" data-edf="${k}" value="${esc(ed[k] ?? "")}" placeholder="${ph}" ${extra}></label>`, o = (k, label, ph) => `<label class="full"><span class="flabel">${label}</span><input class="field" data-ocf="${k}" value="${esc(c[k] || "")}" placeholder="${ph}" autocomplete="off"></label>`;
@@ -6933,18 +7134,18 @@ function obPlaceSheet(id){ const c = S.copies[id], el = c && S.elements[c.elemen
 
 /* ---- Écrans : photos ---- t : { c (exemplaire) } ou { e (fiche sans exemplaire) } */
 function obPhotoSheet(t){
-  const c = t.c && S.copies[t.c], el = c ? S.elements[c.elementId] : S.elements[t.e]; if (!el) return closeSheet(); stopCamera(); const P = c ? obPics(c) : el.pic && S.covers[el.pic] ? [el.pic] : [], full = P.length >= (c ? OMAX : 1); ui.sheet = { type: "ophoto", id: c ? c.id : "", e: c ? "" : el.id, el: el.id };
+  const c = t.c && S.copies[t.c], el = c ? S.elements[c.elementId] : S.elements[t.e]; if (!el) return closeSheet(); stopCamera(); const P = c ? obPics(c) : el.pic && S.covers[el.pic] ? [el.pic] : [], full = (c ? obRefs(c) : P).length >= (c ? OMAX : 1), late = c ? obRefs(c).length - P.length : 0; ui.sheet = { type: "ophoto", id: c ? c.id : "", e: c ? "" : el.id, el: el.id };
   openSheet(`<h3>Photos</h3><div class="sub">${esc(el.title)}${c ? "" : " · une image de repère, en attendant de l'avoir"}</div>${P.length ? `<div class="obps">${P.map((i, n) => `<div class="obp"><button class="im" data-act="zoom" data-v="${esc(obUrl(i))}" aria-label="Voir en grand"><img src="${esc(obUrl(i))}" alt=""></button><small>${c ? n ? `Vue ${n + 1}` : "Principale" : "Image de repère"}${S.covers[i].src === "collee" ? ", d'Internet" : ""}</small><div>${n ? `<button data-act="obPicTop" data-v="${esc(i)}">En premier</button>` : ""}<button class="ko" data-act="obPicDel" data-v="${esc(i)}">Enlever</button></div></div>`).join("")}</div>` : ""}
     ${full && c ? `<div class="sub" style="margin-top:12px">${OMAX} photos au plus par objet : enlèves-en une pour en mettre une autre.</div>` : `<button class="btn gold" data-act="obSnap">${obBtnI(ICON.photo, P.length && c ? "Prendre une autre vue" : "Prendre une photo")}</button><button class="btn" data-act="obPick">Choisir dans mes photos</button><div id="pastebox" class="pastebox" contenteditable="true" inputmode="none" autocorrect="off" spellcheck="false">Ou appui long ici → <b>Coller</b></div>`}
-    <div class="sub" style="margin-top:12px">${c && !P.length ? "Fond uni, lumière du jour, objet au milieu. " : ""}Tes photos restent dans ta collection.</div><button class="btn" data-act="${c ? "openCopy" : "openEl"}" data-id="${esc(c ? c.id : el.id)}">← Retour</button>`);
+    ${late ? `<div class="sub" style="margin-top:12px">${plural(late, "autre photo pas encore arrivée", "autres photos pas encore arrivées")} sur ce téléphone.</div>` : ""}<div class="sub" style="margin-top:12px">${c && !P.length ? "Fond uni, lumière du jour, objet au milieu. " : ""}Tes photos restent dans ta collection.</div><button class="btn" data-act="${c ? "openCopy" : "openEl"}" data-id="${esc(c ? c.id : el.id)}">← Retour</button>`);
 }
 /* Range des photos sur un exemplaire (à la suite) ou sur une fiche souhaitée (une seule) */
 function obPut(t, imgs){
   const c = t.c && S.copies[t.c], el = c ? S.elements[c.elementId] : S.elements[t.e]; if (!el || !imgs.length) return 0;
   if (!c) { const p = obPicOp(imgs[0]); write([p.op, ...(el.pic && S.covers[el.pic] ? [{ type: "del", col: "covers", id: el.pic }] : []), { type: "set", col: "elements", id: el.id, data: { ...el, pic: p.id } }]); return 1; }
-  const P = obPics(c), N = imgs.slice(0, OMAX - P.length).map(im => obPicOp(im)), all = [...P, ...N.map(p => p.id)]; if (!N.length) return 0; write([...N.map(p => p.op), { type: "set", col: "copies", id: c.id, data: { ...c, coverRef: all[0], pics: all.slice(1) } }]); return N.length;
+  const P = obRefs(c), N = imgs.slice(0, OMAX - P.length).map(im => obPicOp(im)), all = [...P, ...N.map(p => p.id)]; if (!N.length) return 0; write([...N.map(p => p.op), { type: "set", col: "copies", id: c.id, data: { ...c, coverRef: all[0], pics: all.slice(1) } }]); return N.length;
 }
-const obDrop = (c, i) => { const P = obPics(c).filter(x => x !== i); write([{ type: "set", col: "copies", id: c.id, data: { ...c, coverRef: P[0] || null, pics: P.slice(1) } }, ...(S.covers[i] ? [{ type: "del", col: "covers", id: i }] : [])]); };
+const obDrop = (c, i) => { const P = obRefs(c).filter(x => x !== i); write([{ type: "set", col: "copies", id: c.id, data: { ...c, coverRef: P[0] || null, pics: P.slice(1) } }, ...(S.covers[i] ? [{ type: "del", col: "covers", id: i }] : [])]); };
 /* Des images arrivent (appareil photo ou photothèque) : elles vont à l'écran ouvert */
 async function obFiles(files, src){
   const L = [...files].filter(f => !f.type || /^image\//.test(f.type)); if (!L.length) return; const h = ui.sheet, m = ui.om, type = h && h.type, room = type === "oform" ? OMAX - m.imgs.length : type === "ophoto" ? (h.id ? OMAX - obPics(S.copies[h.id] || {}).length : 1) : 40; if (!type || type === "door" || type === "add" || type === "scan") { if (L.length > 1) return obBatch(L); }
@@ -7147,7 +7348,9 @@ const mendOs = s => { const n = { ...s, items: [], name: typeof s.name === "stri
 
 /* ---- Retiré par erreur : tout revient, photos comprises ---- */
 function obUndoBar(label, ops){ const b = $("#undo"); if (!b) return; clearTimeout(obUndoBar.t); obUndoBar.ops = ops; b.innerHTML = `<span>${esc(label)}</span><b>Annuler</b>`; b.classList.add("on"); obUndoBar.t = setTimeout(() => { b.classList.remove("on"); obUndoBar.ops = null; }, 9000); }
-const obKeepOps = (c, el) => [...(el ? [["elements", el.id]] : []), ...(c ? [["copies", c.id], ["editions", c.editionId], ...[c.coverRef, ...(c.pics || [])].map(i => ["covers", i])] : []), ...(el && el.pic ? [["covers", el.pic]] : [])].filter(([col, id]) => id && S[col][id]).map(([col, id]) => ({ type: "set", col, id, data: clean(S[col][id]) }));
+const obKeepOps = (c, el) => [...(el ? [["elements", el.id]] : []), ...(c ? [["copies", c.id], ["editions", c.editionId], ...[c.coverRef, ...(c.pics || [])].map(i => ["covers", i])] : []), ...(el && el.pic ? [["covers", el.pic]] : [])].filter(([col, id]) => id && S[col][id]).map(([col, id]) => col === "covers" ? { type: "back", id } : { type: "set", col, id, data: clean(S[col][id]) });
+/* « back » : une photo à remettre, relue dans la banque. Jamais arrivée sur ce téléphone : elle est toujours en ligne, il suffit de la redemander. */
+async function putBack(ops){ const L = []; for (const o of ops) { if (o.type !== "back") { L.push(o); continue; } const f = await fullPhoto(o.id).catch(() => null); if (f && f.d) L.push({ type: "set", col: "covers", id: o.id, data: f }); } write(L); askPhotos(); }
 
 /* ---- Touchers ---- */
 const obCur = () => S.copies[ui.sheet && ui.sheet.id] || (ui.sheet && ui.sheet.el && directOf(ui.sheet.el)[0]), obAt = v => (ui.ro || [])[Number(v)] || {}, obPutC = p => { const c = obCur(); if (!c) return; put("copies", { ...c, ...p(c) }); refreshSheet(); render(); };
@@ -7165,18 +7368,18 @@ const objActions = {
   obVar: () => { const c = obCur(), e = c && S.elements[c.elementId]; if (e) obForm({ ...Object.fromEntries(OBK.map(k => [k, e[k] ?? OB0[k]])), cat: "", ver: "", num: "", desc: "", run: "", edk: "", twin: e.id, place: c.place || "" }); }, obDupVar: () => { const scan = ui.sheet.type === "scan", c = S.copies[scan ? chain.odup : ui.sheet.id], e = c && S.elements[c.elementId]; if (e) obForm({ ...Object.fromEntries(OBK.map(k => [k, e[k] ?? OB0[k]])), cat: "", ver: "", twin: e.id, ean: (scan ? "" : (ui.scan || {}).ean) || edOf(c).barcode || (e.eans || [])[0] || "" }); }, obDupAdd: () => { const c = S.copies[chain.odup]; if (!c) return; const cid = logAdd(obAdd(c.elementId, { ean: edOf(c).barcode, place: c.place })); chain.odup = ""; chainMsg(`✓ ${titleOf(S.copies[cid])}, ${directOf(c.elementId).length} exemplaires`, "ok"); render(); },
   obEdit: () => { const e = S.elements[ui.sheet.el]; if (!e) return; const R = obRay(e.fam); obForm({ ...Object.fromEntries(OBK.map(k => [k, e[k] ?? OB0[k]])), id: e.id, more: OBFK.some(k => !R.f.includes(k) && e[k]) || !!(e.desc || e.acc || e.edk || (e.tags || []).length || Object.keys(e.x || {}).length) }); }, obManual: () => { const q = ui.query.trim(), d = q ? obParse(q) : {}; obForm({ free: q, ...d }); }, obNew: () => obForm({}), obNewPh: () => { obForm({}); $("#objFile").click(); },
   obPhotos: () => { const h = ui.sheet, c = S.copies[h.id]; obPhotoSheet(c ? { c: c.id } : { e: h.el || h.id }); }, obSnap: () => $("#objFile").click(), obPick: () => $("#objMany").click(), obPicTop: v => { const c = S.copies[ui.sheet.id]; if (!c) return; const P = [v, ...obPics(c).filter(i => i !== v)]; put("copies", { ...c, coverRef: P[0], pics: P.slice(1) }); obPhotoSheet({ c: c.id }); render(); },
-  obPicDel: v => { const h = ui.sheet, c = S.copies[h.id], el = S.elements[h.el]; if (!confirm("Enlever cette photo ?")) return; if (c) { const u = [{ type: "set", col: "covers", id: v, data: clean(S.covers[v]) }, { type: "set", col: "copies", id: c.id, data: clean(c) }]; obDrop(c, v); obUndoBar("Photo enlevée", u); obPhotoSheet({ c: c.id }); } else if (el) { const n = { ...el }; delete n.pic; write([{ type: "del", col: "covers", id: v }, { type: "set", col: "elements", id: el.id, data: n }]); obPhotoSheet({ e: el.id }); } render(); },
+  obPicDel: v => { const h = ui.sheet, c = S.copies[h.id], el = S.elements[h.el]; if (!confirm("Enlever cette photo ?")) return; if (c) { const u = [{ type: "back", id: v }, { type: "set", col: "copies", id: c.id, data: clean(c) }]; obDrop(c, v); obUndoBar("Photo enlevée", u); obPhotoSheet({ c: c.id }); } else if (el) { const n = { ...el }; delete n.pic; write([{ type: "del", col: "covers", id: v }, { type: "set", col: "elements", id: el.id, data: n }]); obPhotoSheet({ e: el.id }); } render(); },
   obShootGo: () => { ui.os = null; obShoot(); }, obShSkip: () => { ui.os.skip.add(ui.sheet.id); obShoot(); }, obShAll: () => { ui.os.skip.clear(); obShoot(); },
   obImX: v => { ui.om.imgs.splice(Number(v), 1); obFormPics(); }, obFam: v => obFamSet(v, true), obFamW: () => { ui.om.wide = true; $("#omR").innerHTML = obRayPick(ui.om.fam, "obFam", true); }, obFSt: (v, b) => { const m = ui.om; m.st = m.st === v ? "" : v; b.parentElement.querySelectorAll("button").forEach(x => { const on = x.dataset.v === m.st; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); }, obMoreF: (v, b) => { ui.om.more = !ui.om.more; b.classList.toggle("on", ui.om.more); b.setAttribute("aria-expanded", ui.om.more); $("#omMore").hidden = !ui.om.more; }, obEd: (v, b) => { const m = ui.om; m.edk = m.edk === v ? "" : v; m.hand.add("edk"); b.parentElement.querySelectorAll(".chip").forEach(x => { const on = x.dataset.v === m.edk; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); }, obOk: v => obSave(v || ""),
   obLikeLast: () => { const l = obLast(), m = ui.om; if (!l || !m) return; ["fam", "lic", "maker", "line"].forEach(k => { if (l[k]) { m[k] = l[k]; m.had[k] = l[k]; } }); if (l.place) m.place = l.place; m.last = l.fam || ""; obFormSheet(); const i = $("#omX"); if (i) i.focus(); }, obReset: () => { const e = S.elements[(ui.om || {}).id], r = e && oc.by.get(e.cat); if (!r) return toast("La liste n'est pas encore chargée"); const d = obData(r); put("elements", { ...e, ...d, al: e.al || [], tags: e.tags || [], x: e.x || {}, desc: e.desc || "", lic: e.lic || "", man: [] }); toast("Infos de la liste remises ✓"); render(); elSheet(e.id); },
   obJoin: v => { const x = ui.ob.L[Number(v)]; x.j = !x.j; obBatchSheet(); }, obBDel: v => { ui.ob.L.splice(Number(v), 1); if (ui.ob.L[0]) ui.ob.L[0].j = false; obBatchSheet(); }, obBFam: v => { ui.ob.fam = ui.ob.fam === v ? "" : v; ui.ob.wide = false; obBatchSheet(); }, obBFamW: () => { ui.ob.wide = true; obBatchSheet(); }, obBOk: () => obBatchSave(),
-  obList: () => { ui.ol = null; obListSheet(); }, olFam: v => { ui.ol.fam = ui.ol.fam === v ? "" : v; ui.ol.wide = false; $("#olF").innerHTML = obRayPick(ui.ol.fam, "olFam"); obListShow(); }, olFamW: () => { ui.ol.wide = true; $("#olF").innerHTML = obRayPick(ui.ol.fam, "olFam", true); }, olAdd: () => { const l = ui.ol; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; l.neu.forEach(x => obAdd(x.d, x.o)); local.set("oblast", { ...(local.get("oblast") || {}), fam: l.neu[n - 1].d.fam, line: l.line, place: l.place }); ui.ol = null; if (uni() !== "objects") setUni("objects", true); toast(`${plural(n, "objet ajouté", "objets ajoutés")} ✓`); closeSheet(); render(); },
+  obList: () => { ui.ol = null; obListSheet(); }, olFam: v => { ui.ol.fam = ui.ol.fam === v ? "" : v; ui.ol.wide = false; $("#olF").innerHTML = obRayPick(ui.ol.fam, "olFam"); obListShow(); }, olFamW: () => { ui.ol.wide = true; $("#olF").innerHTML = obRayPick(ui.ol.fam, "olFam", true); }, olAdd: () => { const l = ui.ol; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; bulk(() => l.neu.forEach(x => obAdd(x.d, x.o))); local.set("oblast", { ...(local.get("oblast") || {}), fam: l.neu[n - 1].d.fam, line: l.line, place: l.place }); ui.ol = null; if (uni() !== "objects") setUni("objects", true); toast(`${plural(n, "objet ajouté", "objets ajoutés")} ✓`); closeSheet(); render(); },
   obGMore: () => { ui.sheet.max += 120; const h = ui.sheet, y = $("#sheet").scrollTop; groupSheet(h.by, h.id); $("#sheet").scrollTop = y; }, obRenT: (v, b) => { const x = $("#obRen"); x.hidden = !x.hidden; b.classList.toggle("on", !x.hidden); b.setAttribute("aria-expanded", !x.hidden); }, obRen: v => { const h = ui.sheet, to = v === "del" ? "" : $("#orQ").value.trim(); if (!to && v !== "del") return toast("Écris le nouveau nom"); if (to === h.id) return; const n = obRename(h.by, h.id, to); toast(`${plural(n, "objet")} ${v === "del" ? "sans cette étiquette" : "mis à jour"} ✓`); render(); to ? groupSheet(h.by, to) : closeSheet(); },
   obSerOnly: v => { ui.sheet.only = v; obSerSheet(ui.sheet.id); }, obTick: () => { ui.sheet.tick = !ui.sheet.tick; obSerSheet(ui.sheet.id); }, obSerOpt: () => obSerOptSheet(ui.sheet.id), obFol: () => { const k = ui.sheet.id; saveOs(k, { fol: !obLine(k).fol }); obSerOptSheet(k); render(); }, obUnskip: () => { const k = ui.sheet.id; saveOs(k, { skip: [] }); obSerOptSheet(k); render(); }, obWantEd: () => obWantSheet(ui.sheet.id), obWantOk: () => { const k = ui.sheet.id, w = obWantParse($("#owT").value); saveOs(k, { want: w, fol: w.length > 0 }); toast(w.length ? `Liste enregistrée : ${plural(w.length, "objet")}` : "Liste effacée"); render(); groupSheet("oser", k); },
   obSerRen: () => { const k = ui.sheet.id, g = obLine(k), to = $("#oserQ").value.trim(); if (!to || !g || to === g.name) return; const s = osRec(k), ops = g.els.map(e => ({ type: "set", col: "elements", id: e.id, data: { ...e, line: to } })); if (s) { const id = osId(to), o = S.series[id] && id !== s.id ? S.series[id] : {}; ops.push({ type: "set", col: "series", id, data: { ...s, ...(o.want && o.want.length ? { want: [...new Set([...o.want, ...(s.want || [])])] } : {}), id, name: to } }); if (id !== s.id) ops.push({ type: "del", col: "series", id: s.id }); } write(ops); toast("Série renommée ✓"); render(); groupSheet("oser", obKey(to)); },
   obBrowse: () => obBrowse(), obFromAll: v => { if (uni() !== "objects") setUni("objects", true); ui.sheet = { type: "group", by: "oser", id: v, from: "all" }; obSerSheet(v); }, obRayEd: v => obRayEdit(v), obRayNew: () => { oyRead(); obRayEdit("", ui.sheet && ["oform", "obatch", "olist"].includes(ui.sheet.type) ? { type: ui.sheet.type } : null); }, oyIc: v => { oyRead(); ui.oy.ic = v; if (ui.oy.raw) ui.oy.cf = ui.oy.raw.filter(Boolean); obRayShow(); }, oyF: (v, b) => { const f = ui.oy.f, i = f.indexOf(v); i < 0 ? f.push(v) : f.splice(i, 1); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", i < 0); }, oyOk: () => obRaySave(), oyBack: () => obRayBack(),
   oyDel: () => { const y = ui.oy, L = objEls().filter(e => e.fam === y.k); if (!confirm(`Supprimer le rayon « ${y.name} » ?${L.length ? `\n\nTes objets restent : ils passent dans Divers.` : ""}`)) return; write([...L.map(e => ({ type: "set", col: "elements", id: e.id, data: { ...e, fam: "div" } })), { type: "del", col: "series", id: "or_" + y.k }]); ui.oy = null; if (ui.fmt === y.k) ui.fmt = ""; toast("Rayon supprimé"); closeSheet(); render(); }, oyReset: () => { const k = ui.oy.k; write([{ type: "del", col: "series", id: "or_" + k }]); ui.oy = null; toast("Rayon remis comme au départ ✓"); render(); groupSheet("fam", k); },
-  obMissGo: () => { setUni("objects", true); Object.assign(ui, { tab: "collection", view: "oser", filter: "missing", q: "", searchOpen: false }); closeSheet(); render(); scrollTo(0, 0); }, plcFilter: v => { ui.place = ui.place === v ? "" : v; ui.view = "shelf"; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); }, undo: () => { const o = obUndoBar.ops; $("#undo").classList.remove("on"); obUndoBar.ops = null; if (o && o.length) { write(o); toast("Remis ✓"); render(); if (ui.sheet && ui.sheet.type === "ophoto") obPhotoSheet(ui.sheet.id ? { c: ui.sheet.id } : { e: ui.sheet.e }); } }
+  obMissGo: () => { setUni("objects", true); Object.assign(ui, { tab: "collection", view: "oser", filter: "missing", q: "", searchOpen: false }); closeSheet(); render(); scrollTo(0, 0); }, plcFilter: v => { ui.place = ui.place === v ? "" : v; ui.view = "shelf"; if (ui.sheet && ui.sheet.type === "sort") sortSheet(); render(); }, undo: () => { const o = obUndoBar.ops; $("#undo").classList.remove("on"); obUndoBar.ops = null; if (o && o.length) putBack(o).then(() => { toast("Remis ✓"); render(); if (ui.sheet && ui.sheet.type === "ophoto") obPhotoSheet(ui.sheet.id ? { c: ui.sheet.id } : { e: ui.sheet.e }); }); }
 };
 
 /* ---------- Actions ---------- */
@@ -7379,6 +7582,9 @@ const actions = {
     if (!confirm(`Retirer « ${e.title} » de ce coffret ?\n\nLe film reste dans l'appli.`)) return;
     write(boxOps(c, itemsOf(c).filter(x => x !== e.id)).ops); reCopy();
   },
+  rkOpen: () => { ui.rk = null; relinkSheet(ui.sheet.id); },
+  rkPick: (v, b) => { const k = ui.rk, r = k && (k.results || []).find(x => String(x.id) === b.dataset.id && (!b.dataset.k || x.media_type === b.dataset.k)); if (!r || !S.copies[k.id]) return; let to; withUndo(`Relié à « ${short(r.title)} »`, () => { to = rkMove(k.id, r); }); fresh.add(to.id); resolveInfo(); enrichGames().then(autoSagas); if (!DEMO) later("keepB", keepCovers, 2500); copySheet(k.id, { more: true }); render(); },
+  rkOk: () => { const k = ui.rk, c = k && S.copies[k.id], el = c && S.elements[c.elementId], t = $("#rkT").value.trim(), y = $("#rkY").value.trim(); if (!el) return; if (!t) return toast("Écris le titre"); if (y && !/^(1[89]|2[01])\d\d$/.test(y)) return toast("Année à vérifier"); put("elements", { ...el, title: t, year: y ? Number(y) : null, ...(String(el.date || "").slice(0, 4) === y ? {} : { date: null }) }); toast("Corrigé ✓"); copySheet(k.id, { more: true }); render(); },
   boxAddSheet: () => boxAddSheet(ui.sheet.id),
   boxPick: async (v, b) => {
     const id = ui.sheet.id, r = (ui.boxq.results || []).find(x => String(x.id) === b.dataset.id && x.media_type === b.dataset.k); if (!r) return;
@@ -7407,19 +7613,20 @@ const actions = {
     const cid = await addOwned(el.id, { format: c.format, box: "standard", publisher: edOf(c).publisher || "" }, "", null, { seasons: [n], cover: poster });
     toast(`Saison ${n} ajoutée ✓`); editCopySheet(cid, true);
   },
+  /* Retirer : une question seulement s'il y a une photo à moi ou plusieurs titres dedans ; dans tous les cas, « Annuler » remet tout */
   delCopy: () => {
     const c = S.copies[ui.sheet.id], el = c && S.elements[c.elementId]; if (!c) return;
-    if (isLego(el)) { const ids = itemsOf(c), n = ids.length - 1, more = directOf(el.id).length > 1; if (!confirm(`Retirer « ${el.title} » (${lgObjLine(c)}) de ta collection ?${n ? `\n\nSes ${n} sets ne compteront plus comme possédés grâce à lui.` : more ? "\n\nTes autres exemplaires restent." : ""}`)) return; removeCopy(c.id); lgSweep(ids); closeSheet(); render(); return toast("Set retiré"); }
-    if (isObj(el)) { const more = directOf(el.id).length > 1, n = obPics(c).length; if (!confirm(`Retirer « ${el.title} » de ta collection ?${more ? "\n\nTes autres exemplaires restent." : n ? `\n\n${n > 1 ? `Ses ${n} photos partent` : "Sa photo part"} avec lui.` : ""}`)) return; const back = obKeepOps(c, el); removeCopy(c.id); obSweep([el.id]); closeSheet(); render(); return obUndoBar(`« ${el.title.length > 26 ? el.title.slice(0, 25) + "…" : el.title} » retiré`, back); }
-    if (isFig(el)) { const more = directOf(el.id).length > 1; if (!confirm(`Retirer « ${el.title} » (${fgObjLine(c)}) de ta collection ?${more ? "\n\nTes autres exemplaires restent." : isRealCover(c) ? "\n\nSa photo sera effacée aussi." : ""}`)) return; removeCopy(c.id); fgSweep([el.id]); closeSheet(); render(); return toast("Figurine retirée"); }
-    if (isMusic(el)) { const ids = itemsOf(c), n = ids.length - 1; if (!confirm(`Retirer « ${el.title} » (${mObjLine(c)}) de ta collection ?${n ? `\n\nSes ${n} albums ne compteront plus comme possédés grâce à lui.` : ""}`)) return; removeCopy(c.id); mSweep(ids); closeSheet(); render(); return toast("Disque retiré"); }
-    const last = !isBox(c) && copiesOf(el.id).length === 1, inSaga = sagasOf(el.id).length > 0;
-    if (!confirm(isBox(c) ? `Retirer le coffret « ${titleOf(c)} » de ta collection ?\n\nSes ${itemsOf(c).length} ${isBook(el) ? "tomes" : "films"} restent dans leurs sagas (comme manquants s'ils ne sont pas ailleurs).`
-      : `Retirer « ${el.title} » (${objLine(c)}) de ta collection ?${last ? (inSaga ? `\n\nIl reste dans ${sagasOf(el.id).length > 1 ? "ses sagas" : "sa saga"}, comme manquant.` : el.wish ? "\n\nIl reste dans tes souhaits." : (el.plays || []).length ? "\n\nTes parties sont gardées." : "") : ""}`)) return;
-    removeCopy(c.id);
-    // Dernier exemplaire d'un film qui n'est dans aucune saga ni dans les souhaits : il quitte l'appli (sinon il traînerait en « manquant » dans Hors saga)
-    if (last && !inSaga && !el.wish && !el.done && !(el.seenS || []).length && !(el.plays || []).length && !el.rating && !String(el.note || "").trim()) write([{ type: "del", col: "elements", id: el.id }]);
-    closeSheet(); render(); toast("Objet retiré");
+    const ids = itemsOf(c), n = ids.length - 1, own = isObj(el) ? obRefs(c).length : isRealCover(c) && c.coverRef ? 1 : 0, fem = isFig(el), more = directOf(el.id).length > 1;
+    const what = isLego(el) ? `Ses ${n} sets ne compteront plus comme possédés grâce à lui.` : isMusic(el) ? `Ses ${n} albums ne compteront plus comme possédés grâce à lui.` : `Ses ${n + 1} ${isBook(el) ? "tomes" : "films"} restent dans leurs sagas (comme manquants s'ils ne sont pas ailleurs).`;
+    if ((n || own) && !confirm(`Retirer « ${titleOf(c)} » de ta collection ?${n ? "\n\n" + what : ""}${own ? `\n\n${own > 1 ? `Tes ${own} photos partent` : "Ta photo part"} avec ${fem ? "elle" : "lui"}.` : ""}${more ? "\n\nTes autres exemplaires restent." : ""}`)) return;
+    const last = !isBox(c) && copiesOf(el.id).length === 1, saga = last && sagasOf(el.id).length > 0;
+    withUndo(`« ${short(titleOf(c))} » retiré${fem ? "e" : ""}${saga ? ", reste dans sa saga" : last && el.wish ? ", reste dans tes souhaits" : last && (el.plays || []).length ? ", tes parties restent" : ""}`, () => {
+      removeCopy(c.id);
+      if (isLego(el)) return lgSweep(ids); if (isObj(el)) return obSweep([el.id]); if (isFig(el)) return fgSweep([el.id]); if (isMusic(el)) return mSweep(ids);
+      // Dernier exemplaire d'un titre sans saga, ni souhait, ni avis : il quitte l'appli (sinon il traînerait en « manquant » dans Hors saga)
+      if (last && !saga && bareEl(S.elements[el.id])) write([{ type: "del", col: "elements", id: el.id }]);
+    });
+    closeSheet(); render();
   },
   wish: () => { const el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, wish: !el.wish }); if (hasSelf(el) && el.wish) { isLego(el) ? lgSweep([el.id]) : isFig(el) ? fgSweep([el.id]) : isObj(el) ? obSweep([el.id]) : mSweep([el.id]); if (!S.elements[el.id]) { closeSheet(); toast("Retiré des souhaits"); return render(); } } refreshSheet(); render(); },
   pickCover: (v, b) => coverSheet(b.dataset.id),
@@ -7438,7 +7645,7 @@ const actions = {
     const el = S.elements[ui.sheet.id];
     const boxes = copiesOf(el.id).filter(isBox);
     if (!confirm(`Retirer « ${el.title} » de l'appli ? Ses exemplaires${(el.plays || []).length ? ` et ${plural(el.plays.length, "partie")}` : ""} seront retirés aussi.${boxes.length ? `\n\nIl sera aussi retiré de ${boxes.length > 1 ? "tes coffrets" : "ton coffret"} (le coffret reste).` : ""}`)) return;
-    const back = isObj(el) ? [...obKeepOps(null, el), ...copiesOf(el.id).flatMap(c => obKeepOps(c, null))] : null, ops = [{ type: "del", col: "elements", id: el.id }]; if (isObj(el) && el.pic && S.covers[el.pic]) ops.push({ type: "del", col: "covers", id: el.pic });
+    const ops = [{ type: "del", col: "elements", id: el.id }]; if (isObj(el) && el.pic && S.covers[el.pic]) ops.push({ type: "del", col: "covers", id: el.pic });
     copiesOf(el.id).forEach(c => {
       if (isBox(c)) { const rest = itemsOf(c).filter(x => x !== el.id), ed = S.editions[c.editionId] || {};
         ops.push({ type: "set", col: "editions", id: c.editionId, data: { ...ed, items: rest, elementId: rest[0] } });
@@ -7447,7 +7654,7 @@ const actions = {
       ops.push({ type: "del", col: "copies", id: c.id }); ops.push({ type: "del", col: "editions", id: c.editionId }); if (c.coverRef) ops.push({ type: "del", col: "covers", id: c.coverRef }); (Array.isArray(c.pics) ? c.pics : []).forEach(i => ops.push({ type: "del", col: "covers", id: i })); });
     allSeries().forEach(s => { if ((s.items || []).includes(el.id)) ops.push({ type: "set", col: "series", id: s.id, data: { ...s, items: s.items.filter(x => x !== el.id),
       skip: (el.tmdbId || el.igdbId || el.vol != null) && isOfficial(s) ? [...new Set([...(s.skip || []), tmKey(el)])] : (s.skip || []) } }); });
-    write(ops); closeSheet(); render(); if (back) obUndoBar(`« ${el.title.length > 26 ? el.title.slice(0, 25) + "…" : el.title} » retiré`, back);
+    withUndo(`« ${short(el.title)} » retiré${isFig(el) ? "e" : ""}`, () => write(ops)); closeSheet(); render();
   },
   moveSaga: v => {
     const list = seriesList(), i = list.findIndex(s => s.id === ui.sheet.id), j = i + Number(v);
@@ -7461,8 +7668,8 @@ const actions = {
     // Les films que je n'ai pas (ni souhaités, ni dans une autre saga) partent avec la saga ; les autres restent
     const bare = (s.items || []).map(x => S.elements[x]).filter(el => bareEl(el, s.id)), keep = (s.items || []).length - bare.length;
     if (!confirm(`${isOfficial(s) ? "Masquer" : "Supprimer"} la saga « ${s.name} » ?${keep ? `\n\nTes ${plural(keep, uw(uni()), uw(uni(), 2))} possédés ou souhaités restent dans l'appli.` : ""}${bare.length ? `\n\n${plural(bare.length, "titre")} que tu n'as pas ${bare.length > 1 ? "seront retirés" : "sera retiré"}.` : ""}`)) return;
-    if (s.bkey) refuse("noBook", s.bkey); else if (s.igdbColl) refuse("noGColl", s.igdbColl); else if (s.tmdbColl) refuse("noColl", s.tmdbColl); else if (s.tpl) refuse("noTpl", s.tpl);
-    write([{ type: "del", col: "series", id: s.id }, ...bare.map(el => ({ type: "del", col: "elements", id: el.id }))]); closeSheet(); render();
+    withUndo(`« ${short(s.name)} » ${isOfficial(s) ? "masquée" : "supprimée"}`, () => { if (s.bkey) refuse("noBook", s.bkey); else if (s.igdbColl) refuse("noGColl", s.igdbColl); else if (s.tmdbColl) refuse("noColl", s.tmdbColl); else if (s.tpl) refuse("noTpl", s.tpl);
+      write([{ type: "del", col: "series", id: s.id }, ...bare.map(el => ({ type: "del", col: "elements", id: el.id }))]); }); closeSheet(); render();
   },
   /* ---- Scanner + Base Précieux ---- */
   scanAdd: () => scanSheet({ for: "add" }),
@@ -7564,8 +7771,8 @@ const actions = {
   scanCoverClear: () => { ui.scan.cover = null; contributeSheet(); },
   scanSubmit: async () => {
     if (sUni() === "games") return gameSubmit();
-    const s = ui.scan, coffret = s.box === "coffret", films = coffret ? s.films : s.films.slice(0, 1);
-    if (!films.length) return toast(coffret ? "Ajoute au moins un film au coffret" : "Choisis d'abord le film ou la série");
+    const s = ui.scan, coffret = s.box === "coffret", bare = !tmOk() && !s.films.length && (s.name || "").trim(), films = bare ? [{ id: null, title: bare, media_type: "movie", release_date: "" }] : coffret ? s.films : s.films.slice(0, 1);
+    if (!films.length) return toast(!tmOk() ? "Écris le titre" : coffret ? "Ajoute au moins un film au coffret" : "Choisis d'abord le film ou la série");
     if (!s.fmt) return toast("Choisis le format : DVD, Blu-ray ou 4K");
     const ean = s.ean || validEan(s.typed);
     if (!s.ean && String(s.typed || "").trim() && !ean) return toast("Code-barres incomplet ou faux : vérifie les chiffres, ou efface-le");
@@ -7579,7 +7786,7 @@ const actions = {
       const ids = []; for (const tm of tms) ids.push(await ensureElement(tm, tm.title));
       const cid = await addOwned(ids[0], f, ean, null, { items: ids, title: many ? title : "", seasons, cover: cover || null });
       let shared = null;
-      if (ean) {
+      if (ean && !bare) {   // sans film reconnu, rien n'est partagé avec les autres
         try { shared = await basePost("/edition", await shareBody(ean, f, tms, s.cover, seasons)); }
         catch(e){ console.warn("partage", e); toast(e.message === "demo" ? "Mode démo : rien n'est partagé" : "Ajouté chez toi ; partage impossible pour l'instant"); }
       }
@@ -7612,7 +7819,7 @@ const actions = {
     const ed = edOf(c), el = S.elements[c.elementId] || {}, ean = validEan(ed.barcode);
     if (!ean) return toast("Ajoute d'abord le code-barres");
     const st = c.coverRef && S.covers[c.coverRef];
-    const cover = st && st.d && st.src && st.src !== "tmdb" ? { d: st.d, w: st.w, h: st.h } : undefined;
+    const full = st && st.d && st.src && st.src !== "tmdb" ? await fullPhoto(c.coverRef) : null, cover = full && full.d ? { d: full.d, w: full.w, h: full.h } : undefined;
     const f = { title: titleOf(c), format: c.format, box: boxOf(c), label: ed.label, publisher: ed.publisher, discs: ed.discs, year: el.year };
     const tms = contentsOf(c).filter(e => e.tmdbId || e.igdbId).map(e => isGame(e) ? { id: e.igdbId, kind: "game" } : { id: e.tmdbId, kind: e.kind === "tv" ? "tv" : "movie" });
     try {
@@ -7661,12 +7868,18 @@ const actions = {
     catch(e){ st.innerHTML = `<span class="ko">✗ ${e.message === "401" ? "Clé refusée par TMDB. Vérifie le copier-coller." : "Pas de connexion à TMDB."}</span>`; }
   },
   export: async () => {
-    const data = JSON.stringify(exportData(), null, 1);
-    const name = `precieux-${new Date().toISOString().slice(0, 10)}.json`;
-    const file = new File([data], name, { type: "application/json" });
-    const done = () => { saveSettings({ lastExport: Date.now() }); if (ui.sheet && ui.sheet.type === "notifs") closeSheet(); render(); };
+    const name = `precieux-${new Date().toISOString().slice(0, 10)}.json`, t0 = performance.now();
+    toast("Préparation du fichier…"); const { file, miss } = await exportFile(name);
+    if (miss && !confirm(`${plural(miss, "image n'est", "images ne sont")} pas encore sur ce téléphone (pas de réseau ?).\n\nExporter quand même, sans ${miss > 1 ? "elles" : "elle"} ?`)) return;
+    ui.xfile = file; if (performance.now() - t0 < 900) return actions.exportGo();
+    // Beaucoup de photos : l'iPhone n'accepte d'ouvrir son menu que juste après un toucher
+    ui.sheet = { type: "xfile" }; openSheet(`<h3>Ton fichier est prêt</h3><div class="sub">${esc(name)} · ${(file.size / 1e6).toFixed(1).replace(".", ",")} Mo, photos comprises</div><button class="btn gold" data-act="exportGo">Enregistrer le fichier</button>`);
+  },
+  exportGo: async () => {
+    const file = ui.xfile; if (!file) return; const name = file.name;
+    const done = () => { ui.xfile = null; saveSettings({ lastExport: Date.now() }); if (ui.sheet && ["notifs", "xfile"].includes(ui.sheet.type)) closeSheet(); render(); };
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return done(); } } catch(e){ if (e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); done();
   },
   import: () => $("#importFile").click(),
   doTransfer: async () => {
@@ -7683,12 +7896,17 @@ const actions = {
     ui.transferBusy = false; render();
   },
   hideTransfer: () => { ui.transferDone = null; closeSheet(); render(); },
-  backupNow: async () => { try { await makeBackup("Copie manuelle"); toast("Copie de sécurité faite ✓"); } catch(e){ toast("Copie impossible sans réseau"); } render(); refreshSheet(); },
+  backupNow: async () => { if (!navigator.onLine) return toast("Il faut du réseau pour faire une copie"); toast("Copie en cours…"); let end = false; setTimeout(() => { if (!end) toast("Le réseau ne répond pas : la copie se finira à son retour"); }, 12000); try { await makeBackup("Copie manuelle"); end = true; toast("Copie de sécurité faite ✓"); } catch(e){ end = true; toast("Copie impossible sans réseau"); } render(); refreshSheet(); },
+  restoreLocal: async () => {
+    const lb = local.get("backup"); if (!lb || lb.uid !== user.uid) return; closeSheet();
+    if (!navigator.onLine) return toast("Il faut du réseau pour restaurer"); if (!confirm(`Revenir à la copie du ${day(lb.at)} gardée sur ce téléphone ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
+    try { const data = await backPhotos(lb.data); await replaceAll(data, "Avant restauration"); toast(backText(data)); setTimeout(keepCovers, 1500); } catch(e){ console.error(e); toast("Restauration impossible : vérifie ta connexion"); } render();
+  },
   restore: async (v, b) => {
     const bk = S.backups[b.dataset.id];
     closeSheet();
-    if (!confirm(`Revenir à la copie du ${day(bk.at)} (${plural((bk.counts || {}).copies || 0, "exemplaire")}) ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
-    try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast("Copie restaurée ✓"); setTimeout(keepCovers, 1500); }
+    if (!navigator.onLine) return toast("Il faut du réseau pour restaurer"); if (!confirm(`Revenir à la copie du ${day(bk.at)} (${plural((bk.counts || {}).copies || 0, "exemplaire")}) ?\n\nUne copie de ta collection actuelle est faite avant.`)) return;
+    try { const data = await restoreBackup(bk.id); await replaceAll(data, "Avant restauration"); toast(backText(data)); setTimeout(keepCovers, 1500); }
     catch(e){ console.error(e); toast("Restauration impossible : vérifie ta connexion"); }
     render();
   },
@@ -7829,7 +8047,8 @@ document.addEventListener("input", e => {
   if (t.id === "cardMemo") { const h = ui.sheet, v = t.value; if (h && h.type === "card") later("card" + h.id, () => setCard(h.deck, { ...h.card, id: h.id }, { m: v.trim() })); return; }
   if (t.id === "q") { clearTimeout(search._t); const q = t.value; search._t = setTimeout(() => search(q), 400); return; }
   if (t.id === "scanQ") { clearTimeout(scanSearch._t); const q = t.value; scanSearch._t = setTimeout(() => scanSearch(q), 400); return; }
-  if (/^scan(Label|Publisher|Discs|Title|Typed)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
+  if (/^scan(Label|Publisher|Discs|Title|Typed|Name)$/.test(t.id) && ui.scan) { ui.scan[t.id.slice(4).toLowerCase()] = t.value; return; }
+  if (t.id === "rkQ" && ui.rk) { const q = t.value; clearTimeout(rkSearch.t); rkSearch.t = setTimeout(() => rkSearch(q), 400); return; }
   if (t.id === "gscanQ" && ui.scan) { const s = ui.scan, q = t.value; s.q = q; clearTimeout(s.t); s.t = setTimeout(() => gameScanSearch(q), 400); return; }
   if (t.id === "favQ") return favList(t.value);
   if (t.id === "cropZ" && ui.crop) { ui.crop.z = Number(t.value); cropFit(); return; }
@@ -7914,7 +8133,7 @@ document.addEventListener("keydown", e => {
   if (e.target.id === "q") { clearTimeout(search._t); search(e.target.value); e.target.blur(); }
   if (e.target.id === "pw") auth("signIn");
   if (e.target.id === "plName") actions.plAdd();
-  if (["bnQ", "bnT", "plNote", "bLent"].includes(e.target.id)) e.target.blur();
+  if (["bnQ", "bnT", "plNote", "bLent", "rkQ", "rkT", "rkY"].includes(e.target.id)) e.target.blur();
 });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(scheduleRender, 150); });
 addEventListener("online", () => { if (user) resolvePosters(); });
@@ -7928,7 +8147,7 @@ function applyTheme(){
 
 /* ---------- Connexion à la base en ligne (Firebase) ---------- */
 async function firebaseApi(bust = ""){
-  const fb = await import("./fb-10.14.1.js" + bust);
+  const fb = await import("./fb-10.14.1-2.js" + bust);
   const app = fb.initializeApp(FB_CONFIG), authx = fb.getAuth(app);
   let db; try { db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) }); }
   catch(e){ db = fb.initializeFirestore(app, {}); }
@@ -7942,13 +8161,20 @@ async function firebaseApi(bust = ""){
     signOut: () => fb.signOut(authx),
     idToken: () => authx.currentUser ? authx.currentUser.getIdToken() : Promise.resolve(null),   // prouve à la Base Précieux qui contribue
     listen: (u, c, cb) => fb.onSnapshot(fb.collection(db, "users", u, c), { includeMetadataChanges: true }, s => cb(docsOf(s), s.metadata.fromCache, null, s.metadata.hasPendingWrites), err => cb(null, true, err)),
-    async write(u, ops){
+    /* v1.28 : tous les paquets sont confiés à Firebase tout de suite. Avant, le 2e attendait la réponse au 1er : hors réseau, il était perdu si l'appli se fermait.
+       step : un paquet après l'autre (copies de sécurité seulement, elles demandent du réseau). */
+    async write(u, ops, step){
+      const sent = [];
       for (const pack of packs(ops)){
         const b = fb.writeBatch(db);
         pack.forEach(o => o.type === "del" ? b.delete(ref(u, o.col, o.id)) : b.set(ref(u, o.col, o.id), o.data));
-        await b.commit();
+        const p = b.commit(); if (step) await p; else sent.push(p);
       }
+      await Promise.all(sent);
     },
+    /* Une photo : déjà dans la base du téléphone, sinon en ligne. live : en ligne d'abord (ma photo de profil garde le même nom). */
+    photo: async (u, id, live) => { const r = ref(u, "covers", id); if (!live) try { const d = await fb.getDocFromCache(r); if (d.exists()) return d.data(); } catch(e){} const d = await fb.getDoc(r); return d.exists() ? d.data() : null; },
+    waitPending: () => fb.waitForPendingWrites(db),
     serverDocs: async (u, c) => docsOf(await fb.getDocsFromServer(fb.collection(db, "users", u, c))),
     serverDoc: async (u, c, id) => { const d = await fb.getDocFromServer(ref(u, c, id)); return d.exists() ? d.data() : null; }
   };
@@ -7968,6 +8194,7 @@ async function demoApi(){
     idToken: async () => null,
     listen: (u, c, cb) => { const l = { c, cb }; L.push(l); setTimeout(() => cb(copy(db[c]), false), 0); return () => L.splice(L.indexOf(l), 1); },
     async write(u, ops){ const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
+    photo: async (u, id) => (db.covers || {})[id] || null,
     serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null
   };
 }

@@ -1,18 +1,22 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.27";
+const SHELL = "pr-shell-v1.28";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1", LIMG = "pr-lego-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c, max = 3000) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - max))) await c.delete(r); }
-const FILES = ["./", "./index.html", "./fb-10.14.1.js", "./carte-vue.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+/* v1.28 : outils à nom versionné, gardés d'une mise à jour à l'autre. Le lecteur de codes-barres n'était gardé nulle part : sans réseau, le scanner ne s'ouvrait pas. */
+const TOOLS = "pr-outils-v1", NEED = "./fb-10.14.1-2.js", MORE = ["./scan-1.js", "./zxing_reader.wasm"];
+const FILES = ["./", "./index.html", "./carte-vue.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([caches.open(SHELL).then(c => c.addAll(FILES)), caches.open(TOOLS).then(async c => { if (!(await c.match(NEED))) await c.add(NEED); })]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => ![SHELL, IMAGES, CARDS, CIMG, LIMG, "pr-vue-v1"].includes(k)).map(k => caches.delete(k))
+    keys.filter(k => ![SHELL, TOOLS, IMAGES, CARDS, CIMG, LIMG, "pr-vue-v1"].includes(k)).map(k => caches.delete(k))
   )).then(() => self.clients.claim()));
+  // Le lecteur (1 Mo), en arrière-plan : une coupure ici ne gêne ni l'installation ni l'appli
+  caches.open(TOOLS).then(async c => { for (const f of MORE) if (!(await c.match(f))) await c.add(f); }).catch(() => {});
 });
 
 self.addEventListener("fetch", e => {
@@ -98,17 +102,27 @@ self.addEventListener("fetch", e => {
   }
 
   // Fichiers à nom versionné (Firebase, lecteur de codes-barres) : depuis le cache d'abord
-  if (url.origin === location.origin && /\/(fb-10\.14\.1\.js|scan-1\.js|zxing_reader\.wasm)$/.test(url.pathname)) {
-    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  if (url.origin === location.origin && /\/(fb-10\.14\.1-2\.js|scan-1\.js|zxing_reader\.wasm)$/.test(url.pathname)) {
+    e.respondWith(caches.open(TOOLS).then(async c => {
+      const hit = await c.match(e.request.url); if (hit) return hit;
+      const res = await fetch(e.request.url); if (res.ok) c.put(e.request.url, res.clone()).catch(() => {}); return res;
+    }));
     return;
   }
 
-  // Appli : Internet d'abord (pour recevoir les mises à jour), sinon la copie hors ligne
+  // Appli : Internet d'abord (pour recevoir les mises à jour), sinon la copie hors ligne.
+  // v1.28 : au plus 3,5 s d'attente quand une copie existe (réseau très faible en magasin : l'appli restait blanche jusqu'à la fin du délai). La nouvelle version finit d'arriver derrière, pour la fois suivante.
   if (url.origin === location.origin) {
-    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(res => {
-      const copy = res.clone();
-      caches.open(SHELL).then(c => c.put(e.request, copy));
+    const net = fetch(e.request.url, { cache: "no-store" }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(e.request, copy)).catch(() => {}); }   // une page d'erreur du site ne remplace jamais la bonne copie
       return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+    });
+    const mine = () => caches.match(e.request).then(r => r || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(Promise.race([net.catch(() => null), new Promise(ok => setTimeout(ok, 3500))]).then(async res => {
+      if (res && res.ok) return res;
+      const hit = await mine(); if (hit) return hit;
+      return res || net;
+    }));
   }
 });

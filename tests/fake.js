@@ -35,6 +35,7 @@ window.__PRECIEUX_FAKE__ = () => {
       if (ops.some(o => o.type !== "del" && nested(o.data, false))) { window.__FAKE_REJECTS = (window.__FAKE_REJECTS || 0) + 1; throw Object.assign(new Error("invalid-argument"), { code: "invalid-argument" }); }
       window.__BIG = Math.max(window.__BIG || 0, JSON.stringify(ops).length);
       const t = new Set(); ops.forEach(o => { db[o.col] = db[o.col] || {}; t.add(o.col); if (o.type === "del") delete db[o.col][o.id]; else db[o.col][o.id] = copy(o.data); }); t.forEach(emit); },
+    photo: async (u, id) => (db.covers || {})[id] ? copy(db.covers[id]) : null,   // v1.28 : une image à la fois
     serverDocs: async (u, c) => copy(db[c]), serverDoc: async (u, c, id) => (db[c] || {})[id] || null
   };
 };
