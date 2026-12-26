@@ -1,5 +1,8 @@
+# Robot des figurines : une fois par semaine, prépare le catalogue libre (listes de Wikipédia, personnages de Wikidata) dans la branche « figurines ».
+# Page disparue, liste raccourcie ou source en panne : la gamme (ou tout le catalogue) garde son ancienne copie.
 name: Catalogue des figurines
 on:
+  schedule: [{ cron: "37 2 * * 3" }]
   workflow_dispatch:
   push: { paths: ["robot-figurines/**", ".github/workflows/figurines.yml"] }
 permissions: { contents: write }
@@ -7,13 +10,16 @@ concurrency: figurines
 jobs:
   figurines:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node robot-figurines/essai.mjs
+      - name: Reprend l'ancienne copie
+        run: git clone -q --depth 1 -b figurines "https://github.com/${{ github.repository }}.git" out && rm -rf out/.git || mkdir -p out
+      - run: node robot-figurines/figurines.mjs
+        env: { CACHE: out/cache }
       - name: Range la copie
         run: |
           cd out && git init -q -b figurines && git config user.name "Robot Précieux" && git config user.email "robot@users.noreply.github.com"
-          git add -A && git commit -qm "Essai figurines $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" figurines
+          git add -A && git commit -qm "Figurines du $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" figurines
