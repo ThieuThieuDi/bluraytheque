@@ -60,3 +60,8 @@ export function fr(s, dic, lic = "", o = {}){
 }
 /* Accessoires, socles, lots de pièces : pas des figurines */
 export const ACCESS = /ディスプレイ|台座|パーツセット|オプション|エンブレム|火時計|エフェクトパーツ|ゴールセット|プレイセット|スローンセット|コンプリートセット|ボディ(くん|ちゃん)|格納庫|超兵器セット|部屋セット|クロス\(|聖衣オブジェ/;
+
+/* Noms entiers, trop particuliers pour le dictionnaire : [nom, version] */
+const key = s => String(s || "").normalize("NFKC").replace(/[\s\-‐－]/g, "");
+const ENT = new Map([["青銅聖闘士 五戦士集結", "Les cinq Chevaliers de Bronze", ""], ["水晶聖闘士（クリスタルセイント）", "Chevalier de Cristal", ""], ["サジタリアスクロス（銀河戦争ver）", "Armure du Sagittaire", "Guerre galactique"], ["黄金系譜（ゼネオロジカルゴールド） ペガサス星矢", "Seiya de Pégase", "Genealogical Gold"], ["女神アテナ&城戸沙織-ディバインサーガプレミアムセット-", "Athéna et Saori Kido", "Divine Saga Premium Set"], ["ペガサス星矢 -聖闘士星矢 The Beginning-", "Seiya de Pégase", "The Beginning"], ["ジェミニサガ（神聖衣）サガサーガプレミアムセット", "Saga des Gémeaux", "God Cloth, Saga Saga Premium Set"], ["十三番目の黄金聖闘士 ORIGNAL COLOR EDITION", "Le treizième Chevalier d'or", "ORIGINAL COLOR EDITION"], ["謎の冥衣 3体セット", "Surplis mystérieux", "lot de 3"], ["アリエスシオン（冥衣）＆前教皇セット", "Shion du Bélier et l'ancien Grand Pope", "Surplis"]].map(([j, t, v]) => [key(j), { t, v }]));
+export const entier = s => ENT.get(key(s)) || null;
