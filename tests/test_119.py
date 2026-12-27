@@ -47,7 +47,7 @@ with open(D + "/cam.y4m", "wb") as o:
 with sync_playwright() as p:
     br = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", f"--use-file-for-fake-video-capture={D}/cam.y4m"]); page = ouvrir(br, cp(BASE)); w = page.wait_for_timeout; T = lambda s="#app": page.inner_text(s); tap = lambda s: page.locator(s).first.click()
     K = lambda: {i: s for i, s in page.evaluate("JSON.parse(JSON.stringify(window.__FAKEDB.series))").items() if s.get("universe") == "cards"}; got = lambda: [c["t"] for s in K().values() for c in s["cards"].values() if c.get("o")]
-    tap('[data-act="openAdd"]'); w(300); ok("Scanner" in T("#sheet") and "Manuel" in T("#sheet") and page.locator("#sheet .door").count() == 2, "+ : deux portes, Scanner et Manuel"); SHOTS and page.screenshot(path=f"{SHOTS}/d1.png")
+    tap('[data-act="openAdd"]'); w(300); ok(page.locator("#sheet #scanCode").count() == 1 and "Par le nom" in T("#sheet") and "Photo" in T("#sheet"), "Ajouter : le scanner tout de suite, le nom et la photo à un doigt"); SHOTS and page.screenshot(path=f"{SHOTS}/d1.png")
     tap('[data-act="scanAdd"]'); w(300); ok("chainT" in page.inner_html("#sheet") and "Ajout direct" in T("#sheet"), "un seul scanner pour tout")
     def attend(f, s=25):
         for _ in range(s * 5):

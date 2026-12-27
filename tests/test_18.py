@@ -2,6 +2,7 @@
 À lancer avec test_17.py et test_15.py (films : rien ne doit bouger)."""
 import json, threading, http.server, functools, base64, urllib.parse, os
 from playwright.sync_api import sync_playwright
+import chemins   # 2.0 : les fonctions qui ont changé de place
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8768; SHOTS = os.environ.get("SHOTS")
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 FAKE = open(ROOT + "/tests/fake.js").read()
@@ -87,13 +88,13 @@ with sync_playwright() as p:
     ok(any("1.10" in b["label"] for b in db()["backups"].values()), "copie de sécurité avant la 1.10")
 
     print("Barre du bas, profil")
-    ok(T("nav").split() == ["Collections", "Recherche", "Envies", "Profil"], "barre : Collections, Recherche, +, Envies, Profil (v1.29)"); shot("01-accueil")
-    tap('#tab-profile'); ok("Mes 4 préférés" in T() and "Trophées" in T() and "objet" in T() and "Copies de sécurité" not in T(), "profil : sans les réglages"); shot("02-profil"); tap('#app [data-act="hubGo"][data-v="settings"]'); ok("Copies de sécurité" in T() and "Mes 4 préférés" not in T(), "réglages à part, derrière l'engrenage")
+    ok(T("nav").split() == ["Collection", "Chercher", "Envies", "Ajouter"], "barre : Collection, Chercher, Envies, Ajouter (v2.0)"); shot("01-accueil")
+    tap('#tab-profile'); ok("Mes objectifs" in T() and "Trophées" in T() and "objet" in T() and "Copies de sécurité" not in T(), "profil : sans les réglages"); shot("02-profil"); tap('#app [data-act="hubGo"][data-v="settings"]'); ok("Copies de sécurité" in T() and "Mes objectifs" not in T(), "réglages à part, derrière l'engrenage")
     tap('nav [data-v="collection"]')
 
     print("+ : deux portes, recherche partout, à la chaîne")
-    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); ok(page.locator("#sheet .scanb").count() == 1 and page.locator("#q").count() == 1, "un champ et le scanner"); shot("03-plus")
-    page.fill("#q", "dune"); w(900); ok("Films et séries" in T("#results") and "Rien trouvé" not in T("#results") and any(c.get("q") == "dune" for c in CALLS), "films et jeux cherchés ensemble, sans rubrique vide"); shot("04-manuel")
+    tap('[data-act="openAdd"]'); tap('[data-act="manualAdd"]'); ok(page.locator('.sbar [data-act="scanAdd"]').count() == 1 and page.locator("#q").count() == 1, "un champ et le scanner"); shot("03-plus")
+    page.fill("#q", "dune"); w(900); ok(("Films et séries" in T("#results") or page.locator('#results [data-act="resMine"]').count() == 1) and "Rien trouvé" not in T("#results") and any(c.get("q") == "dune" for c in CALLS), "films et jeux cherchés ensemble, sans rubrique vide"); shot("04-manuel")
     tap('#results [data-act="addEl"][data-v="4k"]', 1500); ok("1 ajouté" in T("#sheet") and page.input_value("#q") == "dune", "ajouté, on reste sur place")
     page.fill("#q", "god of war"); w(900); tap('#results [data-act="gAdd"][data-v="ps4"][data-id="4"]', 1500); ok("2 ajoutés" in T("#sheet"), "un jeu à la suite, sans quitter l'écran (depuis les films)"); shot("05-chaine")
     s = saga("God of War"); ok(s and s["universe"] == "games" and s["igdbColl"] == 70, "saga de jeux créée toute seule à l'ajout")
@@ -111,9 +112,9 @@ with sync_playwright() as p:
         page.fill("#scanCode", code); tap('[data-act="scanCodeOk"]', ms)
     tap('[data-act="uniSheet"]'); tap('#sheet [data-v="films"]')
     scan("5051889734512"); ok("Astro Bot" in T("#sheet") and "Trouvé" in T("#sheet") and "Console" in page.eval_on_selector("#sheet", "e => e.textContent"), "jeu reconnu depuis les films"); shot("07-scan-jeu")
-    tap('[data-act="scanSubmit"]', 1300); ok(page.locator("#scanCode").count() == 1 and "1 ajouté" in T("#sheet"), "le scanner se rouvre, l'objet est listé"); shot("08-scan-chaine")
+    tap('[data-act="scanSubmit"]', 1300); ok(page.locator("#scanCode").count() == 1 and "1 objet ajouté" in T("#sheet"), "le scanner se rouvre, l'objet est listé"); shot("08-scan-chaine")
     ok(POSTS[-1][1]["tmdb"] == [{"id": 1, "kind": "game"}], "fiche partagée")
-    scan("5053083261320"); ok("Tu l'as déjà" in T("#sheet") and "Dune" in T("#sheet"), "même film, même format, sans code enregistré : « Tu l'as déjà »"); tap('[data-act="dupAdd"]', 1300); ok("Tu l'as en 4K" in T("#sheet"), "autre édition : rappelle ce que j'ai"); tap('[data-act="addFromBase"]', 1300); ok("2 ajoutés" in T("#sheet"), "film ajouté à la suite")
+    scan("5053083261320"); ok("Tu l'as déjà" in T("#sheet") and "Dune" in T("#sheet"), "même film, même format, sans code enregistré : « Tu l'as déjà »"); tap('[data-act="dupAdd"]', 1300); ok("Tu l'as en 4K" in T("#sheet"), "autre édition : rappelle ce que j'ai"); tap('[data-act="addFromBase"]', 1300); ok("2 objets ajoutés" in T("#sheet"), "film ajouté à la suite")
     scan("5053083261320"); ok("Tu l'as déjà" in T("#sheet") and not dialogs, "déjà dans ma collection : dit sans fenêtre grise"); tap('[data-act="scanAdd"]')
     scan("5000000000005"); ok("Tu l'as déjà" in T("#sheet"), "jeu déjà possédé : reconnu"); n_c = len(db()["copies"]); tap('[data-act="dupLink"]', 900); ok(len(db()["copies"]) == n_c and any(e.get("barcode") == "5000000000005" for e in db()["editions"].values()) and page.locator("#scanCode").count() == 1, "« C'est mon exemplaire » : code gardé, pas de doublon")
     scan("0711719506133"); ok("Tu l'as déjà" in T("#sheet") and "God of War" in T("#sheet"), "titre d'annonce nettoyé, et jeu déjà possédé signalé"); tap('[data-act="scanAdd"]')
@@ -124,13 +125,13 @@ with sync_playwright() as p:
     print("Fiche : on coche directement")
     tap('[data-act="uniSheet"]'); tap('#sheet [data-v="games"]'); shot("09-etagere-jeux")
     cid = next(c["id"] for c in db()["copies"].values() if c["elementId"] == game(4)["id"] and c["format"] == "ps4"); page.locator(f'.c3[data-id="{cid}"]').click(); w()
-    ok(page.locator("#sheet .ic").count() == 3 and "Pas joué" not in T("#sheet") and page.locator("#sheet .chip, #sheet input").count() == 0 and len(T("#sheet").split()) < 30, "fiche légère : manette, boîte, notice, étoiles, saga"); shot("10-fiche-jeu")
+    ok(page.locator("#sheet .ic").count() == 5 and "Pas joué" not in T("#sheet") and page.locator("#sheet .chip, #sheet input").count() == 0 and len(T("#sheet").split()) < 34, "fiche légère : cœur, manette, prêt, boîte, notice, étoiles, saga"); shot("10-fiche-jeu")
     rate(4); tap('[data-act="miss"][data-v="notice"]')
     e = game(4); c = db()["copies"][cid]; ok(e["done"] and e["rating"] == 4 and c["miss"] == ["notice"] and c["incomplete"] and page.locator('#sheet [data-act="miss"][data-v="notice"].on').count() == 0 and page.locator('#sheet [data-act="done"].on').count() == 1, "noter coche « joué » tout seul ; notice éteinte : enregistré"); shot("11-fiche-cochee")
     tap('[data-act="miss"][data-v="notice"]'); ok(db()["copies"][cid]["miss"] == [] and not db()["copies"][cid]["incomplete"], "notice rallumée : complet")
     rate(4); ok(game(4)["rating"] == 0, "retoucher la note l'enlève"); rate(5)
     tap('[data-act="editCopy"]'); tap('[data-act="setBox"][data-v="collector"]'); ok("PlayStation 4" in T("#sheet") and page.locator('[data-edf="barcode"]').count() == 1, "le reste est dans « ⋯ »"); page.fill('[data-edf="label"]', "Day One"); w(900); tap("#sheet .sheet-done .btn"); ok("Day One" in T("#sheet .objline"), "détail enregistré")
-    ok("God of War" in T("#sheet") and "/ " in T("#sheet"), "saga affichée avec ma progression"); close()
+    ok("God of War" in T("#sheet") and " sur " in T("#sheet"), "saga affichée avec ma progression"); close()
     tap('[data-act="uniSheet"]'); tap('#sheet [data-v="films"]'); page.locator(".c3").first.click(); w(); ok(page.locator('#sheet [data-act="done"]').get_attribute("aria-checked") == "false" and "Pas vu" not in T("#sheet"), "films : un œil à cocher, plus de « Pas vu »"); tap('[data-act="done"]'); rate(3); shot("12-fiche-film"); close()
     ok(saga("Dune") and saga("Dune")["tmdbColl"] == 726871, "film : saga officielle créée toute seule à l'ajout")
     tap('[data-act="openSort"]'); tap('[data-act="setFilter"][data-v="done"]'); close(); ok(page.locator(".gshelf .c3").count() == 1, "étagère : seulement les films vus"); tap('#app [data-act="setFilter"][data-v="all"]')
@@ -153,7 +154,7 @@ with sync_playwright() as p:
     view("decade"); tap('[data-act="openSort"]'); tap('[data-act="setGsort"][data-v="old"]'); close(); ok(T("#cbody").index("2010") < T("#cbody").index("2020"), "années : anciennes d'abord")
 
     print("Souhaits")
-    tap('nav [data-v="wish"]'); t = T(); ok("Astro Bot Rescue Mission" in t and "Red Dead Redemption" in t and "Envoyer ma liste" in t, "liste de souhaits"); shot("16-souhaits")
+    tap('nav [data-v="wish"]'); t = T(); ok("Astro Bot Rescue Mission" in t and "Red Dead Redemption" in t and page.locator('[aria-label="Envoyer ma liste"]').count() == 1, "liste de souhaits"); shot("16-souhaits")
     tap(f'#app [data-act="openEl"][data-id="{game(2)["id"]}"]'); shot("17-fiche-souhait"); tap('#sheet [data-act="haveFmt"][data-v="ps4"]', 900); close(); ok("Rescue Mission" not in T(), "souhait obtenu : il quitte la liste")
     tap('nav [data-v="collection"]')
 

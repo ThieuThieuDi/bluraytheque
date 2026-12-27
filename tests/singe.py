@@ -15,7 +15,7 @@ STEP = """async ([seed, n]) => {
   if (!window.__h) { window.__h = 1; window.__er = []; addEventListener("unhandledrejection", e => window.__er.push("promesse : " + (e.reason && e.reason.message || e.reason))); addEventListener("error", e => window.__er.push("erreur : " + e.message)); }
   const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; };
   const skip = new Set([...(window.__stay ? ["setUni", "uniSheet", "tab", "cards", "cGame"] : []), "signOut", "import", "export", "photoCover", "mePhoto", "scanPhoto", "fgPh", "fgSnap", "fgSnapLib", "obSnap", "obPick", "shareCopy", "wishShare", "exportGo", "restoreLocal"]);
-  const HUB = ["search", "wish", "profile", "stats", "favs", "lists", "goals", "trophies", "log", "share", "settings"];   // v1.29 : HUB=1 revient souvent sur les pages communes
+  const HUB = ["home", "lent", "search", "wish", "profile", "stats", "favs", "lists", "goals", "trophies", "log", "share", "settings"];   // v1.29 : HUB=1 revient souvent sur les pages communes
   for (let i = 0; i < n; i++) {
     if (window.__hub && i % 14 === 0) { if (document.querySelector("#sheet.on")) document.querySelector("#backdrop").click(); const b = document.createElement("button"), v = HUB[R(HUB.length)]; b.dataset.act = "hubGo"; b.dataset.v = v; document.body.append(b); b.click(); b.remove(); log.push("aller:" + v); await new Promise(z => setTimeout(z, 80)); }
     const viewer = document.querySelector("#viewer.on"), sh = document.querySelector("#sheet.on"), root = viewer || sh || document.body;
@@ -32,6 +32,7 @@ STEP = """async ([seed, n]) => {
     }
     await new Promise(z => setTimeout(z, R(6) === 0 ? 350 : 60));
     for (const s of ["#app", "#sheet", "#toast", "#viewer"]) { const q = document.querySelector(s); if (!q) continue; const m = (q.textContent || "").match(bad); if (m) note(`texte « ${m[0]} » dans ${s} : …${q.textContent.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\\s+/g, " ")}`); }
+    { const I = {}; for (const x of document.querySelectorAll("#app [id], #sheet.on [id]")) I[x.id] = (I[x.id] || 0) + 1; const D = Object.keys(I).filter(k => I[k] > 1 && k !== "sess"); if (D.length) note("deux éléments portent le même nom : " + D.join(",")); }   // le scanner a sa propre liste « #sheet #sess »
     if (document.documentElement.scrollWidth > innerWidth + 1) note("la page déborde en largeur : " + [...document.querySelectorAll("#app *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".chips,.row,.counters,.troph")).slice(0, 2).map(e => e.className || e.tagName).join(","));
     const s2 = document.querySelector("#sheet.on"); if (s2) {
       if (s2.scrollWidth > s2.clientWidth + 1) { const w = s2.getBoundingClientRect().right; note("la fiche déborde : " + (s2.querySelector("h3,h2") || {}).textContent + " / " + [...s2.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > w + 1).slice(0, 3).map(e => e.className || e.tagName).join(",")); }
