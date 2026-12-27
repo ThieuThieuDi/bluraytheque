@@ -131,3 +131,6 @@ def evalue(self, e, *a, **k):
 Page.evaluate = evalue
 for n in ("locator", "query_selector", "query_selector_all", "inner_text", "text_content", "inner_html", "get_attribute", "input_value", "is_visible", "is_checked", "eval_on_selector", "eval_on_selector_all", "focus", "press", "type", "hover", "dispatch_event", "set_input_files", "select_option"): renomme(n)
 Page.click, Page.fill, Page.wait_for_selector, Locator.click, Locator.fill = click, fill, attend, lclick, lfill
+def sans():
+    """Suites de la 2.0 : aucun détour, on touche ce qui est à l'écran."""
+    ACCUEIL[0] = True; Page.click, Page.fill, Page.wait_for_selector, Locator.click, Locator.fill, Page.evaluate = _click, _fill, _wait, _lclick, _lfill, _eval

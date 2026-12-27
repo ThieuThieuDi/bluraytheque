@@ -805,7 +805,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .page{padding:0 20px}.hchips{margin:14px -20px 4px;padding:2px 20px}.prow{margin:0 -20px;padding:6px 20px 8px}.ui{color:var(--soft)}
 .toast,.undo{border-radius:26px;border:0}.toast{background:#F4F5F7;color:#0B0D10;padding:13px 20px;font-size:15.500px;font-weight:500}.undo b{color:#F4F5F7;font-weight:600}
 /* Panneaux */
-.sheet:not(.on){visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}.backdrop{background:rgba(4,5,6,.62)}.sheet{left:10px;right:10px;bottom:10px;padding:12px 20px calc(20px + var(--sb));border:0;border-radius:36px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 20px 60px rgba(0,0,0,.6)}.grab{width:40px;height:5px;margin:0 auto 14px;opacity:.35}
+.sheet:not(.on){visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}.backdrop{background:rgba(4,5,6,.62)}.sheet{background:linear-gradient(180deg,#262B32,#1C2026);left:10px;right:10px;bottom:10px;padding:12px 20px calc(20px + var(--sb));border:0;border-radius:36px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 20px 60px rgba(0,0,0,.6)}.grab{width:40px;height:5px;margin:0 auto 14px;opacity:.35}
 .sheet h3{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.03em}.sub{font-size:16px;line-height:1.4}.grp{margin:22px 0 12px;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.025em}.grab+.grp{margin-top:4px}.chips.wrap.fm:empty{display:none}.chips.wrap.fm{margin-top:8px}.chip i{opacity:.55}.lrow.only{width:100%;margin-top:22px;border-radius:26px;background:rgba(255,255,255,.07);border:0}.lrow.only svg{width:19px;height:19px;margin-right:10px;vertical-align:-4px}.lrow.only .val svg{margin:0}
 /* Chercher : le champ en bas, sous le pouce */
 .spage{padding-bottom:10px}.spage .hchips{margin-top:12px}.gsec .ptop{margin:22px 0 2px}.gsec .ptop h2{font-size:17px;line-height:22px;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
@@ -2161,11 +2161,11 @@ const shelves = (list, ser) => { if (list.length && hasSelf(list[0])) return `<d
 
 /* Filtres et tris */
 function qMatch(el){ if (!ui.q) return true; if (isMusic(el)) return mMatch(el); if (isLego(el)) return lgMatch(el); if (isFig(el)) return fgMatch(el); if (isObj(el)) return obMatch(el); const q = norm(ui.q); return [el.title, el.q, ...(el.directors || []), ...(el.cast || [])].some(t => norm(t).includes(q)) || wMatch(el, ui.q); }
-const ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi".split(" ");   // « gta 4 » trouve « Grand Theft Auto IV »
+const ORD = { premier: 1, premiere: 1, deuxieme: 2, second: 2, seconde: 2, two: 2, troisieme: 3, three: 3, quatrieme: 4, four: 4, cinquieme: 5, five: 5, sixieme: 6, six: 6, septieme: 7, seven: 7, huitieme: 8, neuvieme: 9, dixieme: 10 }, ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi".split(" ");   // « gta 4 » trouve « Grand Theft Auto IV »
 /* v1.28 : films, jeux, livres et jeux de société acceptent, comme les autres collections, les mots dans le désordre, une faute de frappe, « spiderman » pour « Spider-Man », l'année, la console, l'endroit, à qui c'est prêté */
 function wHay(el){
   const H = wHay.h = wHay.h && wHay.h.rev === rev ? wHay.h : { rev, m: new Map() }; if (H.m.has(el.id)) return H.m.get(el.id);
-  const cs = copiesOf(el.id), T = wordsOf([el.title, el.q].join(" ")), W = new Set([...T, ...T.slice(1).map((x, i) => T[i] + x), ...T.flatMap(x => ROM.includes(x) ? [String(ROM.indexOf(x) + 1)] : /^\d\d?$/.test(x) && ROM[x - 1] ? [ROM[x - 1]] : []), ...wordsOf([el.sname, el.stitle, el.pub, ...(el.directors || []), ...(el.cast || []), ...(el.gnames || []), el.year, el.note, ...(isGame(el) ? gameStudios(el) : []), ...cs.flatMap(c => [c.format, (FMT[c.format] || {}).label, BOX[boxOf(c)], isBox(c) ? titleOf(c) : "", edOf(c).label, edOf(c).publisher, edOf(c).note, edOf(c).barcode, c.place, c.lack, lentTo(c)])].filter(Boolean).join(" "))]);
+  const cs = copiesOf(el.id), T = wordsOf([el.title, el.q].join(" ")), W = new Set([...T, ...T.slice(1).map((x, i) => T[i] + x), ...T.flatMap(x => ORD[x] ? [String(ORD[x])] : ROM.includes(x) ? [String(ROM.indexOf(x) + 1)] : /^\d\d?$/.test(x) && ROM[x - 1] ? [ROM[x - 1]] : []), ...wordsOf([el.sname, el.stitle, el.pub, ...(el.directors || []), ...(el.cast || []), ...(el.gnames || []), el.year, el.note, ...(isGame(el) ? gameStudios(el) : []), ...cs.flatMap(c => [c.format, (FMT[c.format] || {}).label, BOX[boxOf(c)], isBox(c) ? titleOf(c) : "", edOf(c).label, edOf(c).publisher, edOf(c).note, edOf(c).barcode, c.place, c.lack, lentTo(c)])].filter(Boolean).join(" "))]);
   const L = [...W]; H.m.set(el.id, L); return L;
 }
 const wIn = (w, T) => w.length > 0 && w.every(x => T.some(y => y === x || x.length > 1 && !/^\d+$/.test(x) && y.startsWith(x) || x.length > 3 && y.includes(x) || near(x, y)));
@@ -8312,7 +8312,8 @@ function homeView(){
 }
 
 /* ---------- Prêté : à qui, d'un toucher ---------- */
-const borrowers = () => { const n = new Map(); Object.values(S.copies).forEach(c => { const x = lentTo(c); if (x) n.set(x, (n.get(x) || 0) + 1); }); (settings().who || []).forEach(x => n.has(x) || n.set(x, 0)); return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 12); };
+const whoList = () => (Array.isArray(settings().who) ? settings().who : []).filter(x => typeof x === "string" && x.trim());
+const borrowers = () => { const n = new Map(); Object.values(S.copies).forEach(c => { const x = lentTo(c); if (x) n.set(x, (n.get(x) || 0) + 1); }); whoList().forEach(x => n.has(x) || n.set(x, 0)); return [...n].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 12); };
 function lentAskSheet(id){
   const c = S.copies[id], el = c && S.elements[c.elementId]; if (!el) return closeSheet(); const B = borrowers(); ui.sheet = { type: "lentask", id, el: el.id };
   openSheet(`<h3>Prêté${isFig(el) ? "e" : ""} à qui ?</h3><div class="sub">${esc(titleOf(c))}</div>${B.length ? `<div class="chips wrap" style="margin:4px 0 12px">${B.map(x => chipB("lentTo", x, esc(x), false)).join("")}</div>` : ""}<input class="field" id="laW" maxlength="40" placeholder="Prénom" autocomplete="off" enterkeyhint="done"><button class="btn gold" data-act="lentOk">OK</button><button class="btn" data-act="openCopy" data-id="${esc(id)}">← Retour</button>`);
@@ -8334,7 +8335,7 @@ const v20Actions = {
   /* Un manquant → mes envies, sans quitter la saga */
   missWish: (v, b) => { const el = S.elements[b.dataset.id]; if (!el) return; put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré de tes envies" : `« ${short(el.title)} » dans tes envies ✓`); const o = b.closest(".sp.out"); if (o) { o.innerHTML = spOut(o.closest(".sprs").dataset.g, o.dataset.sp); o.classList.toggle("wi", !el.wish); } refreshSheet(true); render(); },
   lentAsk: () => { const c = S.copies[ui.sheet && ui.sheet.id]; if (!c) return; lentTo(c) ? actions.bBack() : lentAskSheet(c.id); },
-  lentTo: v => { const id = ui.sheet.id, c = S.copies[id], n = String(v || "").trim(); if (!c) return; if (!n) return toast("Écris un prénom"); put("copies", { ...c, lent: { to: n, at: Date.now() } }); const who = [n, ...(settings().who || []).filter(x => x !== n)].slice(0, 12); S.meta.settings = { ...settings(), who }; saveSettings({ who }).catch(() => {}); copySheet(id); render(); },
+  lentTo: v => { const id = ui.sheet.id, c = S.copies[id], n = String(v || "").trim(); if (!c) return; if (!n) return toast("Écris un prénom"); put("copies", { ...c, lent: { to: n, at: Date.now() } }); const who = [n, ...whoList().filter(x => x !== n)].slice(0, 12); S.meta.settings = { ...settings(), who }; saveSettings({ who }).catch(() => {}); copySheet(id); render(); },
   lentOk: () => v20Actions.lentTo(($("#laW") || {}).value), lentBack: (v, b) => { const c = S.copies[b.dataset.id]; if (!c) return; const n = lentTo(c); withUndo(`Rendu par ${n}`, () => put("copies", { ...c, lent: null })); render(); }
 };
 
