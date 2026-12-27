@@ -19,7 +19,7 @@ def dedans(p):
 ACCUEIL = [False]   # True : on reste sur l'accueil (suites de la 2.0)
 ENTRE = """(()=>{const o=new MutationObserver(()=>{if(document.querySelector('#app .hero.home')){o.disconnect();setTimeout(()=>{if(!document.querySelector('#app .hero.home'))return;const b=document.createElement('button');b.dataset.act='goCol';b.dataset.v='';document.body.append(b);b.click();b.remove()},0)}else if(document.querySelector('#app .hero'))o.disconnect()});o.observe(document,{childList:true,subtree:true})})()"""
 # Les mesures de vitesse cliquent en JavaScript : une vue rangée derrière « Ranger autrement » est appelée par la même action
-QS = """window.__qs = s => { const e = document.querySelector(s); if (e) return e; const m = /data-act=["']?(view|toggleSearch|openSort|setFilter|fmtFilter)["']?\]/.exec(s); if (!m) return null; const b = document.createElement('button'); b.dataset.act = m[1]; const v = /data-v=["']?([^"'\]]*)/.exec(s); b.dataset.v = v ? v[1] : ''; b.hidden = true; document.body.append(b); b.addEventListener('click', () => setTimeout(() => b.remove(), 0)); return b; };"""
+QS = r"""window.__qs = s => { const e = document.querySelector(s); if (e) return e; const m = /data-act=["']?(view|toggleSearch|openSort|setFilter|fmtFilter)["']?\]/.exec(s); if (!m) return null; const b = document.createElement('button'); b.dataset.act = m[1]; const v = /data-v=["']?([^"'\]]*)/.exec(s); b.dataset.v = v ? v[1] : ''; b.hidden = true; document.body.append(b); b.addEventListener('click', () => setTimeout(() => b.remove(), 0)); return b; };"""
 _ctx, _pers = Browser.new_context, BrowserType.launch_persistent_context
 def entre(c):
     c.add_init_script(QS)

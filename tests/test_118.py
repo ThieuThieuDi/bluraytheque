@@ -63,6 +63,6 @@ with sync_playwright() as p:
     tap('[data-act="deckFil"][data-v="seal"]'); w(300); ok("ETB" in T("#dbody"), "scellés de la série 151"); tap('[data-act="sealNew"]'); w(400); tap('[data-act="sealType"][data-v="4"]'); w(200); page.fill("#sealN", "Coffret maison"); tap('[data-act="sealOk"]'); w(400); ok("Coffret maison" in T("#dbody"), "objet scellé hors catalogue")
     print("Reste"); tap('[data-act="deckBack"]'); w(300); tap('[data-act="toggleSearch"]'); w(300)
     for t, x in (("op 10", "Sang Royal"), ("magelan", "Magellan"), ("booster", "×2"), ("coffret", "Coffret")): page.fill("#cq", t); w(300); ok(x in T("#cbody") if x != "Aucun" else "Tu ne l'as pas" in T("#cbody"), f"dans ma collection, « {t} »")
-    DOWN["on"] = True; page.reload(); page.wait_for_selector("#app .hero"); w(1200); ok("Sang Royal" in T() or "Cartes" in T(), "hors réseau : l'appli s'ouvre"); DOWN["on"] = False
+    DOWN["on"] = True; page.reload(); page.wait_for_selector("#app .hero"); w(1200); ok(page.locator("#app .c3").count() > 0 or "Sang Royal" in T(), "hors réseau : l'appli s'ouvre, ma collection est là"); DOWN["on"] = False
     ok(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), "rien ne déborde"); ok(not page.errs, "aucune erreur " + str(page.errs[:3])); br.close()
 print("OK", commun.n_ok, "vérifications")

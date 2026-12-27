@@ -831,7 +831,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .codein{margin-top:10px}.codein .field{height:54px;border-radius:27px;padding:0 20px;min-width:0}.codein .ic{width:54px;height:54px;border:0;background:rgba(255,255,255,.1);color:var(--text)}.codein .btn{min-height:54px}.chaint{min-height:52px;margin-top:4px;font-size:16px}
 .scp .sheet-done{margin:6px 0 0;padding:8px 0;background:linear-gradient(transparent,#15191E 30%)}.cscan .linkish{min-height:44px}
 .sheet.fiche.on~.undo,.sheet.fiche.on~.toast{top:auto;bottom:calc(24px + var(--sb))}body:has(.won.on) .sheet.fiche.on~.undo{top:auto}.sheet.scanf.on~.undo{top:calc(66px + var(--st))}
-.sheet.fiche.kb,.sheet.scanf.kb{height:auto}.sheet{overscroll-behavior:contain}
+.scanframe{pointer-events:none}.scp #scanMsg{text-align:left}.sheet.fiche.kb,.sheet.scanf.kb{height:auto}.sheet{overscroll-behavior:contain}
 /* La fiche, pleine page : l'objet sur son étagère, la lumière vient de sa jaquette */
 .sheet.fiche{left:0;right:0;top:0;bottom:0;width:100%;max-width:none;max-height:none!important;height:100%;margin:0;padding:0 max(22px,calc(50vw - 270px)) calc(26px + var(--sb));border-radius:0;box-shadow:none;background:linear-gradient(180deg,#1A1E23 0,#0B0D10 560px);overflow-x:hidden;isolation:isolate}.fiche .grab{display:none}
 .fiche .sheet-bg::before{content:"";position:absolute;inset:-60px;background-image:inherit;background-size:cover;background-position:center;filter:blur(54px) saturate(135%) brightness(.62)}.fiche .sheet-bg{height:560px;overflow:hidden;background-size:0 0;filter:none;opacity:.95;-webkit-mask:linear-gradient(#000 45%,transparent 96%);mask:linear-gradient(#000 45%,transparent 96%)}
@@ -3563,7 +3563,7 @@ function chainScan(ean){
   if (chain.q.includes(ean) || chain.now.has(ean)) return;
   chain.q.push(ean); chainMsg(chain.run ? "" : "…", ""); while (chain.run < 3 && chain.q.length) chainRun();   // 3 recherches à la fois : on scanne sans attendre
 }
-function chainMsg(t, cls){ const m = $("#scanMsg"), n = chain.q.length + chain.now.size; if (m) { m.textContent = [t, n > 1 || n && !t ? `${n} en cours` : ""].filter(Boolean).join(" · "); m.className = "sub chainm " + cls; } const s = $("#sess"); if (s) s.innerHTML = sessionBar() + chainMiss(); scanTitle(); }
+function chainMsg(t, cls){ const m = $("#scanMsg"), n = chain.q.length + chain.now.size; if (m) { m.textContent = [t, n > 1 || n && !t ? `${n} en cours` : ""].filter(Boolean).join(" · "); m.className = "sub chainm " + cls; } const s = $("#sheet #sess") || $("#sess"); if (s) s.innerHTML = sessionBar() + chainMiss(); scanTitle(); }
 const chainMiss = () => lgDup() + fgDup() + obDup() + (chain.miss.length ? `<div class="lgroup glass">${chain.miss.map(x => `<button class="lrow" data-act="chainFix" data-v="${x.ean}"><span>${x.f && x.pick && x.pick.d && x.pick.d.title ? esc([x.pick.d.title, fgN(x.pick.d.num)].filter(Boolean).join(" ")) + " ?" : x.o && x.pick ? esc(x.pick.d.title) + " ?" : x.ean}</span><span class="val">${x.net ? "Réessayer" : x.o ? (x.other ? "Pas un objet ?" : x.pick ? "Vérifier" : "Compléter") : x.f ? (x.other ? "Pas une figurine ?" : x.pick ? (x.pick.rows.length && !x.pick.row ? "Laquelle ?" : "Vérifier") : "Compléter") : x.pick ? (x.l ? "Lequel ?" : "Choisir l'album") : x.l ? "Numéro ?" : "Inconnu : compléter"}${ICON.chev}</span></button>`).join("")}</div>` : "");
 async function chainRun(){
   chain.run++;
