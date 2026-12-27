@@ -809,7 +809,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .sheet h3{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.03em}.sub{font-size:16px;line-height:1.4}.grp{margin:22px 0 12px;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.025em}.grab+.grp{margin-top:4px}.chips.wrap.fm:empty{display:none}.chips.wrap.fm{margin-top:8px}.chip i{opacity:.55}.lrow.only{width:100%;margin-top:22px;border-radius:26px;background:rgba(255,255,255,.07);border:0}.lrow.only svg{width:19px;height:19px;margin-right:10px;vertical-align:-4px}.lrow.only .val svg{margin:0}
 /* Chercher : le champ en bas, sous le pouce */
 .spage{padding-bottom:10px}.spage .hchips{margin-top:12px}.gsec .ptop{margin:22px 0 2px}.gsec .ptop h2{font-size:17px;line-height:22px;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
-.sbar{position:fixed;z-index:12;left:0;right:0;bottom:var(--kbd,0px);display:flex;gap:10px;max-width:560px;margin:0 auto;padding:26px 16px calc(14px + var(--sb));background:linear-gradient(180deg,rgba(7,8,10,0),#0B0D10 46%)}.sbar.up{padding-bottom:10px}
+.sbar{position:fixed;z-index:12;left:0;right:0;bottom:var(--kbd,0px);display:flex;gap:10px;max-width:560px;margin:0 auto;padding:26px 16px calc(14px + var(--sb));background:linear-gradient(180deg,rgba(7,8,10,0),#0B0D10 46%)}.kbon .sbar{padding-bottom:10px}
 .sbx{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border-radius:28px;background:#3A4048;box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}.sbx svg{width:23px;height:23px}
 .sfield{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:56px;padding:0 18px;border-radius:28px;background:#F4F5F7;color:#0B0D10}.sfield svg{flex:none;width:21px;height:21px}.sfield input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;color:#0B0D10;font:500 18px Geist,-apple-system,system-ui,sans-serif;-webkit-appearance:none;appearance:none}.sfield input::placeholder{color:#5A626D;opacity:1;font-weight:400}.sfield input::-webkit-search-cancel-button{display:none}
 .sfield:focus-within{outline:2px solid rgba(255,255,255,.5);outline-offset:2px}
@@ -831,6 +831,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .codein{margin-top:10px}.codein .field{height:54px;border-radius:27px;padding:0 20px;min-width:0}.codein .ic{width:54px;height:54px;border:0;background:rgba(255,255,255,.1);color:var(--text)}.codein .btn{min-height:54px}.chaint{min-height:52px;margin-top:4px;font-size:16px}
 .scp .sheet-done{margin:6px 0 0;padding:8px 0;background:linear-gradient(transparent,#15191E 30%)}.cscan .linkish{min-height:44px}
 .sheet.fiche.on~.undo,.sheet.fiche.on~.toast{top:auto;bottom:calc(24px + var(--sb))}body:has(.won.on) .sheet.fiche.on~.undo{top:auto}.sheet.scanf.on~.undo{top:calc(66px + var(--st))}
+.sheet.fiche.kb,.sheet.scanf.kb{height:auto}.sheet{overscroll-behavior:contain}
 /* La fiche, pleine page : l'objet sur son étagère, la lumière vient de sa jaquette */
 .sheet.fiche{left:0;right:0;top:0;bottom:0;width:100%;max-width:none;max-height:none!important;height:100%;margin:0;padding:0 max(22px,calc(50vw - 270px)) calc(26px + var(--sb));border-radius:0;box-shadow:none;background:linear-gradient(180deg,#1A1E23 0,#0B0D10 560px);overflow-x:hidden;isolation:isolate}.fiche .grab{display:none}
 .fiche .sheet-bg::before{content:"";position:absolute;inset:-60px;background-image:inherit;background-size:cover;background-position:center;filter:blur(54px) saturate(135%) brightness(.62)}.fiche .sheet-bg{height:560px;overflow:hidden;background-size:0 0;filter:none;opacity:.95;-webkit-mask:linear-gradient(#000 45%,transparent 96%);mask:linear-gradient(#000 45%,transparent 96%)}
@@ -8155,6 +8156,9 @@ const viewList = (u = uni()) => ({ cards: () => VIEWS_C, objects: () => obViews(
 const viewName = v => (viewList().find(x => x[0] === v) || [])[1] || "";
 const shelfW = () => Math.min(innerWidth, 1080);
 
+/* Clavier ouvert : le champ de Chercher se pose juste au-dessus */
+(function(){ const vv = window.visualViewport, H = document.documentElement; if (!vv) return; const fit = () => { const h = Math.max(0, innerHeight - vv.height - vv.offsetTop), on = h > 80; H.classList.toggle("kbon", on); H.style.setProperty("--kbd", on ? Math.round(h) + "px" : "0px"); }; vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); })();
+
 /* ---------- La couleur d'une tranche vient de sa jaquette : calculée une fois par image, gardée sur ce téléphone seulement ---------- */
 const PALT = ["#26354A", "#8C2F39", "#A85F33", "#1E3B33", "#5B6B7A", "#3F6FA8", "#C6552E", "#4B3A78", "#2B6E8F", "#6E1F2B", "#33475C", "#2F7D4E", "#7A4A2A", "#1F6F6B"];
 const hashN = s => { let h = 7; s = String(s || ""); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -8185,7 +8189,7 @@ function spOfEl(el){ const u = uniOf(el), src = elSrc(el, "w92"), c = directOf(e
 const spOut = (g, id) => g === "shelf" ? (c => c ? copyCase(c) : "")(S.copies[id]) : (e => e ? filmCase(e) : "")(S.elements[id]);
 function spine(x, g, out){
   const c = x.miss ? "" : tint(x.k, x.src, x.t), h = x.h || SPH[x.u];
-  return `<div role="button" tabindex="0" class="sp${x.miss ? " no" : ""}${x.wish && x.miss ? " wi" : ""}${out ? " out" : ""}" data-act="spTap" data-sp="${esc(x.id)}"${x.k ? ` data-tk="${esc(x.k)}"` : ""} style="--w:${x.w.toFixed(1)};--h:${h}px;--o:${x.o || SPO[x.u]}px${c ? `;--c:${c};--i:${inkOn(c)}` : ""}${x.cap ? `;--k:${x.cap}` : ""}" aria-label="${esc(x.t)}${x.miss ? ", il te manque" : ""}">${out ? spOut(g, x.id) : `<span>${esc(x.t)}</span>`}</div>`;
+  return `<div role="button" tabindex="0" class="sp${x.miss ? " no" : ""}${x.wish && x.miss ? " wi" : ""}${out ? " out" : ""}" data-act="spTap" data-sp="${esc(x.id)}"${x.k ? ` data-tk="${esc(x.k)}"` : ""} style="--w:${x.w.toFixed(1)};--h:${h}px;--o:${x.o || SPO[x.u]}px${c ? `;--c:${c};--i:${inkOn(c)}` : ""}${x.cap ? `;--k:${x.cap}` : ""}" aria-label="${esc(x.t)}${x.miss ? ", il te manque" : ""}" data-t="${esc(x.s || x.t)}">${out ? spOut(g, x.id) : `<span>${esc(x.s || x.t)}</span>`}</div>`;
 }
 /* Range les tranches sur autant d'étagères qu'il en faut. g : nom du groupe (« shelf » : l'étagère entière) */
 function spineRows(L, g, max = 1e9){
@@ -8194,7 +8198,7 @@ function spineRows(L, g, max = 1e9){
   return `<div class="sprs" data-g="${esc(g)}">${R.map(l => { const used = l.reduce((n, x) => n + x.w + 1.5, 0), free = Math.max(0, W - used); return `<div class="spr" style="--rh:${Math.max(...l.map(x => x.h || SPH[x.u]))}px"><div>${l.map(x => spine(x, g, x.id === on)).join("")}${free > 6 ? `<i style="flex:${free.toFixed(1)} 1 0"></i>` : ""}</div></div>`; }).join("")}</div>`;
 }
 function spPop(b){
-  if (!b || b.classList.contains("out")) return; const g = b.closest(".sprs").dataset.g; document.querySelectorAll(".sp.out").forEach(o => { if (o.closest(".sprs").dataset.g !== g && g !== "shelf" && o.closest(".sprs").dataset.g === "shelf") return; o.classList.remove("out"); o.innerHTML = `<span>${esc(o.getAttribute("aria-label").replace(/, il te manque$/, ""))}</span>`; });
+  if (!b || b.classList.contains("out")) return; const g = b.closest(".sprs").dataset.g; document.querySelectorAll(".sp.out").forEach(o => { if (o.closest(".sprs").dataset.g !== g && g !== "shelf" && o.closest(".sprs").dataset.g === "shelf") return; o.classList.remove("out"); o.innerHTML = `<span>${esc(o.dataset.t)}</span>`; });
   b.classList.add("out"); b.innerHTML = spOut(g, b.dataset.sp); ui.sp = { g, id: b.dataset.sp };
 }
 (function(){
@@ -8214,11 +8218,13 @@ function shelfHtml(list){
 }
 /* Une très grande collection s'allonge toute seule quand on arrive en bas */
 addEventListener("scroll", () => { const m = document.querySelector(".smore"); if (m && m.getBoundingClientRect().top < innerHeight * 2.5) { ui.smax = shelfTop() * 2; scheduleRender(); } }, { passive: true });
+/* Dans la saga « Assassin's Creed », la tranche dit « Mirage » : le début commun ne sert à rien et cache la suite */
+const spShort = (t, n) => { t = String(t || ""); n = String(n || "").trim(); if (n.length < 3 || !t.toLowerCase().startsWith(n.toLowerCase()) || /[\p{L}\d]/u.test(t[n.length] || "")) return t; return t.slice(n.length).replace(/^[\s:–—,.-]+/, "") || t; };
 /* Une saga : ses jaquettes, ou une ligne de tranches quand elle est longue ; les manquants en pointillés */
 function sagaShelf(list, key){
   if (list.length <= Math.max(7, Math.floor((shelfW() - 30) / 90))) return `<div class="row sg">${list.map(el => filmCase(el)).join("")}</div>`;
   const W = shelfW() - 32, w = list.length * 15.9 <= W ? (W / list.length) - 1.5 : 14.6, per = Math.max(1, Math.floor(W / (w + 1.5))), L = list.slice(0, per * 3), n = list.length - L.length;
-  return `<div class="sgs">${spineRows(L.map(el => ({ ...spOfEl(el), w: Math.min(26, w), h: 120, o: isBook(el) ? 82 : 86 })), "s:" + key)}</div>${n ? `<button class="linkish sgm" data-act="openGroup" data-by="collection" data-id="${esc(key)}">Voir les ${n} autres</button>` : ""}`;
+  return `<div class="sgs">${spineRows(L.map(el => (x => ({ ...x, s: spShort(x.t, (S.series[key] || {}).name) }))(spOfEl(el))).map(x => ({ ...x, w: Math.min(26, w), h: 120, o: isBook(x.el) ? 82 : 86 })), "s:" + key)}</div>${n ? `<button class="linkish sgm" data-act="openGroup" data-by="collection" data-id="${esc(key)}">Voir les ${n} autres</button>` : ""}`;
 }
 
 /* ---------- La page d'une collection : trois onglets, le reste derrière un seul bouton ---------- */
