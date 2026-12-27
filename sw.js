@@ -1,11 +1,11 @@
 // Précieux — fonctionnement hors ligne
-const SHELL = "pr-shell-v1.29";
+const SHELL = "pr-shell-v2.0";
 const IMAGES = "bt-images-v1", CARDS = "pr-cartes-v1", CIMG = "pr-cartes-img-v1", LIMG = "pr-lego-img-v1";
 /* Au plus 3 000 images de cartes gardées, les plus anciennes partent */
 async function trim(c, max = 3000) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - max))) await c.delete(r); }
 /* v1.28 : outils à nom versionné, gardés d'une mise à jour à l'autre. Le lecteur de codes-barres n'était gardé nulle part : sans réseau, le scanner ne s'ouvrait pas. */
 const TOOLS = "pr-outils-v1", NEED = "./fb-10.14.1-2.js", MORE = ["./scan-1.js", "./zxing_reader.wasm"];
-const FILES = ["./", "./index.html", "./carte-vue.js", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const FILES = ["./", "./index.html", "./carte-vue.js", "./geist-1.woff2", "./demo.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(Promise.all([caches.open(SHELL).then(c => c.addAll(FILES)), caches.open(TOOLS).then(async c => { if (!(await c.match(NEED))) await c.add(NEED); })]).then(() => self.skipWaiting()));
