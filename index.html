@@ -896,7 +896,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "2.0";
+const VERSION = "2.0.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -2558,6 +2558,7 @@ function openSheet(html){
   const sh = $("#sheet"), type = ui.sheet && ui.sheet.type, full = FULL.has(type), keep = sh.classList.contains("on") ? sh.scrollTop : 0, top = full || type === "scan" ? `<div class="hubb"><button class="hubi" data-act="${type === "scan" ? "scanEnd" : "close"}" aria-label="Fermer">${type === "scan" ? V2.x : V2.down}</button></div>` : "", low = sheetFoot(), all = type + top + html + low;   // liste, envie : au même endroit sur toutes les fiches
   if (openSheet.passive && keep !== undefined && sh.classList.contains("on") && openSheet.last === all) return;   // rien de neuf : on ne touche à rien
   openSheet.last = all; const fresh_ = !sh.classList.contains("on") || sh.classList.contains("fiche") !== full;
+  const fo = document.activeElement; if (!sh.classList.contains("on") && fo && fo.matches("input,textarea") && !sh.contains(fo)) fo.blur();   // le clavier de la recherche se range quand une fiche ou le scanner s'ouvre
   sh.classList.toggle("fiche", full); sh.classList.toggle("scanf", type === "scan" && html.includes('class="scp"'));
   sh.innerHTML = `<div class="grab"></div>` + top + html;
   if (low) { const t = document.createElement("div"); t.innerHTML = low; const w = t.querySelector(".wline"), p = sh.querySelector(".perso"), d = sh.querySelector(".sheet-done"); if (w && p) p.after(w.parentNode); [...t.children].forEach(x => d ? d.before(x) : sh.append(x)); }
@@ -8167,7 +8168,7 @@ const tnMap = () => tnt.m || (tnt.m = DEMO ? {} : (x => x && typeof x === "objec
 const inkOn = c => { const n = parseInt(String(c).slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 ? "#14181D" : "#F4F5F7"; };
 /* Une clé stable par image : l'adresse, ou la photo rangée et sa date */
 const tintKey = (c, src) => !src ? "" : /^https?:/.test(src) ? src.replace(/^https?:\/\/[^/]+/, "").replace(/\/w\d+\//, "/").replace(/\/t_cover[^/]*\//, "/") : c && c.coverRef ? c.coverRef + "@" + ((S.covers[c.coverRef] || {}).at || 0) : "";
-function tint(k, src, seed){ const c = k && tnMap()[k]; if (c) return c; if (k && src && !tnt.no.has(k) && !tnt.q.has(k)) { tnt.q.set(k, lgThumbUrl(src)); if (!tnt.t) tnt.t = setTimeout(tnRun, 350); } return PALT[hashN(seed || k) % PALT.length]; }
+function tint(k, src, seed){ const c = k && tnMap()[k]; if (c) return c; if (k && src && !tnt.no.has(k) && !tnt.q.has(k)) { if (/^https:\/\/cdn\.rebrickable\.com/.test(lgThumbUrl(src))) tnt.no.add(k); else tnt.q.set(k, lgThumbUrl(src)); if (tnt.q.size && !tnt.t) tnt.t = setTimeout(tnRun, 350); } return PALT[hashN(seed || k) % PALT.length]; }
 async function readTint(src){
   const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = "anonymous"; im.src = src; await im.decode();
   const cv = document.createElement("canvas"); cv.width = 14; cv.height = 20; const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 14, 20); const d = x.getImageData(0, 0, 14, 20).data, B = new Map();
@@ -8223,7 +8224,7 @@ const spShort = (t, n) => { t = String(t || ""); n = String(n || "").trim(); if 
 /* Une saga : ses jaquettes, ou une ligne de tranches quand elle est longue ; les manquants en pointillés */
 function sagaShelf(list, key){
   if (list.length <= Math.max(7, Math.floor((shelfW() - 30) / 90))) return `<div class="row sg">${list.map(el => filmCase(el)).join("")}</div>`;
-  const W = shelfW() - 32, w = list.length * 15.9 <= W ? (W / list.length) - 1.5 : 14.6, per = Math.max(1, Math.floor(W / (w + 1.5))), L = list.slice(0, per * 3), n = list.length - L.length;
+  const W = shelfW() - 32, one = Math.max(1, Math.floor(W / 15.9)), L = list.slice(0, one * 3), n = list.length - L.length, w = W / Math.ceil(L.length / Math.ceil(L.length / one)) - 1.5;   // sur deux ou trois étagères bien remplies, jamais une tranche seule sur la dernière
   return `<div class="sgs">${spineRows(L.map(el => (x => ({ ...x, s: spShort(x.t, (S.series[key] || {}).name) }))(spOfEl(el))).map(x => ({ ...x, w: Math.min(26, w), h: 120, o: isBook(x.el) ? 82 : 86 })), "s:" + key)}</div>${n ? `<button class="linkish sgm" data-act="openGroup" data-by="collection" data-id="${esc(key)}">Voir les ${n} autres</button>` : ""}`;
 }
 
