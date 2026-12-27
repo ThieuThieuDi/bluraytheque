@@ -15,7 +15,7 @@ STEP = """async ([seed, n]) => {
   if (!window.__h) { window.__h = 1; window.__er = []; addEventListener("unhandledrejection", e => window.__er.push("promesse : " + (e.reason && e.reason.message || e.reason))); addEventListener("error", e => window.__er.push("erreur : " + e.message)); }
   const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; };
   const skip = new Set([...(window.__stay ? ["setUni", "uniSheet", "tab", "cards", "cGame"] : []), "signOut", "import", "export", "photoCover", "mePhoto", "scanPhoto", "fgPh", "fgSnap", "fgSnapLib", "obSnap", "obPick", "shareCopy", "wishShare", "exportGo", "restoreLocal"]);
-  const HUB = ["search", "wish", "profile", "stats", "favs", "lists", "goals", "trophies", "log", "share", "settings"];   // v1.29 : HUB=1 revient souvent sur les pages communes
+  const HUB = ["home", "lent", "search", "wish", "profile", "stats", "favs", "lists", "goals", "trophies", "log", "share", "settings"];   // v1.29 : HUB=1 revient souvent sur les pages communes
   for (let i = 0; i < n; i++) {
     if (window.__hub && i % 14 === 0) { if (document.querySelector("#sheet.on")) document.querySelector("#backdrop").click(); const b = document.createElement("button"), v = HUB[R(HUB.length)]; b.dataset.act = "hubGo"; b.dataset.v = v; document.body.append(b); b.click(); b.remove(); log.push("aller:" + v); await new Promise(z => setTimeout(z, 80)); }
     const viewer = document.querySelector("#viewer.on"), sh = document.querySelector("#sheet.on"), root = viewer || sh || document.body;

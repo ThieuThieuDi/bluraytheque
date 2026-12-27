@@ -120,7 +120,8 @@ def ou(p, s):
     return s
 def renomme(n):
     f = getattr(Page, n); g = ou if n in ("inner_text", "text_content", "inner_html", "eval_on_selector", "eval_on_selector_all", "query_selector", "query_selector_all", "locator") else lambda p, s: nom(s)
-    setattr(Page, n, lambda self, s, *a, **k: f(self, g(self, s), *a, **k))
+    lu = n in ("inner_text", "text_content", "eval_on_selector")
+    setattr(Page, n, lambda self, s, *a, **k: (lambda r: r.replace("\u00a0", " ") if lu and isinstance(r, str) else r)(f(self, g(self, s), *a, **k)))   # espaces insécables des titres
 _eval = Page.evaluate
 def evalue(self, e, *a, **k):
     if isinstance(e, str) and ".click()" in e and "createElement" not in e and re.search(r"querySelector\(s\)|data-act=.{0,3}(view|toggleSearch|openSort)", e): e = e.replace("document.querySelector(", "window.__qs(")
