@@ -2,6 +2,7 @@
 Utilise la vraie collection de Mathieu (demo.json) avec TMDB et relais simulés. À lancer avec test_15, test_17 et test_18."""
 import json, os, re, threading, http.server, functools, base64, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
+import chemins   # 2.0 : les fonctions qui ont changé de place
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = int(os.environ.get("PORT", "8771")); SHOTS = os.environ.get("SHOTS")
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 FAKE = open(ROOT + "/tests/fake.js").read(); CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}

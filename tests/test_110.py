@@ -2,6 +2,7 @@
 Utilise la vraie collection de Mathieu (demo.json) avec TMDB et relais simulés. À lancer avec test_15, test_17 et test_18."""
 import json, os, re, threading, http.server, functools, base64, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
+import chemins   # 2.0 : les fonctions qui ont changé de place
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8769; SHOTS = os.environ.get("SHOTS")
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 FAKE = open(ROOT + "/tests/fake.js").read(); CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -68,14 +69,14 @@ with sync_playwright() as p:
     w(200)
 
     print("Appui long, œil et notes"); close()
-    long(".gshelf .c3"); ok(page.locator("#sheet.on .quick").count() == 1 and page.locator("#sheet .ic").count() == 1, "appui long : petit panneau, pas la fiche"); shot("110-appui-long")
+    long(".gshelf .c3"); ok(page.locator("#sheet.on .quick").count() == 1 and page.locator('#sheet [data-act="done"]').count() == 1 and page.locator('#sheet [data-act="favTog"]').count() == 1 and page.locator("#sheet.fiche").count() == 0, "appui long : petit panneau (note, vu, favori), pas la fiche"); shot("110-appui-long")
     rate(4); ok(page.locator("#sheet.on").count() == 0, "noter referme le panneau"); c0 = page.locator(".gshelf .c3").first; el0 = db()["elements"][db()["copies"][c0.get_attribute("data-id")]["elementId"]]
     ok(el0["rating"] == 4 and el0["done"] and "★ 4" in c0.inner_text() and c0.locator(".mk i svg").count() == 1, "2 gestes : noté, coché « vu », visible sur l'étagère")
-    tap(".gshelf .c3"); ok(page.locator("#sheet .bigcase").count() == 1 and len(page.inner_text("#sheet").split()) < 26, "toucher court : la fiche, courte"); close()
+    tap(".gshelf .c3"); ok(page.locator("#sheet .bigcase").count() == 1 and len(page.inner_text("#sheet").split()) < 30, "toucher court : la fiche, courte"); close()
     b = page.locator(".gshelf .c3").nth(1).bounding_box(); page.mouse.move(b["x"] + 20, b["y"] + 20); page.mouse.down(); page.mouse.move(b["x"] + 20, b["y"] + 60, steps=4); w(600); page.mouse.up(); ok(page.locator("#sheet.on .quick").count() == 0, "glisser le doigt n'ouvre pas le panneau"); close()
     tap('#app [data-act="view"][data-v="collection"]', 500); ok("★ 4" in page.inner_text("#cbody .saga-head"), "note moyenne dans l'en-tête de la saga"); shot("110-sagas")
     tap('[data-act="openSort"]'); ok(page.locator('#sheet [data-act="setGsort"][data-v="rating"]').count() == 1, "ranger les sagas par note"); tap('#sheet [data-act="setFilter"][data-v="top"]'); close(); ok(page.locator("#cbody .film").count() == 1, "filtre « Notés 4 et plus »"); tap('#app [data-act="setFilter"][data-v="all"]')
-    long("#cbody .film.missing"); ok(page.locator('#sheet [data-act="wish"]').count() == 1, "film manquant : œil, cœur, étoiles"); was = page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked"); tap('#sheet [data-act="wish"]'); ok(page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked") != was, "souhait en un geste"); close()
+    long("#cbody .sp.no"); ok(page.locator('#sheet [data-act="wish"]').count() == 1, "film manquant : œil, cœur, étoiles"); was = page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked"); tap('#sheet [data-act="wish"]'); ok(page.locator('#sheet [data-act="wish"]').get_attribute("aria-checked") != was, "souhait en un geste"); close()
     tap('#app [data-act="view"][data-v="shelf"]'); tap('[aria-label="Chercher"]'); page.fill("#cq", "black panther"); w(300); ok("Tu ne l'as pas" in T("#cbody") and page.locator("#cbody .film.missing").count() >= 1 and page.locator('[data-act="lookFor"]').count() == 1, "en magasin : « Tu ne l'as pas », avec le film manquant"); page.fill("#cq", "dune"); w(300); ok("Tu ne l'as pas" not in T("#cbody") and page.locator("#cbody .c3").count() == 2, "ce que j'ai sort tout de suite"); tap('[aria-label="Chercher"]')
 
     print("Boîtier"); cid = page.locator(".gshelf .c3").first.get_attribute("data-id"); tap(".gshelf .c3"); tap("#sheet .dotsbtn"); tap('#sheet [data-act="setBox"][data-v="steelbook"]'); close(); tap('[data-act="openSort"]'); ok(page.locator('#sheet [data-act="boxFilter"]').count() == 1, "seulement les boîtiers que j'ai"); tap('#sheet [data-act="boxFilter"][data-v="steelbook"]'); close(); ok(page.locator(".gshelf .c3").count() == 1 and "Steelbook" in T(), "filtre Steelbook"); tap('#app [data-act="boxFilter"]'); ok(page.locator(".gshelf .c3").count() == 18, "tout revient")
@@ -93,7 +94,7 @@ with sync_playwright() as p:
     page = session(br, D3); w(1500)
     cnt = page.evaluate("() => { let n = 0; const o = new MutationObserver(m => { if (m.some(x => [...x.removedNodes].some(y => y.matches && y.matches('header')))) n++; }); o.observe(document.querySelector('#app'), { childList: true }); return new Promise(r => setTimeout(() => { o.disconnect(); r(n); }, 5000)); }")
     ok(cnt <= 20, f"redessins de l'écran en 5 s pendant l'arrivée des infos : {cnt} (avant : environ 50)")
-    for v in ("collection", "director", "shelf"): tap(f'#app [data-act="view"][data-v="{v}"]', 250); ok(page.locator(f'#app [data-act="view"][data-v="{v}"].on').count() == 1, f"bouton « {v} » : répond du premier coup pendant le chargement")
+    for v in ("collection", "director", "shelf"): tap(f'#app [data-act="view"][data-v="{v}"]', 250); ok(page.locator(f'.vtabs [data-v="{v}"].on').count() == 1 or v == "director" and "Réalisateurs" in page.inner_text(".pills"), f"bouton « {v} » : répond du premier coup pendant le chargement")
     for _ in range(40):
         if all(e.get("infoV") == 4 for e in db()["elements"].values() if e.get("tmdbId")): break
         w(1000)

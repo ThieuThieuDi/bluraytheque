@@ -3,6 +3,7 @@
 À lancer avec test_15.py (régression des versions 1.5 / 1.6)."""
 import json, os, re, sys, threading, http.server, functools, base64, urllib.parse, zlib
 from playwright.sync_api import sync_playwright
+import chemins   # 2.0 : les fonctions qui ont changé de place
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8766
@@ -169,7 +170,7 @@ with sync_playwright() as p:
 
     # --- Un film dans plusieurs sagas ---
     act("openEl", id="fl1"); t = sheet()
-    ok("Terre du Milieu" in t and "LOTR auto" in t and "2 / 8" not in t and "1 / 8" in t, "fiche : les deux sagas du film, avec ma progression")
+    ok("Terre du Milieu" in t and "LOTR auto" in t and "2 sur 8" not in t and "1 sur 8" in t, "fiche : les deux sagas du film, avec ma progression")
     act("close")
 
     # --- Masquer une saga : elle ne revient pas, sauf si je la réaffiche ---
@@ -260,7 +261,7 @@ with sync_playwright() as p:
     # --- v1.7.3 : allègements ---
     act("view", v="shelf"); n_all = page.locator(".gshelf .c3").count()
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').click(); page.wait_for_timeout(400)
-    n4 = page.locator(".gshelf .c3").count(); ok(n4 == len([c for c in db()["copies"].values() if c["format"] == "4k"]) and n4 < n_all and "4K · tout voir" in page.inner_text("#app"), "toucher « 4K » : l'étagère ne montre que les 4K")
+    n4 = page.locator(".gshelf .c3").count(); ok(n4 == len([c for c in db()["copies"].values() if c["format"] == "4k"]) and n4 < n_all and page.locator('.pills [data-act="fmtFilter"][data-v="4k"]').count() == 1, "toucher « 4K » : l'étagère ne montre que les 4K")
     page.locator('#app [data-act="fmtFilter"][data-v="4k"]').first.click(); page.wait_for_timeout(400); ok(page.locator(".gshelf .c3").count() == n_all, "retoucher : tout revient")
     act("openAdd"); act("manualAdd"); ok("Ranger dans" not in sheet() and "Dans la saga" not in sheet(), "ajout depuis + : plus de « Ranger dans »")
     page.fill("#q", "seigneur"); page.wait_for_timeout(900); act("addEl", v="bd", id="120")
@@ -285,9 +286,8 @@ with sync_playwright() as p:
     # --- v1.7.6 ---
     act("view", v="shelf"); ok(page.locator('#app [data-act="fmtFilter"][data-v="dvd"]').count() == (1 if any(c["format"] == "dvd" for c in db()["copies"].values()) else 0), "tuile DVD seulement si j'ai au moins un DVD")
     act("openSort"); act("setSort", v="titleDesc"); act("close"); ok(page.locator("#app .sortbtn .dot").count() == 0, "plus de point jaune sur le bouton de tri")
-    page.eval_on_selector(".viewchips", "e => { e.scrollLeft = 9999; }"); sl = page.eval_on_selector(".viewchips", "e => e.scrollLeft")
     page.locator('#app [data-act="view"][data-v="decade"]').click(); page.wait_for_timeout(300)
-    ok(page.eval_on_selector(".viewchips", "e => e.scrollLeft") >= sl - 2 and sl > 0, "Années : la rangée de vues ne revient pas au début")
+    ok("Années" in page.inner_text(".pills") and page.locator("#sheet.on").count() == 0, "Années : la vue s'ouvre, une pastille dit laquelle et la ferme")
     act("view", v="shelf")
 
     # --- Données : cohérence ---
@@ -312,7 +312,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     (page.locator('#tab-profile').click(), page.wait_for_timeout(300), page.locator('#app [data-act="hubGo"][data-v="settings"]').click()); page.wait_for_timeout(300)
-    ok("Précieux v1." in page.inner_text("#app"), "version affichée")
+    ok("Précieux v2." in page.inner_text("#app"), "version affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")

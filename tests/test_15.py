@@ -1,6 +1,7 @@
 """Précieux 1.6 (agent de recherche par code-barres) + 1.5 (coffrets et séries) — tests obligatoires avant mise en ligne."""
 import json, os, re, sys, threading, http.server, functools, base64, urllib.parse
 from playwright.sync_api import sync_playwright
+import chemins   # 2.0 : les fonctions qui ont changé de place
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8765
@@ -120,7 +121,7 @@ with sync_playwright() as p:
     ok(cases() == 2, "régression : 2 objets sur l'étagère au départ")
 
     # --- Coffret depuis + ---
-    act("openAdd"); act("manualAdd"); ok(page.locator(".scanb").count() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
+    act("openAdd"); act("manualAdd"); ok(page.locator('.sbar [data-act="scanAdd"]').count() and page.locator("#q").count(), "+ : un champ et le scanner"); ok("Un coffret (plusieurs films)" in sheet(), "bouton « Un coffret » dans +")
     act("newBox"); ok("Nouveau coffret" in sheet() and "Les films du coffret" in sheet(), "écran Nouveau coffret")
     page.fill("#scanQ", "seigneur"); page.wait_for_timeout(900)
     act("scanPick", id="120"); page.wait_for_timeout(800)
@@ -206,7 +207,7 @@ with sync_playwright() as p:
     ok("Saisons dans ce boîtier" in sheet(), "série choisie → saisons proposées")
     act("scanSeason", v="2"); act("scanFmt", v="dvd"); act("scanSubmit"); page.wait_for_timeout(1500)
     ok(POSTS and POSTS[-1]["tmdb"] == [{"id": 1396, "kind": "tv", "s": [2]}], f"partagé avec la saison : {POSTS[-1]['tmdb'] if POSTS else None}")
-    ok("1 ajouté" in sheet() and page.locator("#scanCode").count() == 1, "le scanner se rouvre pour enchaîner"); page.locator('#sheet .sess [data-act="openCopy"]').first.click(); page.wait_for_timeout(300)
+    ok("1 objet ajouté" in sheet() and page.locator("#scanCode").count() == 1, "le scanner se rouvre pour enchaîner"); page.locator('#sheet .sess [data-act="openCopy"]').first.click(); page.wait_for_timeout(300)
     ok("Saison 2 · DVD" in sheet(), "fiche : Saison 2 · DVD")
 
     # --- Base : même code connu avec les saisons ---
@@ -280,7 +281,7 @@ with sync_playwright() as p:
     keys = page.evaluate("Object.keys(localStorage)")
     ok(not [k for k in keys if k.startswith("precieux")], f"rien écrit dans le téléphone {keys}")
     (page.locator('#tab-profile').click(), page.wait_for_timeout(300), page.locator('#app [data-act="hubGo"][data-v="settings"]').click()); page.wait_for_timeout(300)
-    ok("Précieux v1." in page.inner_text("#app"), "version affichée")
+    ok("Précieux v2." in page.inner_text("#app"), "version affichée")
     ok(not errors, f"aucune erreur JavaScript {errors}")
     ctx.close(); br.close()
 print(f"\nTOUT EST BON : {ok_count} vérifications")
