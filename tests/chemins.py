@@ -7,7 +7,7 @@ _click, _fill, _lclick, _lfill, _loc, _wait = Page.click, Page.fill, Locator.cli
 def nom(s):
     """Ce qui a seulement changé de nom : le champ de recherche unique, le crayon du profil."""
     s = re.sub(r"""\[data-act=.?tab.?\]\[data-v=.?(profile|wish|search|collection).?\]""", r"#tab-\1", s)
-    s = s.replace(".pedit", "[data-act=editProfile]").replace(".troph button", ".tgrid button").replace('[aria-label="Chercher"]', '[data-act="toggleSearch"]').replace(".phead", ".mhead").replace(".pban > img", ".mban").replace(".pban", ".mban").replace("#app .pav", ".mwho .pav")
+    s = s.replace(".viewchips [", "#app [").replace(".pedit", "[data-act=editProfile]").replace(".troph button", ".tgrid button").replace('[aria-label="Chercher"]', '[data-act="toggleSearch"]').replace(".phead", ".mhead").replace(".pban > img", ".mban").replace(".pban", ".mban").replace("#app .pav", ".mwho .pav")
     s = re.sub(r"(?<![\w-])#q(?![\w-])", "#gq", s); s = re.sub(r"(?<![\w-])#wq(?![\w-])", "#gq", s)
     return s
 SYN = "([a,v])=>{const b=document.createElement('button');b.dataset.act=a;b.dataset.v=v;document.body.append(b);b.click();b.remove()}"
@@ -26,6 +26,9 @@ def entre(c):
     if not ACCUEIL[0]: c.add_init_script(ENTRE)
     return c
 Browser.new_context = lambda self, *a, **k: entre(_ctx(self, *a, **k)); BrowserType.launch_persistent_context = lambda self, *a, **k: entre(_pers(self, *a, **k))
+def mien(p):
+    """Chercher montre ce que j'ai tout en haut ; dans « À ajouter », ces lignes sont repliées : on les déplie."""
+    if la(p, "[data-act=resMine]"): _lclick(_loc(p, "[data-act=resMine]").first); p.wait_for_timeout(150)
 def tout(p):
     """Une très grande étagère s'allonge en descendant : on va jusqu'en bas."""
     for _ in range(12):
@@ -42,6 +45,9 @@ def trajet(p, s):
     if "editProfile" in s and la(p, "#meName"): return ""
     if "scanAdd" in s and la(p, "#sheet.on #scanCode"): return ""   # Ajouter ouvre déjà le scanner
     if la(p, s): return s
+    if re.match(r"\s*(\.c3|\.gshelf|#cbody)", s) or any(x in s for x in ("toggleSearch", "openSort", "fmtFilter", "setFilter", 'data-act="view"', "data-act=view")):
+        if la(p, "[data-act=srchClose]") and not la(p, "#sheet.on"): _lclick(_loc(p, "[data-act=srchClose]").first); p.wait_for_timeout(250); dedans(p)   # l'étagère est sous la recherche
+        if la(p, s): return s
     if NAVC(s): syn(p, "goHome"); return ""                     # la barre du bas n'est pas sur les pages de « Moi »
     if "tab-profile" in s: syn(p, "goHome"); return s
     if re.search(r"openAdd|tab-wish|tab-search|shareNew", s) or s.startswith("nav ") and "#app" not in s:   # Chercher et les pages de « Moi » n'ont pas la barre du bas : on les ferme
@@ -52,7 +58,7 @@ def trajet(p, s):
         syn(p, "goHome"); _lclick(_loc(p, "#tab-profile")); p.wait_for_timeout(300); return s
     if any(x in s for x in ("favPick", "favEdit", ".favs")):     # mes 4 préférés se choisissent dans « Modifier mon profil »
         if not la(p, "[data-act=editProfile]"): syn(p, "goHome"); _lclick(_loc(p, "#tab-profile"))
-        _lclick(_loc(p, "[data-act=editProfile]").first); p.wait_for_timeout(300); return "" if "favEdit" in s else s
+        _lclick(_loc(p, "[data-act=editProfile]").first); p.wait_for_timeout(300); return "" if "favEdit" in s else re.sub(r"^#app ", "#sheet ", s)
     if s.startswith(".tgrid") and la(p, "#app [data-act=hubGo][data-v=trophies]"): _lclick(_loc(p, "#app [data-act=hubGo][data-v=trophies]")); p.wait_for_timeout(300); return s
     if "goGroup" in s or "goSet" in s: suite(p)
     c = _loc(p, s)
@@ -61,7 +67,7 @@ def trajet(p, s):
     if c.count() and p.evaluate("e=>!!e.closest('.res')", c.first.element_handle()):   # le format se choisit après « Je l'ai »
         h = c.first.locator('xpath=ancestor::*[contains(@class,"res")][1]//button[@data-act="resHave"]')
         if h.count(): _lclick(h.first); p.wait_for_timeout(120); return s
-    if any(x in s for x in ('data-act="view"', "data-act=view", "toggleSearch", "setFilter", "fmtFilter", "boxFilter", "plcFilter")) or s.startswith(".counter"):
+    if any(x in s for x in ('data-act="view"', "data-act=view", "toggleSearch", "setFilter", "fmtFilter", "boxFilter", "plcFilter", "wuSet", "wpTog")) or s.startswith(".counter"):
         if la(p, "[data-act=openSort]") and not la(p, "#sheet.on [data-act=setSort]"): _lclick(_loc(p, "[data-act=openSort]").first); p.wait_for_timeout(350)
         s = re.sub(r"^(#app|\.viewchips|#cbody|\.counters?|\.chips|nav)\b(?=[\s\[])\s*", "", s); s = s if s.startswith("#sheet") else "#sheet " + s
         if la(p, s): return s

@@ -235,7 +235,7 @@ with sync_playwright() as p:
     ok("District 9" not in s and "Projet sans date" not in s, "pas les films seulement produits, ni sans date")
     ok(s.count("Les Deux Tours") == 1, "pas de doublon")
     ok(re.search(r"1 / \d+", s), "compteur sur toute la filmographie : 1 possédé sur 6")
-    act("openTm", v="movie", id="9999"); s = sheet(); ok("Braindead" in s and "Je l'ai" in s and "Souhaiter" in s, "fiche d'un film hors collection")
+    act("openTm", v="movie", id="9999"); s = sheet(); ok("Braindead" in s and "Je l'ai" in s and "Je le veux" in s, "fiche d'un film hors collection")
     act("tmWish"); d = db(); bd = [e for e in d["elements"].values() if e.get("tmdbId") == 9999]
     ok(len(bd) == 1 and bd[0]["wish"] and bd[0]["title"] == "Braindead", "souhait créé depuis la filmographie")
     ok("Possédés" in sheet() and page.locator('#sheet .gitem:has-text("Braindead") .star').count() == 1, "retour à la filmographie, Braindead marqué d'un cœur")

@@ -1315,7 +1315,7 @@ function counts(data){
   return { films: els.length, games: els.filter(isGame).length, books: els.filter(isBook).length, boards: els.filter(isBoard).length, music: els.filter(isMusic).length, lego: els.filter(isLego).length, figs: els.filter(isFig).length, objs: els.filter(isObj).length, ocopies: cps.filter(c => isObj(data.elements[c.elementId])).length, fcopies: cps.filter(c => isFig(data.elements[c.elementId])).length, lcopies: cps.filter(c => isLego(data.elements[c.elementId])).length, mcopies: cps.filter(c => isMusic(data.elements[c.elementId])).length, plays: els.reduce((n, e) => n + (isBoard(e) ? (e.plays || []).length : 0), 0), jcopies: cps.filter(c => isBoard(data.elements[c.elementId])).length, bcopies: cps.filter(c => isBook(data.elements[c.elementId])).length, gcopies: cps.filter(c => isGame(data.elements[c.elementId])).length, owned: ownedIds.size, copies: cps.length, bd: cps.filter(c => c.format === "bd").length,
     k4: cps.filter(c => c.format === "4k").length, dvd: cps.filter(c => c.format === "dvd").length, wish: els.filter(e => e.wish).length, series: Object.values(data.series).filter(s => !isMusic(s) && !isLego(s) && !isFig(s) && !isObj(s)).length, artists: Object.values(data.series).filter(isMusic).length, cards: Object.values(data.series).filter(isCards).reduce((n, s) => n + gotOf(s).length, 0), seal: Object.values(data.series).filter(isCards).reduce((n, s) => n + sealedOf(s).length, 0) };
 }
-const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0) - (c.boards || 0) - (c.music || 0) - (c.lego || 0) - (c.figs || 0) - (c.objs || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}${c.boards ? `, ${plural(c.boards, "jeu de société", "jeux de société")}` : ""}${c.music ? `, ${plural(c.music, "album")}` : ""}${c.lego ? `, ${plural(c.lego, "set LEGO", "sets LEGO")}` : ""}${c.figs ? `, ${plural(c.figs, "figurine")}` : ""}${c.objs ? `, ${plural(c.objs, "objet de collection", "objets de collection")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}${c.jcopies ? `, ${plural(c.jcopies, "jeu de société", "jeux de société")}` : ""}${c.mcopies ? `, ${plural(c.mcopies, "disque")}` : ""}${c.lcopies ? `, ${plural(c.lcopies, "set LEGO", "sets LEGO")}` : ""}${c.fcopies ? `, ${plural(c.fcopies, "figurine")}` : ""}${c.ocopies ? `, ${plural(c.ocopies, "objet de collection", "objets de collection")}` : ""}), ${plural(c.wish, "souhait")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}${c.seal ? `, ${plural(c.seal, "objet scellé", "objets scellés")}` : ""}`;
+const countsText = c => `${plural(c.films - (c.games || 0) - (c.books || 0) - (c.boards || 0) - (c.music || 0) - (c.lego || 0) - (c.figs || 0) - (c.objs || 0), "film")}${c.games ? `, ${plural(c.games, "jeu", "jeux")}` : ""}${c.books ? `, ${plural(c.books, "livre")}` : ""}${c.boards ? `, ${plural(c.boards, "jeu de société", "jeux de société")}` : ""}${c.music ? `, ${plural(c.music, "album")}` : ""}${c.lego ? `, ${plural(c.lego, "set LEGO", "sets LEGO")}` : ""}${c.figs ? `, ${plural(c.figs, "figurine")}` : ""}${c.objs ? `, ${plural(c.objs, "objet de collection", "objets de collection")}` : ""}, ${plural(c.copies, "objet")} possédé${c.copies > 1 ? "s" : ""} (${c.bd} Blu-ray, ${c.k4} 4K${c.dvd ? `, ${c.dvd} DVD` : ""}${c.gcopies ? `, ${plural(c.gcopies, "jeu", "jeux")}` : ""}${c.bcopies ? `, ${plural(c.bcopies, "livre")}` : ""}${c.jcopies ? `, ${plural(c.jcopies, "jeu de société", "jeux de société")}` : ""}${c.mcopies ? `, ${plural(c.mcopies, "disque")}` : ""}${c.lcopies ? `, ${plural(c.lcopies, "set LEGO", "sets LEGO")}` : ""}${c.fcopies ? `, ${plural(c.fcopies, "figurine")}` : ""}${c.ocopies ? `, ${plural(c.ocopies, "objet de collection", "objets de collection")}` : ""}), ${plural(c.wish, "envie")} et ${plural(c.series, "saga")}${c.cards ? `, ${plural(c.cards, "carte")}` : ""}${c.seal ? `, ${plural(c.seal, "objet scellé", "objets scellés")}` : ""}`;
 function oldLocal(){ try { const raw = localStorage.getItem(OLDKEY); if (!raw) return null; const d = JSON.parse(raw); return { raw: d, ...convertOld(d) }; } catch(e){ return null; } }
 const hasAny = () => Object.keys(S.elements).length > 0 || Object.keys(S.series).length > 0;
 /* Tout sauf les images : elles sont dans la banque de photos (voir plus bas) */
@@ -1772,7 +1772,7 @@ async function onEan(ean){
 }
 
 /* Ajouter (doré) et, si je ne l'ai pas, le cœur pour les souhaits */
-const acts2 = (act, label, heart) => heart ? `<div class="acts2"><button class="btn gold" data-act="${act}">${label}</button><button class="ic" data-act="scanWish" aria-label="Souhaiter">${ICON.wish}</button></div>` : `<button class="btn gold" data-act="${act}">${label}</button>`;
+const acts2 = (act, label, heart) => heart ? `<div class="acts2"><button class="btn gold" data-act="${act}">${label}</button><button class="ic" data-act="scanWish" aria-label="Je le veux">${ICON.wish}</button></div>` : `<button class="btn gold" data-act="${act}">${label}</button>`;
 /* Fiche trouvée (ajout) */
 function foundSheet(){
   const ed = ui.scan.ed; ui.sheet = { type: "found" };
@@ -2249,12 +2249,12 @@ function shelfBody(){
     const other = uniEls().filter(el => !owned(el) && qMatch(el) && !(isBook(el) && list.some(p => p.pile && (p.pile.items || []).includes(el.id)))).slice(0, 12);
     const songs = uni() === "music" ? songsBlock(ui.q) : "";
     return (list.length ? shelfHtml(list) : songs ? "" : `<div class="noown">Tu ne l'as pas.</div>`) + songs
-      + (other.length ? `<section class="saga glass"><div class="saga-head"><h2>${list.length ? "Pas encore" : "Dans tes sagas et souhaits"}</h2></div>${shelves(other, true)}</section>` : "") + (list.length ? "" : lookBtn());
+      + (other.length ? `<section class="saga glass"><div class="saga-head"><h2>${list.length ? "Pas encore" : "Dans tes sagas et tes envies"}</h2></div>${shelves(other, true)}</section>` : "") + (list.length ? "" : lookBtn());
   }
   if (ui.fav) { const far = sortEls(uniEls().filter(e => isFav(e) && !owned(e))); return !list.length && !far.length ? `<div class="empty">${ICON.heart.replace("<svg", '<svg class="bigic"')}<br><b>Tes préférés, ici</b><br>Touche le cœur sur une fiche.</div>` : (list.length ? shelfHtml(list) : "") + (far.length ? `<section class="saga glass"><div class="saga-head"><h2>Pas encore à moi</h2></div>${shelves(far)}</section>` : ""); }
   if (!list.length && (ui.box || ui.place || ui.filter !== "all" || ui.fmt)) return emptyMsg();
-  if (!list.length && uni() === "objects") return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ton premier objet.<br><small>Pin's, pièces, fèves, mugs, peluches, répliques, objets anciens… Une photo et un nom suffisent.</small></div></div>`;
-  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ${uni() === "figs" ? "ta première figurine" : "ton premier " + ({ films: "film", games: "jeu", boards: "jeu", books: "livre", lego: "set", music: "disque" }[uni()] || "objet")}.${uni() === "figs" ? `<br><small>Scanne la boîte, ou écris « Pop Naruto 71 ».</small>` : ""}${uni() === "lego" ? `<br><small>Le scan de la boîte suffit, ou son numéro.</small>` : ""}</div></div>`;
+  if (!list.length && uni() === "objects") return `<div class="unit glass"><div class="shelf-empty">Touche <b>Ajouter</b> pour ranger ton premier objet.<br><small>Pin's, pièces, fèves, mugs, peluches, répliques, objets anciens… Une photo et un nom suffisent.</small></div></div>`;
+  if (!list.length) return `<div class="unit glass"><div class="shelf-empty">Touche <b>Ajouter</b> pour ranger ${uni() === "figs" ? "ta première figurine" : "ton premier " + ({ films: "film", games: "jeu", boards: "jeu", books: "livre", lego: "set", music: "disque" }[uni()] || "objet")}.${uni() === "figs" ? `<br><small>Scanne la boîte, ou écris « Pop Naruto 71 ».</small>` : ""}${uni() === "lego" ? `<br><small>Le scan de la boîte suffit, ou son numéro.</small>` : ""}</div></div>`;
   return shelfHtml(list);
 }
 
@@ -2427,7 +2427,7 @@ function onboardingCard(){
     <button class="btn gold" data-act="doTransfer" ${ui.transferBusy ? "disabled" : ""}>${ui.transferBusy ? "Transfert en cours…" : "Transférer dans Précieux"}</button>
     <button class="btn" data-act="import">Importer un fichier à la place</button></div>`;
   return `<div class="transfer glass"><h4>Bienvenue dans Précieux</h4>
-    <p>Scanne ton premier objet, ou écris son nom. Films, jeux, livres, cartes, disques, LEGO, figurines… : pour changer de collection, touche le titre en haut.</p>
+    <p>Scanne ton premier objet, ou écris son nom. Film, jeu, livre, carte, disque, LEGO, figurine… : il va se ranger tout seul sur la bonne étagère.</p>
     <button class="btn gold" data-act="openAdd">Ajouter mon premier objet</button>
     <button class="btn" data-act="import">J'ai déjà un fichier Précieux</button></div>`;
 }
@@ -2435,7 +2435,7 @@ function onboardingCard(){
 /* Une seule rangée pour choisir ce qu'on voit + un bouton « Affichage » (afficher + trier) */
 const VIEWS = [["shelf", "Étagère"], ["collection", "Sagas"], ["director", "Réalisateurs"], ["actor", "Acteurs"], ["genre", "Genres"], ["type", "Types"], ["decade", "Années"]];
 
-const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Souhaits"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"], ["part", "Incomplets"], ["lent", "Prêtés"], ["nopic", "Sans photo"], ["show", "Exposés"], ["kept", "Rangés"], ["new", "Neufs"]];
+const FILTERS = [["all", "Tout"], ["owned", "Possédés"], ["missing", "Manquants"], ["wish", "Envies"], ["todo", "Pas encore vus"], ["done", "Déjà vus"], ["top", "Notés 4 et plus"], ["part", "Incomplets"], ["lent", "Prêtés"], ["nopic", "Sans photo"], ["show", "Exposés"], ["kept", "Rangés"], ["new", "Neufs"]];
 const anyLent = () => ui.filter === "lent" || uniCopies().some(lentTo);   // « Prêtés » n'encombre pas les choix tant que rien n'est prêté
 const SHF = () => uni() === "objects" ? ["show", "kept", "new", "part", "lent", "nopic", "top"] : [...(uni() === "figs" ? ["top", "part"] : ["todo", "done", "top"]), ...(["boards", "lego", "games"].includes(uni()) ? ["part"] : []), ...(uni() === "boards" || anyLent() ? ["lent"] : []), ...(uni() === "figs" ? ["nopic"] : [])];   // filtres de l'étagère
 const filterLabel = v => { const l = FILTERS.find(f => f[0] === v)[1]; return uni() === "objects" ? { all: "Tous", part: "Incomplets ou abîmés" }[v] || l : uni() === "figs" ? { all: "Toutes", owned: "Possédées", missing: "Manquantes", top: "Notées 4 et plus", part: "Incomplètes ou abîmées", lent: "Prêtées" }[v] || l : uni() === "games" || uni() === "boards" ? l.replace("vus", "joués") : uni() === "lego" ? l.replace("vus", "montés") : uni() === "music" ? l.replace("vus", "écoutés") : uni() === "books" ? l.replace("vus", "lus") : l; };
@@ -2906,7 +2906,7 @@ const UW1 = { films: "Film", games: "Jeu vidéo", boards: "Jeu de société", mu
 const logAdd = cid => { ui.session = [...(ui.session || []), cid]; return cid; };
 /* La page Chercher : ce que j'ai d'abord, ce que je peux ajouter ensuite */
 function manualSheet(){
-  stopCamera(); if (ui.sheet || $("#sheet").classList.contains("on")) closeSheet(); if (ui.tab !== "search") { hubY[ui.tab] = scrollY; ui.sfrom = ui.tab === "deck" ? "collection" : ui.tab; ui.tab = "search"; scrollTo(0, 0); }
+  stopCamera(); if (ui.sheet || $("#sheet").classList.contains("on")) closeSheet(); $("#sheet").innerHTML = openSheet.last = ""; if (ui.tab !== "search") { hubY[ui.tab] = scrollY; ui.sfrom = ui.tab === "deck" ? "collection" : ui.tab; ui.tab = "search"; scrollTo(0, 0); }
   ui.allPlat = false; ui.gq = ui.query || ""; render(); const i = $("#gq"); if (i && !ui.gq) i.focus({ preventScroll: true });
 }
 function lookUp(q, only = "all"){ actions.openAddQuiet(); Object.assign(ui, { query: q, gq: q, addOnly: only }); manualSheet(); if (q) search(q); }
@@ -3046,7 +3046,7 @@ function gameSheet(r, from){
     <div class="head-film"><div class="film missing"><div class="art">${imgTag(bg, r.title)}</div></div>
       <div><h3>${esc(r.title)}</h3><div class="sub" style="margin:0">${esc(["Jeu", String(r.date || "").slice(0, 4), [...new Set((r.devs || []).map(studioOf))].join(" & ")].filter(Boolean).join(" · "))}</div></div></div>
     <div class="lbl">Je l'ai sur</div>${platChips(r, "gAdd")}
-    <button class="btn" data-act="gAdd" data-v="wish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Souhaiter</button>
+    <button class="btn" data-act="gAdd" data-v="wish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Je le veux</button>
     <button class="btn" data-act="gBack">← Retour</button>`);
 }
 function gameCoverSheet(c, el){
@@ -3532,7 +3532,7 @@ function bookRow(r, i){
     return `<div class="res tapr" data-act="bkOpen" data-v="${i}">${thumbB(f.ean, r.b)}<div class="t"><b>${esc(r.b.name)}</b><span>${esc([BT[r.b.btype].label, r.b.pub, r.ser.c && r.ser.c.year < 9999 ? r.ser.c.year : "", plural(r.b.max, "tome")].filter(Boolean).join(" · "))}</span></div><div class="acts">${n && n[0] ? `<span class="prog"><b>${n[0]}</b> / ${n[1]}</span>` : ""}<span class="chev">›</span></div></div>`; }
   const b = r.one, el = findBook(b), o = el && owned(el);
   return `<div class="res">${thumbB(b.ean, b)}<div class="t"><b>${esc((b.vols.length > 1 ? `${b.name}, ${volText(b.vols)}` : bookTitle(b.name, b.vol, b)))}</b><span>${esc(bookLine(b))}</span></div>
-    <div class="acts"><button class="gp ${o ? "on" : ""}" style="--pf:${BT[b.btype].bg};--pi:#fff" data-act="bkAdd" data-v="${i}" aria-label="${o ? "Je l'ai déjà" : "Je l'ai"}">${o ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="bkWish" data-v="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`;
+    <div class="acts"><button class="gp ${o ? "on" : ""}" style="--pf:${BT[b.btype].bg};--pi:#fff" data-act="bkAdd" data-v="${i}" aria-label="${o ? "Je l'ai déjà" : "Je l'ai"}">${o ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="bkWish" data-v="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`;
 }
 const thumbB = (ean, b) => { const s = bSrc("w92", ean); return s ? `<img src="${esc(s)}" alt="" onerror="this.outerHTML='&lt;div class=noimg&gt;&lt;/div&gt;'">` : `<div class="noimg"></div>`; };
 
@@ -3647,7 +3647,7 @@ function moveBook(id, b){
 
 function wishBook(b){
   const x = elFromBook(b), on = x.el ? true : !S.elements[x.id].wish; if (x.el) write([{ ...x.ops[0], data: { ...x.el, wish: true } }]); else put("elements", { ...S.elements[x.id], wish: on });
-  toast(on ? `« ${S.elements[x.id].title} » dans tes souhaits` : "Retiré des souhaits");
+  toast(on ? `« ${S.elements[x.id].title} » dans tes envies` : "Retiré de tes envies");
 }
 
 /* ---------- Modifications de la collection ---------- */
@@ -4190,7 +4190,7 @@ function tmSheet(type, id){
       <div><h3>${esc(r.title)}</h3><div class="sub" style="margin:0">${type === "tv" ? "Série" : "Film"}${r.date ? " · " + esc(r.date.slice(0, 4)) : ""}${r.date > isoToday() ? " · à venir" : ""}</div></div></div>
     <div class="lbl">Je l'ai</div>
     <div class="seg seg3">${FMT_UI.map(x => `<button data-act="tmHave" data-v="${x}">${FMT[x].label}</button>`).join("")}</div>
-    <button class="btn" data-act="tmWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Souhaiter</button>
+    <button class="btn" data-act="tmWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Je le veux</button>
     ${back ? `<button class="btn" data-act="openGroup" data-by="${esc(back.by)}" data-id="${esc(back.id)}">← Retour</button>` : ""}`);
 }
 
@@ -4451,7 +4451,7 @@ function deckView(){
   return `<header class="hero deckh"><button class="hbtn left glass" data-act="deckBack" aria-label="Retour">${ICON.back}</button><h1 class="brand">${esc(d.char ? d.name : dName(s || d))}</h1><div class="sub">${esc([d.gname, d.char ? "" : dSub(s || d), String(d.date || "").slice(0, 4)].filter(Boolean).join(" · "))}</div>
     <button class="hbtn glass" data-act="deckSearch" aria-label="Chercher">${ICON.search}</button></header>
   <div id="dhead">${deckHead()}</div>
-  <div class="toolbar"><div class="chips viewchips">${[["all", "Toutes"], ["have", "Je l'ai"], ["miss", "Manquantes"], ["wish", "Souhaits"], ...(d.char ? [] : [["seal", `Scellés${nz ? ` ${nz}` : ""}`]])].map(([v, l]) => `<button class="chip ${f === v ? "on" : ""}" data-act="deckFil" data-v="${v}">${l}</button>`).join("")}</div><button class="sortbtn glass" data-act="deckMore" aria-label="Affichage">${ICON.sort}</button></div>
+  <div class="toolbar"><div class="chips viewchips">${[["all", "Toutes"], ["have", "Je l'ai"], ["miss", "Manquantes"], ["wish", "Envies"], ...(d.char ? [] : [["seal", `Scellés${nz ? ` ${nz}` : ""}`]])].map(([v, l]) => `<button class="chip ${f === v ? "on" : ""}" data-act="deckFil" data-v="${v}">${l}</button>`).join("")}</div><button class="sortbtn glass" data-act="deckMore" aria-label="Affichage">${ICON.sort}</button></div>
   ${ui.drar ? `<p class="note-g">${esc(ui.drar)} · <button class="linkish" data-act="deckRar" data-v="">tout voir</button></p>` : ""}
   ${ui.dsearch ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="dq" type="search" placeholder="Nom ou numéro" value="${esc(ui.dq || "")}" autocomplete="off" enterkeyhint="search"></label></div>` : ""}
   <div id="dbody">${deckCells()}</div>`;
@@ -4522,7 +4522,7 @@ function cardsBody(){
   [...L].sort(by).forEach(s => { if (!G.has(s.game)) G.set(s.game, []); G.get(s.game).push(s); });
   return [...G.values()].map(l => `<section class="saga glass"><div class="saga-head"><h2>${esc(l[0].gname)}</h2><span class="prog"><b>${l.reduce((n, s) => n + gotOf(s).length, 0)}</b>${(z => z ? ` · ${plural(z, "scellé")}` : "")(l.reduce((n, s) => n + qSum(sealedOf(s)), 0))}</span></div><div class="decks">${l.map(deckCase).join("")}</div></section>`).join("");
 }
-const emptyCards = () => `<div class="unit glass"><div class="shelf-empty">Touche <b>+</b> pour ajouter ta première carte.</div></div>`;
+const emptyCards = () => `<div class="unit glass"><div class="shelf-empty">Touche <b>Ajouter</b> pour ranger ta première carte.</div></div>`;
 const cardTiles = () => { const m = new Map(), seal = ui.view === "sealed"; decks().forEach(s => { const x = m.get(s.game) || [s.gname, 0]; x[1] += seal ? qSum(sealedOf(s)) : gotOf(s).length; m.set(s.game, x); }); return [...m].filter(([, x]) => x[1]).sort((a, b) => b[1][1] - a[1][1]); };
 function cardSortSheet(){ ui.sheet = { type: "sort" }; openSheet(`${chipRow("Ranger par", otherViews())}${chipRow("Montrer seulement", fmtChips())}${chipRow("Trier", CSORT.filter(([v]) => ui.view === "shelf" || (ui.view === "chars" ? ["many", "name"] : ["recent", "name"]).includes(v)).map(([v, l]) => chipB("cardSort", v, l, cSort() === v)))}<button class="lrow only" data-act="toggleSearch"><span>${ICON.search}Un mot, dans mes cartes</span><span class="val">${ICON.chev}</span></button>`); }
 /* ---- Ajouter : jeu → série → cartes ---- */
@@ -4812,7 +4812,7 @@ function cardRow(r, i){
   if (r.kind === "more") return `<button class="res setr" data-act="cMoreSets" data-id="${i}"><span class="t"><span>Dans d'autres jeux (${r.rows.length})</span></span>${ICON.chev}</button>`;
   if (r.kind === "set") { const d = xDeck(r.k, r.x), sr = S.series[deckId(r.k, r.x[0])], n = sr ? gotOf(sr).length : 0, im = setPic(r); return `${said}<button class="res setr" data-act="cFind" data-v="open" data-id="${i}"><span class="cth zth">${im ? `<img loading="lazy" src="${esc(im)}" alt="" onerror="this.remove()">` : ICON.deck}</span><span class="t"><b>${esc(dName(d))}</b><span>${sub([dSub(d), otherGame ? r.gname : "", n ? `${n} sur ${(sr && stats(sr).t) || r.x[3]}` : r.x[3] ? plural(r.x[3], "carte") : "scellés"])}</span></span>${ICON.chev}</button>`; }
   const { f, a, c, my } = cardHit(r), src = c ? cImg(f.t, c.i) : "", ra = a && !c.z ? facts(f).ra(a) : "";
-  return `${said}<div class="res"><div class="cth${r.kind === "z" ? " zth" : ""}">${src ? `<img loading="lazy" src="${esc(src)}" alt="" ${imgErr(c.i)}>` : ""}</div><div class="t tap" data-act="cFind" data-v="open" data-id="${i}"><b>${esc(r.title)}</b><span>${sub(r.kind === "z" ? [sigle(xDeck(r.k, r.x)).one ? r.x[1] : "", c ? zNote(c) : "", otherGame ? r.gname : ""] : [r.n, sigle(xDeck(r.k, r.x)).one ? tight(r.n).startsWith(tight(dName(xDeck(r.k, r.x)))) ? "" : dName(xDeck(r.k, r.x)) : r.x[1], ra === r.n ? "" : ra, otherGame ? r.gname : ""])}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cFind" data-v="have" data-id="${i}" aria-label="Je l'ai">${my.o ? my.q > 1 ? "×" + my.q : "À toi" : "Je l'ai"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cFind" data-v="wish" data-id="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`;
+  return `${said}<div class="res"><div class="cth${r.kind === "z" ? " zth" : ""}">${src ? `<img loading="lazy" src="${esc(src)}" alt="" ${imgErr(c.i)}>` : ""}</div><div class="t tap" data-act="cFind" data-v="open" data-id="${i}"><b>${esc(r.title)}</b><span>${sub(r.kind === "z" ? [sigle(xDeck(r.k, r.x)).one ? r.x[1] : "", c ? zNote(c) : "", otherGame ? r.gname : ""] : [r.n, sigle(xDeck(r.k, r.x)).one ? tight(r.n).startsWith(tight(dName(xDeck(r.k, r.x)))) ? "" : dName(xDeck(r.k, r.x)) : r.x[1], ra === r.n ? "" : ra, otherGame ? r.gname : ""])}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cFind" data-v="have" data-id="${i}" aria-label="Je l'ai">${my.o ? my.q > 1 ? "×" + my.q : "À toi" : "Je l'ai"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cFind" data-v="wish" data-id="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`;
 }
 /* Images des cartes trouvées : chargées juste après la liste */
 async function cardThumbs(){
@@ -4839,7 +4839,7 @@ async function setsList(){
   const found = R ? cardFind(R, G, q) : [], show = found.slice(0, 30), by = new Map(G.map(x => [x[0], x]));
   const sets = L.length ? `<div class="lgroup glass">${(q ? L : L.slice().sort((a, b) => !!n(b) - !!n(a))).slice(0, lim).map(x => `<button class="lrow" data-act="cSet" data-v="${esc(x[0])}"><span class="t2"><b>${esc(x[1])}</b><small>${esc([x[4], String(x[2]).slice(0, 4), x[5] && x[5] >= x[3] * .9 ? "VF" : ""].filter(Boolean).join(" · "))}</small></span><span class="val">${n(x) ? n(x) + " / " : ""}${x[3] || "scellés"}${ICON.chev}</span></button>`).join("")}</div>${L.length > lim ? `<button class="btn" data-act="cSetsMore">Voir plus de séries (${L.length - lim})</button>` : ""}` : "";
   const paintIt = () => { const b = box(); if (!b) return; b.innerHTML = sets + (show.length ? `<div class="sech"><b>Cartes</b><span class="prog">${found.length}</span></div>${show.map((r, j) => { const x = by.get(R.s[r.si]), f = catGot[`s/${k}/${x[0]}.json`], c = f && f.c[r.i], my = c && ((S.series[deckId(k, x[0])] || {}).cards || {})[c[0]] || {}, src = c ? cImg(f.t, c[3]) : "";
-      return `<div class="res"><div class="cth">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div><div class="t tap" data-act="cRes" data-v="open" data-id="${j}"><b>${esc(r.t)}</b><span>${esc([r.n, x[1], String(x[2]).slice(0, 4)].filter(Boolean).join(" · "))}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cRes" data-v="have" data-id="${j}" aria-label="Je l'ai">${my.o ? "✓" : "＋"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cRes" data-v="wish" data-id="${j}" aria-label="Souhait">${ICON.wish}</button></div></div>`; }).join("")}` : "") + (!sets && !show.length ? `<div class="sub" style="margin-top:14px">Rien trouvé.</div>` : ""); };
+      return `<div class="res"><div class="cth">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.remove()">` : ""}</div><div class="t tap" data-act="cRes" data-v="open" data-id="${j}"><b>${esc(r.t)}</b><span>${esc([r.n, x[1], String(x[2]).slice(0, 4)].filter(Boolean).join(" · "))}</span></div><div class="acts"><button class="${my.o ? "on" : ""}" data-act="cRes" data-v="have" data-id="${j}" aria-label="Je l'ai">${my.o ? "✓" : "＋"}</button><button class="wi ${my.w && !my.o ? "on" : ""}" data-act="cRes" data-v="wish" data-id="${j}" aria-label="Envie">${ICON.wish}</button></div></div>`; }).join("")}` : "") + (!sets && !show.length ? `<div class="sub" style="margin-top:14px">Rien trouvé.</div>` : ""); };
   ui.cres = { k, list: show.map(r => ({ x: by.get(R.s[r.si]), i: r.i })), paint: paintIt }; paintIt();
   const need = [...new Set(show.map(r => R.s[r.si]))].filter(i => !catGot[`s/${k}/${i}.json`]); let c = 0;
   if (need.length) await Promise.all(Array.from({ length: 5 }, async () => { while (c < need.length) { try { await cat(`s/${k}/${need[c++]}.json`); } catch(e){} } })).then(paintIt);
@@ -4873,7 +4873,7 @@ const cardActions = {
     try { await cat(`s/${r.k}/${r.x[0]}.json`); } catch(e){ return toast("Pas de connexion au catalogue"); }
     const { f, c, my } = cardHit(r); if (!c) return toast("Introuvable : réessaie plus tard"); const d = { ...setMeta(r.k, r.x), t: f.t };
     if (v === "open" || (v === "have" && my.o)) { cardSheet(d, c); ui.sheet.back = "add"; return cardAgain(); }
-    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `« ${c.z ? r.title : c.t} » ${c.z ? "ajouté" : "ajoutée"} ✓` : my.w ? "Retiré des souhaits" : "Ajouté aux souhaits"); renderResults(); render(); },
+    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `« ${c.z ? r.title : c.t} » ${c.z ? "ajouté" : "ajoutée"} ✓` : my.w ? "Retiré de tes envies" : "Ajouté à tes envies"); renderResults(); render(); },
   cMoreSets: (v, b) => { const i = Number(b.dataset.id), r = ui.rc[i]; ui.rc = [...ui.rc.slice(0, i), ...r.rows, ...ui.rc.slice(i + 1)]; renderResults(); },
   cardBack: () => ui.sheet.back === "scan" ? scanSheet({ for: "add" }) : manualSheet(),
   cards: () => gamesSheet(""), cGames: () => gamesSheet(), cGame: v => setsSheet(v), cSetsMore: () => { ui.csn += 60; if (ui.cs) ui.csn += 400; setsList(); },
@@ -4882,7 +4882,7 @@ const cardActions = {
     const R = ui.cres, r = R && R.list[Number(b.dataset.id)]; if (!r) return; let f; try { f = await cat(`s/${R.k}/${r.x[0]}.json`); } catch(e){ return toast("Pas de connexion au catalogue"); }
     const a = f.c[r.i], d = { ...setMeta(R.k, r.x), t: f.t }, c = { id: a[0], n: a[1], t: a[2], i: a[3] }, my = ((S.series[d.id] || {}).cards || {})[c.id] || {};
     if (v === "open" || (v === "have" && my.o)) return cardSheet(d, c);
-    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `${c.t} ajoutée ✓` : my.w ? "Retirée des souhaits" : "Ajoutée aux souhaits"); R.paint(); },
+    setCard(d, c, v === "have" ? { o: Date.now(), w: 0 } : { w: my.w ? 0 : 1 }); toast(v === "have" ? `${c.t} ajoutée ✓` : my.w ? "Retirée de tes envies" : "Ajoutée à tes envies"); R.paint(); },
   deckOpen: (v, b) => { const s = S.series[b.dataset.id]; if (s) openDeck(deckMeta(s)); }, deckRetry: () => openDeck(ui.deck, true),
   deckBack: () => { const f = ui.deckFrom || { tab: "collection", y: 0 }; ui.tab = f.tab; closeSheet(); render(); scrollTo(0, f.y); },
   deckFil: v => { ui.dfil = v; render(); }, deckSearch: () => { ui.dsearch = !ui.dsearch; if (!ui.dsearch) ui.dq = ""; render(); if (ui.dsearch) setTimeout(() => $("#dq")?.focus(), 50); },
@@ -5076,7 +5076,7 @@ const boardLine = r => [r.ext ? "Extension" : "", nbText(r.mn, r.mx), tText(r.t1
 function boardRow(r, i){
   const el = sameBoard(r.title, r.ext, r.id), on = !!el && owned(el);
   return `<div class="res"><div class="bth">${boardArt(r.th || null, r)}</div><div class="t tap" data-act="bOpen" data-v="${i}"><b>${esc(r.title)}</b><span>${esc(boardLine(r))}</span></div>
-    <div class="acts"><button class="gp ${on ? "on" : ""}"${pfStyle(JT.jds)} data-act="bAdd" data-v="have" data-id="${i}" aria-label="${on ? "Je l'ai déjà" : "Je l'ai"}">${on ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="bAdd" data-v="wish" data-id="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`;
+    <div class="acts"><button class="gp ${on ? "on" : ""}"${pfStyle(JT.jds)} data-act="bAdd" data-v="have" data-id="${i}" aria-label="${on ? "Je l'ai déjà" : "Je l'ai"}">${on ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="bAdd" data-v="wish" data-id="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`;
 }
 const JERR = "Catalogue indisponible sans réseau : ajoute ton jeu à la main.";
 
@@ -5106,7 +5106,7 @@ function boardNewSheet(){
       : `<div class="bnhead"><div class="c3 bg real"><div class="art">${boardArt(r && (r.img || r.th) || null, { ...b, title: b.title || "?" }, b.title || "?")}</div><div class="spine"></div><div class="gloss"></div></div><div><label><span class="flabel">Nom écrit sur la boîte</span><input class="field" id="bnT" value="${esc(b.title)}" autocomplete="off"></label><button class="linkish" data-act="bnChange">Ce n'est pas lui</button></div></div>${el && owned(el) ? `<span class="mine warn">Tu l'as déjà</span>` : ""}`}
     ${pick && !b.ext || b.fix ? "" : baseSelect(b)}
     ${pick ? "" : infoChips(b)}
-    ${pick ? "" : `<div class="acts2"><button class="btn gold" data-act="bnAdd">Ajouter</button><button class="ic" data-act="bnWish" aria-label="Souhaiter">${ICON.wish}</button></div>`}
+    ${pick ? "" : `<div class="acts2"><button class="btn gold" data-act="bnAdd">Ajouter</button><button class="ic" data-act="bnWish" aria-label="Je le veux">${ICON.wish}</button></div>`}
     ${b.back ? `<button class="btn" data-act="openEl" data-id="${esc(b.back)}">← Retour</button>` : b.ean ? "" : `<button class="btn" data-act="manualAdd">← Retour</button>`}`);
   if (pick) boardNewResults();
 }
@@ -5203,7 +5203,7 @@ const playLine = p => { const w = (p.win || []).map(n => withSc(p, n)), o = (p.w
 function playsBlock(el){
   const P = playsOf(el), R = recordOf(el), L = P.find(isLive); return (L ? "" : `<div class="playrow"><button class="btn gold bplay" data-act="played" data-id="${esc(el.id)}">${PIC.dice}On y a joué</button><button class="ic" data-act="playGo" data-id="${esc(el.id)}" aria-label="Commencer une partie maintenant">${PIC.play}</button></div>`) + (P.length ? `<div class="lbl">${plural(P.length, "partie")}<i>${R ? `record ${nsc(R.s)}, ${esc(R.n)}` : L ? "" : `dernière ${ago(P[0].at)}`}</i></div><div class="lgroup glass" style="margin-top:0">${P.slice(0, ui.sheet && ui.sheet.allP ? 500 : 3).map(p => `<button class="lrow" data-act="playOpen" data-id="${esc(p.on)}" data-v="${esc(p.id)}"><span class="t2"><b>${day(p.at)}</b>${playLine(p) || p.note ? `<small>${esc(playLine(p) || p.note)}</small>` : ""}</span><span class="val">${ICON.chev}</span></button>`).join("")}${P.length > 3 && !(ui.sheet && ui.sheet.allP) ? `<button class="lrow" data-act="playAll"><span>Toutes les parties</span><span class="val">${P.length}${ICON.chev}</span></button>` : ""}</div>` : "");
 }
-/* Les extensions : les miennes, mes souhaits, puis celles qui manquent (grisées) */
+/* Les extensions : les miennes, mes envies, puis celles qui manquent (grisées) */
 function extBlock(el){
   if (el.ext) { const b = baseOf(el); return b ? `<div class="lgroup glass"><button class="lrow" data-act="openEl" data-id="${esc(b.id)}"><span>Extension de <b>${esc(b.title)}</b></span><span class="val">${ICON.chev}</span></button></div>` : ""; }
   const mine = extsOf(el).slice().sort((a, b) => owned(b) - owned(a) || (a.year || 9999) - (b.year || 9999)), ids = new Set(mine.map(e => e.bggId).filter(Boolean)), keys = new Set(mine.map(e => bKeyOf(e.title)));
@@ -5404,7 +5404,7 @@ const boardActions = {
   bOpen: v => { const r = (ui.rj || [])[v]; if (!r) return; const el = sameBoard(r.title, r.ext, r.id), c = el && boardCopy(el); c ? copySheet(c.id, { back: "manual" }) : startBoard({ r }); },
   bAdd: async (v, b) => {
     const r = (ui.rj || [])[Number(b.dataset.id)]; if (!r) return; const el = sameBoard(r.title, r.ext, r.id), c = el && boardCopy(el);
-    if (v === "wish") { if (el) { put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré des souhaits" : `« ${el.title} » dans tes souhaits`); } else { const x = elFromBoard(r, { wish: true }); write(x.ops); toast(`« ${r.title} » dans tes souhaits`); later("enrichB", enrichBoards, 800); } renderResults(); return render(); }
+    if (v === "wish") { if (el) { put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré de tes envies" : `« ${el.title} » dans tes envies`); } else { const x = elFromBoard(r, { wish: true }); write(x.ops); toast(`« ${r.title} » dans tes envies`); later("enrichB", enrichBoards, 800); } renderResults(); return render(); }
     if (c) return copySheet(c.id, { back: "manual" }); if (!r.mn) return startBoard({ r });   // nombre de joueurs inconnu : deux touchers de plus
     const n = { ean: "", pub: "", parent: "" }; startBoardQuiet(n, r); const cid = await boardSave(n); logAdd(cid); setUni("boards", true); toast(`« ${r.title} » ajouté ✓`); renderResults(); render(); },
   bManual: () => startBoard({ free: true, title: ui.query.trim() }),
@@ -5414,7 +5414,7 @@ const boardActions = {
   bnAdd: async () => { const b = ui.bn; if (!b || b.busyAdd) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); b.busyAdd = true;
     try { const cid = await boardSave(b), t = titleOf(S.copies[cid]); ui.bn = null; if (b.back) { toast(`« ${t} » ajouté ✓`); render(); return elSheet(b.back); } if (b.ean) { ui.scan = { ...(ui.scan || { mode: { for: "add" } }), ean: b.ean }; return afterAdd(cid); } ui.scan = null; afterAdd(cid); }
     catch(e){ console.error(e); b.busyAdd = false; toast("Ajout impossible : réessaie"); } },
-  bnWish: async () => { const b = ui.bn; if (!b) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); await boardSave(b, true); ui.bn = null; toast(`« ${b.title.trim()} » dans tes souhaits`); render(); b.back ? elSheet(b.back) : b.ean ? scanSheet({ for: "add" }) : manualSheet(); },
+  bnWish: async () => { const b = ui.bn; if (!b) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); await boardSave(b, true); ui.bn = null; toast(`« ${b.title.trim()} » dans tes envies`); render(); b.back ? elSheet(b.back) : b.ean ? scanSheet({ for: "add" }) : manualSheet(); },
   bNb: v => { const o = boardNow(), [mn, mx] = pickRange(o.mn, o.mx, Number(v)); boardSet({ mn, mx }, "nb"); }, bT: v => { const o = boardNow(), [t1, t2] = pickRange(o.t1, o.t2, Number(v)); boardSet({ t1, t2 }, "t"); }, bAge: v => boardSet({ age: boardNow().age === Number(v) ? 0 : Number(v) }, "age"),
   bRelink: () => { const el = S.elements[ui.sheet.el]; if (!el) return; startBoard({ fix: el.id, back: el.id, q: el.title, ext: !!el.ext }); boardNewSearch(el.title); },
   bBack: () => { const c = S.copies[ui.sheet.id]; if (!c) return; const n = lentTo(c); put("copies", { ...c, lent: null }); toast(`Rendu par ${n} ✓`); refreshSheet(); render(); },
@@ -5747,7 +5747,7 @@ function mPeek(g, back){
   stopCamera(); ui.mp = { g, back: back || null }; ui.sheet = { type: "mpeek" }; const src = (mCovs("w342", null, g.rg)[0] || [])[0];
   openSheet(`<div class="head-film"><div class="bigcase"><div class="film sq missing"><div class="art">${albumArt(src, g)}</div></div></div><div><h3>${esc(g.title)}</h3><div class="objline">${esc([g.year, g.kind && g.kind !== "a" ? MK[g.kind][0] : ""].filter(Boolean).join(" · "))}</div>${artTags(g)}</div></div>
     <div class="lbl">Je l'ai en</div>${mSeg("mpHave")}${mOther("mpHave")}
-    <button class="btn" data-act="mpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Souhaiter</button>
+    <button class="btn" data-act="mpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Je le veux</button>
     ${g.rg ? `<button class="btn" data-act="mpEds">Choisir mon édition exacte</button>` : ""}
     ${back && back.type === "group" && g.rg ? `<button class="btn" data-act="mpSkip">Ne plus me le proposer</button>` : ""}
     <button class="btn" data-act="mBackTo">← Retour</button>`);
@@ -5891,7 +5891,7 @@ function mNew(o){ ui.mn = { ean: "", q: "", results: [], g: null, ...o }; mNewSh
 function mNewSheet(){
   const n = ui.mn; if (!n) return closeSheet(); stopCamera(); ui.sheet = { type: "mnew" }; const g = n.g;
   openSheet(`<h3>${n.fix ? "C'est quel album ?" : "Nouveau disque"}</h3><div class="sub">${n.fix ? "Ta note et tes exemplaires sont gardés." : n.ean ? (n.err ? MERR[n.err] || MERR.net : "Code inconnu de la base : dis-moi quel disque c'est.") : ""}</div>${n.ean && !g ? uniSeg("music") : ""}
-    ${g ? `<div class="copyrow"><div class="film sq"><div class="art">${albumArt((mCovs("w185", null, g.rg)[0] || [])[0], g)}</div></div><div class="ct"><b>${esc(g.title)}</b><span style="color:var(--muted);font-size:13px">${esc(mLine(g))}</span></div><button class="pick" data-act="mnChange">Changer</button></div><div class="lbl">Je l'ai en</div>${mSeg("mnAdd")}${mOther("mnAdd")}<button class="btn" data-act="mnWish">Seulement le souhaiter</button>`
+    ${g ? `<div class="copyrow"><div class="film sq"><div class="art">${albumArt((mCovs("w185", null, g.rg)[0] || [])[0], g)}</div></div><div class="ct"><b>${esc(g.title)}</b><span style="color:var(--muted);font-size:13px">${esc(mLine(g))}</span></div><button class="pick" data-act="mnChange">Changer</button></div><div class="lbl">Je l'ai en</div>${mSeg("mnAdd")}${mOther("mnAdd")}<button class="btn" data-act="mnWish">Pas encore : dans mes envies</button>`
       : `<input class="field" id="mnQ" type="search" placeholder="Artiste, album" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(n.q)}"><div class="results" id="mnRes"></div>`}
     ${n.fix ? `<button class="btn" data-act="mnBack">← Retour</button>` : n.ean ? "" : `<button class="btn" data-act="manualAdd">← Retour</button>`}`); if (!g) mNewResults();
 }
@@ -5956,7 +5956,7 @@ const mendArtist = s => { const n = { ...s, items: [], disc: (Array.isArray(s.di
 
 const mNone = new Set();   // codes que MusicBrainz ne connaît pas (jusqu'à la fermeture de l'appli)
 const mAt = v => (ui.rm || [])[Number(v)], mBackNow = () => ui.sheet && ui.sheet.type === "group" ? { type: "group", by: ui.sheet.by, id: ui.sheet.id } : atAdd() ? { type: "add" } : null;
-function mWish(g){ const el = findAlbum(g); if (el) { const on = !el.wish; put("elements", { ...el, wish: on }); if (!on) mSweep([el.id]); toast(on ? `« ${el.title} » dans tes souhaits` : "Retiré des souhaits"); return on; } write(elFromAlbum(g, { wish: true }).ops); toast(`« ${g.title} » dans tes souhaits`); return true; }
+function mWish(g){ const el = findAlbum(g); if (el) { const on = !el.wish; put("elements", { ...el, wish: on }); if (!on) mSweep([el.id]); toast(on ? `« ${el.title} » dans tes envies` : "Retiré de tes envies"); return on; } write(elFromAlbum(g, { wish: true }).ops); toast(`« ${g.title} » dans tes envies`); return true; }
 const musicActions = {
   mOpen: v => { const r = mAt(v); if (!r) return; const el = findAlbum(r), c = el && directOf(el.id)[0]; c ? copySheet(c.id, { back: "manual" }) : mPeek(r, { type: "add" }); },
   mAddF: (v, b) => { const r = mAt(b.dataset.id); if (!r) return; const el = findAlbum(r), c = el && directOf(el.id).find(x => x.format === v); if (c) return copySheet(c.id, { back: "manual" }); const cid = logAdd(mAdd(r, v, r.code ? { ean: r.code, eds: r.eds } : {})); setUni("music", true); toast(`« ${titleOf(S.copies[cid])} » ajouté ✓`); renderResults(); render(); },
@@ -6174,8 +6174,8 @@ function lgSetSt(cid, st){
 }
 function lgWish(r, ean){
   const el = findLego(r[0]), eans = x => ean && !(x || []).includes(ean) ? { eans: [...(x || []), ean] } : {};
-  if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) lgSweep([el.id]); toast(on ? `« ${el.title} » dans tes souhaits` : "Retiré des souhaits"); return on; }
-  write([{ type: "set", col: "elements", id: lgId(r[0]), data: lgEl(r, { wish: true, ...eans() }) }]); toast(`« ${r[1]} » dans tes souhaits`); return true;
+  if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) lgSweep([el.id]); toast(on ? `« ${el.title} » dans tes envies` : "Retiré de tes envies"); return on; }
+  write([{ type: "set", col: "elements", id: lgId(r[0]), data: lgEl(r, { wish: true, ...eans() }) }]); toast(`« ${r[1]} » dans tes envies`); return true;
 }
 /* La fiche était celle d'un autre set : exemplaires, note et remarque suivent */
 function lgRelink(id, r){
@@ -6208,7 +6208,7 @@ const lgTile = r => { const e = findLego(r[0]); return e ? filmCase(e) : `<div c
 const lgCell = r => `<div class="gitem">${lgTile(r)}${r[2] > lgYear() ? `<span class="soon">À venir</span>` : ""}<small><b>${esc(lgShow(r[0]))}</b> ${esc((findLego(r[0]) || {}).title || r[1])}</small></div>`, lgGrid = l => `<div class="ggrid">${l.map(lgCell).join("")}</div>`;
 const lgLine = r => [lgShow(r[0]), r[2] || "", lgFr(lgRoot(r)), LKN[lgKind(r)] || "", r[4] ? lgInt(r[4]) + " p." : ""].filter(Boolean).join(" · ");
 function legoRow(x, i){
-  const r = x.r, el = findLego(r[0]), have = el && owned(el); return `<div class="res lres">${lgThumb(r)}<div class="t tap" data-act="lgOpenR" data-v="${i}"><b>${esc((el || {}).title || r[1])}</b><span>${esc(lgLine(r))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#2f6e4c;--pi:#fff" data-act="lgAddR" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="lgWishR" data-v="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`;
+  const r = x.r, el = findLego(r[0]), have = el && owned(el); return `<div class="res lres">${lgThumb(r)}<div class="t tap" data-act="lgOpenR" data-v="${i}"><b>${esc((el || {}).title || r[1])}</b><span>${esc(lgLine(r))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#2f6e4c;--pi:#fff" data-act="lgAddR" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="lgWishR" data-v="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`;
 }
 
 /* ---- Écrans : fiche ---- */
@@ -6284,7 +6284,7 @@ function lgPeek(r, back){
   const e = findLego(r[0]); if (e) return elSheet(e.id); stopCamera(); ui.lp = { r, back: back || null }; ui.sheet = { type: "lpeek" }; const d = lgFake(r), src = elSrc(d), F = (ui.lf || {})[r[0]] || [], th = back && back.type === "group" ? Number(back.id) : 0, fol = th && lgProg(th).fol; ui.lfs = F;
   openSheet(`<div class="head-film"><div class="bigcase ${src ? "zoomable" : ""}" ${src ? `data-act="zoom" data-v="${esc(src)}"` : ""}><div class="film sq lgf"><div class="art">${legoArt(src, d, true)}</div></div></div><div><h3>${esc(d.title)}</h3>${lgFacts(d)}${lgTags(d)}</div></div>
     <div class="lbl">Je l'ai</div>${lgSeg("lpHave", "")}<button class="linkish mo" data-act="lpHave" data-v="">Je l'ai, sans préciser</button>
-    <button class="btn" data-act="lpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Souhaiter</button>
+    <button class="btn" data-act="lpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Je le veux</button>
     ${lgFigRow(F, null)}
     ${d.inc.length ? `<div class="lbl">Dans ce coffret<i>${plural(new Set(d.inc).size, "set")}</i></div><div class="xrow">${[...new Set(d.inc)].map(n => lc.by.get(n)).filter(Boolean).slice(0, 40).map(x => `<div class="xc">${lgTile(x)}<small>${esc(x[1])}</small></div>`).join("")}</div>` : ""}
     ${fol && lgProg(th).miss.includes(r) ? `<button class="btn" data-act="lpSkip">Ne plus me le proposer</button>` : ""}
@@ -6344,7 +6344,7 @@ function lgThemesBody(){
 function lgNews(){ if (!lgReady()) return []; const T = new Set(legoEls().filter(e => owned(e) && !["Gear", "Books"].includes(e.theme)).map(e => lc.root.get(e.thid)).filter(Boolean)), Y = lgYear(), I = lgIdx(); return [...T].flatMap(lgRows).filter(r => r[2] >= Y && ["s", "n"].includes(lgKind(r)) && !I.own.has(r[0])); }
 function lgNewsSheet(){
   const Y = lgYear(), L = lgNews(), M = new Map(); L.forEach(r => { const k = lc.root.get(r[3]); M.has(k) ? M.get(k).push(r) : M.set(k, [r]); }); ui.sheet = { type: "lnews" }; const m = ui.lnm = ui.lnm || {};
-  openSheet(`<h3>Sorties ${Y} et annonces</h3><div class="sub">Dans les thèmes où tu as au moins un set. Le cœur sur une fiche l'ajoute à tes souhaits.</div>${[...M].sort((a, b) => lgFr(lgTh(a[0])).localeCompare(lgFr(lgTh(b[0])), "fr")).map(([k, l]) => { const n = m[k] || 9; l.sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0], "en", { numeric: true })); return `<div class="fhead"><b>${esc(lgFr(lgTh(k)))}</b><span>${l.length}</span></div>${lgGrid(l.slice(0, n))}${l.length > n ? `<button class="btn" data-act="lgNewsMore" data-v="${k}">Voir la suite (${l.length - n})</button>` : ""}`; }).join("") || `<div class="empty">Rien de nouveau au catalogue.</div>`}`);
+  openSheet(`<h3>Sorties ${Y} et annonces</h3><div class="sub">Dans les thèmes où tu as au moins un set. Le signet sur une fiche l'ajoute à tes envies.</div>${[...M].sort((a, b) => lgFr(lgTh(a[0])).localeCompare(lgFr(lgTh(b[0])), "fr")).map(([k, l]) => { const n = m[k] || 9; l.sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0], "en", { numeric: true })); return `<div class="fhead"><b>${esc(lgFr(lgTh(k)))}</b><span>${l.length}</span></div>${lgGrid(l.slice(0, n))}${l.length > n ? `<button class="btn" data-act="lgNewsMore" data-v="${k}">Voir la suite (${l.length - n})</button>` : ""}`; }).join("") || `<div class="empty">Rien de nouveau au catalogue.</div>`}`);
 }
 
 /* ---- Vue « Minifigurines » ---- */
@@ -6396,7 +6396,7 @@ async function lgScan(ean, lk){
 }
 function lgFound(r, ean){
   const d = lgFake(r), el = findLego(r[0]); ui.sheet = { type: "found" }; if (!ui.scan) ui.scan = { mode: { for: "add" }, ean }; ui.scan.lg = ui.scan.lg || { r };
-  openSheet(`<div class="head-film"><div class="bigcase"><div class="film sq lgf"><div class="art">${legoArt(elSrc(d), d, true)}</div></div></div><div><h3>${esc(d.title)}</h3>${lgFacts(d)}<div class="sub" style="margin:2px 0 0">${esc(lgThOf(d))}</div>${haveTag(el)}${el && el.wish ? `<span class="mine">Dans tes souhaits</span>` : ""}</div></div>${acts2("lgFoundAdd", "Ajouter", !(el && owned(el)))}${lgSeg("lgFoundAdd", "")}<button class="btn" data-act="lgFoundNo">Ce n'est pas ça</button>`);
+  openSheet(`<div class="head-film"><div class="bigcase"><div class="film sq lgf"><div class="art">${legoArt(elSrc(d), d, true)}</div></div></div><div><h3>${esc(d.title)}</h3>${lgFacts(d)}<div class="sub" style="margin:2px 0 0">${esc(lgThOf(d))}</div>${haveTag(el)}${el && el.wish ? `<span class="mine">Dans tes envies</span>` : ""}</div></div>${acts2("lgFoundAdd", "Ajouter", !(el && owned(el)))}${lgSeg("lgFoundAdd", "")}<button class="btn" data-act="lgFoundNo">Ce n'est pas ça</button>`);
 }
 function lgWhich(ean, x){
   if (!x.q) x.rows = x.rows.slice().sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }));   // même numéro : dans l'ordre de la série
@@ -6421,7 +6421,7 @@ async function lgAskFind(q){ const a = ui.la; if (!a) return; a.q = q; a.err = "
 function lgForm(f){
   stopCamera(); ui.lm = { ...f }; ui.sheet = { type: "lform" }; const T = lgReady() ? [...lc.th.values()].filter(t => !lc.th.has(t.up)).map(t => lgFr(t.name)).sort((a, b) => a.localeCompare(b, "fr")) : [];
   openSheet(`<h3>${f.id ? "Corriger" : "Nouveau set"}</h3>${f.ean ? `<div class="sub">${esc(f.ean)}</div>` : ""}<div class="fgrid" style="margin-top:14px">${f.id ? "" : `<label><span class="flabel">Numéro</span><input class="field" id="lmN" inputmode="numeric" value="${esc(f.num || "")}" placeholder="Sur la boîte" autocomplete="off"></label>`}<label><span class="flabel">Année</span><input class="field" id="lmY" inputmode="numeric" value="${esc(f.year || "")}" placeholder="Facultatif"></label><label class="${f.id ? "" : "full"}"><span class="flabel">Pièces</span><input class="field" id="lmP" inputmode="numeric" value="${esc(f.parts || "")}" placeholder="Facultatif"></label><label class="full"><span class="flabel">Nom</span><input class="field" id="lmT" value="${esc(f.title || "")}" autocomplete="off"></label><label class="full"><span class="flabel">Thème</span><input class="field" id="lmH" value="${esc(f.theme ? lgFr(f.theme) : "")}" autocomplete="off" list="lmL" placeholder="Facultatif"><datalist id="lmL">${T.map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></div>
-    ${f.id ? `<button class="btn gold" data-act="lmOk">Enregistrer</button>${(S.elements[f.id] || {}).man && (S.elements[f.id].man || []).length && lc.by.has(S.elements[f.id].num) ? `<button class="btn" data-act="lmReset">Remettre les infos du catalogue</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(f.id)}">← Retour</button>` : `<div class="lbl">Je l'ai</div>${lgSeg("lmOk", "")}<button class="linkish mo" data-act="lmOk" data-v="">Je l'ai, sans préciser</button><button class="btn" data-act="lmOk" data-v="wish">Seulement le souhaiter</button><button class="btn" data-act="manualAdd">← Retour</button>`}`);
+    ${f.id ? `<button class="btn gold" data-act="lmOk">Enregistrer</button>${(S.elements[f.id] || {}).man && (S.elements[f.id].man || []).length && lc.by.has(S.elements[f.id].num) ? `<button class="btn" data-act="lmReset">Remettre les infos du catalogue</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(f.id)}">← Retour</button>` : `<div class="lbl">Je l'ai</div>${lgSeg("lmOk", "")}<button class="linkish mo" data-act="lmOk" data-v="">Je l'ai, sans préciser</button><button class="btn" data-act="lmOk" data-v="wish">Pas encore : dans mes envies</button><button class="btn" data-act="manualAdd">← Retour</button>`}`);
 }
 /* Numéros collés en vrac, ou fichier d'une autre appli (Brickset, Rebrickable) : on ne garde que ce qui existe au catalogue */
 function lgParse(t){
@@ -6502,7 +6502,7 @@ const legoActions = {
     if (num && !/^[a-z0-9]{2,20}(-\d+)?$/.test(num)) return toast("Numéro impossible : seulement des chiffres"); const known = num && (lc.by.get(num) || (lc.base.get(num) || [])[0]); if (known) { toast("Ce numéro est au catalogue : je prends sa fiche"); if (v === "wish") { const x = findLego(known[0]); if (!(x && x.wish)) lgWish(known, f.ean); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); } return lgPicked(known, f.ean, v || ""); }
     if (!title) return toast("Écris le nom du set"); const id = num ? lgId(num) : uid("l"), old = S.elements[id]; if (old && owned(old)) return haveSheet(directOf(old.id)[0] || copiesOf(old.id)[0], f.ean || "");
     write([{ type: "set", col: "elements", id, data: { ...(old || { id, universe: "lego", kind: "set", num, nf: 0, im: 0, inc: [], sub: "", q: "", poster: null, directors: [], note: "", createdAt: Date.now() }), title, year, parts, theme, thid, wish: v === "wish", man: ["title", ...(year ? ["year"] : []), ...(parts ? ["parts"] : []), ...(theme ? ["theme"] : [])], ...(f.ean ? { eans: [f.ean] } : {}) } }]);
-    chain.miss = chain.miss.filter(z => z.ean !== f.ean); if (v === "wish") { toast(`« ${title} » dans tes souhaits`); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); } ui.scan = f.ean ? { mode: { for: "add" }, ean: f.ean } : null; afterAdd(lgAdd(id, { ean: f.ean, st: LST[v] ? v : "" }));
+    chain.miss = chain.miss.filter(z => z.ean !== f.ean); if (v === "wish") { toast(`« ${title} » dans tes envies`); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); } ui.scan = f.ean ? { mode: { for: "add" }, ean: f.ean } : null; afterAdd(lgAdd(id, { ean: f.ean, st: LST[v] ? v : "" }));
   },
   lmReset: () => { const e = S.elements[ui.lm.id], r = e && lc.by.get(e.num); if (!r) return; put("elements", { ...e, ...lgData(r), man: [] }); toast("Infos du catalogue remises ✓"); render(); elSheet(e.id); },
   lgList: () => { ui.ll = null; lgListSheet(); }, llAdd: v => { const l = ui.ll; if (!l || !l.neu || !l.neu.length) return; const n = l.neu.length; bulk(() => l.neu.forEach(r => lgAdd(r, { st: v || "" }))); ui.ll = null; if (uni() !== "lego") setUni("lego", true); toast(`${plural(n, "set")} ajouté${n > 1 ? "s" : ""} ✓`); closeSheet(); render(); },
@@ -6739,8 +6739,8 @@ function fgAdd(x, o = {}){
   if (o.img) storeCover(cid, o.img, "photo").then(() => scheduleRender()).catch(() => toast("Photo non gardée : réessaie depuis la fiche")); if (!isRow(x) && typeof x !== "string") local.set("fglast", { maker: n.maker, line: n.line, lic: n.lic, ty: n.ty }); if (!fc.p) fgSoon(); return cid;
 }
 function fgWish(x, ean){
-  const el = findFig(x), eans = l => ean && !(l || []).includes(ean) ? { eans: [...(l || []), ean] } : {}; if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) fgSweep([el.id]); toast(on ? `« ${el.title} » dans tes souhaits` : "Retirée des souhaits"); return on; }
-  const d = fgOf(x), id = isRow(x) && !S.elements[fgCatId(x)] ? fgCatId(x) : uid("f"); write([{ type: "set", col: "elements", id, data: fgNew(d, { wish: true, ...eans() }) }]); toast(`« ${d.title} » dans tes souhaits`); return true;
+  const el = findFig(x), eans = l => ean && !(l || []).includes(ean) ? { eans: [...(l || []), ean] } : {}; if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) fgSweep([el.id]); toast(on ? `« ${el.title} » dans tes envies` : "Retirée de tes envies"); return on; }
+  const d = fgOf(x), id = isRow(x) && !S.elements[fgCatId(x)] ? fgCatId(x) : uid("f"); write([{ type: "set", col: "elements", id, data: fgNew(d, { wish: true, ...eans() }) }]); toast(`« ${d.title} » dans tes envies`); return true;
 }
 const fgSweep = ids => { const l = [...new Set(ids)].filter(i => isFig(S.elements[i]) && bareEl(S.elements[i])); if (l.length) write(l.map(id => ({ type: "del", col: "elements", id }))); };
 const fgSoon = (ms = 900) => later("fillF", () => fgFill().catch(e => { if (e.message !== "net") console.error(e); }), ms);
@@ -6769,7 +6769,7 @@ const fgCell = (x, i) => { const d = findFig(x) || fgOf(x); return `<div class="
 const fgLineOf = (d, o = {}) => [fgSub(d), d.ver, d.lic && flat(d.lic) !== flat(d.title) ? d.lic : "", o.serie === false ? "" : d.serie && flat(d.serie) !== flat(d.lic) ? d.serie : "", d.year || ""].filter(Boolean).join(" · ");
 function figRow(x, i){
   const el = x.el || findFig(x.r || x.d), d = el || fgOf(x.r || x.d), have = el && owned(el);
-  return `<div class="res lres${x.make && !el ? " mkr" : ""}">${fgThumb(el || (x.make ? { ...d, make: 1 } : x.r))}<div class="t tap" data-act="fgRowOpen" data-v="${i}"><b>${esc(d.title)}</b><span>${esc(fgLineOf(d) || (x.make ? "Nouvelle fiche" : "Figurine"))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#7a3568;--pi:#fff" data-act="fgRowAdd" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="fgRowWish" data-v="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`;
+  return `<div class="res lres${x.make && !el ? " mkr" : ""}">${fgThumb(el || (x.make ? { ...d, make: 1 } : x.r))}<div class="t tap" data-act="fgRowOpen" data-v="${i}"><b>${esc(d.title)}</b><span>${esc(fgLineOf(d) || (x.make ? "Nouvelle fiche" : "Figurine"))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#7a3568;--pi:#fff" data-act="fgRowAdd" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="fgRowWish" data-v="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`;
 }
 
 /* ---- Écrans : fiche ---- */
@@ -6831,7 +6831,7 @@ function fgPeek(x, back){
   const e = findFig(x); if (e) return elSheet(e.id); stopCamera(); ui.fp = { x, back: back || null }; ui.sheet = { type: "fpeek" }; const d = fgOf(x), g = back && back.type === "group" && back.by === "line" ? fgLine(back.id) : null;
   openSheet(`<div class="head-film"><div class="bigcase"><div class="film fgf"><div class="art">${figDrawn(d)}</div></div></div><div><h3>${esc(d.title)}</h3>${fgFacts(d)}</div></div>
     <div class="lbl">Je l'ai</div>${fgSeg("fpHave", "")}<button class="linkish mo" data-act="fpHave" data-v="">Je l'ai, sans préciser</button>
-    <button class="btn" data-act="fpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Souhaiter</button>
+    <button class="btn" data-act="fpWish">${ICON.wish.replace("<svg", '<svg style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"')}Je le veux</button>
     ${fgInfo(d)}<a class="btn" href="${esc(fgWeb(d))}" target="_blank" rel="noopener">La voir sur Internet ↗</a>
     ${g && g.fol && g.miss.includes(x) ? `<button class="btn" data-act="fpSkip">Ne plus me la proposer</button>` : ""}
     <button class="btn" data-act="fpBack">← Retour</button>`); $("#sheet").scrollTop = 0;
@@ -6924,7 +6924,7 @@ async function fgScan(ean, lk, ready){
 }
 function fgFound(ean, doubt){
   const s = ui.scan = ui.scan || { mode: { for: "add" }, ean }, d = s.fg.d, el = typeof s.fg.x === "string" ? S.elements[s.fg.x] : findFig(s.fg.x); ui.sheet = { type: "found" }; s.fg.doubt = !!doubt;
-  openSheet(`<div class="head-film"><div class="bigcase"><div class="film fgf"><div class="art">${figArt(el ? elSrc(el) : null, d)}</div></div></div><div><h3>${esc(d.title)}</h3>${fgFacts(d)}${haveTag(el)}${el && el.wish ? `<span class="mine">Dans tes souhaits</span>` : ""}</div></div>
+  openSheet(`<div class="head-film"><div class="bigcase"><div class="film fgf"><div class="art">${figArt(el ? elSrc(el) : null, d)}</div></div></div><div><h3>${esc(d.title)}</h3>${fgFacts(d)}${haveTag(el)}${el && el.wish ? `<span class="mine">Dans tes envies</span>` : ""}</div></div>
     ${!el && (s.fg.nums || []).length ? `<div class="lbl">Son numéro ?</div><div class="boxes bx">${s.fg.nums.map(n => `<button class="chip ${d.num === n ? "on" : ""}" data-act="fgNumPick" data-v="${esc(n)}" aria-pressed="${d.num === n}">n° ${esc(n)}</button>`).join("")}</div>` : ""}
     ${doubt ? `<div class="sub warnl">Lu dans des annonces de vente : compare avec ta boîte${d.num ? "" : ", et ajoute le numéro s'il y en a un"}.</div>` : ""}${acts2("fgFoundAdd", "Ajouter", !(el && owned(el)))}${fgSeg("fgFoundAdd", "")}<button class="btn" data-act="fgFix">Corriger avant d'ajouter</button><button class="btn" data-act="scanAdd">← Continuer de scanner</button>`);
 }
@@ -6948,7 +6948,7 @@ function fgFormSheet(){
     <button class="fold ${f.more ? "on" : ""}" data-act="fgMoreF" aria-expanded="${f.more}"><b>Plus de détails</b><span>Facultatif</span>${ICON.chev}</button>
     <div id="fmMore" ${f.more ? "" : "hidden"}><div class="lbl">Édition</div><div class="boxes bx">${Object.entries(FED).map(([k, l]) => `<button class="chip ${f.edk === k ? "on" : ""}" data-act="fgEd" data-v="${k}" aria-pressed="${f.edk === k}">${l}</button>`).join("")}</div><div class="lbl">Type</div><div class="boxes bx">${Object.entries(FTY).map(([k, l]) => `<button class="chip ${f.ty === k ? "on" : ""}" data-act="fgTyT" data-v="${k}" aria-pressed="${f.ty === k}">${l}</button>`).join("")}</div>
       <div class="fgrid" style="margin-top:14px">${inp("ref", "Référence", "Du fabricant")}${inp("year", "Année", "Ex : 2021", 'inputmode="numeric"')}${inp("scale", "Échelle", "Ex : 1/7")}${inp("size", "Taille (cm)", "Ex : 17", 'inputmode="decimal"')}${inp("mat", "Matière", "Ex : PVC, résine")}${inp("serie", "Série, vague", "Ex : vague 3")}${inp("acc", "Accessoires d'origine", "Séparés par des virgules : 2 mains, socle", "", true)}</div></div>
-    ${f.id ? `<button class="btn gold" data-act="fgOk">Enregistrer</button>${(S.elements[f.id] || {}).cat && ((S.elements[f.id] || {}).man || []).length ? `<button class="btn" data-act="fgReset">Remettre les infos du catalogue</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(f.id)}">← Retour</button>` : `<div class="lbl">Je l'ai</div>${fgSeg("fgOk", "")}<button class="btn gold" data-act="fgOk" data-v="">Ajouter</button><button class="btn" data-act="fgOk" data-v="wish">Seulement la souhaiter</button><button class="btn" data-act="${f.ean ? "scanAdd" : f.twin ? "openEl" : "manualAdd"}" data-id="${esc(f.twin || "")}">← Retour</button>`}`); fgSugs();
+    ${f.id ? `<button class="btn gold" data-act="fgOk">Enregistrer</button>${(S.elements[f.id] || {}).cat && ((S.elements[f.id] || {}).man || []).length ? `<button class="btn" data-act="fgReset">Remettre les infos du catalogue</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(f.id)}">← Retour</button>` : `<div class="lbl">Je l'ai</div>${fgSeg("fgOk", "")}<button class="btn gold" data-act="fgOk" data-v="">Ajouter</button><button class="btn" data-act="fgOk" data-v="wish">Pas encore : dans mes envies</button><button class="btn" data-act="${f.ean ? "scanAdd" : f.twin ? "openEl" : "manualAdd"}" data-id="${esc(f.twin || "")}">← Retour</button>`}`); fgSugs();
 }
 /* La phrase libre remplit les champs que je n'ai pas touchés */
 function fgFree(t){ const f = ui.fm; if (!f) return; f.free = t; const d = t.trim() ? fgDraft(fgParse(t)) : { ...FG0 }, had = f.had || {}; FGK.forEach(k => { if (k === "al" || k === "cat" || f.hand.has(k)) return; f[k] = d[k] || had[k] || FG0[k]; const i = FF[k] && $("#" + FF[k]); if (i) i.value = k === "size" && f[k] ? String(f[k]).replace(".", ",") : f[k] || ""; }); fgDrawF(); }
@@ -6966,9 +6966,9 @@ function fgSave(v){
     const e = S.elements[f.id]; if (!e) return closeSheet(); const m = new Set(e.man || []), x = { ...e }; FGK.forEach(k => { if (k === "al" || k === "cat") return; if (JSON.stringify(n[k]) !== JSON.stringify(e[k] ?? FG0[k])) { x[k] = n[k]; m.add(k); } }); x.man = [...m]; put("elements", x); const c = directOf(f.id)[0]; if (f.img && c) storeCover(c.id, f.img, "photo").catch(() => {}); toast("Corrigé ✓"); ui.fm = null; render(); return elSheet(f.id);
   }
   const man = FGK.filter(k => k !== "al" && k !== "cat" && k !== "who" && n[k]), tw = !f.twin && findFig(n), rec = { st: v || "", show: false }; let id = tw && tw.id;
-  if (tw && owned(tw) && v !== "wish" && !confirm(`Tu as déjà « ${tw.title} »${fgSub(tw) ? ` (${fgSub(tw)})` : ""}.\n\nAjouter un deuxième exemplaire ?`)) return; if (tw && owned(tw) && v === "wish" && !confirm(`Tu as déjà « ${tw.title} ». En souhaiter une autre ?`)) return;
+  if (tw && owned(tw) && v !== "wish" && !confirm(`Tu as déjà « ${tw.title} »${fgSub(tw) ? ` (${fgSub(tw)})` : ""}.\n\nAjouter un deuxième exemplaire ?`)) return; if (tw && owned(tw) && v === "wish" && !confirm(`Tu as déjà « ${tw.title} ». En vouloir une autre ?`)) return;
   if (!tw) { id = uid("f"); write([{ type: "set", col: "elements", id, data: fgNew(n, { man, wish: v === "wish", ...(f.ean ? { eans: [f.ean] } : {}) }) }]); } else if (v === "wish") put("elements", { ...tw, wish: true });
-  chain.miss = chain.miss.filter(z => z.ean !== f.ean); local.set("fglast", { maker: n.maker, line: n.line, lic: n.lic, ty: n.ty }); ui.fm = null; if (v === "wish") { toast(`« ${n.title} » dans tes souhaits`); if (uni() !== "figs") setUni("figs", true); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); }
+  chain.miss = chain.miss.filter(z => z.ean !== f.ean); local.set("fglast", { maker: n.maker, line: n.line, lic: n.lic, ty: n.ty }); ui.fm = null; if (v === "wish") { toast(`« ${n.title} » dans tes envies`); if (uni() !== "figs") setUni("figs", true); f.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); }
   const cid = fgAdd(id, { ean: f.ean, img: f.img, ...rec }); ui.scan = f.ean ? { mode: { for: "add" }, ean: f.ean } : null; if (f.twin) { toast("Variante ajoutée ✓"); render(); return copySheet(cid, { isNew: true }); } afterAdd(cid);
 }
 
@@ -7195,7 +7195,7 @@ const obCap = d => `${esc(d.title)}${[d.ver, obYearText(d)].filter(Boolean).leng
 const obTile = (x, i) => { const e = findObj(x), d = e || obOf(x); return e ? filmCase(e) : `<div class="film obf missing" data-act="${isRow(x) ? "obOpen" : "obOpenW"}" data-v="${esc(isRow(x) ? orCat(x) : i)}" role="button" aria-label="${esc([d.title, d.ver, obYearText(d)].filter(Boolean).join(", "))}"><div class="art">${objDrawn(d)}</div></div>`; };
 const obCell = (x, i) => { const d = findObj(x) || obOf(x); return `<div class="gitem">${obTile(x, i)}${isRow(x) && x[7] === 1 ? `<span class="soon">À venir</span>` : ""}<small>${d.num && !/^N° /.test(d.title) ? `<b>${esc(String(d.num).replace(/^0+(?=\d)/, ""))}</b> ` : ""}${obCap(d)}</small></div>`; }, obGrid = l => `<div class="ggrid">${l.map(obCell).join("")}</div>`;
 const obLineOf = d => (d.line ? [d.line, fgN(d.num), d.ver, obYearText(d)] : [obRay(d.fam).name, fgN(d.num), d.ver, d.lic && !flat(d.title).includes(flat(d.lic)) ? d.lic : "", d.maker, d.country, obYearText(d), d.size]).filter(Boolean).slice(0, 4).join(" · ");
-function objRow(x, i){ const el = x.el || findObj(x.r || x.d), d = el || obOf(x.r || x.d), have = el && owned(el); return `<div class="res lres${x.make && !el ? " mkr" : ""}">${obThumb(el || (x.make ? { ...d, make: 1 } : x.r))}<div class="t tap" data-act="obRowOpen" data-v="${i}"><b>${esc(d.title)}</b><span>${esc(obLineOf(d))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#3f6f6a;--pi:#fff" data-act="obRowAdd" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="obRowWish" data-v="${i}" aria-label="Souhait">${ICON.wish}</button></div></div>`; }
+function objRow(x, i){ const el = x.el || findObj(x.r || x.d), d = el || obOf(x.r || x.d), have = el && owned(el); return `<div class="res lres${x.make && !el ? " mkr" : ""}">${obThumb(el || (x.make ? { ...d, make: 1 } : x.r))}<div class="t tap" data-act="obRowOpen" data-v="${i}"><b>${esc(d.title)}</b><span>${esc(obLineOf(d))}</span></div><div class="acts"><button class="gp ${have ? "on" : ""}" style="--pf:#3f6f6a;--pi:#fff" data-act="obRowAdd" data-v="${i}" aria-label="${have ? "Voir mon exemplaire" : "Je l'ai"}">${have ? "À toi" : "Je l'ai"}</button><button class="wi ${el && el.wish ? "on" : ""}" data-act="obRowWish" data-v="${i}" aria-label="Envie">${ICON.wish}</button></div></div>`; }
 
 /* ---- Ajouter ---- */
 /* Une photo prête à ranger */
@@ -7210,8 +7210,8 @@ function obAdd(x, o = {}){
   if (!isRow(x) && typeof x !== "string") local.set("oblast", { fam: n.fam, lic: n.lic, maker: n.maker, line: n.line, place: c.place }); return cid;
 }
 function obWish(x, ean, imgs){
-  const el = findObj(x), eans = l => ean && !(l || []).includes(ean) ? { eans: [...(l || []), ean] } : {}; if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) obSweep([el.id]); toast(on ? `« ${el.title} » dans tes souhaits` : "Retiré des souhaits"); return on; }
-  const d = obTidy(obOf(x)), id = isRow(x) && !S.elements[orId(x)] ? orId(x) : uid("o"), p = imgs && imgs[0] ? obPicOp(imgs[0]) : null; write([...(p ? [p.op] : []), { type: "set", col: "elements", id, data: obNew(d, { wish: true, ...(p ? { pic: p.id } : {}), ...eans() }) }]); toast(`« ${d.title} » dans tes souhaits`); return true;
+  const el = findObj(x), eans = l => ean && !(l || []).includes(ean) ? { eans: [...(l || []), ean] } : {}; if (el) { const on = !el.wish; put("elements", { ...el, wish: on, ...eans(el.eans) }); if (!on) obSweep([el.id]); toast(on ? `« ${el.title} » dans tes envies` : "Retiré de tes envies"); return on; }
+  const d = obTidy(obOf(x)), id = isRow(x) && !S.elements[orId(x)] ? orId(x) : uid("o"), p = imgs && imgs[0] ? obPicOp(imgs[0]) : null; write([...(p ? [p.op] : []), { type: "set", col: "elements", id, data: obNew(d, { wish: true, ...(p ? { pic: p.id } : {}), ...eans() }) }]); toast(`« ${d.title} » dans tes envies`); return true;
 }
 /* Une fiche ni possédée, ni souhaitée, ni notée s'en va, avec son image de repère */
 const obSweep = ids => { const l = [...new Set(ids)].filter(i => isObj(S.elements[i]) && bareEl(S.elements[i])); if (l.length) write(l.flatMap(id => { const p = S.elements[id].pic; return [{ type: "del", col: "elements", id }, ...(p && S.covers[p] ? [{ type: "del", col: "covers", id: p }] : [])]; })); };
@@ -7255,7 +7255,7 @@ function obGallery(el, c){
 function objSheet(c, el, opt = {}){
   const more = !!opt.more, D = directOf(el.id), A = obList(el.acc), am = c && Array.isArray(c.am) ? c.am : [], src = c ? obSrc(c) : obElSrc(el), same = ui.sheet && ui.sheet.el === el.id, keep = same ? ($("#sheet .obgal") || {}).scrollLeft || 0 : 0; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "" };
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn obd ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails de l'objet" aria-expanded="${more}">${ICON.dots}</button>` : ""}
-    ${obGallery(el, c)}<div class="obt1"><h3>${esc(el.title)}</h3><div class="objline">${esc([obRay(el.fam).one || obRay(el.fam).name, el.ver, obYearText(el)].filter(Boolean).join(" · "))}</div>${!c && el.wish ? `<span class="mine">Dans tes souhaits</span>` : ""}</div>
+    ${obGallery(el, c)}<div class="obt1"><h3>${esc(el.title)}</h3><div class="objline">${esc([obRay(el.fam).one || obRay(el.fam).name, el.ver, obYearText(el)].filter(Boolean).join(" · "))}</div>${!c && el.wish ? `<span class="mine">Dans tes envies</span>` : ""}</div>
     ${D.length > 1 && c ? `<div class="boxes bx lcp">${D.map((x, i) => `<button class="chip ${x.id === c.id ? "on" : ""}" data-act="openCopy" data-id="${esc(x.id)}">${i + 1}${OST[x.st] ? ` · ${OST[x.st][0]}` : ""}</button>`).join("")}</div>` : ""}
     ${objPerso(el, c)}
     ${c && (!obFine(c) || String(c.lack || "").trim()) ? `<label><span class="flabel" style="margin-top:14px">Ce qui manque ou est abîmé</span><input class="field" id="bLack" placeholder="Ex : pile, éclat, notice…" value="${esc(c.lack || "")}"></label>` : ""}
@@ -7362,7 +7362,7 @@ function obFormSheet(){
     <button class="fold ${m.more ? "on" : ""}" data-act="obMoreF" aria-expanded="${m.more}"><b>Plus de détails</b><span>Facultatif</span>${ICON.chev}</button>
     <div id="omMore" ${m.more ? "" : "hidden"}><div class="fgrid" id="omRest" style="margin-top:0">${obRestF()}</div><div class="lbl">Édition</div><div class="boxes bx">${Object.entries(OED).map(([k, l]) => `<button class="chip ${m.edk === k ? "on" : ""}" data-act="obEd" data-v="${k}" aria-pressed="${m.edk === k}">${l}</button>`).join("")}</div><div class="fgrid" style="margin-top:14px"><label class="full"><span class="flabel">Ce qu'il doit contenir</span><input class="field" data-ok="acc" value="${esc(m.acc)}" placeholder="Séparé par des virgules : boîte, socle, certificat" autocomplete="off"></label><label class="full"><span class="flabel">Étiquettes à moi</span><input class="field" data-ok="tags" value="${esc(m.tags.join(", "))}" placeholder="Ex : cadeaux, à restaurer" list="omTL" autocomplete="off"></label><label class="full"><span class="flabel">Description, histoire</span><textarea class="field" data-ok="desc" rows="3" placeholder="Ce que tu veux garder en mémoire">${esc(m.desc)}</textarea></label></div></div>
     ${obDl("omLL", [...mine("lic"), ...Object.keys(FPL), ...fc.PL, ...fc.L])}${obDl("omML", [...mine("maker"), ...OMK.map(x => x[0])])}${obDl("omSL", [...mine("line"), ...oc.L.map(l => l[1])])}${obDl("omPL", OCT)}${obDl("omWL", obPlaces())}${obDl("omTL", E.flatMap(e => e.tags || []))}
-    ${m.id ? `<button class="btn gold" data-act="obOk">Enregistrer</button>${(S.elements[m.id] || {}).cat && ((S.elements[m.id] || {}).man || []).length ? `<button class="btn" data-act="obReset">Remettre les infos de la liste</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(m.id)}">← Retour</button>` : `<div class="row2" style="margin-top:16px"><button class="btn" data-act="obOk" data-v="next">Ajouter, puis photo du suivant</button><button class="btn" data-act="obOk" data-v="wish">Seulement le souhaiter</button></div><button class="btn" data-act="${m.ean ? "scanAdd" : m.twin ? "openEl" : "manualAdd"}" data-id="${esc(m.twin || "")}">← Retour</button><div class="sheet-done"><button class="btn gold" data-act="obOk" data-v="">Ajouter</button></div>`}`); obFormPics();
+    ${m.id ? `<button class="btn gold" data-act="obOk">Enregistrer</button>${(S.elements[m.id] || {}).cat && ((S.elements[m.id] || {}).man || []).length ? `<button class="btn" data-act="obReset">Remettre les infos de la liste</button>` : ""}<button class="btn" data-act="openEl" data-id="${esc(m.id)}">← Retour</button>` : `<div class="row2" style="margin-top:16px"><button class="btn" data-act="obOk" data-v="next">Ajouter, puis photo du suivant</button><button class="btn" data-act="obOk" data-v="wish">Pas encore : dans mes envies</button></div><button class="btn" data-act="${m.ean ? "scanAdd" : m.twin ? "openEl" : "manualAdd"}" data-id="${esc(m.twin || "")}">← Retour</button><div class="sheet-done"><button class="btn gold" data-act="obOk" data-v="">Ajouter</button></div>`}`); obFormPics();
 }
 /* Le rayon change : ses cases à lui passent devant, rien de ce que j'ai écrit n'est perdu */
 function obFamSet(v, hand){ const m = ui.om; if (!m) return; m.fam = v; if (hand) m.hand.add("fam"); m.wide = false; const r = $("#omR"), a = $("#omM"), b = $("#omRest"), x = $("#omX"); if (r) r.innerHTML = obRayPick(v, "obFam"); if (a) a.innerHTML = obMain(); if (b) b.innerHTML = obRestF(); if (x) x.placeholder = obRay(v || "div").ex; }
@@ -7375,8 +7375,8 @@ function obSave(v){
   if (m.id) {
     const e = S.elements[m.id]; if (!e) return closeSheet(); const man = new Set(e.man || []), x = { ...e }; OBK.forEach(k => { if (k === "al" || k === "cat") return; if (JSON.stringify(n[k] ?? null) !== JSON.stringify(e[k] ?? OB0[k])) { x[k] = n[k]; man.add(k); } }); x.man = [...man]; put("elements", x); toast("Corrigé ✓"); ui.om = null; render(); return elSheet(m.id);
   }
-  const man = OBK.filter(k => !["al", "cat", "x", "tags"].includes(k) && n[k] && !(k === "fam" && n[k] === "div")), tw = !m.twin && findObj(n); if (tw && owned(tw) && v !== "wish" && !confirm(`Tu as déjà « ${tw.title} »${obSub(tw) ? ` (${obSub(tw)})` : ""}.\n\nAjouter un deuxième exemplaire ?`)) return; if (tw && owned(tw) && v === "wish" && !confirm(`Tu as déjà « ${tw.title} ». En souhaiter un autre ?`)) return; chain.miss = chain.miss.filter(z => z.ean !== m.ean);
-  if (v === "wish") { local.set("oblast", { fam: n.fam, lic: n.lic, maker: n.maker, line: n.line, place: (local.get("oblast") || {}).place || "" }); if (tw) { put("elements", { ...tw, wish: true, ...(m.ean ? { eans: [...new Set([...(tw.eans || []), m.ean])] } : {}) }); if (m.imgs[0] && !tw.pic && !owned(tw)) obPut({ e: tw.id }, m.imgs); toast(`« ${tw.title} » dans tes souhaits`); } else { const p = m.imgs[0] ? obPicOp(m.imgs[0]) : null; write([...(p ? [p.op] : []), { type: "set", col: "elements", id: uid("o"), data: obNew(n, { man, wish: true, ...(p ? { pic: p.id } : {}), ...(m.ean ? { eans: [m.ean] } : {}) }) }]); toast(`« ${n.title} » dans tes souhaits`); } ui.om = null; if (uni() !== "objects") setUni("objects", true); m.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); }
+  const man = OBK.filter(k => !["al", "cat", "x", "tags"].includes(k) && n[k] && !(k === "fam" && n[k] === "div")), tw = !m.twin && findObj(n); if (tw && owned(tw) && v !== "wish" && !confirm(`Tu as déjà « ${tw.title} »${obSub(tw) ? ` (${obSub(tw)})` : ""}.\n\nAjouter un deuxième exemplaire ?`)) return; if (tw && owned(tw) && v === "wish" && !confirm(`Tu as déjà « ${tw.title} ». En vouloir un autre ?`)) return; chain.miss = chain.miss.filter(z => z.ean !== m.ean);
+  if (v === "wish") { local.set("oblast", { fam: n.fam, lic: n.lic, maker: n.maker, line: n.line, place: (local.get("oblast") || {}).place || "" }); if (tw) { put("elements", { ...tw, wish: true, ...(m.ean ? { eans: [...new Set([...(tw.eans || []), m.ean])] } : {}) }); if (m.imgs[0] && !tw.pic && !owned(tw)) obPut({ e: tw.id }, m.imgs); toast(`« ${tw.title} » dans tes envies`); } else { const p = m.imgs[0] ? obPicOp(m.imgs[0]) : null; write([...(p ? [p.op] : []), { type: "set", col: "elements", id: uid("o"), data: obNew(n, { man, wish: true, ...(p ? { pic: p.id } : {}), ...(m.ean ? { eans: [m.ean] } : {}) }) }]); toast(`« ${n.title} » dans tes envies`); } ui.om = null; if (uni() !== "objects") setUni("objects", true); m.ean ? scanSheet({ for: "add" }) : manualSheet(); return render(); }
   let id = tw && tw.id; if (!tw) { id = uid("o"); write([{ type: "set", col: "elements", id, data: obNew(n, { man, wish: false }) }]); } const cid = obAdd(id, { ean: m.ean, imgs: m.imgs, st: m.st, show: m.show, place: m.place }); local.set("oblast", { fam: n.fam, lic: n.lic, maker: n.maker, line: n.line, place: String(m.place || "").trim() }); ui.om = null; ui.scan = m.ean ? { mode: { for: "add" }, ean: m.ean } : null;
   if (v === "next") { logAdd(cid); if (uni() !== "objects") setUni("objects", true); toast(`« ${n.title} » ajouté ✓ Au suivant`); obForm(obNext()); render(); $("#objFile").click(); return; } if (m.twin && !m.ean) { toast("Ajouté ✓"); render(); return copySheet(cid, { isNew: true }); } afterAdd(cid);
 }
@@ -7398,7 +7398,7 @@ function obListShow(){
 /* ---- Écrans : un objet d'une liste que je n'ai pas ---- */
 function obPeek(x, back){
   const e = findObj(x); if (e) return elSheet(e.id); stopCamera(); ui.op = { x, back: back || null }; ui.sheet = { type: "opeek" }; const d = obOf(x), g = back && back.type === "group" && back.by === "oser" ? obLine(back.id) : null;
-  openSheet(`<div class="obh1"><div class="film obf"><div class="art">${objDrawn(d)}</div></div></div><div class="obt1"><h3>${esc(d.title)}</h3><div class="objline">${esc([d.line, fgN(d.num), d.ver, obYearText(d)].filter(Boolean).join(" · "))}</div></div><div class="lbl">Je l'ai</div>${obSeg("opHave", "")}<button class="linkish mo" data-act="opHave" data-v="">Je l'ai, sans préciser</button><button class="btn" data-act="opWish">${obBtnI(ICON.wish, "Souhaiter")}</button>${obInfo(d)}<a class="btn" href="${esc(obWeb({ ...d, title: d.fam === "coin" ? `2 euros ${d.country} ${d.year} ${d.title}` : d.title, line: d.fam === "coin" ? "" : d.line, country: "" }))}" target="_blank" rel="noopener">Le voir sur Internet ↗</a>${g && g.fol && g.miss.includes(x) ? `<button class="btn" data-act="opSkip">Ne plus me le proposer</button>` : ""}<button class="btn" data-act="opBack">← Retour</button>`); $("#sheet").scrollTop = 0;
+  openSheet(`<div class="obh1"><div class="film obf"><div class="art">${objDrawn(d)}</div></div></div><div class="obt1"><h3>${esc(d.title)}</h3><div class="objline">${esc([d.line, fgN(d.num), d.ver, obYearText(d)].filter(Boolean).join(" · "))}</div></div><div class="lbl">Je l'ai</div>${obSeg("opHave", "")}<button class="linkish mo" data-act="opHave" data-v="">Je l'ai, sans préciser</button><button class="btn" data-act="opWish">${obBtnI(ICON.wish, "Je le veux")}</button>${obInfo(d)}<a class="btn" href="${esc(obWeb({ ...d, title: d.fam === "coin" ? `2 euros ${d.country} ${d.year} ${d.title}` : d.title, line: d.fam === "coin" ? "" : d.line, country: "" }))}" target="_blank" rel="noopener">Le voir sur Internet ↗</a>${g && g.fol && g.miss.includes(x) ? `<button class="btn" data-act="opSkip">Ne plus me le proposer</button>` : ""}<button class="btn" data-act="opBack">← Retour</button>`); $("#sheet").scrollTop = 0;
 }
 const obBackNow = () => ui.sheet && ui.sheet.type === "group" ? { ...ui.sheet, y: $("#sheet").scrollTop } : atAdd() ? { type: "add" } : null, obReturn = b => { if (b && b.type === "group") { ui.sheet = { ...b }; groupSheet(b.by, b.id); $("#sheet").scrollTop = b.y || 0; } else b && b.type === "add" ? manualSheet() : closeSheet(); };
 
@@ -7414,7 +7414,7 @@ function obGroupSheet(by, key){
   if (by === "oser") return obSerSheet(key); const old = ui.sheet && ui.sheet.type === "group" && ui.sheet.by === by && ui.sheet.id === key ? ui.sheet : {}; const g = groupsOf(by).find(x => String(x.key) === String(key)) || (by === "fam" ? { key, title: obRayName(key), els: [] } : null); if (!g) return closeSheet(); ui.sheet = { type: "group", by, id: key, max: old.max || 90 };
   const h = ui.sheet, has = c => by !== "place" || (String(c.place || "").trim() || "Endroit pas encore dit") === key, mine = sortEls(g.els.filter(e => directOf(e.id).some(has))), wish = g.els.filter(e => !owned(e)), n = g.els.reduce((a, e) => a + directOf(e.id).filter(has).length, 0), ren = by in obRenOk && key !== obRenOk[by], cell = e => `<div class="gitem">${filmCase(e)}<small>${obCap(e)}</small></div>`;
   openSheet(`${by === "fam" ? `<button class="dotsbtn" data-act="obRayEd" data-v="${esc(key)}" aria-label="Régler ce rayon">${ICON.dots}</button>` : ""}<h3 style="padding-right:44px">${esc(g.title)}</h3><div class="sub"><b style="color:var(--text)">${plural(n, "objet")}</b>${avgOf(g.els) ? ` · ${avgTag(g.els)}` : ""}</div>
-    ${mine.length ? `<div class="ggrid">${mine.slice(0, h.max).map(cell).join("")}</div>${mine.length > h.max ? `<button class="btn" data-act="obGMore">Voir la suite (${mine.length - h.max})</button>` : ""}` : `<div class="empty" style="padding:24px 10px">Aucun objet ici pour l'instant.</div>`}${wish.length ? `<div class="fhead"><b>Dans mes souhaits</b><span>${wish.length}</span></div><div class="ggrid">${wish.map(cell).join("")}</div>` : ""}
+    ${mine.length ? `<div class="ggrid">${mine.slice(0, h.max).map(cell).join("")}</div>${mine.length > h.max ? `<button class="btn" data-act="obGMore">Voir la suite (${mine.length - h.max})</button>` : ""}` : `<div class="empty" style="padding:24px 10px">Aucun objet ici pour l'instant.</div>`}${wish.length ? `<div class="fhead"><b>Dans mes envies</b><span>${wish.length}</span></div><div class="ggrid">${wish.map(cell).join("")}</div>` : ""}
     ${ren ? `<button class="fold" data-act="obRenT" aria-expanded="false"><b>${{ lic: "Renommer cet univers", maker: "Renommer cette marque", place: "Renommer, ou tout déplacer ailleurs", tag: "Renommer cette étiquette" }[by]}</b>${ICON.chev}</button><div id="obRen" hidden><input class="field" id="orQ" value="${esc(key)}" autocomplete="off"${by === "place" ? ' list="orL"' : ""}>${by === "place" ? obDl("orL", obPlaces()) : ""}<button class="btn gold" data-act="obRen">Appliquer à ${plural(by === "place" ? n : g.els.length, "objet")}</button>${by === "tag" ? `<button class="btn danger" data-act="obRen" data-v="del">Enlever cette étiquette partout</button>` : ""}</div>` : ""}`);
 }
 /* Renommer partout : deux écritures d'un même nom se réunissent */
@@ -7431,7 +7431,7 @@ function obSerSheet(k){
   openSheet(`<button class="dotsbtn" data-act="obSerOpt" aria-label="Réglages de la série">${ICON.dots}</button><h3 style="padding-right:44px">${esc(g.name)}</h3><div class="sub">${g.fol ? `<b style="color:var(--text)">${g.got} / ${g.total}</b>` : `<b style="color:var(--text)">${plural(g.mine, "objet")}</b> chez toi`}</div>${g.fol ? `<div class="progbar" style="margin:0 0 14px"><i style="width:${Math.round(g.got / g.total * 100)}%"></i></div>` : ""}${g.fol && !g.miss.length ? `<div class="sub allok">Tu as tout ✓</div>` : ""}
     ${g.L || g.want.length ? `<div class="boxes bx" style="margin-bottom:12px">${[["", "Tout"], ["got", "À moi"], ["miss", "Il me manque"]].map(([v, l]) => `<button class="chip ${h.only === v ? "on" : ""}" data-act="obSerOnly" data-v="${v}">${l}</button>`).join("")}</div>${g.miss.length ? `<button class="chaint" data-act="obTick" role="switch" aria-checked="${h.tick}"><span>Cocher d'un seul toucher</span><span class="sw ${h.tick ? "on" : ""}"></span></button>` : ""}` : ""}
     ${L.length ? `<div class="ggrid" style="margin-top:10px">${L.slice(0, h.max).map(x => isRow(x) || !x.id ? obCell(x, g.want.indexOf(x)) : `<div class="gitem">${filmCase(x)}<small>${x.num ? `<b>${esc(String(x.num).replace(/^0+(?=\d)/, ""))}</b> ` : ""}${obCap(x)}</small></div>`).join("")}</div>${L.length > h.max ? `<button class="btn" data-act="obGMore">Voir la suite (${L.length - h.max})</button>` : ""}` : `<div class="empty" style="padding:24px 10px">${h.only === "miss" ? "Rien ne manque." : "Aucun pour l'instant."}</div>`}
-    ${wish.length ? `<div class="fhead"><b>Dans mes souhaits</b><span>${wish.length}</span></div><div class="ggrid">${wish.map(e => `<div class="gitem">${filmCase(e)}<small>${obCap(e)}</small></div>`).join("")}</div>` : ""}
+    ${wish.length ? `<div class="fhead"><b>Dans mes envies</b><span>${wish.length}</span></div><div class="ggrid">${wish.map(e => `<div class="gitem">${filmCase(e)}<small>${obCap(e)}</small></div>`).join("")}</div>` : ""}
     ${g.L ? `<div class="sub" style="margin-top:12px">Liste de Wikipédia (CC BY-SA 4.0), relue chaque semaine.</div>` : `<button class="btn" data-act="obWantEd">${g.want.length ? "Modifier ma liste" : "Écrire la liste complète de cette série"}</button>${g.want.length ? "" : `<div class="sub" style="margin-top:6px">« 1 à 12 » suffit : Précieux te dira ce qui manque.</div>`}`}${h.from ? `<button class="btn" data-act="obBrowse">← Toutes les listes</button>` : ""}`);
 }
 function obSerOptSheet(k){ const g = obLine(k); if (!g) return closeSheet(); const s = osRec(k) || {}; ui.sheet = { type: "oopts", id: g.key };
@@ -7481,13 +7481,12 @@ async function obByCode(ean, lk){
 /* À la chaîne : un code déjà appris est reconnu sans rien toucher. Un nouveau n'est jamais sûr : sa fiche s'ouvre avec le nom lu, « Ajouter » ramène au scanner. Si d'autres codes attendent déjà, il est mis de côté. */
 async function obChainOne(ean, done){
   let x; try { x = await obByCode(ean); } catch(e){ if (e.message !== "net") console.error(e); chain.miss.push({ ean, o: 1, net: true }); return done(navigator.onLine ? "Recherche impossible, mis de côté" : "Pas de réseau, mis de côté", "ko"); } const c = x.el && directOf(x.el.id)[0]; if (c) { chain.odup = c.id; return done(`Déjà là : ${titleOf(c)}`, "dup"); } chain.odup = "";
-  if (x.el) { const cid = logAdd(obAdd(x.el.id, { ean })); if (uni() !== "objects") setUni("objects", true); return done(`✓ ${titleOf(S.copies[cid])}, il quitte tes souhaits`, "ok"); } if (chain.now.size < 2 && !chain.q.length && ui.sheet && ui.sheet.type === "scan") { done("", ""); ui.scan = { mode: { for: "add" }, ean }; return x.other ? onEan(ean) : obForm({ ean, ...(x.d ? { ...x.d, guess: 1 } : { unknown: 1, off: x.off }) }); } chain.miss.push({ ean, o: 1, ...(x.other ? { other: 1 } : x.d ? { pick: x } : {}) }); done(x.other ? "Pas un objet : mis de côté" : x.off ? "Trop de recherches aujourd'hui, mis de côté" : x.d ? `${x.d.title} ? À vérifier` : "Code inconnu, mis de côté", x.d && !x.other ? "ok" : "ko");
+  if (x.el) { const cid = logAdd(obAdd(x.el.id, { ean })); if (uni() !== "objects") setUni("objects", true); return done(`✓ ${titleOf(S.copies[cid])}, il quitte tes envies`, "ok"); } if (chain.now.size < 2 && !chain.q.length && ui.sheet && ui.sheet.type === "scan") { done("", ""); ui.scan = { mode: { for: "add" }, ean }; return x.other ? onEan(ean) : obForm({ ean, ...(x.d ? { ...x.d, guess: 1 } : { unknown: 1, off: x.off }) }); } chain.miss.push({ ean, o: 1, ...(x.other ? { other: 1 } : x.d ? { pick: x } : {}) }); done(x.other ? "Pas un objet : mis de côté" : x.off ? "Trop de recherches aujourd'hui, mis de côté" : x.d ? `${x.d.title} ? À vérifier` : "Code inconnu, mis de côté", x.d && !x.other ? "ok" : "ko");
 }
 const obDup = () => { const c = chain.odup && S.copies[chain.odup]; return c && isObj(S.elements[c.elementId]) ? `<div class="lgroup glass"><button class="lrow" data-act="obDupAdd"><span>${esc(titleOf(c))} : j'en ai un ${directOf(c.elementId).length > 1 ? "de plus" : "deuxième"}</span><span class="val">＋</span></button><button class="lrow" data-act="obDupVar"><span>Un autre modèle, même code</span><span class="val">${ICON.chev}</span></button></div>` : ""; };
 async function obScan(ean, lk){
   const s = ui.scan; openSheet(`<h3>Je cherche…</h3><div class="sub">${esc(ean)}</div>`); ui.sheet = { type: "scanWait" }; let x; try { x = await obByCode(ean, lk); } catch(e){ if (e.message !== "net") console.error(e); if (ui.scan !== s) return; return obForm({ ean, err: "net" }); } if (ui.scan !== s || s.ean !== ean) return; const c = x.el && directOf(x.el.id)[0]; if (c) return s.ok ? afterAdd(obAdd(x.el.id, { ean, place: c.place })) : haveSheet(c, ean); if (x.el) return elSheet(x.el.id); obForm({ ean, ...(x.d ? { ...x.d, guess: 1 } : { unknown: 1, off: x.off }) });
 }
-const obAsBar = () => `<button class="btn" data-act="obNewPh">${obBtnI(ICON.photo, "Pas de code-barres : une photo")}</button>`;
 
 /* ---- Accueil, profil ---- */
 const obFmts = () => { const m = {}; uniCopies("objects").forEach(c => { const k = (S.elements[c.elementId] || {}).fam || "div"; m[k] = (m[k] || 0) + 1; }); return Object.keys(m).sort((a, b) => m[b] - m[a] || obRayName(a).localeCompare(obRayName(b), "fr")).map(k => [k, obRayName(k), m[k]]); };
@@ -7678,7 +7677,7 @@ function sheetFoot(){
   if (h.type === "quick") return `<div class="foot">${li}</div>`;
   const t = thing(k), c = h.type === "copy" ? S.copies[h.id] : null, g = c ? c.gw : t && t.c && t.own ? t.c.gw : null;
   const wish = t && t.wish ? `<button class="lrow wline" data-act="wishOpen" data-v="${esc(k)}"><span>${ICON.wish}${t.own ? "J'en cherche un autre" : "Mon envie"}</span><span class="val">${esc(wishBits(t) || "Priorité, précision…")}${ICON.chev}</span></button>` : "";
-  return (wish ? `<div class="lgroup glass">${wish}</div>` : "") + `<div class="foot">${g ? `<p>${ICON.wish}Envie exaucée${g.at ? `, souhaité${c && isFig(t.el) ? "e" : ""} depuis le ${day(g.at)}` : ""}${g.note ? ` · ${esc(g.note)}` : ""}</p>` : ""}${li}</div>`;
+  return (wish ? `<div class="lgroup glass">${wish}</div>` : "") + `<div class="foot">${g ? `<p>${ICON.wish}Envie exaucée${g.at ? `, voulu${c && isFig(t.el) ? "e" : ""} depuis le ${day(g.at)}` : ""}${g.note ? ` · ${esc(g.note)}` : ""}</p>` : ""}${li}</div>`;
 }
 
 /* ---------- Pages communes : même en-tête, même retour ---------- */
@@ -7688,10 +7687,9 @@ const uniChips = (act, cur, list, all = "Tout") => list.length < 2 ? "" : `<div 
 const perUni = L => UNIS.map(([u]) => [u, "", L.filter(t => t.u === u).length]).filter(x => x[2]);
 /* Une ligne : image, nom, collection. right : ce qu'on peut y faire. */
 const tRow = (t, right = "", x = "") => `<div class="trow"><button class="tmain" ${openAttr(t)}>${thumbOf(t)}<span class="tt"><b>${esc(t.title)}</b><small>${uniIcon(t.u, "ui mi")}${esc(subOf(t))}</small>${x}</span></button>${right}</div>`;
-const stateTag = t => t.own ? `<span class="tst ok" title="Je l'ai">${HIC.mine}</span>` : t.wish ? `<span class="tst go" title="Envie">${ICON.wish}</span>` : t.fav ? `<span class="tst go" title="Favori">${ICON.heart}</span>` : `<span class="tst">pas à moi</span>`;
 /* Quitter une page du profil puis y revenir : au même endroit */
 const hubY = {};
-function hubGo(v){ hubY[ui.tab] = scrollY; if (v === "goals") ui.gfrom = ui.tab; ui.tab = v; closeSheet(); render(); scrollTo(0, 0); }
+function hubGo(v){ if (v === "search") return actions.tab(v); hubY[ui.tab] = scrollY; if (v === "goals") ui.gfrom = ui.tab; ui.tab = v; closeSheet(); render(); scrollTo(0, 0); }
 
 /* ---------- Recherche dans toutes mes collections ----------
    Chaque collection garde son propre moteur (fautes, numéros, sigles, chiffres romains…) : on lui pose la question, puis on classe les réponses ensemble. */
@@ -7725,7 +7723,7 @@ function searchBody(){
   const mine = block("own", "À toi", own, t => t.fav ? `<span class="tst go" aria-label="Favori">${ICON.heart}</span>` : "") + songs + (sets.length || LL.length ? `<div class="lgroup glass">${sets.map(s => `<button class="lrow" data-act="goSet" data-id="${esc(s.ref)}"><span>${uniIcon(s.u)}${esc(s.name)}</span><span class="val"><b class="gold">${s.g} / ${s.t}</b>${ICON.chev}</span></button>`).join("")}${LL.map(l => `<button class="lrow" data-act="listOpen" data-v="${esc(l.id)}"><span><i class="ui">${HIC.list}</i>${esc(l.name)}</span><span class="val">${l.items.length}${ICON.chev}</span></button>`).join("")}</div>` : "")
     + block("want", "Dans tes envies", want, t => t.wish ? `<button class="wok" data-act="wishGot" data-v="${esc(t.key)}">Je l'ai</button>` : `<span class="tst go" aria-label="Favori">${ICON.heart}</span>`) + block("rest", "Pas encore à toi", rest, () => "");
   if (ui.gs === "own") return mine || `<div class="empty"><b>Rien chez toi pour « ${esc(q)} »</b></div>`;
-  return mine + (q.length < 2 ? "" : `<section class="gsec"><div class="ptop"><h2>À ajouter</h2></div><div id="sess">${sessionBar()}</div><div class="results" id="results">${ui.query.trim() === q ? resultsHtml() : `<div class="sub" style="margin:8px 0 0">Recherche…</div>`}</div></section>`);
+  return mine + (`<section class="gsec"><div class="ptop"><h2>À ajouter</h2></div><div id="sess">${sessionBar()}</div><div class="results" id="results">${ui.query.trim() === q ? resultsHtml() : `<div class="sub" style="margin:8px 0 0">Recherche…</div>`}</div></section>`);
 }
 function searchView(){
   const sg = S.series[ui.addSaga], who = ui.addBy === "who", only = ui.addOnly || "all";
@@ -7750,7 +7748,7 @@ function sortWishes(l){
 }
 const wishGrid = () => settings().wv !== "list", wishList = () => { const all = wishes(); let L = ui.wu ? all.filter(t => t.u === ui.wu) : all; if (ui.wp) L = L.filter(prioOf); return sortWishes(L); };
 const wishSub = t => [wfText(t), t.note, t.own ? "un autre exemplaire" : "", t.wx.by ? `pour le ${day(t.wx.by + "T12:00")}` : ""].filter(Boolean).join(" · ");
-const wishLine = t => t.u === "music" ? [t.el.artist, wishSub(t)].filter(Boolean).join(" · ") : wishSub(t) || subOf(t);
+const wishLine = t => { const s = subOf(t), b = wishSub(t); return b ? [s.split(" · ")[0], b].filter(Boolean).join(" · ") : s; };
 const wishN = t => t.c && t.c.q > 1 ? ` ×${t.c.q}` : "";
 /* L'objet voulu, à sa forme, posé sur l'étagère */
 const wishArt = t => t.c ? `<div class="film card${t.c.z ? " seal" : ""}" ${openAttr(t)}>${cardArt(cSrc(t.s, t.c), t.c)}</div>` : `<div class="film${sq(t.el)}" ${openAttr(t)}><div class="art">${artOf(t.el, elSrc(t.el, "w342"))}</div></div>`;
@@ -7766,7 +7764,7 @@ function wishBody(){
 function wishView(){
   const all = wishes();
   if (!all.length) return `${topBar("Envies")}<div class="page"><div class="empty">${ICON.wish.replace("<svg", '<svg class="bigic"')}<br><b>Ce que tu cherches, au même endroit</b><br>Touche le signet sur un film, un jeu, un disque ou une carte que tu n'as pas : il arrive ici.</div><button class="btn gold" data-act="wishAdd">Ajouter une envie</button></div>`;
-  return `${topBar("Envies", { right: topBtn("openSort", V2.sort, "Ranger autrement") + topBtn("shareNew", ICON.share, "Envoyer ma liste", "wish") })}
+  return `${topBar("Envies", { right: topBtn("openSort", V2.sort, "Trier et ranger autrement") + topBtn("shareNew", ICON.share, "Envoyer ma liste", "wish") })}
     ${ui.wu || ui.wp ? `<div class="chips pills">${ui.wu ? pill("wuSet", "", UT[ui.wu]) : ""}${ui.wp ? pill("wpTog", "", "Prioritaires") : ""}</div>` : ""}
     <div id="wbody">${wishBody()}</div>${wishList().length > (ui.wmax || 60) + 1 ? `<button class="btn padx" data-act="wMore">Voir plus</button>` : ""}`;
 }
@@ -8164,7 +8162,7 @@ const tnMap = () => tnt.m || (tnt.m = DEMO ? {} : (x => x && typeof x === "objec
 const inkOn = c => { const n = parseInt(String(c).slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 150 ? "#14181D" : "#F4F5F7"; };
 /* Une clé stable par image : l'adresse, ou la photo rangée et sa date */
 const tintKey = (c, src) => !src ? "" : /^https?:/.test(src) ? src.replace(/^https?:\/\/[^/]+/, "").replace(/\/w\d+\//, "/").replace(/\/t_cover[^/]*\//, "/") : c && c.coverRef ? c.coverRef + "@" + ((S.covers[c.coverRef] || {}).at || 0) : "";
-function tint(k, src, seed){ const c = k && tnMap()[k]; if (c) return c; if (k && src && !tnt.no.has(k) && !tnt.q.has(k)) { tnt.q.set(k, src); if (!tnt.t) tnt.t = setTimeout(tnRun, 350); } return PALT[hashN(seed || k) % PALT.length]; }
+function tint(k, src, seed){ const c = k && tnMap()[k]; if (c) return c; if (k && src && !tnt.no.has(k) && !tnt.q.has(k)) { tnt.q.set(k, lgThumbUrl(src)); if (!tnt.t) tnt.t = setTimeout(tnRun, 350); } return PALT[hashN(seed || k) % PALT.length]; }
 async function readTint(src){
   const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = "anonymous"; im.src = src; await im.decode();
   const cv = document.createElement("canvas"); cv.width = 14; cv.height = 20; const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 14, 20); const d = x.getImageData(0, 0, 14, 20).data, B = new Map();
@@ -8242,7 +8240,7 @@ function collectionView(){
     <button class="hbtn left" data-act="goHome" aria-label="Retour à toutes mes collections">${ICON.back}</button>
     <h1><button class="universe" data-act="uniSheet" aria-label="${esc(uniName(u))} : changer de collection"><span>${UT[u]}</span></button></h1>
     ${cards ? "" : `<button class="hbtn glass" data-act="trTog" aria-label="${tr ? "Voir les jaquettes" : "Voir les tranches"}">${tr ? V2.tiles : V2.spines}</button>`}
-    <button class="hbtn glass" data-act="openSort" aria-label="Ranger autrement">${V2.sort}</button>
+    <button class="hbtn glass" data-act="openSort" aria-label="Trier et ranger autrement">${V2.sort}</button>
   </header>
   <div class="vtabs" role="group" aria-label="Montrer">${T.map(([v, l]) => `<button class="${cur === v ? "on" : ""}" data-act="${v === "fav" ? "favOnly" : "view"}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>
   ${ui.searchOpen ? `<div class="bar"><label class="searchbox glass">${ICON.search}<input id="cq" type="search" placeholder="${cards ? "Carte, numéro, série…" : lego ? "Numéro, nom, thème, minifigurine…" : figs ? "Personnage, licence, gamme, numéro…" : objs ? "Nom, rayon, marque, endroit, état…" : u === "music" ? "Artiste, album, chanson, label…" : boards ? "Jeu, extension, auteur, joueur…" : u === "books" ? "Série, titre, auteur, « one piece 43 »…" : u === "games" ? "Titre, studio, console…" : "Titre, réalisateur, acteur, édition…"}" value="${esc(ui.q)}" autocomplete="off" enterkeyhint="search"><button class="sx" data-act="toggleSearch" aria-label="Fermer la recherche">${V2.x}</button></label></div>` : ""}
@@ -8357,7 +8355,7 @@ const actions = {
   wishShare: async k => {
     if (k && k !== "wish") return textOut(k);
     const t = UNIS.map(([u, l]) => { const els = uniEls(u).filter(e => e.wish).sort((a, b) => a.title.localeCompare(b.title, "fr")); return els.length ? `${l}\n` + els.map(e => `• ${isMusic(e) ? `${mWho(e)}, ` : isFig(e) || isObj(e) ? "" : isLego(e) && e.num ? `${lgNo(e)} ` : ""}${e.title}${isLego(e) ? ([lgFr(e.theme || ""), e.year].filter(Boolean).length ? ` (${[lgFr(e.theme || ""), e.year].filter(Boolean).join(", ")})` : "") : isFig(e) ? (x => x ? ` (${x})` : "")([fgSub(e), e.ver, e.lic && flat(e.lic) !== flat(e.title) ? e.lic : ""].filter(Boolean).join(", ")) : isObj(e) ? (x => x ? ` (${x})` : "")([e.line, fgN(e.num), e.ver, e.lic && !flat(e.title).includes(flat(e.lic)) ? e.lic : "", e.maker, obYearText(e)].filter(Boolean).slice(0, 5).join(", ")) : e.year ? ` (${e.year})` : ""}${e.wf && isMusic(e) ? `, en ${M1[e.wf].toLowerCase().replace("cd", "CD")}` : ""}${String(e.note || "").trim() ? ` : ${e.note}` : ""}`).join("\n") : ""; }).concat(cardWishes().length ? "Cartes à collectionner\n" + [...cardWishes().filter(c => !c.z).map(c => `• ${c.t || "n° " + c.n} (${c.s.gname}, ${c.s.name}, n° ${c.n})`), ...cardWishes().filter(c => c.z).map(c => `• ${c.q > 1 ? c.q + " × " : ""}${zTitle(c, c.s)} (${[c.s.gname, sigle(c.s).one ? c.s.name : "", zNote(c)].filter(Boolean).join(", ")})`)].join("\n") : "").filter(Boolean).join("\n\n");
-    return sendOut(`Ma liste de souhaits\n\n${t}`);
+    return sendOut(`Ma liste d'envies\n\n${t}`);
   },
   /* ---- Vu / joué, note, état (v1.9) ---- */
   done: () => { const c = S.copies[ui.sheet.id], el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, ...seenPatch(el, c, !(c ? seenCopy(c) : isDone(el))) }); refreshSheet(); render(); },
@@ -8406,7 +8404,7 @@ const actions = {
   openTm: (v, b) => tmSheet(v, b.dataset.id),
   tmHave: v => { const r = ui.sheet.r, x = elFromTm(r); write(x.ops); const cid = addCopy(x.id, v); fresh.add(x.id); resolveInfo(); toast(`« ${r.title} » ${FMT[v].label} ajouté ✓`); copySheet(cid, { isNew: true }); render(); },
   tmWish: () => { const r = ui.sheet.r, back = ui.sheet.back, x = elFromTm(r, { wish: true }); if (x.ops.length) write(x.ops); else put("elements", { ...S.elements[x.id], wish: true });
-    resolveInfo(); toast(`« ${r.title} » ajouté aux souhaits`); back ? groupSheet(back.by, back.id) : closeSheet(); render(); },
+    resolveInfo(); toast(`« ${r.title} » ajouté à tes envies`); back ? groupSheet(back.by, back.id) : closeSheet(); render(); },
   noPhys: () => { const el = S.elements[ui.sheet.id]; if (!el) return; put("elements", { ...el, noPhys: !el.noPhys }); refreshSheet(); render(); },
   reorder: (v, b) => {
     const s = S.series[ui.sheet.id]; if (!s) return;
@@ -8431,7 +8429,7 @@ const actions = {
     const x = elFromGame(r); if (x.ops.length) write([...x.ops, ...(S.meta.info ? [] : [{ type: "set", col: "meta", id: "info", data: { transferredAt: Date.now() } }])]);
     if (S.series[ui.addSaga]) addToSaga(x.id, ui.addSaga);
     let cid = null;
-    if (v === "wish") { const el = S.elements[x.id]; put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré des souhaits" : `« ${r.title} » ajouté aux souhaits`); }
+    if (v === "wish") { const el = S.elements[x.id]; put("elements", { ...el, wish: !el.wish }); toast(el.wish ? "Retiré de tes envies" : `« ${r.title} » ajouté à tes envies`); }
     else if (v === "saga") toast(`« ${r.title} » ajouté à la saga`);
     else { cid = addCopy(x.id, v); toast(`« ${r.title} » ${GP[v].label} ajouté ✓`); }
     fresh.add(x.id); enrichGames().then(autoSagas);
@@ -8578,7 +8576,7 @@ const actions = {
     const what = isLego(el) ? `Ses ${n} sets ne compteront plus comme possédés grâce à lui.` : isMusic(el) ? `Ses ${n} albums ne compteront plus comme possédés grâce à lui.` : `Ses ${n + 1} ${isBook(el) ? "tomes" : "films"} restent dans leurs sagas (comme manquants s'ils ne sont pas ailleurs).`;
     if ((n || own) && !confirm(`Retirer « ${titleOf(c)} » de ta collection ?${n ? "\n\n" + what : ""}${own ? `\n\n${own > 1 ? `Tes ${own} photos partent` : "Ta photo part"} avec ${fem ? "elle" : "lui"}.` : ""}${more ? "\n\nTes autres exemplaires restent." : ""}`)) return;
     const last = !isBox(c) && copiesOf(el.id).length === 1, saga = last && sagasOf(el.id).length > 0;
-    withUndo(`« ${short(titleOf(c))} » retiré${fem ? "e" : ""}${saga ? ", reste dans sa saga" : last && el.wish ? ", reste dans tes souhaits" : last && (el.plays || []).length ? ", tes parties restent" : ""}`, () => {
+    withUndo(`« ${short(titleOf(c))} » retiré${fem ? "e" : ""}${saga ? ", reste dans sa saga" : last && el.wish ? ", reste dans tes envies" : last && (el.plays || []).length ? ", tes parties restent" : ""}`, () => {
       removeCopy(c.id);
       if (isLego(el)) return lgSweep(ids); if (isObj(el)) return obSweep([el.id]); if (isFig(el)) return fgSweep([el.id]); if (isMusic(el)) return mSweep(ids);
       // Dernier exemplaire d'un titre sans saga, ni souhait, ni avis : il quitte l'appli (sinon il traînerait en « manquant » dans Hors saga)
@@ -8586,7 +8584,7 @@ const actions = {
     });
     closeSheet(); render();
   },
-  wish: () => { const el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, wish: !el.wish }); if (hasSelf(el) && el.wish) { isLego(el) ? lgSweep([el.id]) : isFig(el) ? fgSweep([el.id]) : isObj(el) ? obSweep([el.id]) : mSweep([el.id]); if (!S.elements[el.id]) { closeSheet(); toast("Retiré des souhaits"); return render(); } } refreshSheet(); render(); },
+  wish: () => { const el = S.elements[ui.sheet.el || ui.sheet.id]; if (!el) return; put("elements", { ...el, wish: !el.wish }); if (hasSelf(el) && el.wish) { isLego(el) ? lgSweep([el.id]) : isFig(el) ? fgSweep([el.id]) : isObj(el) ? obSweep([el.id]) : mSweep([el.id]); if (!S.elements[el.id]) { closeSheet(); toast("Retiré de tes envies"); return render(); } } refreshSheet(); render(); },
   pickCover: (v, b) => coverSheet(b.dataset.id),
   setCover: v => saveCoverFrom(ui.sheet.id, IMG + "w500" + v, "tmdb", v),
   photoCover: () => $("#coverFile").click(),
@@ -8666,7 +8664,7 @@ const actions = {
     if (!t) return toast(sUni() === "games" ? "Choisis d'abord le jeu" : "Choisis d'abord le film");
     try {
       let id; if (t.g) { const x = elFromGame(t.g); if (x.ops.length) write(x.ops); id = x.id; } else id = await ensureElement(t, s.ed ? s.ed.title : t.title);
-      const el = S.elements[id]; put("elements", { ...el, wish: true }); toast(`« ${el.title} » dans tes souhaits`); resolveInfo(); scanSheet({ for: "add" }); render();
+      const el = S.elements[id]; put("elements", { ...el, wish: true }); toast(`« ${el.title} » dans tes envies`); resolveInfo(); scanSheet({ for: "add" }); render();
     } catch(e){ toast("Pas de connexion : réessaie"); }
   },
   scanMore: () => { ui.scan.more = !ui.scan.more; contributeSheet(); },
@@ -8797,7 +8795,7 @@ const actions = {
     }
     if (el && S.series[ui.addSaga]) addToSaga(el.id, ui.addSaga);
     if (el){
-      if (v === "wish") { put("elements", { ...el, wish: !el.wish }); renderResults(); return toast(el.wish ? "Retiré des souhaits" : "Ajouté aux souhaits"); }
+      if (v === "wish") { put("elements", { ...el, wish: !el.wish }); renderResults(); return toast(el.wish ? "Retiré de tes envies" : "Ajouté à tes envies"); }
       if (fmtsOf(el).includes(v)) { const mine = directOf(el.id).find(c => c.format === v) || copiesOf(el.id).find(c => c.format === v); if (mine) return copySheet(mine.id, { back: "manual" }); }
       const cid = logAdd(addCopy(el.id, v)); toast(`« ${el.title} » ${FMT[v].label} ajouté ✓`); fresh.add(el.id); autoSagas();
       if (el.kind === "tv") return copySheet(cid, { more: true, isNew: true, back: "manual" });   // série : choisir la saison
@@ -8813,7 +8811,7 @@ const actions = {
     write(ops);
     const cid = v !== "wish" ? logAdd(addCopy(id, v)) : null;
     fresh.add(id); resolveInfo();
-    toast(`« ${r.title} » ajouté${v === "wish" ? " aux souhaits" : ` en ${FMT[v].label} ✓`}`);
+    toast(`« ${r.title} » ajouté${v === "wish" ? " à tes envies" : ` en ${FMT[v].label} ✓`}`);
     if (cid && el.kind === "tv") return copySheet(cid, { more: true, isNew: true, back: "manual" });   // série : choisir la saison
     renderResults();
   },
