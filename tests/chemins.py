@@ -6,6 +6,7 @@ DIRE = os.environ.get("CHEMINS"); VUES = '[data-act="view"]', '[data-act=view]'
 _click, _fill, _lclick, _lfill, _loc, _wait = Page.click, Page.fill, Locator.click, Locator.fill, Page.locator, Page.wait_for_selector
 def nom(s):
     """Ce qui a seulement changé de nom : le champ de recherche unique, le crayon du profil."""
+    s = re.sub(r"""\[data-act=.?tab.?\]\[data-v=.?(profile|wish|search|collection).?\]""", r"#tab-\1", s)
     s = s.replace(".pedit", "[data-act=editProfile]").replace(".troph button", ".tgrid button").replace('[aria-label="Chercher"]', '[data-act="toggleSearch"]').replace(".phead", ".mhead").replace(".pban > img", ".mban").replace(".pban", ".mban").replace("#app .pav", ".mwho .pav")
     s = re.sub(r"(?<![\w-])#q(?![\w-])", "#gq", s); s = re.sub(r"(?<![\w-])#wq(?![\w-])", "#gq", s)
     return s
@@ -17,13 +18,22 @@ def dedans(p):
     if accueil(p): syn(p, "goCol", "", 300)
 ACCUEIL = [False]   # True : on reste sur l'accueil (suites de la 2.0)
 ENTRE = """(()=>{const o=new MutationObserver(()=>{if(document.querySelector('#app .hero.home')){o.disconnect();setTimeout(()=>{if(!document.querySelector('#app .hero.home'))return;const b=document.createElement('button');b.dataset.act='goCol';b.dataset.v='';document.body.append(b);b.click();b.remove()},0)}else if(document.querySelector('#app .hero'))o.disconnect()});o.observe(document,{childList:true,subtree:true})})()"""
+# Les mesures de vitesse cliquent en JavaScript : une vue rangée derrière « Ranger autrement » est appelée par la même action
+QS = """window.__qs = s => { const e = document.querySelector(s); if (e) return e; const m = /data-act=["']?(view|toggleSearch|openSort|setFilter|fmtFilter)["']?\]/.exec(s); if (!m) return null; const b = document.createElement('button'); b.dataset.act = m[1]; const v = /data-v=["']?([^"'\]]*)/.exec(s); b.dataset.v = v ? v[1] : ''; b.hidden = true; document.body.append(b); b.addEventListener('click', () => setTimeout(() => b.remove(), 0)); return b; };"""
 _ctx, _pers = Browser.new_context, BrowserType.launch_persistent_context
 def entre(c):
+    c.add_init_script(QS)
     if not ACCUEIL[0]: c.add_init_script(ENTRE)
     return c
 Browser.new_context = lambda self, *a, **k: entre(_ctx(self, *a, **k)); BrowserType.launch_persistent_context = lambda self, *a, **k: entre(_pers(self, *a, **k))
+def tout(p):
+    """Une très grande étagère s'allonge en descendant : on va jusqu'en bas."""
+    for _ in range(12):
+        if not _loc(p, ".smore").count(): break
+        p.evaluate("scrollTo(0, 1e7)"); p.wait_for_timeout(250)
+    p.evaluate("scrollTo(0, 0)"); p.wait_for_timeout(150)
 def la(p, s):
-    try: l = _loc(p, s); return l.count() and l.first.is_visible()
+    try: l = _loc(p, s); return l.count() and l.first.is_visible() and not l.first.evaluate("e => !!e.closest('#sheet:not(.on)')")   # un panneau qui se ferme ne compte plus
     except Exception: return True
 NAVC = lambda s: "tab-collection" in s or re.search(r"nav \[data-v=.?collection", s)
 def trajet(p, s):
@@ -107,7 +117,9 @@ def renomme(n):
     setattr(Page, n, lambda self, s, *a, **k: f(self, g(self, s), *a, **k))
 _eval = Page.evaluate
 def evalue(self, e, *a, **k):
+    if isinstance(e, str) and ".click()" in e and "createElement" not in e and re.search(r"querySelector\(s\)|data-act=.{0,3}(view|toggleSearch|openSort)", e): e = e.replace("document.querySelector(", "window.__qs(")
     r = _eval(self, e, *a, **k)
+    if isinstance(e, str) and "#tab-collection" in e and "click()" in e: self.wait_for_timeout(120); dedans(self)
     if isinstance(e, str) and "#backdrop" in e and "click()" in e and "createElement" not in e and _loc(self, "[data-act=srchClose]").count(): self.wait_for_timeout(80); syn(self, "srchClose"); _eval(self, "document.querySelector('#backdrop').click()"); self.wait_for_timeout(150)   # fermer l'ajout ramène là d'où on vient
     return r
 Page.evaluate = evalue

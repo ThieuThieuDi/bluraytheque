@@ -830,6 +830,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .sc2{display:flex;gap:10px;margin-top:14px}.sc2 button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;height:54px;padding:0 8px;border-radius:27px;background:rgba(255,255,255,.1);font-size:17px;font-weight:500;white-space:nowrap}.sc2 svg{width:21px;height:21px;flex:none}
 .codein{margin-top:10px}.codein .field{height:54px;border-radius:27px;padding:0 20px;min-width:0}.codein .ic{width:54px;height:54px;border:0;background:rgba(255,255,255,.1);color:var(--text)}.codein .btn{min-height:54px}.chaint{min-height:52px;margin-top:4px;font-size:16px}
 .scp .sheet-done{margin:6px 0 0;padding:8px 0;background:linear-gradient(transparent,#15191E 30%)}.cscan .linkish{min-height:44px}
+.sheet.fiche.on~.undo,.sheet.fiche.on~.toast{top:auto;bottom:calc(24px + var(--sb))}body:has(.won.on) .sheet.fiche.on~.undo{top:auto}.sheet.scanf.on~.undo{top:calc(66px + var(--st))}
 /* La fiche, pleine page : l'objet sur son étagère, la lumière vient de sa jaquette */
 .sheet.fiche{left:0;right:0;top:0;bottom:0;width:100%;max-width:none;max-height:none!important;height:100%;margin:0;padding:0 max(22px,calc(50vw - 270px)) calc(26px + var(--sb));border-radius:0;box-shadow:none;background:linear-gradient(180deg,#1A1E23 0,#0B0D10 560px);overflow-x:hidden;isolation:isolate}.fiche .grab{display:none}
 .fiche .sheet-bg::before{content:"";position:absolute;inset:-60px;background-image:inherit;background-size:cover;background-position:center;filter:blur(54px) saturate(135%) brightness(.62)}.fiche .sheet-bg{height:560px;overflow:hidden;background-size:0 0;filter:none;opacity:.95;-webkit-mask:linear-gradient(#000 45%,transparent 96%);mask:linear-gradient(#000 45%,transparent 96%)}
@@ -7749,6 +7750,7 @@ function sortWishes(l){
 }
 const wishGrid = () => settings().wv !== "list", wishList = () => { const all = wishes(); let L = ui.wu ? all.filter(t => t.u === ui.wu) : all; if (ui.wp) L = L.filter(prioOf); return sortWishes(L); };
 const wishSub = t => [wfText(t), t.note, t.own ? "un autre exemplaire" : "", t.wx.by ? `pour le ${day(t.wx.by + "T12:00")}` : ""].filter(Boolean).join(" · ");
+const wishLine = t => t.u === "music" ? [t.el.artist, wishSub(t)].filter(Boolean).join(" · ") : wishSub(t) || subOf(t);
 const wishN = t => t.c && t.c.q > 1 ? ` ×${t.c.q}` : "";
 /* L'objet voulu, à sa forme, posé sur l'étagère */
 const wishArt = t => t.c ? `<div class="film card${t.c.z ? " seal" : ""}" ${openAttr(t)}>${cardArt(cSrc(t.s, t.c), t.c)}</div>` : `<div class="film${sq(t.el)}" ${openAttr(t)}><div class="art">${artOf(t.el, elSrc(t.el, "w342"))}</div></div>`;
@@ -7758,8 +7760,8 @@ function wishBody(){
   const L = wishList(), n = ui.wmax || 60; if (!L.length) return `<div class="empty">Aucune envie ne correspond.<br><button class="linkish" data-act="wReset">Tout voir</button></div>`;
   if (!wishGrid()) return `<div class="page"><div class="wlist">${L.slice(0, n).map(t => { const b = wishSub(t), p = prioOf(t); return `<div class="wrow p${p}"><button class="wth" ${openAttr(t)} aria-label="Ouvrir la fiche de ${esc(t.title)}">${thingArt(t)}</button><button class="wmid" data-act="wishOpen" data-v="${esc(t.key)}">${p ? `<em class="pp p${p}">${PRIO[p][1]}</em>` : ""}<b>${esc(t.title)}${wishN(t)}</b><small>${esc(subOf(t))}</small>${b ? `<small class="wishnote">${esc(b)}</small>` : ""}</button>${gotB(t)}</div>`; }).join("")}</div></div>`;
   const top = curSort() === "prio" && L.length > 2 && prioOf(L[0]) ? L[0] : null, R = (top ? L.slice(1) : L).slice(0, n), w = t => { const k = wishKindW(t); return k >= 1 ? 142 : Math.round(152 * k); };
-  return (top ? `<section class="wtop" aria-label="La plus attendue"><div class="wa" style="--w:${wishKindW(top) >= 1 ? 156 : Math.round(178 * wishKindW(top))}px">${wishArt(top)}</div><div class="wt"><p>La plus attendue</p><button data-act="wishOpen" data-v="${esc(top.key)}"><h2>${esc(top.title)}${wishN(top)}</h2><small>${esc(wishSub(top) || subOf(top))}</small></button>${gotB(top).replace("wok", "wok big")}</div></section>` : "")
-    + `<div class="wgrid2">${R.map(t => `<article class="gitem"><div class="wa" style="--w:${w(t)}px">${wishArt(t)}</div><button class="wx" data-act="wishOpen" data-v="${esc(t.key)}"><b>${prioOf(t) ? `<i class="prd p${prioOf(t)}" aria-label="${PRIO[prioOf(t)][1]}"></i>` : ""}${esc(t.title)}${wishN(t)}</b><small>${esc(wishSub(t) || subOf(t))}</small></button>${gotB(t)}</article>`).join("")}</div>`;
+  return (top ? `<section class="wtop" aria-label="La plus attendue"><div class="wa" style="--w:${wishKindW(top) >= 1 ? 156 : Math.round(178 * wishKindW(top))}px">${wishArt(top)}</div><div class="wt"><p>La plus attendue</p><button data-act="wishOpen" data-v="${esc(top.key)}"><h2>${esc(top.title)}${wishN(top)}</h2><small>${esc(wishLine(top))}</small></button>${gotB(top).replace("wok", "wok big")}</div></section>` : "")
+    + `<div class="wgrid2">${R.map(t => `<article class="gitem"><div class="wa" style="--w:${w(t)}px">${wishArt(t)}</div><button class="wx" data-act="wishOpen" data-v="${esc(t.key)}"><b>${prioOf(t) ? `<i class="prd p${prioOf(t)}" aria-label="${PRIO[prioOf(t)][1]}"></i>` : ""}${esc(t.title)}${wishN(t)}</b><small>${esc(wishLine(t))}</small></button>${gotB(t)}</article>`).join("")}</div>`;
 }
 function wishView(){
   const all = wishes();
@@ -8977,7 +8979,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "zmq") { ui.zmq = t.value; clearTimeout(zMoveFind.t); zMoveFind.t = setTimeout(zMoveFind, 250); return; }
-  if (t.id === "gq") { const q = t.value; ui.gmax = ui.rh = ""; ui.gs = ""; ui.resMine = false; clearTimeout(search._t); search._t = setTimeout(() => { if (ui.tab === "search" && ui.gq === q) search(q); }, q.trim() ? 500 : 0); }
+  if (t.id === "gq") { const q = t.value; ui.gmax = ui.rh = ""; ui.gs = ""; ui.resMine = false; clearTimeout(search._t); search._t = setTimeout(() => { if (ui.tab === "search" && ui.gq === q) search(q); }, q.trim() ? 400 : 0); }
   if (HUBQ[t.id]) { const [box, fn, k, lent] = HUBQ[t.id]; ui[k] = t.value; clearTimeout(hubType.t); hubType.t = setTimeout(() => { const b = $(box); if (b) { b.innerHTML = fn(); paint.last = ""; } }, lent && allThings().length > 1500 ? 180 : 40); return; }
   if (t.id === "lfQ") { ui.lfq = t.value; clearTimeout(fillList.t); fillList.t = setTimeout(fillList, 120); return; }
   if (t.id === "gfQ") { ui.gfq = t.value; const g = ui.gf, q = flat(t.value), b = $("#gfL"); if (g && b) b.innerHTML = goalSetRows(mySets().filter(s => s.g < s.t && (!q || flat(s.name).includes(q))).sort((a, b) => b.g / b.t - a.g / a.t).slice(0, 40), g); return; }

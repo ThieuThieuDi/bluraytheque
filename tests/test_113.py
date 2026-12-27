@@ -18,13 +18,13 @@ with sync_playwright() as p:
     ok(any("1.13" in b["label"] for b in db()["backups"].values()), "copie de sécurité avant la 1.13")
 
     print("Collection"); tap('[data-act="uniSheet"]'); ok("Mangas, BD et livres" in T("#sheet"), "3e collection proposée"); tap('[data-act="setUni"][data-v="books"]')
-    ok("MANGAS, BD ET LIVRES" in T().upper() and "premier livre" in T() and "Séries" in T() and "Auteurs" in T(), "étagère vide, vues des livres"); shot("01-vide")
+    ok("LIVRES" in T().upper() and "premier livre" in T() and "Séries" in T(".vtabs") and (tap('[data-act="openSort"]') or "Auteurs" in T("#sheet")) and (close() or True), "étagère vide, vues des livres"); shot("01-vide")
 
     print("Scan à la chaîne")
     def code(e, ms=700): page.fill("#scanCode", e); tap('[data-act="scanCodeOk"]', ms)
     tap('[data-act="openAdd"]'); tap('[data-act="scanAdd"]'); ok(page.get_attribute("#chainT", "aria-checked") == "true", "à la chaîne allumé d'office dans les livres")
     code(OP[0]); ok("One Piece, tome 1" in T("#scanMsg").replace("piece", "Piece") and len(own()) == 1 and page.locator("#scanVideo").count() == 1, "un code = un livre ajouté, le scanner reste ouvert")
-    code(OP[3]); code(OP[4]); ok(len(own()) == 3 and "3 ajoutés" in T("#sess"), "3 tomes à la suite"); shot("02-chaine")
+    code(OP[3]); code(OP[4]); ok(len(own()) == 3 and "3 objets ajoutés" in T("#sheet"), "3 tomes à la suite"); shot("02-chaine")
     code(OP[3]); ok(len(own()) == 3 and "Déjà là" in T("#scanMsg"), "même code : pas de doublon"); code(OP[22]); ok("tomes 1 à 3" in T("#scanMsg"), "intégrale « 1 à 3 » : un seul objet"); tap('[data-act="chainUndo"]'); ok(len(own()) == 3, "annuler le dernier")
     code("9780306406157"); ok("Code inconnu" in T("#scanMsg") and "compléter" in T("#sess"), "code inconnu mis de côté, sans bloquer")
     NET["on"] = False; code("9782266320542"); ok("mis de côté" in T("#scanMsg") and "Réessayer" in T("#sess"), "sans réseau : mis de côté"); NET["on"] = True; page.locator('[data-act="chainFix"]', has_text="Réessayer").click(); w(900); ok(len(own()) == 4 and any(e["title"] == "Le cycle de Dune, tome 1" for e in B()), "réessayer marche")
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     tap('[data-act="tpAdd"]', 700); ok("8 / 12" in T("#sheet") and len(own()) == 9, "8 sur 12")
     page.locator('#sheet .film.missing').first.click(); w(); ok("One Piece, tome 7" in T("#sheet"), "fiche d'un tome manquant"); shot("06-manquant"); tap('[data-act="wish"]'); ok(tome("One Piece", 7)["wish"], "souhaité"); tap('[data-act="haveFmt"]', 600); ok(not tome("One Piece", 7)["wish"] and len(own()) == 10, "je l'ai : le souhait s'efface")
 
-    print("Fiche"); ok("Lu" in page.locator('#sheet [data-act="done"]').get_attribute("aria-label") and "9 / 12" in T("#sheet"), "lu, et avancée de la série"); b = page.locator("#sheet .stars").bounding_box(); page.mouse.click(b["x"] + b["width"] * .85, b["y"] + 8); w(500); e = tome("One Piece", 7); ok(e["rating"] == 4.5 and e["done"], "noter coche « lu »")
+    print("Fiche"); ok("Lu" in page.locator('#sheet [data-act="done"]').get_attribute("aria-label") and "9 sur 12" in T("#sheet"), "lu, et avancée de la série"); b = page.locator("#sheet .stars").bounding_box(); page.mouse.click(b["x"] + b["width"] * .85, b["y"] + 8); w(500); e = tome("One Piece", 7); ok(e["rating"] == 4.5 and e["done"], "noter coche « lu »")
     tap('.dotsbtn'); ok("Perfect" in page.locator('[data-edf="label"]').get_attribute("placeholder") and "Disques" not in T("#sheet") and "Console" not in T("#sheet"), "détails propres aux livres"); shot("07-details"); close()
 
     print("Vérifier en magasin"); tap('[data-act="openAdd"]'); tap('[data-act="scanAdd"]'); tap("#chainT"); ok(page.get_attribute("#chainT", "aria-checked") == "false", "chaîne éteinte")

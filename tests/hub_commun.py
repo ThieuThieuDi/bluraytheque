@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 import time, datetime
 T = int(time.time() * 1000); J1 = 864e5; DJ = json.load(open(ROOT + "/demo.json")); U9 = ["films", "games", "boards", "music", "lego", "figs", "objects", "books", "cards"]; U8 = U9[:-1]
-MOI = {k: T for k in "v13 v18 v19 v110 v113 v116 v118 v123 v1231 v124 v125 v126 v127 v128 v129".split()}; de = lambda e: e.get("universe", "films")
+MOI = {k: T for k in "v13 v18 v19 v110 v113 v116 v118 v123 v1231 v124 v125 v126 v127 v128 v129 v200".split()}; de = lambda e: e.get("universe", "films")
 def base(u="films", vide=False, meta=None, **k):
     d = {c: {} if vide else cp(as_d(DJ[c])) for c in ("series", "elements", "editions", "copies", "covers")}; d["meta"] = {"settings": {"id": "settings", "tmdbKey": "k", "lastBackup": T, "lastExport": T, "uni": u, **MOI, **k}, "info": {"id": "info", "transferredAt": T}, **(meta or {})}; d["backups"] = {}; d["backupParts"] = {}; return d
 db = lambda pg, c=None: pg.evaluate("c=>JSON.parse(JSON.stringify(c?window.__FAKEDB[c]:window.__FAKEDB))", c)
