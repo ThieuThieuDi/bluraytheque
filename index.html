@@ -880,7 +880,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .cs{aspect-ratio:var(--r,.77)}.cs .art img{object-position:50% var(--y,50%)}.gshelf>.cs{width:calc(100%*var(--s,1));justify-self:center}.quick .cs{width:calc(70px*var(--s,1))}
 .c3.cs{container-type:inline-size}@container (max-width:72px){.cs>.mk{left:4px;right:3px;bottom:4px}.cs>.mk i{width:19px;height:18px}.cs>.mk i svg{width:12px!important;height:12px!important}.cs>.mk b{height:18px;padding:0 4px;font-size:10px}}
 /* La page Favoris : chaque rangée est posée sur la même ligne */
-.fvg{gap:22px 12px}.fvg .gitem{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;align-content:start}.fvg .gitem>:first-child{align-self:end;justify-self:start;width:calc(100%*var(--s,1));-webkit-box-reflect:initial}.fvg .gitem>span{display:block;padding-top:4px}
+.fvg{gap:22px 12px}.fvg .gitem{display:grid;grid-row:span 2;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;align-content:start}.fvg .gitem>:first-child{align-self:end;justify-self:start;width:calc(100%*var(--s,1));-webkit-box-reflect:initial}.fvg .gitem>span{display:block;min-width:0;padding-top:4px}.fvg small{overflow-wrap:anywhere}
 /* v2.1.1 : partout où il est écrit « Favoris », le même cœur */
 .vtabs svg{width:17px;height:17px;margin-right:5px;vertical-align:-3px}.vtabs .on svg{color:inherit}.top h1 svg{width:25px;height:25px;margin-right:8px;vertical-align:-3px}
 @media (max-width:350px){.vtabs svg{width:15px;height:15px;margin-right:3px}}
