@@ -572,6 +572,7 @@ a.btn{color:inherit;text-decoration:none}
 .scs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.scs label{min-width:0;display:flex;align-items:center;gap:12px;font-size:16px}.scs label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scs .field{width:112px;flex:none;text-align:right;font-weight:600}
 .lentb{position:absolute;left:6px;top:6px;padding:3px 7px;border-radius:7px;background:rgba(9,11,14,.82);color:#fff;font-size:10.5px;font-weight:600;z-index:1;pointer-events:none}.c3:has(.lentb) .art{opacity:.55}
 .lentr{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge)}.lentr span{flex:1;min-width:0;overflow-wrap:anywhere}.lentr small{display:block;color:var(--muted);margin-top:2px}.lentr .pick{min-height:40px;padding:0 16px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);font-weight:600}
+.bgglogo{display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px auto 2px;width:max-content;max-width:100%;opacity:.92}.bgglogo img{display:block;width:126px;height:28px}
 .livebar{display:flex;align-items:center;gap:12px;width:calc(100% - 36px);margin:14px 18px 0;padding:11px 14px;border-radius:18px;text-align:left}.livebar .bth{flex:none}.livebar .t2{flex:1 1 0;min-width:0}.livebar .t2 b{display:block;font-size:15.5px}.livebar small{display:block;margin-top:2px;color:var(--soft);font-size:13px}.livebar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold)}.livebar>svg{flex:none;width:18px;height:18px;opacity:.6}
 .scs input::-webkit-inner-spin-button{-webkit-appearance:none}.scs input{-moz-appearance:textfield}.one1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.one1::-webkit-scrollbar{display:none}.one1 .chip{flex:none}#bnRes .k4{min-height:40px}
 .playrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;margin-top:18px}.playrow .btn{margin:0}.playrow .ic{width:54px;height:auto;min-height:50px;border-radius:16px;background:var(--glass2);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center}.playrow .ic svg{width:20px;height:20px}
@@ -937,7 +938,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "2.2";
+const VERSION = "2.3";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -1680,12 +1681,13 @@ async function basePost(path, body){
 }
 /* Agent de recherche (v1.6) : pour un code inconnu de la Base, le relais cherche les annonces eBay qui portent ce code
    et en déduit le titre à chercher, le format et le boîtier. Sans compte (mode démo) : limité à 20 recherches par jour. */
-async function baseLookup(ean, game){
+async function baseLookup(ean, kind){   // kind : true = jeu vidéo, « board » = jeu de société (relais 1.11 ; un relais plus ancien l'ignore)
   const t = api && api.idToken ? await api.idToken().catch(() => null) : null;
-  const r = await fetch(RELAIS + "/lookup?ean=" + encodeURIComponent(ean) + (game ? "&t=game" : ""), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
+  const r = await fetch(RELAIS + "/lookup?ean=" + encodeURIComponent(ean) + (kind === true ? "&t=game" : kind ? "&t=" + kind : ""), { cache: "no-store", headers: t ? { Authorization: "Bearer " + t } : {} });
   if (!r.ok) return null;
   return r.json();
 }
+const lkKind = () => uni() === "boards" ? "board" : false;
 const tidyName = v => { v = String(v || "").trim(); return v && v === v.toUpperCase() ? v.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : v; };
 const BASE_LABEL = { verifiee: "Fiche vérifiée par la communauté", a_verifier: "Fiche à vérifier (proposée par un collectionneur)" };
 
@@ -1698,7 +1700,7 @@ async function scanModule(){ return cam.mod || (cam.mod = await import("./scan-1
 async function startCamera(){
   const v = $("#scanVideo"), msg = $("#scanMsg"); if (!v) return;
   clearTimeout(cam.off);
-  const live = cam.stream && cam.stream.getTracks().some(t => t.readyState === "live");
+  const live = cam.stream && cam.stream.getTracks().some(t => t.readyState === "live"); warmUpc();
   if (!live) try {
     cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
   } catch(e){ if (msg && !msg.classList.contains("chainm")) msg.textContent = "Caméra indisponible : photo ou code en dessous."; return; }
@@ -1821,7 +1823,7 @@ async function onEan(ean){
   if (mode.for === "add" && !offline) {
     // v1.24 : un disque ? On demande à MusicBrainz en même temps qu'à l'agent ; dans Musique on patiente, ailleurs seulement si rien ne dit que c'est un film ou un jeu
     const here = uni() === "music", M = mNone.has(ean) ? Promise.resolve(null) : mByCode(ean, { tries: here ? 14 : 6, alive: () => ui.scan && ui.scan.ean === ean }).catch(e => ({ err: e.message, groups: [] }));
-    const lk = await baseLookup(ean).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; ui.scan.lk = lk; if (lgLook(lk)) return lgScan(ean, lk); if (fgLook(lk)) return fgScan(ean, lk); if (uni() === "lego" && !(lk && lk.found)) return lgAsk({ ean }); if (uni() === "figs" && !(lk && lk.found)) return fgForm({ ean, unknown: 1, off: !lk }); if (obLook(lk) || uni() === "objects" && !(lk && lk.found && (lk.format || lk.platform || lk.kind)) && !(lk && boardLike(ean, lk)) && !(lk && tcgLike(lk))) { if (!lk || !lk.found) return obForm({ ean, unknown: 1, off: !lk }); return obScan(ean, lk); } const other = !here && lk && lk.found && (lk.format || lk.platform || lk.kind === "film" || lk.kind === "game");
+    const lk = await baseLookup(ean, lkKind()).catch(() => null); if (!ui.scan || ui.scan.ean !== ean) return; ui.scan.lk = lk; if (lgLook(lk)) return lgScan(ean, lk); if (fgLook(lk)) return fgScan(ean, lk); if (uni() === "lego" && !(lk && lk.found)) return lgAsk({ ean }); if (uni() === "figs" && !(lk && lk.found)) return fgForm({ ean, unknown: 1, off: !lk }); if (obLook(lk) || uni() === "objects" && !(lk && lk.found && (lk.format || lk.platform || lk.kind)) && !(lk && boardLike(ean, lk)) && !(lk && tcgLike(lk))) { if (!lk || !lk.found) return obForm({ ean, unknown: 1, off: !lk }); return obScan(ean, lk); } const other = !here && lk && lk.found && (lk.format || lk.platform || lk.kind === "film" || lk.kind === "game");
     if (!other) { const m = here ? await M : await Promise.race([M, nap(mLook(lk) ? 12000 : 3500).then(() => null)]); if (!ui.scan || ui.scan.ean !== ean) return; if (m && m.groups.length && !(!here && jc.ean.has(ean))) return mScan(ean, m); if (m && !m.err) mNone.add(ean); if (!lk || !(lk.format || lk.platform || lk.kind)) if (here || mLook(lk)) return mNew({ ean, q: mClean(lk && lk.query), err: m && m.err || "" }); } await boardCat().catch(() => {}); if (!ui.scan || ui.scan.ean !== ean) return; if (boardLike(ean, lk)) return boardScan(ean, lk); if (tcgLike(lk)) return zCodeSheet(ean, lk);
     if (["boards", "figs", "objects"].includes(uni()) && lk && lk.found && (lk.kind || lk.format || lk.platform)) ui.scan.uni = lk.kind === "game" || !lk.kind && lk.platform && !lk.format ? "games" : "films"; }
   ui.scan.auto = offline ? "" : "wait";
@@ -1927,7 +1929,7 @@ async function scanSearch(q){
    On ne touche jamais à ce que l'utilisateur a déjà choisi. Le film n'est choisi d'office que s'il n'y a aucun doute. */
 async function autoFill(ean){
   const s = ui.scan;
-  const res = "lk" in s ? s.lk : await baseLookup(ean).catch(() => null);
+  const res = "lk" in s ? s.lk : await baseLookup(ean, lkKind()).catch(() => null);
   if (ui.scan !== s || s.ean !== ean) return;
   const redraw = () => { if (ui.scan === s && ui.sheet && ui.sheet.type === "contribute") contributeSheet(); };
   // Film ou jeu ? Le code décide, sauf si j'ai déjà choisi moi-même
@@ -2520,7 +2522,7 @@ function settingsView(){
     </div>
     <div class="lbl">Annonces dans l'appli</div><div class="lgroup glass" style="margin-top:0">${[["tro", "Trophées gagnés"], ["goal", "Objectifs atteints"], ["export", "Rappel de copie, une fois par mois"]].map(([k, l]) => `<button class="lrow sw-row" data-act="muteTog" data-v="${k}" role="switch" aria-checked="${!muted(k)}"><span>${l}</span><span class="sw ${muted(k) ? "" : "on"}"></span></button>`).join("")}</div>
     <div class="lgroup glass">${row("hubGo", "Ce que je partage", shares().length ? plural(shares().length, "lien ouvert", "liens ouverts") : "rien").replace('data-act="hubGo"', 'data-act="hubGo" data-v="share"')}</div>
-    <p class="version">Précieux v${VERSION} · Données et affiches de films : <a href="https://www.themoviedb.org" target="_blank" rel="noopener" style="color:inherit">TMDB</a> (ce produit utilise l'API TMDB sans être approuvé ni certifié par TMDB) · Données jeux vidéo : <a href="https://www.igdb.com" target="_blank" rel="noopener" style="color:inherit">IGDB.com</a> · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">Powered by BGG</a>, ` : ""}Wikidata, Wikipédia (CC BY-SA) · Données musique : <a href="https://musicbrainz.org" target="_blank" rel="noopener" style="color:inherit">MusicBrainz</a> · Pochettes : <a href="https://coverartarchive.org" target="_blank" rel="noopener" style="color:inherit">Cover Art Archive</a> · Données et images des sets LEGO® : <a href="https://rebrickable.com" target="_blank" rel="noopener" style="color:inherit">Rebrickable</a> · Figurines : listes de <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/figurines" target="_blank" rel="noopener" style="color:inherit">Wikipédia (CC BY-SA 4.0)</a>, personnages de Wikidata · Objets de collection : <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/objets" target="_blank" rel="noopener" style="color:inherit">listes de Wikipédia (CC BY-SA 4.0)</a> · Données livres : BnF (Licence ouverte) · Données cartes : TCGdex (CC BY-SA 4.0), Scryfall, YGOPRODeck, TCGCSV, projets libres ; les images de cartes appartiennent à leurs éditeurs · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a><br><br>LEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve cette application. Les noms de figurines, d'objets, de gammes et de personnages appartiennent à leurs propriétaires.</p>
+    <p class="version">Précieux v${VERSION} · Données et affiches de films : <a href="https://www.themoviedb.org" target="_blank" rel="noopener" style="color:inherit">TMDB</a> (ce produit utilise l'API TMDB sans être approuvé ni certifié par TMDB) · Données jeux vidéo : <a href="https://www.igdb.com" target="_blank" rel="noopener" style="color:inherit">IGDB.com</a> · Données jeux de société : ${caps.bgg ? `<a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">BoardGameGeek</a> et <a href="https://gameupc.com" target="_blank" rel="noopener" style="color:inherit">GameUPC</a>, ` : ""}Wikidata, Wikipédia (CC BY-SA) · Données musique : <a href="https://musicbrainz.org" target="_blank" rel="noopener" style="color:inherit">MusicBrainz</a> · Pochettes : <a href="https://coverartarchive.org" target="_blank" rel="noopener" style="color:inherit">Cover Art Archive</a> · Données et images des sets LEGO® : <a href="https://rebrickable.com" target="_blank" rel="noopener" style="color:inherit">Rebrickable</a> · Figurines : listes de <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/figurines" target="_blank" rel="noopener" style="color:inherit">Wikipédia (CC BY-SA 4.0)</a>, personnages de Wikidata · Objets de collection : <a href="https://github.com/ThieuThieuDi/bluraytheque/tree/objets" target="_blank" rel="noopener" style="color:inherit">listes de Wikipédia (CC BY-SA 4.0)</a> · Données livres : BnF (Licence ouverte) · Données cartes : TCGdex (CC BY-SA 4.0), Scryfall, YGOPRODeck, TCGCSV, projets libres ; les images de cartes appartiennent à leurs éditeurs · Couvertures : BnF, <a href="https://openlibrary.org" target="_blank" rel="noopener" style="color:inherit">Open Library</a><br><br>LEGO® est une marque du groupe LEGO, qui ne parraine, n'autorise ni n'approuve cette application. Les noms de figurines, d'objets, de gammes et de personnages appartiennent à leurs propriétaires.</p>${caps.bgg ? bggLogo() : ""}
   </div>`;
 }
 
@@ -3007,7 +3009,7 @@ function resultsHtml(){
   };
   const free = sgNo(), who = ui.addBy === "who";
   const H = { films: sec("films", "Films et séries", ui.rf || [], filmRow, ui.busyF, noKey ? DEMO ? "Dans la démo, les films ne se cherchent pas en ligne." : "Ajoute ta clé TMDB dans Moi → Réglages." : ui.ferr), games: sec("games", "Jeux vidéo", ui.rg || [], gameRow, ui.busyG, ui.gerr ? GERR[ui.gerr] || GERR.net : ""),
-    boards: free ? sec("boards", "Jeux de société", ui.rj || [], boardRow, ui.busyJ, ui.jerr ? JERR : "") : "", music: free ? sec("music", "Musique", ui.rm || [], musicRow, ui.busyM, ui.merr ? MERR[ui.merr] || MERR.net : "") : "",
+    boards: free ? sec("boards", "Jeux de société", ui.rj || [], boardRow, ui.busyJ, ui.jerr ? JERR : "") + ((ui.rj || []).some(r => r.src === "bgg") ? bggLogo() : "") : "", music: free ? sec("music", "Musique", ui.rm || [], musicRow, ui.busyM, ui.merr ? MERR[ui.merr] || MERR.net : "") : "",
     lego: free && !who ? sec("lego", "Sets LEGO®", ui.rl || [], legoRow, ui.busyL, ui.lerr ? "Pas de connexion au catalogue des sets : réessaie." : "") : "", figs: free && !who ? sec("figs", "Figurines", ui.ri || [], figRow, ui.busyI, ui.ierr ? "Pas de connexion au catalogue : ajoute-la à la main." : "") : "",
     objects: free && !who ? sec("objects", "Objets de collection", ui.ro || [], objRow, ui.busyO, "") : "", books: sec("books", "Mangas, BD et livres", ui.rb || [], bookRow, ui.busyB, ui.berr ? "Pas de connexion à la BnF : réessaie." : ""),
     cards: free && !who ? sec("cards", "Cartes à collectionner", ui.rc || [], cardRow, ui.busyC, ui.cerr ? "Pas de connexion au catalogue : réessaie." : "") + (only === "cards" && !ui.busyC ? `<button class="btn" data-act="cards">Parcourir par jeu</button>` : "") : "" };
@@ -5058,8 +5060,9 @@ function boxDrawn(el, t){
   const fs = Math.max(6.5, Math.min(17, 128 / long, 66 / Math.sqrt(t.length || 1))).toFixed(1), n = nbShort(el.mn, el.mx);
   return `<div class="ph bdph" style="--a:${a};--b:${b};--fs:${fs}cqw"><b>${esc(t)}</b><span>${el.ext ? "Extension" : [n && `${n} j.`, el.t2 || el.t1 ? dur(el.t2 || el.t1) : ""].filter(Boolean).join(" · ")}</span></div>`;
 }
-const boardArt = (src, el, t) => src ? `<img loading="lazy" decoding="async" src="${esc(src)}" alt="" data-f="${esc(boxDrawn(el, t))}" onerror="this.outerHTML=this.dataset.f">` : boxDrawn(el, t);
-const bImg = (el, size) => (size === "w185" || size === "w92" ? el.bth || el.bimg : el.bimg || el.bth) || null;
+const bgVia = u => caps.vote && caps.bgg && u && u.startsWith("https://cf.geekdo-images.com/") ? RELAIS + "/bimg/" + u.slice(29) : u;
+const boardArt = (src, el, t) => src ? `<img loading="lazy" decoding="async" src="${esc(bgVia(src))}" alt="" data-f="${esc(boxDrawn(el, t))}" onerror="this.outerHTML=this.dataset.f">` : boxDrawn(el, t);
+const bImg = (el, size) => bgVia((size === "w185" || size === "w92" ? el.bth || el.bimg : el.bimg || el.bth) || null);
 /* L'image d'un titre, dans n'importe quelle collection */
 const artOf = (el, src, t) => isBook(el) ? bookArt(src, el, t) : isBoard(el) ? boardArt(src, el, t) : isMusic(el) ? albumArt(src, el, t) : isLego(el) ? legoArt(src, el) : isFig(el) ? figArt(src, el) : isObj(el) ? objArt(src, el) : imgTag(src, t || el.title);
 
@@ -5143,6 +5146,7 @@ function elFromBoard(r, extra = {}){
 /* Le même jeu déjà chez moi, avec ou sans numéro */
 const sameBoard = (title, ext, id) => findBoard(id) || boardEls().find(e => (!id || !e.bggId) && !!e.ext === !!ext && bKeyOf(e.title) === bKeyOf(title)) || null;
 const boardCopy = el => directOf(el.id)[0] || null;
+const bggLogo = id => `<a class="bgglogo" href="https://boardgamegeek.com/${Number(id) > 0 ? "boardgame/" + Number(id) : ""}" target="_blank" rel="noopener noreferrer"><img src="./bgg.svg" alt="Powered by BGG" width="126" height="28"></a>`;
 const boardLine = r => [r.ext ? "Extension" : "", nbText(r.mn, r.mx), tText(r.t1, r.t2), r.year].filter(Boolean).join(" · ");
 function boardRow(r, i){
   const el = sameBoard(r.title, r.ext, r.id), on = !!el && owned(el);
@@ -5176,7 +5180,7 @@ function boardNewSheet(){
     ${pick ? `<input class="field" id="bnQ" type="search" placeholder="${b.ext ? "Nom de l'extension" : "Nom du jeu"}" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(b.q)}"><div class="results" id="bnRes"></div>`
       : `<div class="bnhead"><div class="c3 bg real"><div class="art">${boardArt(r && (r.img || r.th) || null, { ...b, title: b.title || "?" }, b.title || "?")}</div><div class="spine"></div><div class="gloss"></div></div><div><label><span class="flabel">Nom écrit sur la boîte</span><input class="field" id="bnT" value="${esc(b.title)}" autocomplete="off"></label><button class="linkish" data-act="bnChange">Ce n'est pas lui</button></div></div>${el && owned(el) ? `<span class="mine warn">Tu l'as déjà</span>` : ""}`}
     ${pick && !b.ext || b.fix ? "" : baseSelect(b)}
-    ${pick ? "" : infoChips(b)}
+    ${pick ? "" : infoChips(b)}${!pick && r && r.src === "bgg" ? bggLogo(r.id) : ""}
     ${pick ? "" : `<div class="acts2"><button class="btn gold" data-act="bnAdd">Ajouter</button><button class="ic" data-act="bnWish" aria-label="Je le veux">${ICON.wish}</button></div>`}
     ${b.back ? `<button class="btn" data-act="openEl" data-id="${esc(b.back)}">← Retour</button>` : b.ean ? "" : `<button class="btn" data-act="manualAdd">← Retour</button>`}`);
   if (pick) boardNewResults();
@@ -5184,7 +5188,7 @@ function boardNewSheet(){
 function boardNewResults(){
   const box = $("#bnRes"), b = ui.bn; if (!box || !b) return; const q = b.q.trim();
   box.innerHTML = b.results.slice(0, 8).map((r, i) => `<div class="res"><div class="bth">${boardArt(r.th || null, r)}</div><div class="t"><b>${esc(r.title)}</b><span>${esc(boardLine(r))}</span></div><div class="acts"><button class="k4" data-act="bnPick" data-v="${i}">Choisir</button></div></div>`).join("")
-    + (q ? (b.busy ? `<div class="sub" style="margin-top:10px">Recherche…</div>` : (b.results.length ? "" : `<div class="sub" style="margin-top:10px">${b.err ? JERR : "Rien trouvé."}</div>`) + (b.fix ? "" : `<button class="btn" data-act="bnFree">Ajouter « ${esc(q)} »</button>`)) : "");
+    + (q ? (b.busy ? `<div class="sub" style="margin-top:10px">Recherche…</div>` : (b.results.length ? "" : `<div class="sub" style="margin-top:10px">${b.err ? JERR : "Rien trouvé."}</div>`) + (b.fix ? "" : `<button class="btn" data-act="bnFree">Ajouter « ${esc(q)} »</button>`)) : "") + (b.results.some(r => r.src === "bgg") ? bggLogo() : "");
 }
 async function boardNewSearch(q){
   const b = ui.bn; if (!b) return; b.q = q; b.err = false; if (!q.trim()) { b.results = []; return boardNewResults(); } b.busy = true; boardNewResults(); let l = []; try { l = await boardSearch(q); } catch(e){ if (b.q === q) b.err = true; }
@@ -5207,6 +5211,7 @@ function boardRelink(id, r){
   }
   // L'image automatique de l'ancien jeu s'en va ; la mienne reste
   directOf(id).forEach(c => { const st = c.coverRef && S.covers[c.coverRef]; if (!st || st.src !== "tmdb") return; const i = ops.findIndex(x => x.col === "copies" && x.id === c.id), d = { ...(i < 0 ? c : ops[i].data), coverRef: null }; i < 0 ? ops.push({ type: "set", col: "copies", id: c.id, data: d }) : ops[i].data = d; ops.push({ type: "del", col: "covers", id: c.coverRef }); });
+  directOf(id).forEach(c => upcVote(edOf(c).barcode, r.id, el.bggId));
   bAsked.delete(id); follow.was = el; write(ops); if (o) follow(id, o.id); follow.was = null; later("enrichB", enrichBoards, 800); if (!DEMO) setTimeout(keepCovers, 2500); return o ? o.id : id;
 }
 async function boardSave(b, wish){
@@ -5218,9 +5223,14 @@ async function boardSave(b, wish){
   if (wish) { put("elements", { ...S.elements[x.id], wish: true }); later("enrichB", enrichBoards, 800); return null; }
   const f = { title, format: b.ext ? "jdx" : "jds", box: "standard", publisher: b.pub || "", year: r.year || null }, cid = await addOwned(x.id, f, b.ean || "", null);
   if (b.ean && r.id && caps.board) shareBody(b.ean, f, { id: Number(r.id), kind: "board" }).then(y => basePost("/edition", y)).then(e => { const c = S.copies[cid], ed = c && S.editions[c.editionId]; if (e && ed) put("editions", { ...ed, base: e.status }); }).catch(() => {});
+  if (b.ean && !b.sure) upcVote(b.ean, r.id);
   later("enrichB", enrichBoards, 800); return cid;
 }
 
+/* GameUPC (codes-barres des jeux de société), par le relais 1.11. Il dort quand personne ne s'en sert : on le réveille quand la caméra s'ouvre. */
+function warmUpc(){ if (!caps.vote || uni() !== "boards" || !navigator.onLine || Date.now() - (warmUpc.at || 0) < 24e4) return; warmUpc.at = Date.now(); fetch(RELAIS + "/warm", { cache: "no-store" }).catch(() => {}); }
+/* J'ai choisi moi-même quel jeu porte ce code : on le rend à la communauté. old : le jeu choisi avant, par erreur. Rien de personnel ne part. */
+function upcVote(ean, id, old){ if (!DEMO && caps.vote && ean && Number(id) > 0 && navigator.onLine) basePost("/upc", { ean, id: Number(id), ...(Number(old) > 0 && Number(old) !== Number(id) ? { old: Number(old) } : {}) }).catch(() => {}); }
 /* ---------- Scanner une boîte ---------- */
 const BOARD_RX = /jeux? de (societe|plateau|cartes|des|strategie|ambiance)|jeu (societe|plateau|famille)|board ?game|brettspiel|gesellschaftsspiel|kartenspiel|\b(asmodee|iello|ravensburger|cocktail games|gigamic|days of wonder|libellud|repos production|matagot|djeco|haba|blue orange|space cowboys|lucky duck|bombyx|ludonaute|funforge|kosmos|goliath|megableu|dujardin|cranio|schmidt|amigo|piatnik|smart ?games|winning moves|topi games|hasbro gaming|mattel games|spin master games|zygomatic|zman|z-man|fantasy flight|catch up games|studio h|grrre|ankama|jumbo|tactic|buzzy|scorpion masque|le droit de perdre)\b/;
 const BNOISE = new Set(("jeu jeux de des du societe plateau cartes strategie ambiance famille familial enfant enfants board boardgame game games brettspiel gesellschaftsspiel kartenspiel spiel edition editions version vf fr francais francaise francaises neuf neuve new sous blister scelle complet complete tbe etat tres bon boite occasion rare vintage ancien asmodee iello ravensburger cocktail gigamic libellud repos production matagot djeco haba kosmos goliath megableu dujardin schmidt amigo hasbro gaming mattel zygomatic " +
@@ -5240,7 +5250,13 @@ function boardLike(ean, lk){
 /* La fiche qui va avec un code : certaine (sure), ou des propositions */
 async function boardByCode(ean, lk){
   await boardCat().catch(() => {}); const known = jc.ean.get(ean); if (known) return { r: bare_(known), sure: true };
-  const B = lk && lk.board; if (B && B.id) { const r = await boardById(B.id, B.name); if (r) return { r, sure: !!B.sure }; }
+  // Code lu depuis une autre collection : la question n'a pas encore été posée à GameUPC
+  let B = lk && lk.board; if (!B && caps.vote && uni() !== "boards" && navigator.onLine) { const l2 = await baseLookup(ean, "board").catch(() => null); if (l2 && l2.board) { B = l2.board; lk = { ...(lk || {}), query: (lk && lk.query) || l2.query }; } }
+  if (B && !B.sure && (B.list || []).length > 1) {   // des propositions, les plus probables d'abord
+    const got = caps.bgg ? await bggGet("id=" + B.list.map(x => x.id).join(",")).catch(() => []) : [], l = B.list.map(x => { const g = got.find(y => Number(y.id) === x.id), w = jc.by.get(x.id); return g ? { ...g, title: w ? w.title : g.title } : w ? bare_(w) : { id: x.id, title: x.name, names: [], mn: 0, mx: 0, t1: 0, t2: 0, age: 0, year: null, who: [], cats: [], ext: false, base: [] }; });
+    return { r: l.find(x => Number(x.id) === B.id) || null, l, q: boardName(lk && lk.query), ask: true };
+  }
+  if (B && B.id) { const r = await boardById(B.id, B.name); if (r) return { r, sure: !!B.sure }; }
   const name = boardName(lk && lk.query), W = name.split(/\s+/).filter(Boolean); let l = [], q = name;
   for (let k = 0; k < 3 && W.length > k && !l.length; k++) { q = W.slice(0, W.length - k).join(" "); l = await boardSearch(q).catch(() => []); }
   const k = bKeyOf(q), same = l.filter(r => [r.title, r.name, ...(r.names || [])].some(t => t && bKeyOf(t) === k)); return { r: same.length === 1 || same.length > 1 && (same[0].pop || 0) > (same[1].pop || 0) * 2 ? same[0] : null, l, q: name };
@@ -5252,13 +5268,13 @@ async function boardById(id, name){
 async function boardScan(ean, lk, from){
   const s = ui.scan, force = s && s.ok; startBoard({ ean, state: "wait", pub: lk && lk.publisher ? tidyName(lk.publisher).slice(0, 60) : "" }); const b = ui.bn;
   const f = from ? { r: from, sure: true } : await boardByCode(ean, lk); if (ui.bn !== b || !ui.sheet || ui.sheet.type !== "bnew") return;
-  b.state = ""; if (b.free || b.r) return;
+  b.state = ""; if (b.free || b.r) return; b.sure = !!f.sure; if (f.ask) b.alt = f.l;
   if (f.r) {
     const el = sameBoard(f.r.title, f.r.ext, f.r.id), c = el && boardCopy(el); if (c && !force) return haveSheet(c, ean);
     if (f.sure && (local.get("chain") ?? true) && f.r.mn) { startBoardQuiet(b, f.r); const cid = await boardSave(b).catch(() => null); ui.bn = null; if (cid) return afterAdd(cid); }
     startBoardQuiet(b, f.r); return boardNewSheet();
   }
-  const typed = b.q.trim(); if (!typed) { b.q = f.q || ""; b.results = f.l || []; if (b.q && !b.results.length) { b.free = b.named = true; b.title = tidyName(b.q).replace(/^\p{Ll}/u, c => c.toUpperCase()); } } boardNewSheet(); if (typed) boardNewSearch(b.q);
+  const typed = b.q.trim(); if (!typed) { b.q = f.ask ? "" : f.q || ""; b.results = f.l || []; if (b.q && !b.results.length) { b.free = b.named = true; b.title = tidyName(b.q).replace(/^\p{Ll}/u, c => c.toUpperCase()); } } boardNewSheet(); if (typed) boardNewSearch(b.q);
 }
 const startBoardQuiet = (b, r) => { Object.assign(b, { r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, ext: !!r.ext, est: r.est || [] }); const p = (r.base || []).map(findBoard).find(Boolean); if (r.ext && p) b.parent = p.id; };
 
@@ -5300,6 +5316,7 @@ function boardSheet(c, el, opt){
     ${c ? "" : `<button class="btn gold" data-act="haveFmt" data-v="${el.ext ? "jdx" : "jds"}">Je l'ai</button>`}
     ${playsBlock(el)}
     ${extBlock(el)}
+    ${caps.bgg && el.binfo ? bggLogo(el.bggId) : ""}
     ${others.length ? `<div class="lbl">Autres exemplaires</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(objLine(o) || "Autre édition")}</span><span class="val">${ICON.chev}</span></button>`).join("")}</div>` : ""}
     ${c && more ? EDZ + boardDetails(c, el) : ""}
     ${c ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}
@@ -5479,9 +5496,9 @@ const boardActions = {
     if (c) return copySheet(c.id, { back: "manual" }); if (!r.mn) return startBoard({ r });   // nombre de joueurs inconnu : deux touchers de plus
     const n = { ean: "", pub: "", parent: "" }; startBoardQuiet(n, r); const cid = await boardSave(n); logAdd(cid); setUni("boards", true); toast(`« ${r.title} » ajouté ✓`); renderResults(); render(); },
   bManual: () => startBoard({ free: true, title: ui.query.trim() }),
-  bnPick: v => { const b = ui.bn, r = b && b.results[v]; if (r && b.fix) { const o = sameBoard(r.title, !!r.ext, r.id); if (o && o.id !== b.fix && !confirm(`« ${o.title} » est déjà dans ta collection. Réunir les deux fiches ?\n\nParties et exemplaires sont tous gardés.`)) return; const id = boardRelink(b.fix, r); ui.bn = null; toast(o && o.id !== b.fix ? "Fiches réunies ✓" : `C'est « ${r.title} » ✓`); render(); return elSheet(id); } if (r) startBoard({ ...b, r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, est: r.est || [], ext: b.ext || !!r.ext }); },
+  bnPick: v => { const b = ui.bn, r = b && b.results[v]; if (r && b.fix) { const o = sameBoard(r.title, !!r.ext, r.id); if (o && o.id !== b.fix && !confirm(`« ${o.title} » est déjà dans ta collection. Réunir les deux fiches ?\n\nParties et exemplaires sont tous gardés.`)) return; const id = boardRelink(b.fix, r); ui.bn = null; toast(o && o.id !== b.fix ? "Fiches réunies ✓" : `C'est « ${r.title} » ✓`); render(); return elSheet(id); } if (r) startBoard({ ...b, sure: false, r, title: r.title, mn: r.mn, mx: r.mx, t1: r.t1, t2: r.t2, age: r.age, est: r.est || [], ext: b.ext || !!r.ext }); },
   bnFree: () => { const b = ui.bn; b.free = true; b.title = b.q.trim(); boardNewSheet(); },
-  bnChange: () => { const b = ui.bn; b.q = b.title; b.r = null; b.free = false; b.results = []; Object.assign(b, { mn: 0, mx: 0, t1: 0, t2: 0, age: 0 }); boardNewSheet(); boardNewSearch(b.q); setTimeout(() => $("#bnQ")?.focus(), 200); },
+  bnChange: () => { const b = ui.bn, alt = (b.alt || []).filter(x => !b.r || x.id !== b.r.id); b.q = alt.length ? "" : b.title; b.r = null; b.free = b.sure = false; b.results = alt; Object.assign(b, { mn: 0, mx: 0, t1: 0, t2: 0, age: 0 }); boardNewSheet(); if (alt.length) return; boardNewSearch(b.q); setTimeout(() => $("#bnQ")?.focus(), 200); },
   bnAdd: async () => { const b = ui.bn; if (!b || b.busyAdd) return; if (!String(b.title || "").trim()) return toast("Écris le nom du jeu"); b.busyAdd = true;
     try { const cid = await boardSave(b), t = titleOf(S.copies[cid]); ui.bn = null; if (b.back) { toast(`« ${t} » ajouté ✓`); render(); return elSheet(b.back); } if (b.ean) { ui.scan = { ...(ui.scan || { mode: { for: "add" } }), ean: b.ean }; return afterAdd(cid); } ui.scan = null; afterAdd(cid); }
     catch(e){ console.error(e); b.busyAdd = false; toast("Ajout impossible : réessaie"); } },

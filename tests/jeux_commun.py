@@ -1,11 +1,13 @@
 """Outils des tests de jeux de société : vrai catalogue (extrait), relais simulé avec ou sans clé BoardGameGeek."""
 from commun import *
 import time
-JCAT = open(ROOT + "/tests/jeux.json", encoding="utf8").read(); CAPS = {}; BGG = {}; JLOG = []; POSTS = []
+JCAT = open(ROOT + "/tests/jeux.json", encoding="utf8").read(); CAPS = {}; BGG = {}; JLOG = []; POSTS = []; VOTES = []
 def jrelais(route):
     u = urllib.parse.urlparse(route.request.url); q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}; send = lambda o, st=200: route.fulfill(status=st, content_type="application/json", body=json.dumps(o), headers=CORS); JLOG.append(u.path + "?" + u.query)
     if u.path == "/caps": return send(CAPS) if CAPS else send({"error": "Adresse inconnue"}, 404)
-    if u.path == "/lookup": return send(LOOK.get(q["ean"], {"found": False, "ean": q["ean"]}))
+    if u.path == "/lookup": return send((LOOK.get(q["ean"] + "|board") if q.get("t") == "board" else None) or LOOK.get(q["ean"], {"found": False, "ean": q["ean"]}))
+    if u.path == "/warm": return send({"ok": True})
+    if u.path == "/upc" and route.request.method == "POST": VOTES.append(json.loads(route.request.post_data)); return send({"ok": True})
     if u.path == "/edition" and route.request.method == "POST": POSTS.append(json.loads(route.request.post_data)); return send({"edition": {"status": "a_verifier"}})
     if u.path == "/bgg":
         if "id" in q: return send({"games": [BGG[int(i)] for i in q["id"].split(",") if int(i) in BGG]})

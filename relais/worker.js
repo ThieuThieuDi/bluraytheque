@@ -365,7 +365,7 @@ async function games(db, env, uid, u) {
   } catch (e) { return json({ error: "Base de jeux indisponible", why: String(e && e.message) }, 502); }
 }
 
-/* ---------- Jeux de société (v1.10) : BoardGameGeek (clé BGG_TOKEN) et GameUPC (clé GAMEUPC_KEY, code-barres → n° BoardGameGeek) ---------- */
+/* ---------- Jeux de société (v1.10, v1.11) : BoardGameGeek (clé BGG_TOKEN) et GameUPC (clé GAMEUPC_KEY, code-barres → n° BoardGameGeek) ---------- */
 const BOARD_RX = /jeux? de (societe|plateau|cartes)|board ?game|brettspiel|gesellschaftsspiel|kartenspiel|(^|[^a-z])(asmodee|iello|ravensburger|gigamic|libellud|matagot|djeco|kosmos|days of wonder|cocktail games|space cowboys)([^a-z]|$)/;
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const unx = t => String(t || "").replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e.toLowerCase()] || m).trim();
@@ -387,7 +387,7 @@ let bggLast = 0;
 /* Une demande à la fois, espacées ; BoardGameGeek répond parfois « patientez » (202, 429, 5xx) */
 async function bggAsk(env, path) {
   for (let k = 0; ; k++) {
-    const gap = bggLast + 600 - Date.now(); bggLast = Math.max(Date.now(), bggLast + 600); if (gap > 0) await new Promise(f => setTimeout(f, gap));
+    const gap = bggLast + 1000 - Date.now(); bggLast = Math.max(Date.now(), bggLast + 1000); if (gap > 0) await new Promise(f => setTimeout(f, gap));
     const r = await fetch("https://boardgamegeek.com/xmlapi2/" + path, { headers: { Authorization: "Bearer " + String(env.BGG_TOKEN).trim(), Accept: "application/xml" } });
     if (r.status === 200) return r.text();
     if (k < 3 && (r.status === 202 || r.status === 429 || r.status >= 500)) { await new Promise(f => setTimeout(f, 1200 * (k + 1))); continue; }
@@ -430,11 +430,32 @@ async function boards(db, env, uid, u) {
     return json({ games: await bggSearch(db, env, q) });
   } catch (e) { return json({ error: "BoardGameGeek indisponible", why: String(e && e.message) }, 502); }
 }
-/* Code-barres → jeu. Certain (sure) seulement si quelqu'un l'a vérifié */
+/* GameUPC est offert par son auteur, qui paie ses propres sources à chaque code jamais vu : on ne lui demande que ce qui ressemble à un jeu de société, 20 codes par minute au plus */
+const UPC = "https://api.gameupc.com/v1", upcOf = ean => ean.replace(/^0(?=\d{12}$)/, ""), upcHead = env => ({ "x-api-key": String(env.GAMEUPC_KEY).trim(), Accept: "application/json" }), upcAt = [];
+/* Code-barres → jeu. Certain (sure) seulement si la communauté l'a vérifié ; sinon des propositions (list), les plus probables d'abord */
 async function gameUpc(env, ean) {
-  const r = await fetch("https://api.gameupc.com/v1/upc/" + ean.replace(/^0(?=\d{12}$)/, ""), { headers: { "x-api-key": String(env.GAMEUPC_KEY).trim(), Accept: "application/json" } });
-  if (!r.ok) return null; const j = await r.json(), L = (j.bgg_info || []).filter(x => x && x.id), a = L[0], sure = j.bgg_info_status === "verified";
-  return a && (sure || (a.confidence || 0) >= 60) ? { id: Number(a.id), name: clean(a.name), sure } : null;
+  const now = Date.now(); while (upcAt.length && now - upcAt[0] > 6e4) upcAt.shift(); if (upcAt.length >= 20) return null; upcAt.push(now);
+  const r = await fetch(UPC + "/upc/" + upcOf(ean), { headers: upcHead(env) });
+  if (!r.ok) return null; const j = await r.json(), sure = j.bgg_info_status === "verified";
+  const L = (j.bgg_info || []).map(x => ({ id: Math.floor(Number(x && x.id)) || 0, name: clean(x && x.name, 160), c: Number(x && x.confidence) || 0 })).filter(x => x.id > 0 && x.name), a = L[0];
+  if (!a) return null; if (sure) return { id: a.id, name: a.name, sure };
+  const list = L.sort((x, y) => y.c - x.c).slice(0, 6), top = list[0]; return top.c < 20 ? null : { ...(top.c >= 50 && top.c >= 2 * ((list[1] || {}).c || 0) ? { id: top.id, name: top.name } : { id: 0, name: "" }), sure, list };
+}
+/* La caméra s'ouvre : GameUPC dort quand personne ne s'en sert, on le réveille (une fois toutes les 4 minutes au plus) */
+let warmAt = 0;
+async function warmUpc(env) {
+  if (!env.GAMEUPC_KEY || Date.now() - warmAt < 24e4) return json({ ok: false }); warmAt = Date.now();
+  const r = await fetch(UPC + "/warmup", { headers: upcHead(env) }).catch(() => null); return json({ ok: !!(r && r.ok) });
+}
+/* J'ai dit moi-même quel jeu porte ce code : on le rend à GameUPC, pour tout le monde. old : le jeu que j'avais choisi avant, par erreur. Un numéro fabriqué à la place du compte : rien de personnel ne part. */
+async function voteUpc(db, env, uid, b) {
+  const ean = validEan(b.ean), id = Math.floor(Number(b.id)); if (!ean) return err("Code-barres invalide", 400); if (!(id > 0 && id < 1e7)) return err("Jeu inconnu", 400);
+  if (!env.GAMEUPC_KEY) return json({ ok: false, off: true });
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("precieux:" + uid))), who = "precieux-" + [...h].slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
+  const send = (method, i) => fetch(UPC + "/upc/" + upcOf(ean) + "/bgg_id/" + i, { method, headers: { ...upcHead(env), "Content-Type": "application/json" }, body: JSON.stringify({ user_id: who }) }).catch(() => null), old = Math.floor(Number(b.old)) || 0;
+  if (old > 0 && old < 1e7 && old !== id) await send("DELETE", old); const r = await send("POST", id);
+  await db.prepare("DELETE FROM lookups WHERE ean IN (?, ?)").bind("b:" + ean, "3:" + ean).run();   // la prochaine lecture du code redemande : le jeu est peut-être vérifié
+  return json({ ok: !!(r && r.ok) });
 }
 
 /* ---------- Clé TMDB commune (v1.10, secret TMDB_KEY) : personne n'a de clé à coller. Seulement les adresses dont l'appli se sert. ---------- */
@@ -452,22 +473,24 @@ async function tmdbProxy(env, uid, path, u) {
   return new Response(r.body, { status: r.status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": r.ok ? "private, max-age=3600" : "no-store" } });
 }
 
-async function lookup(db, env, uid, ean, game) {
-  const key = (game ? "g:" : env.GAMEUPC_KEY ? "3:" : "2:") + ean;
+/* board : le code est lu depuis les jeux de société. Sinon GameUPC n'est interrogé que si les annonces parlent d'un jeu de société. */
+async function lookup(db, env, uid, ean, game, board) {
+  const upc = !game && !!env.GAMEUPC_KEY, key = (game ? "g:" : upc && board ? "b:" : upc ? "3:" : "2:") + ean;
   const row = await db.prepare("SELECT data, at FROM lookups WHERE ean = ?").bind(key).first();
-  if (row) { const d = JSON.parse(row.data); if (Date.now() - row.at < (d.found ? LOOKUP_TTL : LOOKUP_TTL_NONE)) return json({ ...d, ean, cached: true }); }
+  if (row) { const d = JSON.parse(row.data); if (Date.now() - row.at < (d.board && !d.board.sure ? 864e5 : d.found ? LOOKUP_TTL : LOOKUP_TTL_NONE)) return json({ ...d, ean, cached: true }); }
   if (!env.EBAY_ID || !env.EBAY_SECRET) return json({ found: false, ean, off: true });
   // Limites par jour : compte Précieux, visiteur (mode démo, par adresse IP), et total (« * ») pour ménager le quota eBay
   for (const [who, max] of [[uid, uid.startsWith("ip:") ? LOOKUP_PER_DAY_ANON : LOOKUP_PER_DAY], ["*", LOOKUP_PER_DAY_ALL]])
     if (!await quota(db, who, max)) return err("Limite de recherches du jour atteinte", 429);
-  let res, bd = null;
-  if (!game && env.GAMEUPC_KEY) bd = await gameUpc(env, ean).catch(() => null);
+  let res, bd = null, down = "";
+  if (upc && board) bd = await gameUpc(env, ean).catch(() => null);
   if (bd && bd.sure) { const keep = { found: true, query: bd.name, format: "", box: "", publisher: "", year: null, src: "gameupc", kind: "board", board: bd }; await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run(); return json({ ...keep, ean, titles: [] }); }
-  try { res = await ebayLookup(env, ean, game); } catch (e) { return json({ found: false, ean, error: "eBay indisponible", why: String(e && e.message) }, 502); }
+  try { res = await ebayLookup(env, ean, game); } catch (e) { down = String(e && e.message); if (!bd) return json({ found: false, ean, error: "eBay indisponible", why: down }, 502); res = { found: false }; }   // GameUPC a déjà des propositions : on les garde
   const keep = { found: res.found, query: res.query || "", format: res.format || "", box: res.box || "", publisher: res.publisher || "", year: res.year || null, src: "ebay" };
   ["platform", "kind", "game"].forEach(k => { if (res[k]) keep[k] = res[k]; });
-  if (bd && (!keep.kind || keep.kind === "board")) { keep.board = bd; keep.kind = "board"; if (!keep.found) { keep.found = true; keep.query = bd.name; } }
-  await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run();
+  if (upc && !board && keep.kind === "board") bd = await gameUpc(env, ean).catch(() => null);
+  if (bd && (!keep.kind || keep.kind === "board" || bd.sure)) { keep.board = bd; keep.kind = "board"; if (bd.sure) keep.query = bd.name; else if (!keep.found) { keep.found = true; keep.query = bd.name || bd.list[0].name; } }
+  if (!down) await db.prepare("INSERT OR REPLACE INTO lookups (ean, data, at) VALUES (?, ?, ?)").bind(key, JSON.stringify(keep), Date.now()).run();
   return json({ ...keep, ean, n: res.n || 0, mkt: res.mkt || "", titles: res.titles || [] });
 }
 
@@ -484,6 +507,13 @@ export default {
       const row = await db.prepare("SELECT mime, data FROM covers WHERE key = ?").bind(decodeURIComponent(path.slice(7))).first();
       if (!row) return new Response("Introuvable", { status: 404, headers: cors });
       return new Response(Uint8Array.from(atob(row.data), c => c.charCodeAt(0)), { headers: { ...cors, "Content-Type": row.mime, "Cache-Control": "public, max-age=31536000, immutable" } });
+    }
+    // Image d'un jeu de société (v1.11) : BoardGameGeek demande que ses images passent par le serveur de l'appli et soient gardées. Une balise d'image n'envoie pas « Origin », seulement l'adresse de la page.
+    if (req.method === "GET" && path.startsWith("/bimg/")) {
+      if (req.headers.get("Origin") !== APP && !(req.headers.get("Referer") || "").startsWith(APP + "/")) return new Response("Accès réservé à Précieux", { status: 403 });
+      const id = path.slice(6); if (!env.BGG_TOKEN || !/^[\w=\-]+\/[\w=\-/().:,%]+\.(jpe?g|png|webp)$/i.test(id) || id.includes("..")) return err("Image inconnue", 400);
+      const r = await fetch("https://cf.geekdo-images.com/" + id, { cf: { cacheEverything: true, cacheTtl: 2592000 } }); if (!r.ok || !/^image\//.test(r.headers.get("Content-Type") || "")) return err("Image introuvable", 404);
+      return new Response(r.body, { headers: { ...cors, "Content-Type": r.headers.get("Content-Type"), "Cache-Control": "public, max-age=31536000, immutable" } });
     }
     if (req.headers.get("Origin") !== APP) return new Response("Accès réservé à Précieux", { status: 403 });
 
@@ -505,13 +535,7 @@ export default {
       return new Response(r.body, { headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
     }
     // Ce qui est branché : l'appli s'adapte toute seule (v1.10)
-    if (req.method === "GET" && path === "/caps") return json({ v: "1.10", board: true, tmdb: !!env.TMDB_KEY, bgg: !!env.BGG_TOKEN, upc: !!env.GAMEUPC_KEY });
-    // Image d'un jeu de société, seulement pour la recopier dans la collection de l'utilisateur
-    if (req.method === "GET" && path.startsWith("/bimg/")) {
-      const id = path.slice(6); if (!env.BGG_TOKEN || !/^[\w=\-]+\/[\w=\-/().:,%]+\.(jpe?g|png|webp)$/i.test(id) || id.includes("..")) return err("Image inconnue", 400);
-      const r = await fetch("https://cf.geekdo-images.com/" + id); if (!r.ok || !/^image\//.test(r.headers.get("Content-Type") || "")) return err("Image introuvable", 404);
-      return new Response(r.body, { headers: { ...cors, "Content-Type": r.headers.get("Content-Type"), "Cache-Control": "public, max-age=31536000, immutable" } });
-    }
+    if (req.method === "GET" && path === "/caps") return json({ v: "1.11", board: true, tmdb: !!env.TMDB_KEY, bgg: !!env.BGG_TOKEN, upc: !!env.GAMEUPC_KEY, vote: !!env.GAMEUPC_KEY });
     if (req.method === "GET" && (path === "/bgg" || path.startsWith("/tmdb/"))) {
       const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), uid = (auth && await verifyToken(auth, env)) || "ip:" + (req.headers.get("CF-Connecting-IP") || "?");
       return path === "/bgg" ? boards(db, env, uid, u) : tmdbProxy(env, uid, path.slice(5), u);
@@ -526,16 +550,17 @@ export default {
       const uid = (auth && await verifyToken(auth, env)) || "ip:" + (req.headers.get("CF-Connecting-IP") || "?");
       const ean = validEan(u.searchParams.get("ean"));
       if (!ean) return err("Code-barres invalide", 400);
-      return lookup(db, env, uid, ean, u.searchParams.get("t") === "game");
+      return lookup(db, env, uid, ean, u.searchParams.get("t") === "game", u.searchParams.get("t") === "board");
     }
-    if (req.method === "POST" && (path === "/edition" || path === "/confirm")) {
+    if (req.method === "GET" && path === "/warm") return warmUpc(env);
+    if (req.method === "POST" && (path === "/edition" || path === "/confirm" || path === "/upc")) {
       const uid = await verifyToken((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env);
       if (!uid) return err("Compte non reconnu", 401);
       let b; try { b = await req.json(); } catch (e) { return err("Demande illisible", 400); }
       const ok = await allow(db, uid);
       if (ok === "blocked") return err("Contributions désactivées pour ce compte", 403);
       if (ok === "limit") return err("Limite d'envois du jour atteinte", 429);
-      return path === "/edition" ? postEdition(db, uid, b) : confirm(db, uid, b);
+      return path === "/edition" ? postEdition(db, uid, b) : path === "/upc" ? voteUpc(db, env, uid, b || {}) : confirm(db, uid, b);
     }
     return err("Adresse inconnue", 404);
   }

@@ -5,3 +5,5 @@ Précieux utilise ces bibliothèques libres :
 - Firebase JS SDK 10.14.1 (fb-10.14.1-2.js ; fb-10.14.1.js pour les anciennes versions encore ouvertes) — licence Apache 2.0 — https://github.com/firebase/firebase-js-sdk
 
 geist-1.woff2 : police Geist, Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), SIL Open Font License 1.1 (https://openfontlicense.org).
+
+bgg.svg : logo « Powered by BGG », marque de BoardGameGeek, non modifié. Obligatoire à côté de leurs données (https://boardgamegeek.com/using_the_xml_api). Il n'est pas sous licence libre.

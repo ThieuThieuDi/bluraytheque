@@ -30,3 +30,7 @@ def envie(o, u, **k):
 def fiche(pg, key):   # ouvre la fiche d'une chose, comme un toucher sur son image
     if key.startswith("k:"): s, i = key[2:].split("|"); do(pg, "cardOpen", i, s)
     else: do(pg, "openEl", "", key)
+# v2.3 : ce que les jeux de société branchés ont le droit de changer (vérifié en détail par test_230) ; tout le reste des anciennes garanties tient toujours
+F23 = {"bgg.svg", "LICENCES-tiers.txt", "relais/worker.js", "relais/worker.min.js"}
+L23 = lambda l: bool(re.search(r"warmUpc|const bgVia = |/lookup\?ean=|function upcVote", l))
+SW23 = lambda w: w.replace(', "./bgg.svg"', "").replace('/^\\/(cover|bimg)\\//.test(url.pathname)', 'url.pathname.startsWith("/cover/")')
