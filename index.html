@@ -1008,10 +1008,10 @@ const hasBand = (fm, real) => !real && !!(FMT[fm] && FMT[fm].band) && fm !== "au
    Console dont je ne connais pas la boîte : la forme d'un DVD, qui montre l'image presque entière. */
 const CASEMM = { hd: [135, 171.5], dvd: [135, 190], sw: [104, 169.5], psp: [99, 168], vita: [105, 135], md: [129, 181], ds: [135, 122], gb: [128, 128], cd: [142, 125], sn: [182, 129] };
 const CASEOF = { bd: "hd", "4k": "hd", ps3: "hd", ps4: "hd", ps5: "hd", xone: "hd", xsx: "hd", switch: "sw", switch2: "sw", psp: "psp", vita: "vita", nes: "md", md: "md", ds: "ds", "3ds": "ds", gb: "gb", gbc: "gb", gba: "gb", ps1: "cd", snes: "sn", n64: "sn" };
-/* r : forme affichée ; s : largeur, un Blu-ray valant 1 ; h : hauteur en mm ; y : la partie de l'image à garder (le titre d'une affiche est presque toujours en bas) */
+/* r : forme affichée ; s : largeur, un Blu-ray valant 1 ; h : hauteur en mm ; y : la partie de l'image à garder (66 : le titre d'une affiche est presque toujours en bas ; 64 : aussi bien le haut de God of War que le bas de Red Dead) */
 function caseShape(fm, own){
   const k = CASEOF[fm] || "dvd", [w, h] = CASEMM[k], film = !GP[fm], soft = !own && w / h > .95;
-  return soft ? { r: .92, s: .88, h, y: 38 } : { r: !own && k === "hd" ? .77 : +(w / h).toFixed(3), s: w / 135, h, y: own || !film ? 50 : k === "hd" ? 66 : 58 };
+  return soft ? { r: .92, s: .88, h, y: 38 } : { r: !own && k === "hd" ? .77 : +(w / h).toFixed(3), s: w / 135, h, y: own ? 50 : k === "hd" ? film ? 66 : 64 : film ? 58 : 50 };
 }
 const caseVars = z => `--r:${z.r};--s:${Math.min(1, z.s).toFixed(3)};--y:${z.y}%`, bigVars = z => ` style="--k:${(Math.min(210, 208 * z.r) / 160).toFixed(3)}"`;
 /* Le même repère, en liseré, sur les tranches */

@@ -34,6 +34,7 @@ with sync_playwright() as p:
         mal = [(f, round(w / h, 3), round(attendu(k), 3)) for f, ((w, h), k) in X.items() if abs(w / h - attendu(k)) > .012]; ok(not mal, f"chaque boîtier a sa forme {mal[:4]}")
         e = X["bd"][0][0] / 135; mal = [(f, round(h / e), MM[k][1]) for f, ((w, h), k) in X.items() if abs(h / e - MM[k][1]) > (12 if k in DOUX else 6)]; ok(not mal, f"et sa taille, à la même échelle que les autres (en mm) {mal[:4]}")
         H = lambda f: X[f][0][1]; ok(H("dvd") > H("bd") * 1.05, f"un DVD dépasse un Blu-ray ({H('dvd'):.0f} contre {H('bd'):.0f} points)"); ok(X["switch"][0][0] < X["ps5"][0][0] * .8 and abs(H("switch") / H("ps5") - 1) < .06, "un jeu Switch est plus étroit qu'un jeu PS5, de la même hauteur"); ok(X["bd"][0] == X["4k"][0] == X["ps5"][0] == X["ps4"][0], "Blu-ray, 4K, PS4 et PS5 : le même boîtier"); ok(abs(X["bd"][0][0] / H("bd") - 135 / 171.5) < .02, "le Blu-ray est à moins de 2 % de sa vraie forme")
+        Y = dict(pg.evaluate("[...document.querySelectorAll('#cbody .c3.cs')].map(e=>[e.dataset.id,getComputedStyle(e.querySelector('.art')).getPropertyValue('--y').trim()])")); ok(Y["cgps4"] == Y["cgps5"] == "64%" and Y["cgds"] == "38%", "jeux : la partie de l'image qui garde les titres")
         ok(deborde(pg) <= 0, "rien ne déborde"); propre(pg, "étagère")
 
     if fais(2):
