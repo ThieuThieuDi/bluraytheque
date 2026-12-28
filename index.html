@@ -2104,7 +2104,7 @@ addEventListener("pointerdown", hold, true);
 ["pointerup", "pointercancel"].forEach(t => addEventListener(t, () => { clearTimeout(heldT); heldT = setTimeout(letGo, 120); }, true));
 function letGo(){ held = false; if (late) { late = false; scheduleRender(); } }
 /* Ne touche à la page que si elle change vraiment */
-function paint(html){ const a = $("#app"); if (paint.last === html && a.firstChild) return; const back = keepScroll(a); a.innerHTML = html; warm(a); paint.last = html; back(); }
+function paint(html){ const a = $("#app"), k = html.replace(/;--c:#\w+;--i:#\w+/g, ""); if (paint.last === k && a.firstChild) return; const back = keepScroll(a); a.innerHTML = html; warm(a); paint.last = k; back(); }   // la couleur d'une tranche arrive après coup, posée par tnRun : on ne redessine pas pour ça
 /* v1.12.3 : une jaquette déjà vue se réaffiche tout de suite, sans case vide */
 const hotImg = new Set();
 document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG") { const s = t.getAttribute("src") || ""; if (!/^(data|blob):/.test(s)) hotImg.add(s); } }, true);

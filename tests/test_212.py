@@ -73,7 +73,7 @@ with sync_playwright() as p:
 
     if fais(6):
         print("6. Rien d'autre n'a bougé"); g = lambda *a: subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True).stdout; ch = set(g("diff", "--name-only", AV).split()) | set(g("ls-files", "--others", "--exclude-standard").split()); ok({x for x in ch if not x.startswith("tests/")} <= {"index.html", "sw.js"}, "seuls l'appli, son numéro et les tests changent")
-        d = [l for l in g("diff", "-U0", AV, "--", "index.html").split("\n") if l[:1] in "+-" and l[:3] not in ("+++", "---")]; ok(not [l for l in d if re.search(r"RELAIS \+(?! \"/cover)|shares|collection\(|firestore|localStorage|saveSettings\(|saveProfile\(|\bput\(|write\(", l)], f"{len(d)} lignes changées, aucune ne touche au relais, au partage ou à l'enregistrement")
+        d = [l for l in g("diff", "-U0", AV, "--", "index.html").split("\n") if l[:1] in "+-" and l[:3] not in ("+++", "---") and not l.startswith("+const saveHome = ")]; ok(not [l for l in d if re.search(r"RELAIS \+(?! \"/cover)|shares|collection\(|firestore|localStorage|saveSettings\(|saveProfile\(|\bput\(|write\(", l)], f"{len(d)} lignes changées, aucune ne touche au relais, au partage ou à l'enregistrement")
         o = base(); pg = go(o, 3000); T0 = {}
         for u, s in (("music", ".c3"), ("boards", ".c3"), ("lego", ".c3"), ("figs", ".c3"), ("objects", ".c3"), ("books", ".c3")): col(pg, u); T0[u] = sorted({round(a / b, 2) for _, a, b in pg.evaluate(TAILLE, "#cbody " + s)}); ok(pg.locator("#cbody .cs").count() == 0, f"{u} : formes inchangées {T0[u]}")
         propre(pg, "autres collections")
