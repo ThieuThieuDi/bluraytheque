@@ -20,7 +20,7 @@
   --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.1); --edge:rgba(255,255,255,.1);
   --panel:rgba(38,43,50,.97); --navbg:rgba(52,58,66,.74); --shadow:0 12px 30px rgba(0,0,0,.5);
   --segon:rgba(255,255,255,.92); --segontext:#111; --halo1:#1f5fd8; --halo2:#F4F5F7; --halo3:#7a2a3a; --haloOp:.5;
-  --gold:#F4F5F7; --goldtext:#C3C8CF; --blue:#1f6fd8; --red:#ff7a6b; --ok:#7fdc8f;
+  --gold:#F4F5F7; --goldtext:#C3C8CF; --or:#E3B45C; --orink:#17130F; --blue:#1f6fd8; --red:#ff7a6b; --ok:#7fdc8f;
 }
 [data-theme="light"]{
   --bg:#eef0f5; --text:#14141a; --muted:rgba(20,20,26,.6); --soft:rgba(20,20,26,.75);
@@ -370,7 +370,7 @@ button.universe svg{width:14px;height:14px;transform:rotate(90deg)}
 .starw{display:flex;align-items:center;gap:8px}
 .stars{position:relative;flex:none;width:var(--sw,200px);height:48px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233A4048' d='M20 4.5l4.700 9.900 10.800 1.400-7.900 7.500 2 10.700L20 28.800 10.400 34l2-10.700-7.900-7.500 10.800-1.400z'/%3E%3C/svg%3E") 0 50%/20% auto repeat-x;touch-action:none;cursor:pointer;outline-offset:4px}
 .stars i{position:absolute;inset:0 auto 0 0;width:var(--n,0%);overflow:hidden;pointer-events:none}
-.stars i::after{content:"";display:block;width:var(--sw,200px);height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23F4F5F7' d='M20 4.5l4.700 9.900 10.800 1.400-7.900 7.500 2 10.700L20 28.800 10.400 34l2-10.700-7.900-7.500 10.800-1.400z'/%3E%3C/svg%3E") 0 50%/20% auto repeat-x}
+.stars i::after{content:"";display:block;width:var(--sw,200px);height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23E3B45C' d='M20 4.5l4.700 9.900 10.800 1.400-7.900 7.500 2 10.700L20 28.800 10.400 34l2-10.700-7.900-7.500 10.800-1.400z'/%3E%3C/svg%3E") 0 50%/20% auto repeat-x}
 .rv{min-width:26px;color:var(--goldtext);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .perso .brk+.starw{padding-left:34px}
 /* v1.11 — studio et genre, tuiles fixes, profil */
@@ -734,7 +734,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .gshelf::after,.shln{content:"";position:absolute;left:0;right:0;bottom:16px;height:9px;border:0;border-radius:0;background:var(--ledge);box-shadow:var(--ledgeS);pointer-events:none}
 .c3{border-radius:4px 6px 6px 4px;background:#1B1F25;box-shadow:none;transform:none;-webkit-box-reflect:below 9px linear-gradient(transparent 82%,rgba(0,0,0,.24))}.c3:active{transform:scale(.97)}
 .c3::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:var(--box);pointer-events:none}
-.c3 .art,.c3.bk .art{top:0}.c3 .band,.c3 .gloss,.c3 .spine,.c3.steel .band{display:none}.c3.steel,.c3.steel.real{box-shadow:none}
+.c3 .art,.c3.bk .art{top:0}.c3 .band,.c3 .gloss,.c3 .spine{display:none}.c3.steel,.c3.steel.real{box-shadow:none}
 .c3.steel::before{box-shadow:inset 5px 0 0 rgba(226,232,238,.62),inset 7px 0 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(214,222,230,.55),inset 0 1px 0 #fff;background:linear-gradient(112deg,rgba(255,255,255,.24),transparent 24% 70%,rgba(255,255,255,.12))}
 .c3 .ph{padding:12px 9px 12px 14px;font-size:15px;line-height:1.1;letter-spacing:-.02em}
 .fmtag{position:absolute;z-index:2;right:6px;top:6px;padding:3px 7px;border-radius:7px;background:rgba(9,11,14,.72);font-size:11px;font-weight:600;letter-spacing:.02em}
@@ -763,7 +763,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .film.card,.film.card .art{border-radius:6px}.film.card::after,.film.missing::after,.crop .film::after{box-shadow:none}.film.lgf{border-radius:4px}
 .film.missing,.film.obf.missing,.film.fgf.missing,.film.lgf.missing{outline:1.5px dashed rgba(255,255,255,.38);outline-offset:-1.5px;background:none;opacity:1}.film.missing img,.film.fgf.missing .own,.film.obf.missing .own{filter:grayscale(1);opacity:.26}.film.lgf.missing{background:rgba(255,255,255,.05)}.film.lgf.missing img{background:transparent;opacity:.4;mix-blend-mode:luminosity}.film.lgf.missing .lgph,.film.fgf.missing .fgph,.film.obf.missing .fgph,.film.missing .bdph,.film.missing .alph{opacity:.3}.film.missing .ph:not(.bdph):not(.alph):not(.fgph):not(.lgph):not(.bkph){color:var(--muted)}
 .film.nophys{outline-style:dotted;opacity:.7}.film.card.missing{outline:0;background:rgba(255,255,255,.05)}.cph{border-color:rgba(255,255,255,.2)}
-.badge,.badge.bd,.badge.k4,.badge.dvd,.badge.both{top:5px;left:6px;z-index:2;padding:3px 6px;border:0;border-radius:7px;background:rgba(9,11,14,.66)!important;color:#F4F5F7!important;font-size:10px;font-weight:600;letter-spacing:.01em;text-transform:none}.badge.bd{display:none}
+.badge,.badge.bd,.badge.k4,.badge.dvd,.badge.both{top:5px;left:6px;z-index:2;padding:3px 6px;border:0;border-radius:7px;background:rgba(9,11,14,.66)!important;color:#F4F5F7!important;font-size:10px;font-weight:600;letter-spacing:.01em;text-transform:none}
 .star{z-index:2;background:#F4F5F7}.star svg{width:13px;height:13px}.film:has(.addw) .star{display:none}
 .addw{position:absolute;z-index:3;left:50%;top:9px;margin-left:-15px;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:15px;background:rgba(70,78,88,.82);color:#F4F5F7}.addw svg{width:17px;height:17px}.addw.on{background:#F4F5F7;color:#0B0D10}.addw.on svg{fill:currentColor}
 /* Sagas, séries, thèmes, gammes… : un titre, un compte, une étagère */
@@ -782,7 +782,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 .hfav{overflow-x:auto;overflow-y:hidden;padding-top:8px;scrollbar-width:none}.hfav::-webkit-scrollbar{display:none}.hfav>div{position:relative;display:flex;align-items:flex-end;gap:16px;width:max-content;min-width:100%;padding:0 22px 28px}.hfav>div::after{content:"";position:absolute;left:0;right:0;bottom:20px;height:8px;background:var(--ledge);box-shadow:var(--ledgeS);pointer-events:none}
 .hv{flex:none;width:var(--w);padding:0;text-align:left}.hv .film{width:100%}.hv .mk,.hv .cnt,.hv .fmtag,.hv .badge,.hv .addw,.hv .star,.hv .lentb{display:none}.hv .c3:has(.lentb) .art{opacity:1}
 .hcols{display:block}.hrow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 20px 4px}.hrow::before{content:"";position:absolute;left:0;right:0;top:74px;height:7px;background:var(--ledge);box-shadow:var(--ledgeS);pointer-events:none}
-.hrow>button{display:block;min-width:0;padding:0;text-align:left}.hrow>button:active{opacity:.7}.mini{display:flex;align-items:flex-end;gap:1.5px;height:66px;overflow:hidden}.mini i{flex:none;display:block;background:var(--c,#26354A);box-shadow:inset 1px 0 0 rgba(255,255,255,.2)}.mini .dsk{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#E8E2D4 0 7%,#0E1115 7.500% 10%,var(--c) 10.500% 30%,#1B1F25 30.500%)}.mini .fgb{width:29px;height:43px;margin-right:3px;border-radius:3px;background:radial-gradient(circle at 50% 40%,rgba(255,240,220,.85) 0 24%,transparent 25%),var(--c)}
+.hrow>button{display:block;min-width:0;padding:0;text-align:left}.hrow>button:active{opacity:.7}.mini{display:flex;align-items:flex-end;gap:1.5px;height:66px;overflow:hidden}
 .mini em{flex:none;width:18px;height:52px;margin-right:4px;border:1.5px dashed rgba(255,255,255,.22);border-bottom:0;border-radius:3px 3px 0 0}.mini em+em{height:42px}.mini em+em+em{height:58px}
 .hrow b{display:block;margin-top:15px;font-size:15px;line-height:18px;font-weight:500;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow small{display:block;font-size:14px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}.hrow .zero b,.hrow .zero small{color:#8A929D}
 .hgoal{display:flex;align-items:center;gap:13px;width:calc(100% - 32px);min-height:60px;margin:14px 16px 0;padding:9px 18px 9px 10px;border-radius:30px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);text-align:left}.hgoal span{flex:1;min-width:0;font-size:16px;line-height:21px;font-weight:500;overflow-wrap:anywhere}.hgoal b{flex:none;font-size:16px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}.hgoal svg{flex:none}.hgoal svg:last-child:not(.ring){width:18px;height:18px;color:var(--muted)}.hgoal.idea span{color:var(--soft)}
@@ -791,8 +791,8 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 #nav{left:16px;right:16px;bottom:max(12px,calc(var(--sb) - 8px));display:flex;gap:10px;height:66px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:520px;margin:0 auto}
 #nav::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(112px + var(--sb));background:linear-gradient(180deg,rgba(7,8,10,0),rgba(7,8,10,.92) 50%,#07080A 74%);pointer-events:none;z-index:-1}
 .nv{flex:1;min-width:0;display:flex;padding:5px;border-radius:33px;background:var(--navbg);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 10px 30px rgba(0,0,0,.45)}
-#nav .tab{flex:1;min-width:0;height:56px;padding:0;gap:3px;border-radius:28px;font-size:12px;line-height:14px;font-weight:500;letter-spacing:0;color:var(--soft)}#nav .tab.on{background:rgba(255,255,255,.17);color:#F4F5F7;font-weight:500}#nav .tab svg{width:23px;height:23px}
-#nav .plus{flex:none;width:66px;height:66px;margin:0;padding:0;border-radius:33px;background:#F4F5F7;color:#0B0D10;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px;font-weight:600}#nav .plus svg{width:24px;height:24px}
+#nav .tab{flex:1;min-width:0;height:56px;padding:0;gap:3px;border-radius:28px;font-size:12px;line-height:14px;font-weight:500;letter-spacing:0;color:var(--soft)}#nav .tab.on{background:rgba(255,255,255,.11);color:var(--or);font-weight:500}#nav .tab svg{width:23px;height:23px}
+#nav .plus{flex:none;width:66px;height:66px;margin:0;padding:0;border-radius:33px;background:var(--or);color:var(--orink);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:13px;font-weight:600}#nav .plus svg{width:24px;height:24px}
 /* Boutons, puces, champs */
 .btn{height:auto;min-height:52px;padding:14px 18px;border:0;border-radius:27px;background:rgba(255,255,255,.1);font-size:17px;font-weight:500;line-height:1.3}.btn.gold{background:#F4F5F7;color:#0B0D10;font-weight:600}.btn.danger{background:none;color:var(--red);box-shadow:none}
 .chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:9px 17px;border:0;border-radius:22px;background:rgba(255,255,255,.12);color:#F4F5F7;font-size:16px;font-weight:500}.chip.on{background:#F4F5F7;color:#0B0D10;font-weight:500}.sheet .chips.wrap .chip{padding:9px 17px;font-size:16px}.hchips .chip,.wrap2 .chip{min-height:40px;padding:8px 15px;font-size:15px}.boxes .chip{font-size:15px}
@@ -869,6 +869,46 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 @media (max-width:350px){.vtabs button{font-size:14.500px}.hrow b{font-size:13.500px}.hero.home h1{font-size:28px}.hrow{gap:8px;padding-left:14px;padding-right:14px}.hh small{display:none}#nav{left:10px;right:10px;gap:7px}#nav .tab{font-size:11px}}
 @media (min-width:700px){.wgrid2{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));max-width:760px;margin:0 auto}.wtop{padding-left:max(22px,calc(50vw - 358px))}.hrow,.hfavs,.hgoal,.hero.home,.hempty{max-width:760px;margin-left:auto;margin-right:auto}.hrow::before{left:-100vw;right:-100vw}.hcols{overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.sp.out{animation:none}}
+/* =====================================================================
+   v2.1 — l'identité revient, la navigation ne bouge pas
+   L'or : le bouton Ajouter, l'action principale d'un panneau ou d'une page vide, l'onglet actif, les notes, les favoris, les objectifs, la gemme. Rien d'autre : les choix et les filtres restent blancs.
+   ===================================================================== */
+.sheet .btn.gold,.hempty .btn.gold,.login .btn.gold{background:var(--or);color:var(--orink)}
+.mk i,.mk b,.mk i.w{background:rgba(9,11,14,.82)}.mk b,.avg,.saga-head h2 .avg,.rv,.starw .rv{color:var(--or)}
+.hh svg,.hero.home h1 svg{color:var(--or)}
+.icw:has(.ic.on[data-act=favTog]){background:var(--or);color:var(--orink)}
+.progbar i{background:var(--or)}.hgoal .ring,.mgoal .ring{color:var(--or)}
+/* Le nom, une fois, en haut de l'accueil */
+.hero.home h1{display:flex;align-items:center;gap:9px;min-width:0}.hero.home h1 svg{flex:none;width:28px;height:28px}.hero.home h1 small{margin-left:3px;line-height:20px}
+.av{display:flex;align-items:center;gap:8px;width:auto;padding:0 15px 0 5px}.avc{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:17px;background:rgba(255,255,255,.16);overflow:hidden}.avw{font-size:16px;font-weight:500}
+/* Les bandeaux : la couleur du vrai boîtier, le format écrit. Le boîtier grandit d'autant, la jaquette n'est pas rognée. */
+.c3.hb{container-type:inline-size;--bh:14px;aspect-ratio:.68}.c3.hb>.band{--bh:clamp(13px,12cqw,22px);display:flex;height:14px;height:var(--bh);font-size:9px;font-size:clamp(8.500px,7.600cqw,13px);line-height:1;font-weight:700;letter-spacing:.05em;color:#fff;text-shadow:none;border-radius:4px 6px 0 0}
+.c3.hb>.art{top:14px;top:clamp(13px,12cqw,22px)}
+.c3.hb.bd>.band{background:#1B63C6}.c3.hb.k4>.band{background:#0B0B0D;color:var(--or)}.c3.hb.dvd>.band{background:#4A515B}.c3.hb.steel>.band{background:linear-gradient(90deg,#8B9198,#EEF1F4 24%,#A9B0B7 50%,#F3F5F7 72%,#8B9198)!important;color:#17191C!important}
+.c3.hb .lentb{top:20px}.c3.hb .lentb{top:calc(clamp(13px,12cqw,22px) + 6px)}
+.badge.bd{background:#1B63C6!important}.badge.k4,.badge.both{background:#0B0B0D!important;color:var(--or)!important}.badge.dvd{background:#4A515B!important}.badge.gp{background:var(--pf)!important;color:var(--pi)!important}
+.gitem:has(.num) .film>.badge{left:20px}
+.sgs .sp[style*="--k:"]{padding-top:14px}.sgs .sp[style*="--k:"]:not(.out)::before{height:7px}
+/* L'accueil : deux ou trois vraies images par collection */
+.m3{display:flex;align-items:flex-end;width:100%;height:66px;--g:4px}.mb{position:relative;flex:none;display:block;width:var(--w);height:var(--h);border-radius:2px 4px 4px 2px;overflow:hidden;background:var(--c,#232930);box-shadow:3px 0 8px rgba(0,0,0,.55)}
+.mb+.mb{margin-left:min(var(--g),calc((100% - var(--n)*var(--w))/(var(--n) - 1)))}.mb:first-child{z-index:3}.mb:nth-child(2){z-index:2}
+.mb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1.500px 0 0 rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.25)}.mb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mb .ui{position:absolute;left:50%;top:50%;width:21px;height:21px;margin:-10.500px 0 0 -10.500px;color:rgba(255,255,255,.72)}
+.m3.lego .mb{border-radius:4px}.m3.lego .mb:has(img){background:#fff}.m3.lego .mb img{object-fit:contain;padding:2px}.m3.figs .mb,.m3.boards .mb{border-radius:4px}.m3.objects .mb{border-radius:9px 9px 5px 5px}
+.m3.cards{padding-right:8px}.m3.cards .mb{border-radius:4px;transform-origin:50% 100%}.m3.cards .mb:nth-child(2){transform:rotate(3deg)}.m3.cards .mb:nth-child(3){transform:rotate(6deg)}
+.m3 .dk{flex:none;display:block;width:56px;height:56px;margin:0 0 2px -34px;border-radius:50%;background:radial-gradient(circle,#0E1115 0 7%,#E8E2D4 7.500% 9%,#C6552E 9.500% 30%,#1B1F25 30.500% 96%,#4A525C 97% 100%)}
+/* « Modifier », en toutes lettres : la fiche lui laisse la place */
+.dotsbtn.mod,.fiche .dotsbtn.mod{width:auto;padding:0 18px;border-radius:22px;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.fiche:has(.dotsbtn.mod) .head-film,.fiche:has(.dotsbtn.mod) .bigcard,.fiche:has(.dotsbtn.mod) .obh1{padding-top:calc(var(--st) + 66px)}
+.fiche .head-film:has(.hb)>:first-child{width:150px}
+.edz{margin:34px 0 0;height:44px;line-height:44px;font-size:20px;font-weight:600;letter-spacing:-.025em;text-align:center;outline:0}.edz+.lbl{margin-top:12px!important}
+/* Petits écrans : la jaquette rend la hauteur que prend « Modifier » */
+@media (max-height:700px){.fiche:has(.dotsbtn.mod) .head-film>:first-child{width:142px}.fiche:has(.dotsbtn.mod) .head-film:has(.hb)>:first-child{width:126px}.fiche:has(.dotsbtn.mod) .head-film:has(.sq,.mu,.bg,.lg)>:first-child{width:166px}.fiche:has(.dotsbtn.mod) .head-film:has(.lpw)>:first-child{width:182px}.fiche:has(.dotsbtn.mod) .head-film:has(.fg,.fgf)>:first-child{width:156px}.fiche:has(.dotsbtn.mod) .bigcard>.film{width:166px}.fiche:has(.dotsbtn.mod) .obh1>.film{width:158px}}
+/* Un nom d'artiste très long ne pousse plus la fiche (défaut de la 2.0) */
+.fiche .head-film>:not(:first-child){min-width:0;max-width:100%}.fiche .tagsw,.fiche .tags{max-width:100%;min-width:0}.fiche .tag{min-width:0}
+/* Rien ne dépasse plus sous le bouton OK */
+.fiche .sheet-done{bottom:calc(-26px - var(--sb));margin-bottom:calc(-26px - var(--sb));padding-bottom:calc(30px + var(--sb))}
+@media (max-width:350px){.av{padding:0 5px}.avw{display:none}.hero.home h1{gap:7px}.hero.home h1 svg{width:25px;height:25px}}
 </style>
 </head>
 <body>
@@ -896,7 +936,7 @@ button.universe{display:block;max-width:100%;padding:6px 0;margin:0;font-size:cl
 <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
 
 <script type="module">
-const VERSION = "2.0.1";
+const VERSION = "2.1";
 const OLDKEY = "bluraytheque.v1";          // données de Blu-raythèque (jamais modifiées)
 const LKEY = "precieux";                    // préfixe des copies locales
 const IMG = "https://image.tmdb.org/t/p/";
@@ -922,10 +962,10 @@ const FMT_UI = ["dvd", "bd", "4k"];
 const GP = Object.fromEntries(Object.entries({
   ps5: ["PlayStation 5", "PS5", "#f2f3f5", "#111"], ps4: ["PlayStation 4", "PS4", "#1257b9"], ps3: ["PlayStation 3", "PS3", "#26262b"], ps2: ["PlayStation 2", "PS2", "#20285e"], ps1: ["PlayStation", "PS1", "#6f7680"],
   psp: ["PSP", "PSP", "#3a3d45"], vita: ["PS Vita", "VITA", "#1a4fa3"],
-  switch2: ["Nintendo Switch 2", "SWITCH 2", "#c4161c"], switch: ["Nintendo Switch", "SWITCH", "#e0202a"], wiiu: ["Wii U", "WII U", "#0093b8"], wii: ["Wii", "WII", "#eceff1", "#333"], gc: ["GameCube", "GC", "#4b3f9b"], n64: ["Nintendo 64", "N64", "#1c7a36"],
-  snes: ["Super Nintendo", "SNES", "#5b4f8f"], nes: ["NES", "NES", "#8d1a22"], "3ds": ["Nintendo 3DS", "3DS", "#b8141b"], ds: ["Nintendo DS", "DS", "#7c828a"], gba: ["Game Boy Advance", "GBA", "#3d3a8c"], gbc: ["Game Boy Color", "GBC", "#6a2a8c"], gb: ["Game Boy", "GB", "#59645a"], vboy: ["Virtual Boy", "VB", "#8a0f14"],
-  xsx: ["Xbox Series", "SERIES", "#107c10"], xone: ["Xbox One", "ONE", "#0e6b0e"], x360: ["Xbox 360", "360", "#6f9e2b"], xbox: ["Xbox", "XBOX", "#2c5f12"], pc: ["PC", "PC", "#35383f"], mac: ["Mac", "MAC", "#777c85"],
-  dc: ["Dreamcast", "DC", "#d9661f"], saturn: ["Saturn", "SATURN", "#2b3a67"], md: ["Mega Drive", "MD", "#151515"], mcd: ["Mega-CD", "MEGA-CD", "#1d2f5c"], "32x": ["32X", "32X", "#4b2226"], sms: ["Master System", "SMS", "#a3161c"], gg: ["Game Gear", "GG", "#22376b"],
+  switch2: ["Nintendo Switch 2", "SWITCH 2", "#c4161c"], switch: ["Nintendo Switch", "SWITCH", "#e0202a"], wiiu: ["Wii U", "WII U", "#0093b8", "#111"], wii: ["Wii", "WII", "#eceff1", "#333"], gc: ["GameCube", "GC", "#4b3f9b"], n64: ["Nintendo 64", "N64", "#1c7a36"],
+  snes: ["Super Nintendo", "SNES", "#5b4f8f"], nes: ["NES", "NES", "#8d1a22"], "3ds": ["Nintendo 3DS", "3DS", "#b8141b"], ds: ["Nintendo DS", "DS", "#7c828a", "#111"], gba: ["Game Boy Advance", "GBA", "#3d3a8c"], gbc: ["Game Boy Color", "GBC", "#6a2a8c"], gb: ["Game Boy", "GB", "#59645a"], vboy: ["Virtual Boy", "VB", "#8a0f14"],
+  xsx: ["Xbox Series", "SERIES", "#107c10"], xone: ["Xbox One", "ONE", "#0e6b0e"], x360: ["Xbox 360", "360", "#6f9e2b", "#111"], xbox: ["Xbox", "XBOX", "#2c5f12"], pc: ["PC", "PC", "#35383f"], mac: ["Mac", "MAC", "#777c85", "#111"],
+  dc: ["Dreamcast", "DC", "#d9661f", "#111"], saturn: ["Saturn", "SATURN", "#2b3a67"], md: ["Mega Drive", "MD", "#151515"], mcd: ["Mega-CD", "MEGA-CD", "#1d2f5c"], "32x": ["32X", "32X", "#4b2226"], sms: ["Master System", "SMS", "#a3161c"], gg: ["Game Gear", "GG", "#22376b"],
   neogeo: ["Neo Geo", "NEO GEO", "#8f6b1d"], ngpc: ["Neo Geo Pocket", "NGP", "#5d4a86"], pce: ["PC Engine", "PCE", "#b04a1d"], ws: ["WonderSwan", "WS", "#3a6b78"], "3do": ["3DO", "3DO", "#4f4538"],
   a2600: ["Atari 2600", "2600", "#7a4a22"], a7800: ["Atari 7800", "7800", "#5c4632"], lynx: ["Atari Lynx", "LYNX", "#59503a"], jaguar: ["Atari Jaguar", "JAGUAR", "#8c1d1d"], atarist: ["Atari ST", "ST", "#5f6672"], amiga: ["Amiga", "AMIGA", "#8c2f39"], c64: ["Commodore 64", "C64", "#6b5a43"], cpc: ["Amstrad CPC", "CPC", "#2f5d50"],
   autre: ["Autre console", "AUTRE", "#4a4a52"]
@@ -953,6 +993,10 @@ const OT = { obj: { label: "Objet", short: "Objet", badge: "OBJET", band: "", cl
 Object.assign(FMT, OT);
 const pfStyle = f => f && f.bg ? ` style="--pf:${f.bg};--pi:${f.ink}"` : "";
 const bandHtml = f => `<div class="band${f.bg ? " gp" : ""}"${pfStyle(f)}>${f.band}</div>`;
+/* v2.1 : le format se lit sur l'étagère. Un bandeau seulement si je connais le format, et jamais sur ma propre photo (elle montre déjà le vrai haut du boîtier). */
+const hasBand = (fm, real) => !real && !!(FMT[fm] && FMT[fm].band) && fm !== "autre";
+/* Le même repère, en liseré, sur les tranches */
+const CAPS = { bd: "#1B63C6", "4k": "linear-gradient(#0B0B0D 66%,#E3B45C 0)", dvd: "#5A616B" }, capOf = c => !c || c.format === "autre" ? "" : GP[c.format] ? GP[c.format].bg : CAPS[c.format] || "";
 /* v1.9 : constructeurs. Pictogrammes et couleurs dessinés pour Précieux (les vrais logos sont des marques protégées). */
 const PIC = {
   play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2c0-.9 1-1.5 1.8-1l10 6.3c.8.5.8 1.6 0 2.1l-10 6.2c-.8.5-1.8 0-1.8-1z"/></svg>`,
@@ -1780,7 +1824,7 @@ function foundSheet(){
   const src = ed.cover ? RELAIS + "/cover/" + encodeURIComponent(ed.cover) : null;
   const n = (ed.tmdb || []).length, tvEl = (ed.tmdb || [])[0] && ed.tmdb[0].kind === "tv" ? findByTmdb("tv", ed.tmdb[0].id) : null;
   const line = [seasonText(baseSeasons(ed), tvEl), edLine(ed.format, ed.box, ed.label), n > 1 ? plural(n, "film") : ""].filter(Boolean).join(" · ");
-  openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 ${(FMT[ed.format] || FMT.bd).cls}${ed.box === "steelbook" ? " steel" : ""}${src ? " real" : ""}"><div class="art">${imgTag(src, ed.title)}</div>${bandHtml(FMT[ed.format] || FMT.bd)}<div class="spine"></div><div class="gloss"></div></div></div>
+  openSheet(`<div class="head-film"><div class="bigcase"><div class="c3 ${(FMT[ed.format] || FMT.bd).cls}${ed.box === "steelbook" ? " steel" : ""}${src ? " real" : ""}${hasBand(ed.format, !!src) ? " hb" : ""}"><div class="art">${imgTag(src, ed.title)}</div>${bandHtml(FMT[ed.format] || FMT.bd)}<div class="spine"></div><div class="gloss"></div></div></div>
       <div><h3>${esc(ed.title)}</h3><div class="objline">${esc(line)}</div>${haveTag(ui.scan.el)}</div></div>
     ${acts2("addFromBase", "Ajouter", n === 1 && !(ui.scan.el && owned(ui.scan.el)))}
     <button class="btn" data-act="contributeFix">Ce n'est pas ça</button>`);
@@ -2113,7 +2157,7 @@ function badgeOf(fm, el){
   if (isBook(el)) return el.vol != null ? `<div class="badge vol">${el.vol}</div>` : "";
   if (isBoard(el) || isLego(el) || isFig(el) || isObj(el)) return ""; if (isMusic(el)) { const l = Object.keys(MT).filter(f => fm.includes(f)); return l.length ? `<div class="badge" style="background:rgba(8,8,12,.78);color:#fff">${l.map(f => f === "k7" ? "K7" : M1[f]).slice(0, 2).join(" + ")}</div>` : ""; }
   const gp = GPK.filter(f => fm.includes(f));
-  if (gp.length) return `<div class="badge" style="background:${GP[gp[0]].bg};color:${GP[gp[0]].ink}">${gp.slice(0, 2).map(f => GP[f].short).join(" + ")}${gp.length > 2 ? " +" : ""}</div>`;
+  if (gp.length) return `<div class="badge gp"${pfStyle(GP[gp[0]])}>${gp.slice(0, 2).map(f => GP[f].short).join(" + ")}${gp.length > 2 ? " +" : ""}</div>`;
   const u = FMTS.filter(f => fm.includes(f));
   if (u.length > 1) return `<div class="badge both">${u.map(f => FMT[f].short).join(" + ")}</div>`;
   if (u.length) return `<div class="badge ${FMT[u[0]].cls}">${FMT[u[0]].badge}</div>`; return "";
@@ -2148,9 +2192,9 @@ function copyCase(c, size = "w185", act = true){
   const f = FMT[c.format] || FMT.bd, steel = boxOf(c) === "steelbook";
   // Vraie jaquette (collée ou photo) : elle montre déjà le haut du boîtier → pas de bandeau ni de pastille ajoutés
   const real = isRealCover(c);
-  const two = act && copiesOf(el.id).some(x => x.format !== c.format) ? `<div class="fmtag">${esc((FMT[c.format] || {}).short || "")}</div>` : "";   // le même titre en deux formats : chacun dit le sien
-  return `<div class="c3 ${f.cls}${steel ? " steel" : ""}${real ? " real" : ""}" ${act ? `data-act="openCopy" data-id="${esc(c.id)}"` : ""}>
-    <div class="art">${imgTag(copySrc(c, size), titleOf(c))}</div>${bandHtml(f)}<div class="spine"></div><div class="gloss"></div>${two}${act ? marks(el, c) : ""}</div>`;
+  const hb = hasBand(c.format, real), two = act && !hb && copiesOf(el.id).some(x => x.format !== c.format) ? `<div class="fmtag">${esc((FMT[c.format] || {}).short || "")}</div>` : "";   // le même titre en deux formats : chacun dit le sien
+  return `<div class="c3 ${f.cls}${steel ? " steel" : ""}${real ? " real" : ""}${hb ? " hb" : ""}" ${act ? `data-act="openCopy" data-id="${esc(c.id)}" aria-label="${esc([titleOf(c), (FMT[c.format] || {}).short].filter(Boolean).join(", "))}"` : ""}>
+    <div class="art">${imgTag(copySrc(c, size), titleOf(c))}</div>${hb ? bandHtml(f) : ""}<div class="spine"></div><div class="gloss"></div>${two}${act ? marks(el, c) : ""}</div>`;
 }
 function glassShelves(list){
   const c = cols(); let html = "";
@@ -2560,7 +2604,7 @@ function openSheet(html){
   openSheet.last = all; const fresh_ = !sh.classList.contains("on") || sh.classList.contains("fiche") !== full;
   const fo = document.activeElement; if (!sh.classList.contains("on") && fo && fo.matches("input,textarea") && !sh.contains(fo)) fo.blur();   // le clavier de la recherche se range quand une fiche ou le scanner s'ouvre
   sh.classList.toggle("fiche", full); sh.classList.toggle("scanf", type === "scan" && html.includes('class="scp"'));
-  sh.innerHTML = `<div class="grab"></div>` + top + html;
+  const ez = fo && fo.classList.contains("edz"); sh.innerHTML = `<div class="grab"></div>` + top + html; if (ez && sh.querySelector(".edz")) sh.querySelector(".edz").focus({ preventScroll: true });   // une info arrivée du réseau redessine la fiche : la lecture vocale garde sa place
   if (low) { const t = document.createElement("div"); t.innerHTML = low; const w = t.querySelector(".wline"), p = sh.querySelector(".perso"), d = sh.querySelector(".sheet-done"); if (w && p) p.after(w.parentNode); [...t.children].forEach(x => d ? d.before(x) : sh.append(x)); }
   if (full) { const t = sh.querySelector("h3"); if (t && !t.children.length) t.textContent = t.textContent.replace(/ ([:;!?»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); }   // jamais un « : » tout seul en début de ligne
   sh.classList.add("on"); $("#backdrop").classList.add("on"); sh.scrollTop = fresh_ && full ? 0 : keep;
@@ -2617,6 +2661,10 @@ const boxRows = c => `<div class="lgroup glass">${contentsOf(c).map(e => `<div c
 /* Fiche d'un OBJET que je possède (v1.9) : l'utile se coche directement ; le reste est replié dans « Détails de l'édition ».
    opt : { more (détails ouverts), isNew, back (« scan » ou « manual » : retour à l'ajout) } */
 function copySheet(id, opt = {}){
+  const o = ui.sheet, same = o && o.type === "copy" && o.id === id && $("#sheet").classList.contains("on"), was = same && o.more; copySheet_(id, opt);
+  if (!ui.sheet || ui.sheet.type !== "copy" || ui.sheet.id !== id) return; if (ui.sheet.more && !was) toFields(); else if (!ui.sheet.more && was) $("#sheet").scrollTop = 0;   // retour en haut : je vois le résultat
+}
+function copySheet_(id, opt){
   const c = S.copies[id], el = c && S.elements[c.elementId]; if (!el) return closeSheet();
   stopCamera(); if (uniOf(el) !== uni()) setUni(uniOf(el), true);
   if (isBoard(el)) return boardSheet(c, el, opt); if (isMusic(el)) return albumSheet(c, el, opt); if (isLego(el)) return legoSheet(c, el, opt); if (isFig(el)) return figSheet(c, el, opt); if (isObj(el)) return objSheet(c, el, opt);
@@ -2625,7 +2673,7 @@ function copySheet(id, opt = {}){
   const src = copySrc(c, "w342"), big = copySrc(c, "w780"), others = box ? [] : copiesOf(el.id).filter(x => x.id !== id);
   const line = [box ? "" : el.year, seasonText(seasonsOf(c), el), edLine(c.format, boxOf(c), edOf(c).label), isBook(el) && edOf(c).publisher, box ? plural(itemsOf(c).length, isBook(el) ? "tome" : "film") : ""].filter(Boolean).join(" · ");
   openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}
-    <button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails de l'édition" aria-expanded="${more}">${ICON.dots}</button>
+    ${modB(c, more, opt.back)}
     <div class="head-film"><div class="bigcase zoomable" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${copyCase(c, "w342", false)}</div>
       <div><h3>${esc(titleOf(c))}</h3>${isBook(el) && !box && el.stitle && el.vol != null ? `<div class="sub" style="margin:0">${esc(el.stitle)}</div>` : ""}<div class="objline">${esc(line)}</div>${box ? "" : tagsHtml(el)}</div></div>
     ${box ? persoHtml(null, [lentB(c)]) + boxRows(c) : persoBlock(el, c)}
@@ -2634,12 +2682,17 @@ function copySheet(id, opt = {}){
     ${!box && el.kind === "tv" ? seasonBlock(el) : ""}
     ${box && !isBook(el) ? "" : sagaRows(el)}
     ${others.length ? `<div class="lbl">Autres éditions</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(isBox(o) ? titleOf(o) : objLine(o))}</span><span class="val">${isBox(o) ? esc(objLine(o)) : ""}${ICON.chev}</span></button>`).join("")}</div>` : ""}
-    ${more ? detailsBlock(c, el) : ""}
+    ${more ? EDZ + detailsBlock(c, el) : ""}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (more && !isBook(el) && (boxOf(c) === "coffret" || box)) boxCollSug(c.id);
 }
 /* Boîtier : à l'ajout, puis seulement dans « ⋯ » */
 const boxPick = (c, el) => `<div class="lbl">Boîtier</div>${isGame(el) ? boxChips(boxOf(c), "setBox") : `<div class="boxes">${Object.entries(BOX).map(([k, l]) => `<button class="chip ${boxOf(c) === k ? "on" : ""}" data-act="setBox" data-v="${k}">${l}</button>`).join("")}</div>`}`;
+/* v2.1 : « Modifier », en toutes lettres. Une fois les champs ouverts, le OK du bas suffit ; pendant un ajout, où le bas dit « Continuer d'ajouter », il se transforme en OK. */
+const modB = (c, more, back) => more && !back ? "" : `<button class="dotsbtn mod" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-expanded="${!!more}">${more ? "OK" : "Modifier"}</button>`;
+const EDZ = '<h4 class="edz" tabindex="-1">Modifier</h4>';   // début des champs
+/* Amène l'écran sur les champs, à la hauteur du bouton qui ferme */
+function toFields(){ const sh = $("#sheet"), e = sh.querySelector(".edz"), b = sh.querySelector(".hubb .hubi"); if (!e) return; sh.scrollTop += e.getBoundingClientRect().top - (b ? b.getBoundingClientRect().top : sh.getBoundingClientRect().top + 12); try { e.focus({ preventScroll: true }); } catch(_){} }
 /* Redessine la fiche ouverte sans changer ce qui est déplié */
 const reCopy = () => copySheet(ui.sheet.id, ui.sheet);
 /* Ce qui sert rarement : console ou format, jaquette, code-barres, textes libres… */
@@ -4475,17 +4528,17 @@ function cardSheet(deck, card, more, back){
   ui.sheet = { type: "card", deck, id, card: { n: card.n, t: card.t, i: card.i, ...(card.z ? { z: card.z } : {}) }, more: !!more, back }; const c = cardNow(), src = cSrc({ t: deck.t }, c, true), lst = (k, L) => `<div class="chips wrap">${L.map(x => `<button class="chip ${c[k] === x ? "on" : ""}" data-act="cardSet" data-v="${k}" data-x="${x}">${x}</button>`).join("")}</div>`;
   const vv = row && row[5] || "", ra = row ? facts(f).ra(row) : c.a || "", vs = L => `<div class="lbl">${L.length > 1 && vv ? "Mes versions" : "Version"}</div><div class="chips wrap">${[...L].map(v => `<button class="chip ${versOf(c).includes(v) ? "on" : ""}" aria-pressed="${versOf(c).includes(v)}" data-act="cardVer" data-v="${v}">${VN[v]}</button>`).join("")}</div>`, ch = c.z || deck.free ? "" : charOf(c.t, deck.game), [gc, gn] = String(c.g || "").split(" "), here = ui.tab === "deck" && ui.deck;
   const photo = `<button class="btn" data-act="cardPhoto">${c.p ? "Changer ma photo" : "Mettre ma photo"}</button>${c.p ? `<button class="btn" data-act="cardNoPhoto">Enlever ma photo</button>` : ""}`, memo = `<div class="lbl">Note écrite</div><textarea class="field" id="cardMemo" rows="2" placeholder="Échange, cadeau…">${esc(c.m || "")}</textarea>`;
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}<button class="dotsbtn ${more ? "on" : ""}" data-act="cardMore" aria-label="Détails" aria-expanded="${!!more}">${ICON.dots}</button>
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${more ? "" : `<button class="dotsbtn mod" data-act="cardMore" aria-expanded="false">Modifier</button>`}
     <div class="bigcard"><div class="film card${c.z ? " seal" : ""}">${cardArt(src, c)}</div><h3>${esc(c.z ? deck.loose ? c.t : zTitle(c, deck) : c.t || "Carte n° " + c.n)}</h3><div class="sub">${esc((c.z ? deck.loose ? [zName(c), deck.gname] : [sigle(deck).one ? deck.name : "", zNote(c), deck.gname] : [c.n, ra === c.n ? "" : ra, deck.name === c.n ? "" : deck.name, deck.gname]).filter(Boolean).join(" · "))}</div></div>
     ${persoHtml(c.z ? null : c.r || 0, [favB(), icB("cardHave", "", ICON.check, "Je l'ai", !!c.o), c.o ? "" : icB("cardWish", "", ICON.wish, "Envie", !!c.w)])}
     ${c.z && (c.o || c.w) ? `<div class="qty" role="group" aria-label="Nombre d'exemplaires identiques"><button data-act="sealQty" data-v="-1" aria-label="Un de moins" ${nOf(c) < 2 ? "disabled" : ""}>−</button><span><b>${nOf(c)}</b> ${nOf(c) > 1 ? "exemplaires" : "exemplaire"}</span><button data-act="sealQty" data-v="1" aria-label="Un de plus">＋</button></div>` : ""}
     ${!c.z && vv.length > 1 ? vs(vv) : ""}
-    ${more ? (c.z ? `<div class="lbl">Langue</div>${lst("l", CL)}${memo}${photo}${(L => L.length ? `<div class="lbl">Code-barres retenu</div>${L.map(e => `<div class="zcode"><span>${esc(e)}</span><button class="linkish" data-act="zForget" data-v="${esc(e)}">Oublier</button></div>`).join("")}` : "")(zCodesOf(deck, id))}` : `${vv.length > 1 ? "" : vs("NRH1PA")}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
+    ${more ? EDZ + (c.z ? `<div class="lbl">Langue</div>${lst("l", CL)}${memo}${photo}${(L => L.length ? `<div class="lbl">Code-barres retenu</div>${L.map(e => `<div class="zcode"><span>${esc(e)}</span><button class="linkish" data-act="zForget" data-v="${esc(e)}">Oublier</button></div>`).join("")}` : "")(zCodesOf(deck, id))}` : `${vv.length > 1 ? "" : vs("NRH1PA")}<div class="lbl">Langue</div>${lst("l", CL)}<div class="lbl">État</div>${lst("e", CE)}
       <div class="lbl">Gradée (notée par un expert)</div><div class="chips wrap">${CG.map(x => `<button class="chip ${gc === x ? "on" : ""}" data-act="cardGrade" data-v="${x}">${x}</button>`).join("")}</div>${gc ? `<div class="chips wrap" style="margin-top:8px">${CGN.map(x => `<button class="chip ${gn === x ? "on" : ""}" data-act="cardGrade" data-v="${gc}" data-x="${x}">${nf(+x)}</button>`).join("")}</div>` : ""}${memo}${photo}`) : ""}
     ${c.z && deck.loose && (c.o || c.w) ? `<button class="btn" data-act="zMove">Ranger dans une série</button>` : ""}
     ${c.z && c.o && !deck.free && c.z < 11 ? `<button class="btn" data-act="sealOpen">${nOf(c) > 1 ? "J'en ai ouvert un" : "Je l'ai ouvert"}</button>` : ""}
     ${ch && charKey(ch) && !(here && here.char === charKey(ch)) ? `<button class="btn" data-act="cardChar">Toutes les cartes « ${esc(ch)} »</button>` : ""}
-    ${here && here.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}${ui.sheet.back ? `<button class="btn" data-act="cardBack">${ui.sheet.back === "scan" ? "← Retour au scan" : "← Retour à la recherche"}</button>` : ""}`);
+    ${here && here.id === deck.id ? "" : `<button class="btn" data-act="cardDeck">Voir la série</button>`}${ui.sheet.back ? `<button class="btn" data-act="cardBack">${ui.sheet.back === "scan" ? "← Retour au scan" : "← Retour à la recherche"}</button>` : ""}${more ? `<div class="sheet-done"><button class="btn gold" data-act="cardMore">OK</button></div>` : ""}`);
 }
 const cardAgain = more => { const h = ui.sheet; if (h && h.type === "card") cardSheet(h.deck, { ...h.card, id: h.id }, more === undefined ? h.more : more, h.back); };
 function cardPut(patch){ const h = ui.sheet; if (!h || h.type !== "card") return; setCard(h.deck, { ...h.card, id: h.id }, patch); cardAgain(); if (ui.tab === "deck") cellDone(ui.deck.char ? h.deck.set + "~" + h.id : h.id); else render(); }
@@ -4916,7 +4969,7 @@ const cardActions = {
     const pre = {}, pk = c => partsOf(cNum(c.n)).slice(0, -1).join(""); all.filter(c => !c.x).forEach(c => pre[pk(c)] = (pre[pk(c)] || 0) + 1); const main = Object.keys(pre).sort((a, b) => pre[b] - pre[a])[0], hit = all.filter(c => !c.x && pk(c) === main && want.has(last(c))), no = hit.filter(c => !c.o);
     if (!hit.length) return toast("Aucun de ces numéros dans la série"); addMany(d, no); closeSheet(); render(); toast(`${plural(no.length, "carte ajoutée", "cartes ajoutées")}${want.size > hit.length ? `, ${plural(want.size - hit.length, "numéro inconnu", "numéros inconnus")}` : ""}`); },
   cardOpen: (v, b) => { const s = S.series[b.dataset.id], c = s && (s.cards || {})[v]; if (c) cardSheet(deckMeta(s), { ...c, id: v }); },
-  cardMore: () => cardAgain(!ui.sheet.more), cardHave: () => { const c = cardNow(); if (!c.o) return cardPut({ o: Date.now(), w: 0 }); if ((c.q > 1 || c.r || c.m || c.p || c.v || c.f || c.g || c.l || c.e) && !confirm(c.q > 1 ? `Retirer les ${c.q} exemplaires ?` : `Tu n'as plus ${c.z ? "cet objet" : "cette carte"} ? Sa note et ses détails seront effacés.`)) return; const bare = { o: 0, r: 0, m: "", v: "", f: "", g: "", l: "", e: "", q: 0 }; cardPut(c.p ? { ...bare, p: null } : bare); },
+  cardMore: () => { const m = !ui.sheet.more; cardAgain(m); if (m) toFields(); else $("#sheet").scrollTop = 0; }, cardHave: () => { const c = cardNow(); if (!c.o) return cardPut({ o: Date.now(), w: 0 }); if ((c.q > 1 || c.r || c.m || c.p || c.v || c.f || c.g || c.l || c.e) && !confirm(c.q > 1 ? `Retirer les ${c.q} exemplaires ?` : `Tu n'as plus ${c.z ? "cet objet" : "cette carte"} ? Sa note et ses détails seront effacés.`)) return; const bare = { o: 0, r: 0, m: "", v: "", f: "", g: "", l: "", e: "", q: 0 }; cardPut(c.p ? { ...bare, p: null } : bare); },
   cardWish: () => cardPut({ w: cardNow().w ? 0 : 1 }), cardSet: (v, b) => cardPut({ [v]: cardNow()[v] === b.dataset.x ? "" : b.dataset.x, ...(cardNow().o ? {} : { o: Date.now(), w: 0 }) }),
   cardPhoto: () => $("#cardFile").click(), cardNoPhoto: () => cardPut({ p: null }), cardDeck: () => { const d = ui.sheet.deck; setUni("cards", true); openDeck(d); },
   cardSort: v => { S.meta.settings = { ...settings(), csort: v }; saveSettings({ csort: v }); cardSortSheet(); render(); }, cMore: () => { ui.cmax = (ui.cmax || 150) + 300; render(); },
@@ -5221,7 +5274,7 @@ function boardSheet(c, el, opt){
   const more = !!opt.more, src = c ? copySrc(c, "w342") : elSrc(el, "w342"), big = c ? copySrc(c, "w780") : elSrc(el, "w780"), ed = c ? edOf(c) : {}, others = c ? copiesOf(el.id).filter(x => x.id !== c.id) : [];
   const old = ui.sheet && ui.sheet.el === el.id ? ui.sheet : {}; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "", allP: old.allP, allX: old.allX };
   const line = [el.ext && !baseOf(el) ? "Extension" : "", el.year, ed.publisher, ed.label].filter(Boolean).join(" · ");
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `${modB(c, more, opt.back)}` : ""}
     <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq missing"><div class="art">${boardArt(src, el)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}${tagsHtml(el)}</div></div>
     ${bFacts(el)}
@@ -5233,7 +5286,7 @@ function boardSheet(c, el, opt){
     ${playsBlock(el)}
     ${extBlock(el)}
     ${others.length ? `<div class="lbl">Autres exemplaires</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(objLine(o) || "Autre édition")}</span><span class="val">${ICON.chev}</span></button>`).join("")}</div>` : ""}
-    ${c && more ? boardDetails(c, el) : ""}
+    ${c && more ? EDZ + boardDetails(c, el) : ""}
     ${c ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (caps.bgg && el.bggId && !el.ext) loadExts(el.id);
@@ -5765,7 +5818,7 @@ function albumSheet(c, el, opt = {}){
   const line = [el.year, el.mk && el.mk !== "a" && MK[el.mk] ? MK[el.mk][0] : "", c ? mObjLine(c) : ""].filter(Boolean).join(" · "), T = ed.tracks || [], secs = T.reduce((n, t) => n + (t.s || 0), 0), multi = new Set(T.map(t => t.d)).size > 1;
   const have = new Set(D.map(x => x.format)), miss = ["cd", "lp", "k7"].filter(f => !have.has(f)), box = c && isBox(c) ? contentsOf(c).filter(e => e.id !== el.id) : [];
   const A = (el.artists || []).filter(a => aKey(a) !== "various").map(a => { const k = aKey(a), p = progOf(k); return p.D.length > 1 || a.i ? `<button class="lrow" data-act="mArt" data-v="${esc(k)}" data-n="${esc(a.n)}"><span>${esc(a.n)}</span><span class="val">${p.fol ? `<b style="color:var(--goldtext)">${p.got} / ${p.total}</b>` : p.mine > 1 ? `<b style="color:var(--goldtext)">${plural(p.mine, "album")}</b>` : "Ses albums"}${ICON.chev}</span></button>` : ""; }).join("");
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails du disque" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `${modB(c, more, opt.back)}` : ""}
     <div class="head-film"><div class="bigcase ${big ? "zoomable" : ""}" ${big ? `data-act="zoom" data-v="${esc(big)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq ${owned(el) ? "" : "missing"}"><div class="art">${albumArt(src, el)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${line ? `<div class="objline">${esc(line)}</div>` : ""}<div class="tagsw">${artTags(el)}${(el.mgen || []).length ? `<div class="tags">${el.mgen.slice(0, 2).map(g => `<button class="tag" data-act="openGroup" data-by="genre" data-id="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : ""}</div></div></div>
     ${persoBlock(el, c)}
@@ -5778,7 +5831,7 @@ function albumSheet(c, el, opt = {}){
     ${T.length ? `<div class="lgroup glass"><button class="lrow" data-act="mTrk" aria-expanded="${!!ui.sheet.trk}"><span>Les titres</span><span class="val">${[T.length, secs ? mDur(secs) : ""].filter(Boolean).join(" · ")}<i class="tw ${ui.sheet.trk ? "on" : ""}">${ICON.chev}</i></span></button>${ui.sheet.trk ? `<div class="trks">${T.map((t, i) => `${multi && (!i || T[i - 1].d !== t.d) ? `<h4>${c.format === "cd" ? "CD" : c.format === "lp" ? "Vinyle" : "Partie"} ${t.d}</h4>` : ""}<div><i>${esc(t.n)}</i><span>${esc(t.t)}</span>${t.s ? `<u>${Math.floor(t.s / 60)}:${String(t.s % 60).padStart(2, "0")}</u>` : ""}</div>`).join("")}${ed.mbr ? "" : `<p>Titres d'une édition proche de la tienne.</p>`}</div>` : ""}</div>` : ""}
     ${A ? `<div class="lgroup glass">${A}</div>` : ""}
     ${others.length ? `<div class="lbl">Je l'ai aussi en</div><div class="lgroup glass" style="margin-top:0">${others.map(o => `<button class="lrow" data-act="openCopy" data-id="${esc(o.id)}"><span>${esc(mObjLine(o))}</span><span class="val">${esc(mEdLine({ yr: edOf(o).yr, co: edOf(o).co }))}${ICON.chev}</span></button>`).join("")}</div>` : ""}
-    ${c && more ? albumDetails(c, el, miss) : ""}
+    ${c && more ? EDZ + albumDetails(c, el, miss) : ""}
     ${c ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
 }
@@ -6233,7 +6286,7 @@ const lgTags = el => el.theme ? `<div class="tags">${[...new Set([el.theme, el.s
 function legoSheet(c, el, opt = {}){
   const more = !!opt.more, src = c ? copySrc(c) : elSrc(el), D = directOf(el.id), inBox = copiesOf(el.id).filter(x => x.elementId !== el.id), box = c && isBox(c) ? contentsOf(c).filter(e => e.id !== el.id) : [], F = Array.isArray(el.figs) ? el.figs : (ui.lf || {})[el.num] || [];
   ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "" };
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(lgThumbUrl(src))}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails du set" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(lgThumbUrl(src))}')"></div>` : ""}${c ? `${modB(c, more, opt.back)}` : ""}
     <div class="head-film"><div class="bigcase ${src ? "zoomable" : ""}" ${src ? `data-act="zoom" data-v="${esc(src)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film sq lgf"><div class="art">${legoArt(src, el, true)}</div></div>`}</div>
       <div><h3>${esc(el.title)}</h3>${lgFacts(el)}${lgTags(el)}</div></div>
     ${D.length > 1 && c ? `<div class="boxes bx lcp">${D.map((x, i) => `<button class="chip ${x.id === c.id ? "on" : ""}" data-act="openCopy" data-id="${esc(x.id)}">${i + 1}${LST[x.st] ? ` · ${LST[x.st][0]}` : ""}</button>`).join("")}</div>` : ""}
@@ -6246,7 +6299,7 @@ function legoSheet(c, el, opt = {}){
     ${lgFigRow(F, c)}
     ${box.length ? `<div class="lbl">Dans ce coffret<i>${plural(box.length, "set")}</i></div><div class="xrow">${box.map(e => `<div class="xc">${filmCase(e)}<small>${esc(e.title)}</small></div>`).join("")}</div>` : ""}
     ${lgThRows(el)}
-    ${c && more ? lgDetails(c, el) : ""}
+    ${c && more ? EDZ + lgDetails(c, el) : ""}
     ${!c && !owned(el) ? `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>` : ""}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (!F.length && el.nf && el.num && !Array.isArray(el.figs)) lgPeekFigs(el.num, () => refreshSheet(true));
@@ -6796,7 +6849,7 @@ const fgSrcLink = el => { const r = el.cat && fc.by.get(el.cat), p = r && frG(r)
 function figSheet(c, el, opt = {}){
   const more = !!opt.more, src = c ? copySrc(c) : elSrc(el), D = directOf(el.id), A = fgAccs(el), am = c && Array.isArray(c.am) ? c.am : [];
   const same = ui.sheet && ui.sheet.el === el.id; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "" };
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails de la figurine" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `${modB(c, more, opt.back)}` : ""}
     <div class="head-film"><div class="bigcase ${src ? "zoomable" : ""}" ${src ? `data-act="zoom" data-v="${esc(src)}"` : c ? `data-act="pickCover" data-id="${esc(c.id)}"` : ""}>${c ? copyCase(c, "w342", false) : `<div class="film fgf"><div class="art">${figArt(src, el)}</div></div>`}${c && !src ? `<span class="phadd">${ICON.photo} Ma photo</span>` : ""}</div>
       <div><h3>${esc(el.title)}</h3>${fgFacts(el)}</div></div>
     ${D.length > 1 && c ? `<div class="boxes bx lcp">${D.map((x, i) => `<button class="chip ${x.id === c.id ? "on" : ""}" data-act="openCopy" data-id="${esc(x.id)}">${i + 1}${FST[x.st] ? ` · ${FST[x.st][0]}` : ""}</button>`).join("")}</div>` : ""}
@@ -6807,7 +6860,7 @@ function figSheet(c, el, opt = {}){
     ${c ? "" : `<div class="lbl">Je l'ai</div>${fgSeg("fgHave", "")}<button class="linkish mo" data-act="haveFmt" data-v="fig">Je l'ai, sans préciser</button>`}
     ${c ? lentRow(c) + (more ? "" : placeRow(c)) : ""}
     ${more || !c ? fgInfo(el) : ""}${fgRowsNav(el, more || !c)}
-    ${c && more ? fgDetails(c, el) : ""}
+    ${c && more ? EDZ + fgDetails(c, el) : ""}
     ${c ? "" : `<div class="row2" style="margin-top:12px"><a class="btn" href="${esc(fgWeb(el))}" target="_blank" rel="noopener">La voir ↗</a><a class="btn" href="${esc(fgShop(el))}" target="_blank" rel="noopener">Annonces eBay ↗</a></div><button class="btn" data-act="fgEdit">Corriger ou compléter</button>${owned(el) ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}`}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (!same) $("#sheet").scrollTop = 0; if (!fgReady() && !fc.p) figCat().then(() => refreshSheet(true)).catch(() => {});
@@ -7257,7 +7310,7 @@ function obGallery(el, c){
 }
 function objSheet(c, el, opt = {}){
   const more = !!opt.more, D = directOf(el.id), A = obList(el.acc), am = c && Array.isArray(c.am) ? c.am : [], src = c ? obSrc(c) : obElSrc(el), same = ui.sheet && ui.sheet.el === el.id, keep = same ? ($("#sheet .obgal") || {}).scrollLeft || 0 : 0; ui.sheet = { type: c ? "copy" : "el", id: c ? c.id : el.id, el: el.id, more, isNew: !!opt.isNew, back: opt.back || "" };
-  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `<button class="dotsbtn obd ${more ? "on" : ""}" data-act="${more ? "openCopy" : "editCopy"}" data-id="${esc(c.id)}" aria-label="Détails de l'objet" aria-expanded="${more}">${ICON.dots}</button>` : ""}
+  openSheet(`${src ? `<div class="sheet-bg" style="background-image:url('${esc(src)}')"></div>` : ""}${c ? `${modB(c, more, opt.back)}` : ""}
     ${obGallery(el, c)}<div class="obt1"><h3>${esc(el.title)}</h3><div class="objline">${esc([obRay(el.fam).one || obRay(el.fam).name, el.ver, obYearText(el)].filter(Boolean).join(" · "))}</div>${!c && el.wish ? `<span class="mine">Dans tes envies</span>` : ""}</div>
     ${D.length > 1 && c ? `<div class="boxes bx lcp">${D.map((x, i) => `<button class="chip ${x.id === c.id ? "on" : ""}" data-act="openCopy" data-id="${esc(x.id)}">${i + 1}${OST[x.st] ? ` · ${OST[x.st][0]}` : ""}</button>`).join("")}</div>` : ""}
     ${objPerso(el, c)}
@@ -7267,7 +7320,7 @@ function objSheet(c, el, opt = {}){
     ${!c && el.wish ? `<input class="field" style="margin-top:14px" id="note" placeholder="Précision : état accepté, prix maxi, vu où…" value="${esc(el.note || "")}">` : ""}
     ${c ? "" : `<div class="lbl">Je l'ai</div>${obSeg("obHave", "")}<button class="linkish mo" data-act="obHave" data-v="">Je l'ai, sans préciser</button>`}
     ${obInfo(el, c)}${String(el.desc || "").trim() ? `<p class="obdesc">${esc(el.desc)}</p>` : ""}${c && String(edOf(c).note || "").trim() && !more ? `<p class="obdesc">${esc(edOf(c).note)}</p>` : ""}${obNav(el)}
-    ${c && more ? obDetails(c, el) : ""}
+    ${c && more ? EDZ + obDetails(c, el) : ""}
     ${c ? "" : `<div class="row2" style="margin-top:12px"><a class="btn" href="${esc(obShop(el))}" target="_blank" rel="noopener">eBay ↗</a><a class="btn" href="${esc(obBon(el))}" target="_blank" rel="noopener">Leboncoin ↗</a></div><button class="btn" data-act="obEdit">Corriger ou compléter</button>${owned(el) ? "" : `<button class="btn danger" data-act="delEl">Retirer de l'appli</button>`}`}
     ${opt.back ? `<div class="sheet-done"><button class="btn gold" data-act="backAdd">Continuer d'ajouter</button></div>` : c && more ? `<div class="sheet-done"><button class="btn gold" data-act="openCopy" data-id="${esc(c.id)}">OK</button></div>` : ""}`);
   if (!same) $("#sheet").scrollTop = 0; else if (keep) { const g = $("#sheet .obgal"); if (g) g.scrollLeft = keep; }
@@ -8185,8 +8238,8 @@ async function tnRun(){
 const trOn = (u = uni()) => !!(settings().tr || {})[u];
 const SPW = { films: 16.4, games: 16.4, books: 16.4, music: 15, boards: 27, lego: 27, figs: 24, objects: 24, cards: 25 }, SPH = { films: 148, games: 142, books: 140, music: 134, boards: 130, lego: 122, figs: 128, objects: 116, cards: 136 }, SPO = { films: 110, games: 105, books: 97, music: 134, boards: 130, lego: 122, figs: 102, objects: 116, cards: 138 };
 /* x : un exemplaire (ce que j'ai), ou un titre d'une saga (que je l'aie ou non) */
-function spOfCopy(c){ const el = S.elements[c.elementId], u = uniOf(el), src = copySrc(c, "w92"); return { id: c.id, u, t: isBook(el) && el.vol != null && !isBox(c) ? `${el.sname || el.title} ${el.vol}` : titleOf(c), w: SPW[u] * (isBox(c) ? 1.45 : 1), src, k: tintKey(c, src), cap: isGame(el) && GP[c.format] ? GP[c.format].bg : "", el }; }
-function spOfEl(el){ const u = uniOf(el), src = elSrc(el, "w92"), c = directOf(el.id)[0]; return { id: el.id, u, t: isBook(el) && el.vol != null ? String(el.vol) + (el.stitle ? " " + el.stitle : "") : el.title, w: SPW[u], src, k: tintKey(c, src), el, miss: !owned(el), wish: !!el.wish }; }
+function spOfCopy(c){ const el = S.elements[c.elementId], u = uniOf(el), src = copySrc(c, "w92"); return { id: c.id, u, t: isBook(el) && el.vol != null && !isBox(c) ? `${el.sname || el.title} ${el.vol}` : titleOf(c), w: SPW[u] * (isBox(c) ? 1.45 : 1), src, k: tintKey(c, src), cap: capOf(c), el }; }
+function spOfEl(el){ const u = uniOf(el), src = elSrc(el, "w92"), c = directOf(el.id)[0]; return { id: el.id, u, t: isBook(el) && el.vol != null ? String(el.vol) + (el.stitle ? " " + el.stitle : "") : el.title, w: SPW[u], src, k: tintKey(c, src), cap: capOf(c || copiesOf(el.id)[0]), el, miss: !owned(el), wish: !!el.wish }; }
 const spOut = (g, id) => g === "shelf" ? (c => c ? copyCase(c) : "")(S.copies[id]) : (e => e ? filmCase(e) : "")(S.elements[id]);
 function spine(x, g, out){
   const c = x.miss ? "" : tint(x.k, x.src, x.t), h = x.h || SPH[x.u];
@@ -8290,17 +8343,21 @@ function standOf(t){
   if (t.c) return `<button class="hv" style="--w:82px" ${openAttr(t)} aria-label="${esc(t.title)}">${thingArt(t)}</button>`;
   const c = directOf(t.el.id)[0] || copiesOf(t.el.id)[0], lp = c && c.format === "lp"; return `<div class="hv" style="--w:${HW[t.u] + (lp ? 14 : 0)}px">${c ? copyCase(c) : filmCase(t.el)}</div>`;
 }
-/* Une petite étagère par collection : mes vrais objets, leurs vraies couleurs, en silhouettes */
+/* Une petite étagère par collection (v2.1) : mes derniers objets, leurs vraies images. Sans image : un boîtier de couleur avec le pictogramme de la collection. */
+const MINI = { films: [46, 66, 3], games: [49, 64, 3], music: [60, 60, 2], boards: [57, 57, 2], lego: [62, 50, 2], figs: [43, 60, 3], books: [44, 64, 3], cards: [42, 58, 3], objects: [56, 56, 2] };   // largeur, hauteur, nombre
 function miniOf(u){
-  const b = (w, h, c, k = "", r = 1.5, x = "") => `<i${k ? ` data-tk="${esc(k)}"` : ""} style="width:${w}px;height:${h}px;--c:${c};border-radius:${r}px${x}"></i>`, v = (t, a, n) => a + hashN(t) % n;
-  if (u === "cards") { const D = decks().filter(s => gotOf(s).length || sealedOf(s).length).slice(0, 4); return D.map((s, i) => b(i === 2 ? 30 : 20, i === 2 ? 46 : 58, PALT[hashN(s.gname + s.name) % PALT.length], "", 3)).join(""); }
-  const n = { films: 10, games: 9, books: 9, music: 7, boards: 4, lego: 3, figs: 3, objects: 4 }[u], L = uniCopies(u).filter(c => S.elements[c.elementId]).sort((x, y) => (y.addedAt || 0) - (x.addedAt || 0)).slice(0, n);
-  const P = L.map(c => { const el = S.elements[c.elementId], t = titleOf(c), src = copySrc(c, "w92"), k = tintKey(c, src); return { c, el, t, k, col: tint(k, src, t) }; });
-  if (u === "films") return P.map(p => b(9, v(p.t, 57, 5), p.col, p.k)).join(""); if (u === "games") return P.map(p => b(10, GP[p.c.format] && HANDHELD.has(p.c.format) ? 46 : 53, (GP[p.c.format] || GP.autre).bg)).join("");
-  if (u === "books") return P.map(p => { const [w, h] = { manga: [11, 50], album: [8, 62], comic: [8, 58] }[p.el.btype] || [14, 54]; return b(w, h, p.col, p.k); }).join("");
-  if (u === "music") { const [d, ...r] = P; return r.slice(0, 6).map(p => b(4.5, 64, p.col, p.k)).join("") + (d ? `<i class="dsk" data-tk="${esc(d.k)}" style="--c:${d.col}"></i>` : ""); }
-  if (u === "boards") return P.map(p => b(v(p.t, 18, 9), v(p.t + "h", 42, 20), p.col, p.k, 2)).join(""); if (u === "lego") return P.map((p, i) => b([44, 20, 28][i], [40, 55, 34][i], p.col, p.k, 2)).join("");
-  if (u === "figs") return P.map(p => `<i class="fgb" data-tk="${esc(p.k)}" style="--c:${p.col}"></i>`).join(""); return P.map((p, i) => b([24, 17, 30, 19][i], [31, 48, 23, 39][i], p.col, p.k, [6, 8, 3, 4][i])).join("");
+  const [w, h, n] = MINI[u], one = (src, c, seed, x = "") => `<i class="mb${x}"${src ? "" : ` style="--c:${c || PALT[hashN(seed) % PALT.length]}"`}>${uniIcon(u)}${src ? `<img loading="lazy" decoding="async" src="${esc(lgThumbUrl(src))}" alt="" onerror="this.remove()">` : ""}</i>`;
+  const top = (L, at) => { const R = []; for (const x of L) { const a = at(x); if (R.length < n || a > R[n - 1][0]) { R.push([a, x]); R.sort((p, q) => q[0] - p[0]); R.length = Math.min(R.length, n); } } return R.map(r => r[1]); };   // les n plus récents, sans trier toute la collection
+  let L = [], lp = false;
+  if (u === "cards") {
+    const A = decks().flatMap(s => { const g = gotOf(s); return (g.length ? g : sealedOf(s)).map(c => ({ s, c })); }), pic = A.filter(x => cSrc(x.s, x.c)), P = top(pic, x => Number(x.c.o) || 0);
+    L = [...P.map(x => one(cSrc(x.s, x.c), "", "")), ...(P.length < n ? A.filter(x => !cSrc(x.s, x.c)).slice(0, n - P.length).map(x => one("", "", x.c.t || x.c.n || x.c.id)) : [])];
+  } else {
+    const A = uniCopies(u), img = c => copySrc(c) || elSrc(S.elements[c.elementId]), P = top(A.filter(img), c => c.addedAt || 0), B = P.length < n ? top(A.filter(c => !img(c)), c => c.addedAt || 0).slice(0, n - P.length) : [];
+    lp = ((P[0] || B[0]) || {}).format === "lp"; L = [...P.map(c => one(img(c), "", "")), ...B.map(c => one("", "", titleOf(c)))];
+  }
+  if (lp) L.splice(1, L.length, '<i class="dk"></i>');   // un vinyle récent : son disque dépasse de la pochette
+  return `<span class="m3 ${u}" style="--w:${w}px;--h:${h}px;--n:${L.length}">${L.join("")}</span>`;
 }
 const ring = (p, z = 42) => `<svg class="ring" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 48 48" fill="none" stroke-width="5" stroke-linecap="round"><circle cx="24" cy="24" r="19" stroke="rgba(255,255,255,.14)"/>${p > 0 ? `<circle cx="24" cy="24" r="19" stroke="currentColor" pathLength="100" stroke-dasharray="${Math.max(1, Math.min(100, p))} 100" transform="rotate(-90 24 24)"/>` : ""}</svg>`;
 const goalPc = g => { const p = goalProg(g); return p.n ? Math.min(100, Math.round(p.v / p.n * 100)) : 0; };
@@ -8311,7 +8368,7 @@ function homeGoal(){
 }
 function homeView(){
   const t = tally(), F = homeFavs(), none = !t.objs && !t.cards && !t.seal, late = !F.length && !none ? Object.values(S.copies).filter(c => S.elements[c.elementId]).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).slice(0, 12).map(c => eThing(S.elements[c.elementId])) : [], H = F.length ? F.slice(0, 24) : late;
-  return `<header class="hero home"><h1>Ma collection${DEMO ? "<small>démo</small>" : ""}</h1><button class="av" data-act="hubGo" data-v="profile" id="tab-profile" aria-label="Moi">${avatarHtml()}${notifs().length ? '<i class="dot"></i>' : ""}</button></header>
+  return `<header class="hero home"><h1>${HIC.gem}Précieux${DEMO ? "<small>démo</small>" : ""}</h1><button class="av" data-act="hubGo" data-v="profile" id="tab-profile" aria-label="Moi"><span class="avc">${avatarHtml()}</span><span class="avw">Moi</span>${notifs().length ? '<i class="dot"></i>' : ""}</button></header>
   ${none ? onboardingCard() || `<div class="hempty"><div class="hghost"><i></i><i></i><i></i></div><b>Ton premier objet</b><p>Un code-barres suffit : film, jeu, livre, disque, LEGO, figurine… chacun va se ranger dans sa collection.</p><button class="btn gold" data-act="openAdd">Scanner</button><button class="btn" data-act="manualAdd">Chercher par le nom</button></div>` : ""}
   ${H.length ? `<section class="hfavs" aria-label="${F.length ? "Favoris" : "Derniers ajouts"}">${F.length ? `<button class="hh" data-act="hubGo" data-v="favs">${ICON.heart}Favoris${F.length > 4 ? ` <i>${F.length}</i>` : ""}</button>` : `<div class="hh">Derniers ajouts<small>Le cœur d'une fiche l'installe ici</small></div>`}<div class="hfav"><div>${H.map(standOf).join("")}</div></div></section>` : ""}
   ${liveBar()}
