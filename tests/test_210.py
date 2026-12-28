@@ -65,7 +65,7 @@ with sync_playwright() as p:
         propre(pg, "bandeaux")
 
     if fais(4):
-        print("4. L'or reste une liste fermée"); pg = go(base(), 2500); PERMIS = "#nav .plus,#nav .tab.on,.sheet .btn.gold,.hempty .btn.gold,.mk b,.avg,.rv,.hh svg,.hero.home h1 svg,.icw:has(.ic.on[data-act=favTog]),.progbar i,.ring,.band,.badge,.stars"
+        print("4. L'or reste une liste fermée"); pg = go(base(), 2500); PERMIS = "#nav .plus,#nav .tab.on,.sheet .btn.gold,.hempty .btn.gold,.mk b,.avg,.rv,.hh svg,.vtabs [data-v=fav] svg,.top h1 svg,.hero.home h1 svg,.icw:has(.ic.on[data-act=favTog]),.progbar i,.ring,.band,.badge,.stars"
         Q = "s=>{const o='rgb(227, 180, 92)',out=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(!r.width||r.bottom<0||r.top>innerHeight||c.visibility==='hidden')continue;const own=c.backgroundColor===o||c.borderTopColor===o&&c.borderTopWidth!=='0px'||(c.color===o&&(e.tagName==='svg'||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())));if(own&&!e.closest(s))out.push((e.className.baseVal||e.className||e.tagName)+'')}return [...new Set(out)]}"; BL = "()=>[...document.querySelectorAll('.chip.on,.vtabs button.on,.seg button.on,.sw.on')].filter(e=>getComputedStyle(e).backgroundColor==='rgb(227, 180, 92)').length"; V = []
         def voit(n):
             x = pg.evaluate(Q, PERMIS); V.append((n, x)) if x else None; b = pg.evaluate(BL); V.append((n, "choix dorés")) if b else None
