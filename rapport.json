@@ -1,0 +1,83 @@
+{
+ "at": "2026-12-31T05:30:36.723Z",
+ "fichiers": {
+  "themes": {
+   "lignes": 499,
+   "date": "Wed, 30 Dec 2026 07:12:00 GMT",
+   "octets": 4534
+  },
+  "sets": {
+   "lignes": 29025,
+   "date": "Wed, 30 Dec 2026 07:12:04 GMT",
+   "octets": 623946
+  },
+  "minifigs": {
+   "lignes": 17479,
+   "date": "Wed, 30 Dec 2026 07:12:05 GMT",
+   "octets": 353313
+  },
+  "inventories": {
+   "lignes": 48529,
+   "date": "Wed, 30 Dec 2026 07:12:03 GMT",
+   "octets": 271212
+  },
+  "inventory_minifigs": {
+   "lignes": 26223,
+   "date": "Wed, 30 Dec 2026 07:12:34 GMT",
+   "octets": 99544
+  },
+  "inventory_sets": {
+   "lignes": 5274,
+   "date": "Wed, 30 Dec 2026 07:12:33 GMT",
+   "octets": 19224
+  }
+ },
+ "attention": [],
+ "total": {
+  "sets": 29025,
+  "themes": 499,
+  "minifigs": 17479,
+  "avecMinifigs": 9519,
+  "coffrets": 1567,
+  "sansTheme": 0,
+  "sansImage": 1049
+ },
+ "nouveaux": [
+  [
+   "50038",
+   "Parakeets on Floral Branch",
+   2027
+  ],
+  [
+   "66839",
+   "F1 Collector's Pack",
+   2027
+  ],
+  [
+   "6675220",
+   "Tropical Parrot",
+   2027
+  ],
+  [
+   "6675229",
+   "Ferrari F80",
+   2027
+  ],
+  [
+   "6675223",
+   "Princess Peach’s Castle",
+   2026
+  ],
+  [
+   "l0002244",
+   "Mandalorian Super Commando",
+   2026
+  ],
+  [
+   "5092",
+   "Sleeping Bags",
+   1994
+  ]
+ ],
+ "taille": 1749455
+}
